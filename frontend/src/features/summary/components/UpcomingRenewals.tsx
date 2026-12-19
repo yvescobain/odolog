@@ -51,7 +51,7 @@ export function UpcomingRenewals({ data }: { data: HomeData }) {
                   </p>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-2">
+                <div className="flex max-w-[45%] items-center gap-2">
                   <p
                     className={`text-right text-caption tabular-nums ${
                       item.overdue ? 'font-medium text-strong' : 'text-foreground'
@@ -59,7 +59,7 @@ export function UpcomingRenewals({ data }: { data: HomeData }) {
                   >
                     {describeRemaining(item.remainingDays, i18n)}
                   </p>
-                  <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
+                  <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                 </div>
               </Link>
             </li>

@@ -563,7 +563,8 @@ struct StatTile: View {
                     .type(.caption)
                     .monospacedDigit()
                     .foregroundStyle(Odo.muted)
-                    .lineLimit(2)
+                    // 유지비는 정비·주유·기타 세 줄
+                    .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

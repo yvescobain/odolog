@@ -327,7 +327,7 @@ private struct MonthlyCostCard: View {
         let ceiling = niceMax(Money.fromMinor(peak, currency))
         let peakIndex = peak > 0 ? monthly.firstIndex { $0.cost == peak } : nil
 
-        Card(title: "지난 12개월 유지비", description: "달마다 들어간 정비비와 유류비의\u{00A0}합입니다.") {
+        Card(title: "지난 12개월 유지비", description: "달마다 들어간 정비비·유류비·기타 지출의\u{00A0}합입니다.") {
             VStack(alignment: .leading, spacing: 28) {
                 // 히어로 숫자. 맞출 상대가 없어 고정폭 숫자 미사용
                 HeroNumber(value: Double(total), text: hero.value, unit: hero.unit, size: 48)

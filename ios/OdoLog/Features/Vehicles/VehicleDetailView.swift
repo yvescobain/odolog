@@ -155,7 +155,7 @@ struct VehicleDetailView: View {
         } message: {
             Text("이 차량과 정비 이력, 주유·지출 기록이 모두\u{00A0}삭제됩니다.\n먼저 내 정보에서 내보내기를 해 두면 나중에 가져올 수\u{00A0}있습니다.")
         }
-        .confirmationDialog(deleteTitle, isPresented: .constant(pendingDelete != nil), titleVisibility: .visible, presenting: pendingDelete) { target in
+        .confirmationDialog(deleteTitle, isPresented: Binding(presenting: $pendingDelete), titleVisibility: .visible, presenting: pendingDelete) { target in
             Button("삭제", role: .destructive) { deleteRecord(target) }
             Button("취소", role: .cancel) { pendingDelete = nil }
         } message: { target in
@@ -167,11 +167,11 @@ struct VehicleDetailView: View {
                 }
             }
         }
-        .confirmationDialog("한 번뿐인 일이라 했음을 누르면 목록에서\u{00A0}사라집니다.", isPresented: .constant(pendingOnce != nil), titleVisibility: .visible, presenting: pendingOnce) { renewal in
+        .confirmationDialog("한 번뿐인 일이라 했음을 누르면 목록에서\u{00A0}사라집니다.", isPresented: Binding(presenting: $pendingOnce), titleVisibility: .visible, presenting: pendingOnce) { renewal in
             Button("했음") { completeRenewal(renewal) }
             Button("취소", role: .cancel) { pendingOnce = nil }
         }
-        .alert("처리하지 못했습니다", isPresented: .constant(actionError != nil)) {
+        .alert("처리하지 못했습니다", isPresented: Binding(presenting: $actionError)) {
             Button("확인") { actionError = nil }
         } message: {
             Text(actionError ?? "")

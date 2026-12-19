@@ -30,9 +30,10 @@ struct RecordPhotosSection: View {
                 .padding(.vertical, 6)
             }
             if loaded && room > 0 {
+                // 라벨 클로저는 Sendable 이라 상태를 미리 읽어 넘김
+                let title = adding ? String(localized: "올리는 중…", bundle: .app) : String(localized: "사진 붙이기", bundle: .app)
                 PhotosPicker(selection: $picked, maxSelectionCount: room, matching: .images) {
-                    Label(adding ? String(localized: "올리는 중…", bundle: .app) : String(localized: "사진 붙이기", bundle: .app),
-                          systemImage: "photo.badge.plus")
+                    Label(title, systemImage: "photo.badge.plus")
                 }
                 .disabled(adding)
             }
@@ -50,7 +51,7 @@ struct RecordPhotosSection: View {
             picked = []
             Task { await upload(items) }
         }
-        .confirmationDialog("이 사진을 지울까요?", isPresented: .constant(removing != nil), titleVisibility: .visible, presenting: removing) { photo in
+        .confirmationDialog("이 사진을 지울까요?", isPresented: Binding(presenting: $removing), titleVisibility: .visible, presenting: removing) { photo in
             Button("삭제", role: .destructive) { Task { await remove(photo) } }
             Button("취소", role: .cancel) { removing = nil }
         }

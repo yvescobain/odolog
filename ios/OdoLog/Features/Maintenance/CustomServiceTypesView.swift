@@ -59,13 +59,13 @@ struct CustomServiceTypesView: View {
         .sheet(isPresented: $creating) {
             CustomServiceTypeForm(type: nil) { Task { await reload() } }
         }
-        .confirmationDialog("이 정비 종류를\u{00A0}지울까요?", isPresented: .constant(deleting != nil), titleVisibility: .visible, presenting: deleting) { type in
+        .confirmationDialog("이 정비 종류를\u{00A0}지울까요?", isPresented: Binding(presenting: $deleting), titleVisibility: .visible, presenting: deleting) { type in
             Button("삭제", role: .destructive) { delete(type) }
             Button("취소", role: .cancel) { deleting = nil }
         } message: { _ in
             Text("이 종류로 적은 기록은 지워지지 않고 기타로\u{00A0}남습니다.")
         }
-        .alert("삭제하지 못했습니다", isPresented: .constant(actionError != nil)) {
+        .alert("삭제하지 못했습니다", isPresented: Binding(presenting: $actionError)) {
             Button("확인") { actionError = nil }
         } message: {
             Text(actionError ?? "")

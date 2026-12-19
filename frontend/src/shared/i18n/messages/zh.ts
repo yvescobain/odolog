@@ -467,7 +467,7 @@ export const zh: Messages = {
       quickTitle: '新增记录',
       quickHint: '保养、加油或为车花了钱后，可以在这里马上记录。',
       recordService: '记录保养',
-      recordFuel: '记录加油',
+      recordFuel: { COMBUSTION: '记录加油', ELECTRIC: '记录充电', PLUG_IN_HYBRID: '记录加油或充电' },
       recordExpense: '记录支出',
       autoGroup: '自动计算',
       autoGroupHint: '根据下面填写的保养和加油记录计算。这里没有需要填写的内容，只能调整保养周期和重置油耗。',

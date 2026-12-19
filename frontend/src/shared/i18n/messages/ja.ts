@@ -477,7 +477,7 @@ export const ja: Messages = {
       quickTitle: '新しい記録',
       quickHint: '整備・給油をしたり車にお金を使ったりしたら、ここからすぐに記録します。',
       recordService: '整備を記録',
-      recordFuel: '給油を記録',
+      recordFuel: { COMBUSTION: '給油を記録', ELECTRIC: '充電を記録', PLUG_IN_HYBRID: '給油・充電を記録' },
       recordExpense: '支出を記録',
       autoGroup: '自動計算',
       autoGroupHint: '下に入力した整備・給油の記録から計算します。入力欄はなく、整備周期の調整と燃費のリセットだけができます。',

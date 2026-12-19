@@ -482,7 +482,7 @@ export const ko = {
       quickTitle: '새 기록 적기',
       quickHint: '정비를 받았거나 주유했거나 차에 돈을 썼다면 여기서 바로 적습니다.',
       recordService: '정비 기록하기',
-      recordFuel: '주유 기록하기',
+      recordFuel: { COMBUSTION: '주유 기록하기', ELECTRIC: '충전 기록하기', PLUG_IN_HYBRID: '주유·충전 기록하기' },
       recordExpense: '지출 기록하기',
       autoGroup: '자동 계산',
       autoGroupHint: '아래에 적은 정비·주유 기록으로 계산합니다. 적을 칸은 없고, 정비 주기 조정과 연비 초기화만 할 수 있습니다.',

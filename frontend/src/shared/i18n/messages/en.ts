@@ -485,7 +485,7 @@ export const en: Messages = {
       quickTitle: 'Add a record',
       quickHint: 'Had a service, filled up or paid for the car? Log it right here.',
       recordService: 'Log a service',
-      recordFuel: 'Log a fill-up',
+      recordFuel: { COMBUSTION: 'Log a fill-up', ELECTRIC: 'Log a charge', PLUG_IN_HYBRID: 'Log a fill-up or charge' },
       recordExpense: 'Log an expense',
       autoGroup: 'Calculated for you',
       autoGroupHint: 'Worked out from the service and fuel records below. Nothing to type in here — you can only adjust service intervals or reset fuel economy.',

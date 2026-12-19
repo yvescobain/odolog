@@ -1,9 +1,7 @@
 {
   "sourceLanguage" : "ko",
   "strings" : {
-    "" : {
-
-    },
+    "" : {},
     " · %@" : {
       "localizations" : {
         "en" : {
@@ -3980,30 +3978,30 @@
         }
       }
     },
-    "달마다 들어간 정비비와 유류비의 합입니다." : {
+    "달마다 들어간 정비비·유류비·기타 지출의 합입니다." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Service and fuel spending per month."
+            "value" : "Service, fuel and other spending per month."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "月ごとにかかった整備費と燃料費の合計です。"
+            "value" : "月ごとにかかった整備費・燃料費・その他の支出の合計です。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "달마다 들어간 정비비와 유류비의 합입니다."
+            "value" : "달마다 들어간 정비비·유류비·기타 지출의 합입니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每月保养费和燃油费的合计。"
+            "value" : "每月保养费、燃油费和其他支出的合计。"
           }
         }
       }

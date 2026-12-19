@@ -598,6 +598,7 @@
 - **DTO 는 `nonisolated struct`** — 차량 상세가 여섯 조회를 `async let` 으로 함께 해서, 기본 격리(MainActor)면 해독을 못 한다
 - **시스템이 부르는 클로저를 만드는 함수는 `nonisolated`** — `UIColor { traits in … }` 처럼 UIKit·SwiftUI 에 넘기는 클로저는 기본 격리를 물려받아 메인 전용이 되고,
   다른 스레드에서 불리면 앱이 멈춘다(`_dispatch_assert_queue_fail`). 색 토큰 `Odo.dynamic`·`WidgetColor.dynamic` 이 그렇다
+- 확인 창·알림의 `isPresented` 는 `Binding(presenting: $상태)`(`Shared/UI/PresentingBinding`) — `.constant(x != nil)` 은 창 밖을 눌러 닫혀도 상태가 남아 다음 창이 안 뜬다
 - 서버 enum(정비 종류·단위·언어)은 모델에 **문자열로** 두고 화면에서 enum 으로 바꾼다(모르는 값은 그대로 보임)
 - 서버 주소는 `APIConfig` — Debug 는 `http://localhost:8080`(`OdoLog-Info.plist` 의 `NSAllowsLocalNetworking`), 환경변수 `ODOLOG_API_BASE_URL` 로 바꾼다(실제 폰은 맥의 IP). Release 는 배포 뒤 채운다
 - 세션 만료 401 은 `APIClient.onUnauthorized` → `AuthStore` 가 로그인 화면으로(웹 `client.ts` 와 같은 제외 목록). 화면을 떠나 취소된 요청은 `APIError.cancelled` 라 오류로 안 보인다

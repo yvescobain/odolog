@@ -37,7 +37,7 @@ struct OutboxCard: View {
                     .type(.caption)
                     .foregroundStyle(Odo.faint)
             }
-            .confirmationDialog("이 기록을 지울까요?", isPresented: .constant(pendingRemove != nil), titleVisibility: .visible, presenting: pendingRemove) { entry in
+            .confirmationDialog("이 기록을 지울까요?", isPresented: Binding(presenting: $pendingRemove), titleVisibility: .visible, presenting: pendingRemove) { entry in
                 Button("지우기", role: .destructive) {
                     outbox.remove(entry.id)
                     pendingRemove = nil

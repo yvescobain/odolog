@@ -103,7 +103,7 @@ struct ShareView: View {
             }
             .task { await reload() }
             .refreshable { await reload() }
-            .confirmationDialog("이 사람을 내보낼까요?", isPresented: .constant(pendingMember != nil), titleVisibility: .visible, presenting: pendingMember) { member in
+            .confirmationDialog("이 사람을 내보낼까요?", isPresented: Binding(presenting: $pendingMember), titleVisibility: .visible, presenting: pendingMember) { member in
                 Button("내보내기", role: .destructive) { remove(member) }
                 Button("취소", role: .cancel) { pendingMember = nil }
             } message: { _ in

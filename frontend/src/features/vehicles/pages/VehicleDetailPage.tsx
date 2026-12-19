@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { CalendarClock, Fuel, Plus, Receipt, Sparkles, Wrench } from 'lucide-react'
+import { CalendarClock, Fuel, PlugZap, Plus, Receipt, Sparkles, Wrench } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 
@@ -170,8 +170,8 @@ export function VehicleDetailPage() {
           className="h-12 justify-start gap-2.5"
           onClick={() => startRecord(fuelRef.current, 'fuel-section')}
         >
-          <Fuel aria-hidden="true" />
-          {t.vehicles.detail.recordFuel}
+          {vehicle.powertrain === 'ELECTRIC' ? <PlugZap aria-hidden="true" /> : <Fuel aria-hidden="true" />}
+          {t.vehicles.detail.recordFuel[vehicle.powertrain]}
           <Plus className="ml-auto text-muted-foreground" aria-hidden="true" />
         </Button>
         <Button

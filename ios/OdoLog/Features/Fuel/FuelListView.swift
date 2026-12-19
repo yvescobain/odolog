@@ -68,11 +68,11 @@ struct FuelListView: View {
         .sheet(isPresented: $creating) {
             FuelFormView(vehicle: current, record: nil) { Task { await reload() } }
         }
-        .confirmationDialog(deleting?.isCharge == true ? "이 충전 기록을\u{00A0}삭제할까요?" : "이 주유 기록을\u{00A0}삭제할까요?", isPresented: .constant(deleting != nil), titleVisibility: .visible, presenting: deleting) { record in
+        .confirmationDialog(deleting?.isCharge == true ? "이 충전 기록을\u{00A0}삭제할까요?" : "이 주유 기록을\u{00A0}삭제할까요?", isPresented: Binding(presenting: $deleting), titleVisibility: .visible, presenting: deleting) { record in
             Button("삭제", role: .destructive) { delete(record) }
             Button("취소", role: .cancel) { deleting = nil }
         }
-        .alert("삭제하지 못했습니다", isPresented: .constant(actionError != nil)) {
+        .alert("삭제하지 못했습니다", isPresented: Binding(presenting: $actionError)) {
             Button("확인") { actionError = nil }
         } message: {
             Text(actionError ?? "")
@@ -195,7 +195,7 @@ struct FuelSummaryCard: View {
         } message: {
             Text("지금까지의 기록을 연비 계산에서 빼고 다시\u{00A0}셉니다.\n계속할까요?")
         }
-        .alert("연비 초기화에 실패했습니다.", isPresented: .constant(actionError != nil)) {
+        .alert("연비 초기화에 실패했습니다.", isPresented: Binding(presenting: $actionError)) {
             Button("확인") { actionError = nil }
         } message: {
             Text(actionError ?? "")
@@ -318,7 +318,7 @@ struct ElectricSummaryCard: View {
         } message: {
             Text("지금까지의 충전 기록을 전비 계산에서 빼고 다시\u{00A0}셉니다.\n계속할까요?")
         }
-        .alert("전비 초기화에 실패했습니다.", isPresented: .constant(actionError != nil)) {
+        .alert("전비 초기화에 실패했습니다.", isPresented: Binding(presenting: $actionError)) {
             Button("확인") { actionError = nil }
         } message: {
             Text(actionError ?? "")

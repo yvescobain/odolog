@@ -88,11 +88,11 @@ struct MaintenanceListView: View {
         .sheet(isPresented: $creating) {
             MaintenanceFormView(vehicle: current, record: nil) { Task { await reload() } }
         }
-        .confirmationDialog("이 정비 기록을\u{00A0}삭제할까요?", isPresented: .constant(deleting != nil), titleVisibility: .visible, presenting: deleting) { record in
+        .confirmationDialog("이 정비 기록을\u{00A0}삭제할까요?", isPresented: Binding(presenting: $deleting), titleVisibility: .visible, presenting: deleting) { record in
             Button("삭제", role: .destructive) { delete(record) }
             Button("취소", role: .cancel) { deleting = nil }
         }
-        .alert("삭제하지 못했습니다", isPresented: .constant(actionError != nil)) {
+        .alert("삭제하지 못했습니다", isPresented: Binding(presenting: $actionError)) {
             Button("확인") { actionError = nil }
         } message: {
             Text(actionError ?? "")
