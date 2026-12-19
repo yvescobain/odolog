@@ -146,6 +146,18 @@ class VehicleRepositoryTest {
     }
 
     @Test
+    @DisplayName("테스트 스키마의 번호판 칸은 운영과 같은 utf8mb4_unicode_ci — 아래 같은 번호판 판정의 전제")
+    void testSchemaUsesProductionCollation() {
+        // create-drop 표는 스키마 기본값을 물려받음. CI 컨테이너 기본(uca1400_ai_ci)이면 다른 규칙으로 통과
+        Object collation = em.getEntityManager().createNativeQuery("""
+                SELECT COLLATION_NAME FROM information_schema.COLUMNS
+                WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'vehicles' AND COLUMN_NAME = 'plate_number'
+                """).getSingleResult();
+
+        assertThat(collation).isEqualTo("utf8mb4_unicode_ci");
+    }
+
+    @Test
     @DisplayName("같은 번호판인지는 DB 정렬 규칙이 판단한다 — 전각 숫자도 같은 번호판, 자기 자신은 빼고")
     void plateEqualityFollowsCollation() {
         Vehicle mine = new Vehicle(owner, "12가3456", "현대", "아반떼", 2020);

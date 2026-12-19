@@ -38,10 +38,11 @@ jobs:
           java-version: '17'
           cache: gradle
 
-      # FlywayMigrationTest 전용 스키마. 서비스 env 로는 하나만 만들어짐
+      # 운영과 같은 정렬 규칙(서비스 env 로 만든 스키마는 12.x 기본 uca1400_ai_ci) + FlywayMigrationTest 전용 스키마
       - run: >-
           docker exec ${{ job.services.mariadb.id }} mariadb -uroot -proot -e
-          "CREATE DATABASE odolog_migration_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+          "ALTER DATABASE odolog_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+          CREATE DATABASE odolog_migration_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
           GRANT ALL PRIVILEGES ON odolog_migration_test.* TO 'odolog_test'@'%';"
 
       # cleanTest: 캐시 복원 시 test 가 up-to-date 로 건너뛰는 것 방지
@@ -114,6 +115,11 @@ jobs:
           node-version: '26'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
+
+      # 운영과 같은 정렬 규칙. 백엔드 잡과 같은 이유
+      - run: >-
+          docker exec ${{ job.services.mariadb.id }} mariadb -uroot -proot -e
+          "ALTER DATABASE odolog_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 
       - run: npm ci
         working-directory: frontend
