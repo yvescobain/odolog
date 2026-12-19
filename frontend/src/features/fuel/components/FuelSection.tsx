@@ -89,8 +89,11 @@ export function FuelSection({ vehicleId, powertrain, currency, currentOdometer, 
   const rows = shown === undefined ? [] : list.visible(shown.items)
 
   // 전체의 첫 기록. 주행거리 내림차순이라 마지막 장의 마지막 행
+  // 구간은 에너지마다 따로라 첫 기록도 같은 에너지 안에서. 플러그인은 주유·충전이 섞여 있음
   function isFirstRecord(index: number) {
-    return shown !== undefined && !shown.hasNext && index === rows.length - 1
+    if (shown === undefined || shown.hasNext) return false
+    const energy = rows[index].energy
+    return rows.slice(index + 1).every((later) => later.energy !== energy)
   }
 
   return (

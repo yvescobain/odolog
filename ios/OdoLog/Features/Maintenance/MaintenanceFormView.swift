@@ -10,7 +10,8 @@ struct MaintenanceFormView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(AuthStore.self) private var auth
 
-    @State private var type: TypeChoice = .builtin(.engineOil)
+    /// 새 기록은 고르기 전까지 nil. 기본값이 있으면 그냥 누른 저장이 그 종류의 주기를 오늘로 되돌림
+    @State private var type: TypeChoice?
     @State private var customTypes: [CustomServiceType] = []
     @State private var date = Date()
     @State private var odometer = ""
@@ -35,12 +36,15 @@ struct MaintenanceFormView: View {
             OdoForm {
                 Section {
                     Picker("정비 종류", selection: $type) {
+                        if type == nil {
+                            Text("고르세요").tag(TypeChoice?.none)
+                        }
                         ForEach(ServiceType.allCases) { type in
-                            Label(type.name, systemImage: type.symbol).tag(TypeChoice.builtin(type))
+                            Label(type.name, systemImage: type.symbol).tag(Optional(TypeChoice.builtin(type)))
                         }
                         // 내가 만든 종류. 고치는 기록의 종류가 아직 목록에 없으면 그 이름으로
                         ForEach(customOptions, id: \.id) { custom in
-                            Label(custom.name, systemImage: "wrench.adjustable").tag(TypeChoice.custom(custom.id))
+                            Label(custom.name, systemImage: "wrench.adjustable").tag(Optional(TypeChoice.custom(custom.id)))
                         }
                     }
                     RecordDateField(title: "정비한 날", date: $date, initial: record.flatMap { DateOnly.date(from: $0.serviceDate, timeZone: f.timeZone) })
@@ -79,7 +83,7 @@ struct MaintenanceFormView: View {
                     Button("취소") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("저장") { save() }.disabled(saving)
+                    Button("저장") { save() }.disabled(saving || type == nil)
                 }
             }
             .odometerJumpConfirm($pendingJump) { save(jumpConfirmed: true) }
@@ -140,6 +144,7 @@ struct MaintenanceFormView: View {
     }
 
     private func save(jumpConfirmed: Bool = false) {
+        guard let type else { return }
         errorMessage = nil
         let km: Int?
         let minor: Int?

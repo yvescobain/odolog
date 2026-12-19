@@ -210,6 +210,8 @@ export const ja: Messages = {
 
   signUpComplete: {
     title: '登録を完了',
+    confirmPassword: 'パスワード（確認）',
+    passwordMismatch: 'パスワードが一致しません。',
     description: 'パスワードとニックネームを決めれば、すぐに始められます。',
     noTokenDescription: 'メールで届いたリンクからのみ開けます。',
     invalidLink: '登録リンクが正しくありません。',
@@ -552,6 +554,7 @@ export const ja: Messages = {
     deleteFailed: '削除に失敗しました。',
     form: {
       type: '整備の種類',
+      typePlaceholder: '種類を選んでください',
       date: '整備日',
       odometer: (unit: string) => `整備時の走行距離 (${unit})`,
       odometerEmpty: '空欄にすると、次の整備時期を日付だけで計算します。',

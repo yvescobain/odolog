@@ -34,6 +34,7 @@ export function SignUpCompletePage() {
   }, [params, token, location.pathname, navigate])
 
   const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
   const [nickname, setNickname] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
@@ -43,6 +44,13 @@ export function SignUpCompletePage() {
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
     setError(null)
+
+    // 확인란은 전송하지 않음. 잘못 치면 첫 로그인부터 재설정 메일이 필요해서
+    if (password !== confirmPassword) {
+      setError(t.signUpComplete.passwordMismatch)
+      return
+    }
+
     setPending(true)
 
     try {
@@ -97,6 +105,17 @@ export function SignUpCompletePage() {
                 autoComplete="new-password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
+              />
+            </Field>
+
+            <Field label={t.signUpComplete.confirmPassword} htmlFor="confirm-password">
+              <Input
+                id="confirm-password"
+                type="password"
+                required
+                autoComplete="new-password"
+                value={confirmPassword}
+                onChange={(event) => setConfirmPassword(event.target.value)}
               />
             </Field>
 

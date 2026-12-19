@@ -214,6 +214,8 @@ export const ko = {
 
   signUpComplete: {
     title: '가입 마치기',
+    confirmPassword: '비밀번호 확인',
+    passwordMismatch: '비밀번호가 서로 다릅니다.',
     description: '비밀번호와 닉네임을 정하면 바로 시작합니다.',
     noTokenDescription: '메일로 받은 링크에서만 들어올 수 있습니다.',
     invalidLink: '가입 링크가 올바르지 않습니다.',
@@ -557,6 +559,7 @@ export const ko = {
     deleteFailed: '삭제에 실패했습니다.',
     form: {
       type: '정비 종류',
+      typePlaceholder: '종류를 고르세요',
       date: '정비 날짜',
       odometer: (unit: string) => `정비 시 주행거리 (${unit})`,
       odometerEmpty: '비우면 다음 정비 시점을 날짜로만 계산합니다.',

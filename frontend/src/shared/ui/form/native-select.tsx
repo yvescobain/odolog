@@ -14,12 +14,14 @@ export function NativeSelect({
   value,
   onChange,
   autoFocus,
+  required,
   children,
 }: {
   id: string
   value: string
   onChange: (value: string) => void
   autoFocus?: boolean
+  required?: boolean
   children: ReactNode
 }) {
   const hintId = useHintId(id)
@@ -30,6 +32,7 @@ export function NativeSelect({
         id={id}
         aria-describedby={hintId}
         autoFocus={autoFocus}
+        required={required}
         // appearance-none: OS 기본 화살표 제거 후 같은 톤 화살표
         className={cn(controlClassName, 'appearance-none pr-10')}
         value={value}

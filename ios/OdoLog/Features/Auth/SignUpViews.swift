@@ -61,6 +61,7 @@ struct SignUpCompleteView: View {
 
     @State private var nickname = ""
     @State private var password = ""
+    @State private var confirm = ""
     @State private var saving = false
     @State private var errorMessage: String?
 
@@ -72,16 +73,21 @@ struct SignUpCompleteView: View {
                         .textContentType(.nickname)
                     SecureField("비밀번호", text: $password)
                         .textContentType(.newPassword)
+                    SecureField("비밀번호 확인", text: $confirm)
+                        .textContentType(.newPassword)
                 } footer: {
                     VStack(alignment: .leading) {
                         PasswordHint(password: password)
+                        if !confirm.isEmpty && confirm != password {
+                            Text("두 비밀번호가 다릅니다.").foregroundStyle(Odo.destructive)
+                        }
                         FormError(message: errorMessage)
                     }
                 }
 
                 Section {
                     Button("가입 완료", action: submit)
-                        .disabled(!PasswordHint.isValid(password) || nickname.trimmed.isEmpty || saving)
+                        .disabled(!PasswordHint.isValid(password) || confirm != password || nickname.trimmed.isEmpty || saving)
                 }
             }
             .navigationTitle("가입 마치기")

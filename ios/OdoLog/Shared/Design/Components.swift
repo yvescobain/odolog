@@ -152,21 +152,18 @@ struct PageHeader<Action: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            HStack(alignment: .bottom, spacing: 16) {
-                VStack(alignment: .leading, spacing: 10) {
-                    if let eyebrow {
-                        Eyebrow(eyebrow)
-                    }
-                    Text(title)
-                        .type(.title)
-                        .foregroundStyle(Odo.strong)
-                        .lineSpacing(-4)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
+            // 제목이 한 줄로 버튼과 나란히 안 들어가면 버튼을 아래로. 안 그러면 제목이 단어 중간에서 갈림
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .bottom, spacing: 16) {
+                    titleBlock.fixedSize(horizontal: true, vertical: false)
+                    Spacer(minLength: 0)
+                    action
+                        .padding(.bottom, 4)
                 }
-                Spacer(minLength: 0)
-                action
-                    .padding(.bottom, 4)
+                VStack(alignment: .leading, spacing: 16) {
+                    titleBlock
+                    action
+                }
             }
             if let description {
                 Text(description)
@@ -176,6 +173,20 @@ struct PageHeader<Action: View>: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             DrawnRule()
+        }
+    }
+
+    private var titleBlock: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if let eyebrow {
+                Eyebrow(eyebrow)
+            }
+            Text(title)
+                .type(.title)
+                .foregroundStyle(Odo.strong)
+                .lineSpacing(-4)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
         }
     }
 }

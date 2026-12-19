@@ -216,6 +216,8 @@ export const en: Messages = {
 
   signUpComplete: {
     title: 'Finish signing up',
+    confirmPassword: 'Confirm password',
+    passwordMismatch: 'The passwords don’t match.',
     description: 'Choose a password and a nickname, and you’re in.',
     noTokenDescription: 'You can only get here from the link in your email.',
     invalidLink: 'This sign-up link isn’t valid.',
@@ -560,6 +562,7 @@ export const en: Messages = {
     deleteFailed: 'Couldn’t delete.',
     form: {
       type: 'Service type',
+      typePlaceholder: 'Choose a type',
       date: 'Service date',
       odometer: (unit: string) => `Odometer at service (${unit})`,
       odometerEmpty: 'Leave it blank and the next service is worked out from the date only.',

@@ -61,6 +61,7 @@ export async function signUp(page: Page, email: string, nickname = 'e2e') {
   await requestSignUp(page, email)
   await page.goto(await signUpLink(email))
   await page.locator('#password').fill(PASSWORD)
+  await page.locator('#confirm-password').fill(PASSWORD)
   await page.locator('#nickname').fill(nickname)
   await page.locator('form button[type="submit"]').click()
   await expect(page).toHaveURL(/\/vehicles$/)

@@ -161,4 +161,27 @@ describe('FuelSection', () => {
     expect(rows[0].textContent).toContain('구간에 주유량을 모르는 기록이 있어')
     expect(rows[0].textContent).not.toContain('직전 기록과 같은 주행거리')
   })
+
+  it('플러그인은 주유·충전이 섞여도 에너지마다 첫 기록을 기준 기록으로 밝힌다', async () => {
+    const first = { distance: null, efficiency: null, litersUse: 'NONE' as const, pricePerLiter: null }
+    const charge = { energy: 'ELECTRIC' as const, liters: null, kwh: 8.5 }
+    vi.mocked(fetchFuelRecords).mockResolvedValue({
+      items: [
+        { ...record('fuelAAAAAAAA', 20900, '두 번째 주유'), litersUse: 'CLOSING' },
+        { ...record('fuelBBBBBBBB', 20500, '첫 충전'), ...first, ...charge },
+        { ...record('fuelCCCCCCCC', 20300, '첫 주유'), ...first },
+      ],
+      page: 0,
+      size: 10,
+      totalElements: 3,
+      totalPages: 1,
+      hasNext: false,
+    })
+    renderWithProviders(<FuelSection vehicleId="vehicle00001" powertrain="PLUG_IN_HYBRID" currentOdometer={20900} onChanged={() => {}} />)
+
+    const rows = await screen.findAllByRole('listitem')
+    expect(rows[1].textContent).toContain('기준 기록')
+    expect(rows[1].textContent).not.toContain('같은 주행거리')
+    expect(rows[2].textContent).toContain('기준 기록')
+  })
 })

@@ -198,6 +198,7 @@ test('가입 링크는 한 번만 쓴다 — 쓴 링크를 다른 브라우저�
   // 주소창에서 토큰을 지움. 새로고침에는 남음
   await expect(other).toHaveURL(/\/signup\/complete$/)
   await other.locator('#password').fill(PASSWORD)
+  await other.locator('#confirm-password').fill(PASSWORD)
   await other.locator('#nickname').fill('again')
   await other.getByRole('button', { name: '가입 완료' }).click()
 

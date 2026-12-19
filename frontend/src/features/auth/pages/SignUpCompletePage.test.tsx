@@ -24,6 +24,7 @@ function renderPage(entry = '/signup/complete?token=token123') {
 
 function submit() {
   fireEvent.change(screen.getByLabelText('비밀번호'), { target: { value: 'password1234' } })
+  fireEvent.change(screen.getByLabelText('비밀번호 확인'), { target: { value: 'password1234' } })
   fireEvent.change(screen.getByLabelText('닉네임'), { target: { value: '나' } })
   fireEvent.click(screen.getByRole('button', { name: '가입 완료' }))
 }
@@ -43,6 +44,17 @@ describe('SignUpCompletePage — 메일 링크로 가입 마치기', () => {
     expect(auth.completeSignUp).toHaveBeenCalledWith(
       expect.objectContaining({ token: 'token123', password: 'password1234', nickname: '나', language: 'KO' }),
     )
+  })
+
+  it('확인란이 다르면 보내지 않고 알린다', async () => {
+    renderPage()
+    fireEvent.change(screen.getByLabelText('비밀번호'), { target: { value: 'password1234' } })
+    fireEvent.change(screen.getByLabelText('비밀번호 확인'), { target: { value: 'password1235' } })
+    fireEvent.change(screen.getByLabelText('닉네임'), { target: { value: '나' } })
+    fireEvent.click(screen.getByRole('button', { name: '가입 완료' }))
+
+    expect(await screen.findByText('비밀번호가 서로 다릅니다.')).toBeTruthy()
+    expect(auth.completeSignUp).not.toHaveBeenCalled()
   })
 
   it('만료·사용된 링크면 폼 대신 다시 가입하기로 안내한다', async () => {

@@ -61,8 +61,9 @@ export function MaintenanceForm({ vehicleId, currency: vehicleCurrency, record, 
     record === null || record.cost === null ? '' : String(fromMinor(record.cost, currency)),
   )
 
-  const initialChoice = record === null ? 'ENGINE_OIL' : choiceOf(record.type, record.customTypeId)
-  const [type, setType] = useState<TypeChoice>(initialChoice)
+  // 새 기록은 고르기 전까지 비움. 기본값이 있으면 그냥 누른 등록이 그 종류의 주기를 오늘로 되돌림
+  const initialChoice: TypeChoice | '' = record === null ? '' : choiceOf(record.type, record.customTypeId)
+  const [type, setType] = useState<TypeChoice | ''>(initialChoice)
   // 만든 종류(공유받은 차면 주인의 것). 못 읽어도 기본 종류로는 적을 수 있어 오류를 띄우지 않음
   const { data: customTypes = [] } = useQuery({
     queryKey: queryKeys.vehicleServiceTypes(vehicleId),
@@ -125,6 +126,8 @@ export function MaintenanceForm({ vehicleId, currency: vehicleCurrency, record, 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
     setError(null)
+    // select 의 required 가 먼저 막음
+    if (type === '') return
 
     // 급증은 되돌리기 어려움. force 정정으로만 복구
     if (bigJump) {
@@ -191,7 +194,10 @@ export function MaintenanceForm({ vehicleId, currency: vehicleCurrency, record, 
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label={t.maintenance.form.type} htmlFor="type">
           {/* 정비 종류에 첫 포커스 */}
-          <NativeSelect id="type" autoFocus value={type} onChange={(next) => setType(next as TypeChoice)}>
+          <NativeSelect id="type" autoFocus required value={type} onChange={(next) => setType(next as TypeChoice)}>
+            <option value="" disabled>
+              {t.maintenance.form.typePlaceholder}
+            </option>
             {/* optgroup 으로 부위별 묶음 */}
             {SERVICE_TYPE_GROUPS.map((group) => (
               <optgroup key={group.key} label={t.serviceTypeGroups[group.key]}>

@@ -44,7 +44,8 @@ export function Page({
         )}
 
         <header className="flex flex-col gap-5 sm:gap-7">
-          <div className="flex items-end justify-between gap-4 sm:gap-8">
+          {/* 제목과 버튼이 한 줄에 안 들어가면 버튼이 아래로. 안 접으면 좁은 화면에서 제목이 글자 단위로 눌림 */}
+          <div className="flex flex-wrap items-end justify-between gap-4 sm:gap-8">
             <div className="flex min-w-0 flex-col gap-3 sm:gap-4">
               {eyebrow !== undefined && (
                 <p className="text-eyebrow text-muted-foreground uppercase">{eyebrow}</p>

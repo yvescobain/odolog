@@ -64,10 +64,23 @@ describe('MaintenanceForm 등록', () => {
 
     fireEvent.click(screen.getByRole('button', { name: '차량 주행거리 갱신' }))
     expect(screen.getByLabelText(/주행거리/)).toHaveProperty('value', '45500')
+    fireEvent.change(screen.getByLabelText('정비 종류'), { target: { value: 'ENGINE_OIL' } })
     fireEvent.click(screen.getByRole('button', { name: '등록' }))
 
     await vi.waitFor(() => expect(onSaved).toHaveBeenCalled())
     expect(vi.mocked(registerRecord).mock.calls[0][1].serviceOdometer).toBe(45500)
+  })
+
+  it('새 기록은 종류가 비어 있고, 고르지 않으면 등록하지 않는다 — 그냥 누른 등록이 주기를 오늘로 되돌리지 않게', async () => {
+    const onSaved = vi.fn()
+    renderWithProviders(<OdometerChangesWhileOpen onSaved={onSaved} />)
+
+    expect(screen.getByLabelText('정비 종류')).toHaveProperty('value', '')
+    fireEvent.click(screen.getByRole('button', { name: '등록' }))
+
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(registerRecord).not.toHaveBeenCalled()
+    expect(onSaved).not.toHaveBeenCalled()
   })
 
   it('직접 적은 주행거리는 그대로 두고, 바뀐 차량 값보다 작으면 과거 안내를 띄운다', () => {

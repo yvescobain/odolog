@@ -204,6 +204,8 @@ export const zh: Messages = {
 
   signUpComplete: {
     title: '完成注册',
+    confirmPassword: '确认密码',
+    passwordMismatch: '两次输入的密码不一致。',
     description: '设置密码和昵称后即可开始。',
     noTokenDescription: '只能通过邮件中的链接进入。',
     invalidLink: '注册链接无效。',
@@ -541,6 +543,7 @@ export const zh: Messages = {
     deleteFailed: '删除失败。',
     form: {
       type: '保养项目',
+      typePlaceholder: '请选择类型',
       date: '保养日期',
       odometer: (unit: string) => `保养时里程 (${unit})`,
       odometerEmpty: '留空时，只按日期计算下次保养时间。',
