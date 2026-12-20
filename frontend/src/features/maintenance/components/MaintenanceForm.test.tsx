@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { MaintenanceForm } from '@/features/maintenance/components/MaintenanceForm'
 import type { MaintenanceRecordResponse } from '@/features/maintenance/api/types'
-import { renderWithProviders } from '@/shared/lib/renderWithProviders'
+import { answerDialog, renderWithProviders } from '@/shared/lib/renderWithProviders'
 
 vi.mock('@/features/maintenance/api/endpoints', () => ({
   registerRecord: vi.fn(),
@@ -162,5 +162,99 @@ describe('MaintenanceForm 수정', () => {
 
     await vi.waitFor(() => expect(updateRecord).toHaveBeenCalledTimes(2))
     expect(vi.mocked(updateRecord).mock.calls[1][2]).toEqual({ type: 'WIPER' })
+  })
+})
+
+describe('MaintenanceForm 날짜·확인·실패', () => {
+  afterEach(cleanup)
+
+  beforeEach(() => {
+    vi.mocked(registerRecord).mockReset().mockResolvedValue(SAVED)
+    vi.mocked(updateRecord).mockReset().mockResolvedValue(SAVED)
+    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} }))
+  })
+
+  function renderNew(onSaved = vi.fn()) {
+    return renderWithProviders(
+      <MaintenanceForm vehicleId="vehicle00001" record={null} defaultOdometer={45000} onSaved={onSaved} onCancel={() => {}} />,
+    )
+  }
+
+  const odometerInput = () => screen.getByLabelText(/정비 시 주행거리/) as HTMLInputElement
+
+  it('지난 날짜로 바꾸면 미리 채운 오늘 주행거리를 비우고, 오늘로 돌아오면 되살린다', () => {
+    renderNew()
+    expect(odometerInput().value).toBe('45000')
+    const date = screen.getByLabelText('정비 날짜') as HTMLInputElement
+    const today = date.value
+
+    fireEvent.change(date, { target: { value: '2026-01-15' } })
+    expect(odometerInput().value).toBe('')
+    expect(screen.getByText(/오늘 주행거리를 지웠습니다/)).toBeTruthy()
+
+    fireEvent.change(date, { target: { value: today } })
+    expect(odometerInput().value).toBe('45000')
+  })
+
+  it('직접 적은 주행거리는 날짜를 바꿔도 지우지 않는다', () => {
+    renderNew()
+    fireEvent.change(odometerInput(), { target: { value: '30000' } })
+    fireEvent.change(screen.getByLabelText('정비 날짜'), { target: { value: '2026-01-15' } })
+    expect(odometerInput().value).toBe('30000')
+  })
+
+  it('주행거리가 크게 뛰면 확인을 받고, 취소하면 보내지 않는다', async () => {
+    const { container } = renderNew()
+    fireEvent.change(screen.getByLabelText('정비 종류'), { target: { value: 'ENGINE_OIL' } })
+    fireEvent.change(odometerInput(), { target: { value: '450000' } })
+
+    fireEvent.submit(container.querySelector('form') as HTMLFormElement)
+    await answerDialog('취소')
+    expect(registerRecord).not.toHaveBeenCalled()
+
+    fireEvent.submit(container.querySelector('form') as HTMLFormElement)
+    expect((await screen.findByRole('alertdialog')).textContent).toContain('크게 뜁니다')
+    await answerDialog('확인')
+    await vi.waitFor(() => expect(registerRecord).toHaveBeenCalled())
+    expect(vi.mocked(registerRecord).mock.calls[0][1].serviceOdometer).toBe(450000)
+  })
+
+  it('수정에서 비용·주행거리를 비우면 비움 플래그, 날짜는 바뀐 것만', async () => {
+    const onSaved = vi.fn()
+    const { container } = renderWithProviders(
+      <MaintenanceForm vehicleId="vehicle00001" record={{ ...SAVED, cost: 30000 }} defaultOdometer={45000} onSaved={onSaved} onCancel={() => {}} />,
+    )
+    fireEvent.change(screen.getByLabelText(/비용/), { target: { value: '' } })
+    fireEvent.change(odometerInput(), { target: { value: '' } })
+    fireEvent.change(screen.getByLabelText('정비 날짜'), { target: { value: '2026-08-20' } })
+    fireEvent.submit(container.querySelector('form') as HTMLFormElement)
+
+    await vi.waitFor(() => expect(onSaved).toHaveBeenCalled())
+    expect(vi.mocked(updateRecord).mock.calls[0][2]).toEqual({
+      clearCost: true,
+      clearServiceOdometer: true,
+      serviceDate: '2026-08-20',
+    })
+  })
+
+  it('수정에서 아무것도 안 바꾸고 저장하면 요청 없이 닫는다', async () => {
+    const onCancel = vi.fn()
+    const { container } = renderWithProviders(
+      <MaintenanceForm vehicleId="vehicle00001" record={SAVED} defaultOdometer={45000} onSaved={() => {}} onCancel={onCancel} />,
+    )
+    fireEvent.submit(container.querySelector('form') as HTMLFormElement)
+    await vi.waitFor(() => expect(onCancel).toHaveBeenCalled())
+    expect(updateRecord).not.toHaveBeenCalled()
+  })
+
+  it('저장이 실패하면 폼 안에 알린다', async () => {
+    vi.mocked(registerRecord).mockRejectedValue(new TypeError('Failed to fetch'))
+    const onSaved = vi.fn()
+    const { container } = renderNew(onSaved)
+    fireEvent.change(screen.getByLabelText('정비 종류'), { target: { value: 'ENGINE_OIL' } })
+    fireEvent.submit(container.querySelector('form') as HTMLFormElement)
+
+    expect((await screen.findByRole('alert')).textContent).toBe('저장에 실패했습니다.')
+    expect(onSaved).not.toHaveBeenCalled()
   })
 })

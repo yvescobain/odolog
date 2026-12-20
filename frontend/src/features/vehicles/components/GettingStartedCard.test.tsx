@@ -152,4 +152,56 @@ describe('GettingStartedCard', () => {
     await queryClient.invalidateQueries({ queryKey: queryKeys.gettingStarted(vehicle.id) })
     await waitFor(() => expect(screen.queryByText(/단계 완료/)).toBeNull())
   })
+
+  it('안내를 닫으면 이 기기에 기억해 다시 열어도 안 보인다', async () => {
+    localStorage.clear()
+    renderWithProviders(<GettingStartedCard vehicle={vehicle} onServicesSaved={() => {}} />)
+    fireEvent.click(await screen.findByRole('button', { name: '안내 닫기' }))
+
+    expect(screen.queryByText('시작하기')).toBeNull()
+    expect(localStorage.getItem('odolog-getting-started-hidden:vehicle00001')).toBe('1')
+    cleanup()
+
+    renderWithProviders(<GettingStartedCard vehicle={vehicle} onServicesSaved={() => {}} />)
+    await waitFor(() => expect(fetchRecords).toHaveBeenCalled())
+    expect(screen.queryByText('시작하기')).toBeNull()
+    localStorage.clear()
+  })
+
+  it('빠른 정비를 일부 저장한 채 안내를 닫으면 부모에게 알려 정비 목록을 다시 읽게 한다', async () => {
+    localStorage.clear()
+    vi.mocked(registerRecord).mockResolvedValueOnce({} as never).mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    const onServicesSaved = vi.fn()
+    renderWithProviders(<GettingStartedCard vehicle={vehicle} onServicesSaved={onServicesSaved} />)
+
+    fireEvent.click(await screen.findByRole('button', { name: '적기' }))
+    fireEvent.click(within(screen.getByRole('group', { name: '엔진오일' })).getByRole('button', { name: '3개월 전' }))
+    fireEvent.click(within(screen.getByRole('group', { name: '타이어' })).getByRole('button', { name: '3개월 전' }))
+    fireEvent.click(screen.getByRole('button', { name: '저장' }))
+    await screen.findByRole('alert')
+
+    fireEvent.click(screen.getByRole('button', { name: '안내 닫기' }))
+    expect(onServicesSaved).toHaveBeenCalledTimes(1)
+    localStorage.clear()
+  })
+
+  it('주유 단계의 버튼은 주유 카드로 옮겨 가고, 전기차는 충전으로 부른다', async () => {
+    localStorage.clear()
+    vi.mocked(fetchRecords).mockResolvedValue(page(1))
+    const section = document.createElement('section')
+    section.id = 'fuel-section'
+    section.tabIndex = -1
+    section.scrollIntoView = vi.fn()
+    document.body.appendChild(section)
+
+    renderWithProviders(<GettingStartedCard vehicle={vehicle} onServicesSaved={() => {}} />)
+    fireEvent.click(await screen.findByRole('button', { name: '주유 기록으로' }))
+    expect(section.scrollIntoView).toHaveBeenCalled()
+    expect(document.activeElement).toBe(section)
+    cleanup()
+
+    renderWithProviders(<GettingStartedCard vehicle={{ ...vehicle, powertrain: 'ELECTRIC' }} onServicesSaved={() => {}} />)
+    expect(await screen.findByRole('button', { name: '충전 기록으로' })).toBeTruthy()
+    section.remove()
+  })
 })

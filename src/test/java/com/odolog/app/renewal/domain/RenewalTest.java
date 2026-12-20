@@ -94,4 +94,12 @@ class RenewalTest {
         assertThatThrownBy(() -> Renewal.rejectOutOfRange(TODAY, LocalDate.of(1899, 12, 31), "dueDate"))
                 .isInstanceOf(InvalidRequestException.class);
     }
+
+    @Test
+    @DisplayName("한 번뿐인 일에 했음을 부르면 서버 불변식 위반 — 서비스가 그 경우 지운다")
+    void oneTimeCannotComplete() {
+        Renewal once = renewal(TODAY.plusDays(5), null);
+        assertThatThrownBy(() -> once.complete(TODAY)).isInstanceOf(IllegalStateException.class);
+        assertThat(once.getDueDate()).isEqualTo(TODAY.plusDays(5));
+    }
 }

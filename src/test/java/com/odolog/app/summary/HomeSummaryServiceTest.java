@@ -1,5 +1,8 @@
 package com.odolog.app.summary;
 
+import com.odolog.app.vehicle.domain.VehicleColor;
+import com.odolog.app.maintenance.domain.ServiceInterval;
+import com.odolog.app.maintenance.domain.CustomServiceType;
 import com.odolog.app.expense.ExpenseRepository;
 import com.odolog.app.renewal.RenewalRepository;
 import com.odolog.app.renewal.domain.Renewal;
@@ -521,5 +524,90 @@ class HomeSummaryServiceTest {
         assertThat(summary.recent()).extracting(HomeSummaryResponse.RecentActivity::kind)
                 .startsWith("MAINTENANCE", "EXPENSE", "EXPENSE");
         assertThat(summary.recent().get(1).category()).isEqualTo(ExpenseCategory.TOLL);
+    }
+
+    @Test
+    @DisplayName("공유받은 차는 차량별 줄에 주인 닉네임을, 내 차는 null — 색은 이름으로")
+    void sharedVehicleLineCarriesOwnerNickname() {
+        Vehicle mine = vehicle(10L, "12가3456", 50000);
+        mine.changeColor(VehicleColor.RED);
+        User mom = new User("mom@odolog.com", "encoded", "엄마");
+        ReflectionTestUtils.setField(mom, "id", 2L);
+        Vehicle shared = new Vehicle(mom, "34나5678", "기아", "카니발", 2020);
+        ReflectionTestUtils.setField(shared, "id", 20L);
+        given(List.of(mine, shared), List.of(), List.of());
+
+        HomeSummaryResponse summary = homeSummaryService.summarize(1L, TODAY, "KRW");
+
+        assertThat(summary.vehicles())
+                .extracting(HomeSummaryResponse.VehicleLine::plateNumber, HomeSummaryResponse.VehicleLine::ownerNickname,
+                        HomeSummaryResponse.VehicleLine::color)
+                .containsExactly(tuple("12가3456", null, "RED"), tuple("34나5678", "엄마", null));
+    }
+
+    @Test
+    @DisplayName("만든 종류는 종류별 비용에서 이름마다 따로 묶고, 최근 활동·다가오는 정비에 그 이름을 싣는다")
+    void customTypesKeepTheirNames() {
+        Vehicle car = vehicle(10L, "12가3456", 50000);
+        User owner = car.getOwner();
+        CustomServiceType blackbox = new CustomServiceType(owner, "블랙박스 점검", null, 12);
+        CustomServiceType hipass = new CustomServiceType(owner, "하이패스", null, 24);
+        MaintenanceRecord first = new MaintenanceRecord(car, ServiceType.OTHER, blackbox, null, 30000, "KRW", null, TODAY.minusMonths(2));
+        MaintenanceRecord second = new MaintenanceRecord(car, ServiceType.OTHER, hipass, null, 10000, "KRW", null, TODAY.minusMonths(1));
+        ReflectionTestUtils.setField(first, "id", 1L);
+        ReflectionTestUtils.setField(second, "id", 2L);
+        given(List.of(car), List.of(first, second), List.of());
+
+        HomeSummaryResponse summary = homeSummaryService.summarize(1L, TODAY, "KRW");
+
+        assertThat(summary.byType())
+                .extracting(HomeSummaryResponse.TypeCost::type, HomeSummaryResponse.TypeCost::customTypeName,
+                        HomeSummaryResponse.TypeCost::cost)
+                .containsExactlyInAnyOrder(tuple(ServiceType.OTHER, "블랙박스 점검", 30000L),
+                        tuple(ServiceType.OTHER, "하이패스", 10000L));
+        assertThat(summary.recent()).extracting(HomeSummaryResponse.RecentActivity::customTypeName)
+                .containsExactly("하이패스", "블랙박스 점검");
+        assertThat(summary.upcoming()).extracting(HomeSummaryResponse.UpcomingService::customTypeName)
+                .containsExactly("블랙박스 점검", "하이패스");
+    }
+
+    @Test
+    @DisplayName("지난 정비끼리는 주기 중 더 많이 넘긴 쪽이 먼저 — 차량 상세의 급함과 같게")
+    void overdueSortedByHowFarPast() {
+        Vehicle slightly = vehicle(10L, "12가3456", 16000);
+        Vehicle badly = vehicle(20L, "34나5678", 30000);
+        ReflectionTestUtils.setField(slightly, "publicId", "V10");
+        ReflectionTestUtils.setField(badly, "publicId", "V20");
+        // 둘 다 10,000km 에서 엔진오일. 더 많이 달린 차가 주기를 더 많이 넘김
+        MaintenanceRecord a = record(1L, slightly, ServiceType.ENGINE_OIL, 80000, TODAY.minusMonths(1));
+        MaintenanceRecord b = record(2L, badly, ServiceType.ENGINE_OIL, 80000, TODAY.minusMonths(1));
+        given(List.of(slightly, badly), List.of(a, b), List.of());
+
+        HomeSummaryResponse summary = homeSummaryService.summarize(1L, TODAY, "KRW");
+
+        assertThat(summary.upcoming())
+                .extracting(HomeSummaryResponse.UpcomingService::vehicleId, HomeSummaryResponse.UpcomingService::overdue)
+                .containsExactly(tuple("V20", true), tuple("V10", true));
+    }
+
+    @Test
+    @DisplayName("차량별로 바꾼 주기는 그 차에만 — 다른 차는 기본 주기로 판정")
+    void intervalOverrideAppliesToItsVehicleOnly() {
+        Vehicle custom = vehicle(10L, "12가3456", 12000);
+        Vehicle plain = vehicle(20L, "34나5678", 12000);
+        ReflectionTestUtils.setField(custom, "publicId", "V10");
+        ReflectionTestUtils.setField(plain, "publicId", "V20");
+        MaintenanceRecord a = record(1L, custom, ServiceType.ENGINE_OIL, 80000, TODAY.minusMonths(1));
+        MaintenanceRecord b = record(2L, plain, ServiceType.ENGINE_OIL, 80000, TODAY.minusMonths(1));
+        given(List.of(custom, plain), List.of(a, b), List.of());
+        // 10,000km 에서 했으니 1,000km 주기면 이미 지남
+        when(serviceIntervalRepository.findAllAccessibleBy(1L))
+                .thenReturn(List.of(new ServiceInterval(custom, ServiceType.ENGINE_OIL, 1000, null)));
+
+        HomeSummaryResponse summary = homeSummaryService.summarize(1L, TODAY, "KRW");
+
+        assertThat(summary.upcoming())
+                .extracting(HomeSummaryResponse.UpcomingService::vehicleId, HomeSummaryResponse.UpcomingService::overdue)
+                .containsExactly(tuple("V10", true), tuple("V20", false));
     }
 }

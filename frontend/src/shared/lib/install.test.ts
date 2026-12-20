@@ -57,4 +57,52 @@ describe('install — 홈 화면 설치 상태', () => {
 
     expect(installState(IPHONE, 5)).toBe('installed')
   })
+
+  it('설치를 거절하면 제안은 쓰였고 설치됨도 아니다 — 같은 제안을 두 번 못 띄운다', async () => {
+    const { installState, promptInstall, startInstallSupport } = await fresh()
+    startInstallSupport(false)
+    const event = promptEvent()
+    event.userChoice = Promise.resolve({ outcome: 'dismissed' })
+    window.dispatchEvent(event)
+
+    await promptInstall()
+    expect(installState(DESKTOP, 0)).toBe('unavailable')
+    await promptInstall()
+    expect(event.prompt).toHaveBeenCalledTimes(1)
+  })
+
+  it('다른 길(브라우저 메뉴)로 설치가 끝나면 설치됨으로 바뀌고 구독자에게 알린다', async () => {
+    const { installState, startInstallSupport, subscribeInstall } = await fresh()
+    startInstallSupport(false)
+    const listener = vi.fn()
+    const unsubscribe = subscribeInstall(listener)
+
+    window.dispatchEvent(promptEvent())
+    expect(listener).toHaveBeenCalledTimes(1)
+    window.dispatchEvent(new Event('appinstalled'))
+    expect(listener).toHaveBeenCalledTimes(2)
+    expect(installState(DESKTOP, 0)).toBe('installed')
+
+    unsubscribe()
+    window.dispatchEvent(new Event('appinstalled'))
+    expect(listener).toHaveBeenCalledTimes(2)
+  })
+
+  it('서비스 워커는 빌드에서만, 페이지를 다 읽은 뒤 등록하고 실패해도 조용하다', async () => {
+    const register = vi.fn(async () => {
+      throw new Error('등록 실패')
+    })
+    vi.stubGlobal('navigator', { ...navigator, serviceWorker: { register } })
+
+    const first = await fresh()
+    first.startInstallSupport(false)
+    window.dispatchEvent(new Event('load'))
+    expect(register).not.toHaveBeenCalled()
+
+    const second = await fresh()
+    second.startInstallSupport(true)
+    expect(register).not.toHaveBeenCalled()
+    window.dispatchEvent(new Event('load'))
+    expect(register).toHaveBeenCalledWith('/sw.js')
+  })
 })

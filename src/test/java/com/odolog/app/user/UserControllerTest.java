@@ -1,5 +1,8 @@
 package com.odolog.app.user;
 
+import org.mockito.ArgumentCaptor;
+import com.odolog.app.user.domain.UnitSystem;
+import com.odolog.app.user.dto.request.UpdateProfileRequest;
 import tools.jackson.databind.ObjectMapper;
 import com.odolog.app.common.auth.LoginAttemptLimiter;
 import com.odolog.app.common.auth.LoginSessionRegistry;
@@ -298,5 +301,39 @@ class UserControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("설정 저장은 세션 사용자의 것을 바꾸고 바뀐 내 정보를 돌려준다 — 사용자 id 는 싣지 않는다")
+    void updateProfileReturnsUpdatedUser() throws Exception {
+        User user = new User("test@odolog.com", "encoded", "새 닉네임");
+        ReflectionTestUtils.setField(user, "id", 1L);
+        when(userService.updateProfile(eq(1L), any(UpdateProfileRequest.class))).thenReturn(user);
+
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute(SessionConst.LOGIN_USER_ID, 1L);
+
+        mockMvc.perform(patch("/api/users/me")
+                        .session(session)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nickname\":\"새 닉네임\",\"unitSystem\":\"MPG_US\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nickname").value("새 닉네임"))
+                .andExpect(jsonPath("$.id").doesNotExist());
+
+        ArgumentCaptor<UpdateProfileRequest> request = ArgumentCaptor.forClass(UpdateProfileRequest.class);
+        verify(userService).updateProfile(eq(1L), request.capture());
+        assertThat(request.getValue().unitSystem()).isEqualTo(UnitSystem.MPG_US);
+        assertThat(request.getValue().language()).isNull();
+    }
+
+    @Test
+    @DisplayName("로그인하지 않고 설정을 바꾸면 401 — 서비스에 닿지 않는다")
+    void updateProfileWithoutLogin() throws Exception {
+        mockMvc.perform(patch("/api/users/me")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nickname\":\"x\"}"))
+                .andExpect(status().isUnauthorized());
+        verify(userService, never()).updateProfile(any(), any());
     }
 }
