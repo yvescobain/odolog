@@ -268,8 +268,11 @@
       가입 완료(`POST /api/users`)는 재설정 확정처럼 리미터 없이 **쓸 수 있는 토큰만 BCrypt 까지** 간다(`findUsableEmail`). 성공하면 그대로 세션을 만든다.
       대가: **운영에 메일 설정(SMTP)이 없으면 아무도 가입할 수 없다.** 409 `EMAIL_DUPLICATE` 는 링크를 받은 사이 다른 링크로 가입을 마친 경우에만 난다
       (링크를 연 사람은 주소의 주인이라 알려도 된다).
-    - **`X-Forwarded-For` 는 읽지 않는다** — 보내는 쪽이 적는 값이라, 그 값을 덮어써 주는 프록시가 앞에 있기 전에는
-      헤더 한 줄로 제한을 빠져나가게 만들 뿐이다. IPv6 는 **앞 64비트로 묶어** 센다(`ClientIp`).
+    - **`X-Forwarded-For` 는 코드에서 읽지 않는다** — 보내는 쪽이 적는 값이라 그대로 믿으면 헤더 한 줄로 제한을 빠져나간다.
+      운영(`prod`)은 `server.forward-headers-strategy: native` 로 **톰캣이** 사설·루프백 주소(앞의 프록시)에서 온 요청만 그 헤더로 주소와 https 여부를 바꾼다 —
+      없으면 프록시 뒤에서 모두가 프록시 IP 하나로 세이고 HSTS 가 안 나간다. 믿을 범위(`internal-proxies`)는 넓히지 않는다(`ConfigParityTest`).
+      프록시는 `X-Forwarded-For $proxy_add_x_forwarded_for`·`X-Forwarded-Proto $scheme` 를 넘기고, 화면과 API 를 **같은 호스트**로 낸다(CSRF 쿠키를 화면 JS 가 읽어야 한다).
+      IPv6 는 **앞 64비트로 묶어** 센다(`ClientIp`).
     - **리미터 키에는 반드시 용도 접두사를 붙인다.** 접두사가 없던 로그인 키에 `password-check:1` 을 넣어
       남의 비밀번호 변경·탈퇴를 잠글 수 있었다. 지금은 `login:`·`login-ip:`·`password-reset:`·`password-reset-ip:`·
       `signup:`·`signup-ip:`·`password-check:`·`email-change:`·`share-invite:`(세션 사용자 id) 아홉이다. 로그인 IP 키는 여러 사람이 한 IP 를 쓰므로 한도가 다섯 배(`acquireShared`)이고,
@@ -468,7 +471,7 @@
 테스트 쪽에서 DB 주소 한 줄만 빠져도 테스트(create-drop)가 운영 DB 에 붙는다.
 대가로 세션·쿠키·페이지 상한처럼 양쪽이 같아야 하는 키는 두 번 적고 **`ConfigParityTest` 가 같은지 본다.**
 
-테스트 종류 (`./gradlew test`, 635개):
+테스트 종류 (`./gradlew test`, 636개):
 
 - Mockito 단위 테스트 · `@WebMvcTest`(서비스는 `@MockitoBean`) · `@DataJpaTest`(`@Import(JpaAuditingConfig.class)`)
 - **`@SpringBootTest` 열넷** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는

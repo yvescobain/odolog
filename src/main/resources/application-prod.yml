@@ -8,6 +8,9 @@ spring:
     password: ${DB_PASSWORD}
 
 server:
+  # 프록시(nginx 등)가 넘기는 X-Forwarded-For·Proto 를 톰캣이 반영. 사설·루프백 주소에서 온 요청의 헤더만 믿음
+  # 없으면 https 가 http 로 보여 HSTS 가 안 나가고, 시도 제한이 모두를 프록시 IP 하나로 셈
+  forward-headers-strategy: native
   servlet:
     session:
       cookie:

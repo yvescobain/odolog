@@ -49,6 +49,16 @@ class ConfigParityTest {
     }
 
     @Test
+    @DisplayName("운영 프로파일은 프록시가 넘긴 주소·https 여부를 반영한다 — 빠지면 HSTS 가 안 나가고 시도 제한이 프록시 IP 하나로 센다")
+    void prodTrustsProxyHeaders() throws IOException {
+        Map<String, Object> prod = load(Path.of("src/main/resources/application-prod.yml"));
+
+        assertThat(lookup(prod, "server.forward-headers-strategy")).isEqualTo("native");
+        // 믿을 프록시를 넓히면 밖에서 헤더 한 줄로 IP 를 바꿈. 기본값(사설·루프백) 유지
+        assertThat(lookup(prod, "server.tomcat.remoteip.internal-proxies")).isNull();
+    }
+
+    @Test
     @DisplayName("프로파일 없이 떠도 운영에 안전하다 — 개발 편의(SQL·바인딩 로그, 문서, 재설정 링크 로그)는 dev 에만")
     void baseConfigIsSafeWithoutProfile() throws IOException {
         Map<String, Object> main = load(Path.of("src/main/resources/application.yml"));

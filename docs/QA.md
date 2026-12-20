@@ -804,7 +804,8 @@ H-9 는 2026-10-16 19:24(서울)에 `Pacific/Kiritimati`(오늘이 이미 10/17)
       컨테이너 준비 단계에서 `ALTER DATABASE … COLLATE utf8mb4_unicode_ci`(e2e 잡도)
 - [x] 통화 소수 자리를 브라우저 ICU 에서 읽는다(`money.ts`) — V8 은 IDR·HUF 를 0자리로 보는데 ISO·JDK 는 2자리. (2026-10-16 완료)
       ISO 4217 고정 표로 `toMinor`·`fromMinor`·`inputStep` 을 통일하고, `RegionForm` 의 통화 목록도 서버가 받는 목록과 맞춘다
-- [ ] 프록시 뒤 배포 — `forward-headers-strategy` 없이는 HSTS 가 안 나간다. CSRF double submit 은 화면과 API 가 같은 호스트일 때만 동작한다 (배포 준비 때 — 2026-10-16 사용자 결정)
+- [x] 프록시 뒤 배포 — **2026-12-20 앱 쪽 완료.** `prod` 에 `forward-headers-strategy: native`(톰캣이 사설·루프백 프록시의 `X-Forwarded-For`·`Proto` 만 반영) — HSTS 가 나가고 시도 제한이 진짜 IP 로 센다. `ConfigParityTest` 가 지킨다. (배포 준비 때 — 2026-10-16 사용자 결정)
+      서버에서 할 것: 프록시가 `X-Forwarded-For $proxy_add_x_forwarded_for`·`X-Forwarded-Proto $scheme` 를 넘기고, 화면(`dist`)과 `/api` 를 같은 호스트로 낸다(CSRF double submit 은 같은 호스트에서만). 화면 빌드에는 `VITE_API_BASE_URL` 을 비워 둔다(같은 출처)
 
 **동작·데이터**
 - [x] 가져오기가 연식을 필수로 받는데 DB·내보내기는 null 허용 — 연식 없는 차가 있으면 자기 백업을 통째로 못 넣는다. (2026-10-16 완료)

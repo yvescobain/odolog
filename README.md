@@ -8,7 +8,7 @@ Spring Boot 4.2 + MariaDB 백엔드에 React 19 SPA 를 붙인 구성이고, 인
 **이미 타던 차**를 등록하는 경우를 기본으로 본다 — 현재 주행거리와 기억나는 정비 몇 가지만 적으면
 다음 정비 시점이 바로 뜨고, 이후 주유·정비를 적을 때마다 기록이 쌓인다.
 
-백엔드 API 58개 · 화면 16 라우트가 동작하고, 테스트 870개(백엔드 635 · 프론트 235)와 실제 브라우저 E2E 33개가 통과한다.
+백엔드 API 58개 · 화면 16 라우트가 동작하고, 테스트 871개(백엔드 636 · 프론트 235)와 실제 브라우저 E2E 33개가 통과한다.
 플랫폼은 웹 하나다(근거는 `HISTORY.md` 의 2026-09-16 항목). 개인 학습 프로젝트라
 **로컬에서 완전히 동작하는 것**까지가 범위이고 배포는 아직 하지 않았다 — "올린다면"은 운영 프로파일로 준비해 뒀다.
 
@@ -831,7 +831,7 @@ npm run dev     # http://localhost:5173
 ### 4. 검사
 
 ```
-./gradlew test                  # 백엔드 635개
+./gradlew test                  # 백엔드 636개
 cd frontend && npm run test     # 프론트 235개 (vitest)
 cd frontend && npm run e2e      # 실제 브라우저 33개 (Playwright). 처음엔 npx playwright install chromium
 cd frontend && npm run lint     # oxlint
@@ -1007,13 +1007,13 @@ Spring Security 를 안 쓰므로 아래가 전부 직접 만든 것이다. 근�
 | 세션 | 사용자 id 만 담고 로그인 때 `changeSessionId()`(고정 공격 방어). `HttpOnly`·`SameSite=Lax`·운영에서 `secure`, 14일. **DB 에 보관**(Spring Session JDBC) — 재시작해도 유지 |
 | 세션 끊기 | 비밀번호 변경·이메일 주소 변경은 지금 세션만 남기고 나머지를, 재설정·탈퇴는 전부 끊는다. 로그인은 세션 저장 뒤 비밀번호가 그대로인지 다시 본다(그 사이 재설정이 끝난 경우) |
 | CSRF | double submit 쿠키 — `XSRF-TOKEN` 쿠키와 `X-XSRF-TOKEN` 헤더 비교. **경로와 무관하게** 모든 쓰기 요청. 세션 보관 방식을 안 쓴 이유: 비로그인 방문자에게도 세션이 생긴다. 한계: 하위 도메인이 장악되면 쿠키를 심을 수 있다 |
-| 시도 제한 | 10분 안 10회 초과 시 10분 잠금. 키는 용도 접두사 + 대상: `login:`이메일 + 공백 + IP 짝(10회, 구분자가 이메일에 올 수 없는 글자라 이메일로 남의 짝 키를 흉내 낼 수 없다)과 `login:`이메일 계정 전체(5배) · `login-ip:`IP(5배, 성공한 로그인은 빼고 셈) · `password-reset:` 도 로그인과 같은 짝·계정 전체 · `password-reset-ip:`IP · `signup:` 도 같은 짝·계정 전체 · `signup-ip:`IP · `password-check:`사용자 id · `email-change:`사용자 id(주소 변경 메일 폭주 방지). 남의 주소로 틀려도 잠기는 건 그 IP 의 짝뿐이고, 계정 쪽 잠금으로 거절된 시도는 짝과 IP 키(`login-ip:`·`password-reset-ip:`·`signup-ip:`)에 세지 않는다. 시도는 비교 **전에** 센다. IPv6 는 앞 64비트. `X-Forwarded-For` 는 읽지 않는다 |
+| 시도 제한 | 10분 안 10회 초과 시 10분 잠금. 키는 용도 접두사 + 대상: `login:`이메일 + 공백 + IP 짝(10회, 구분자가 이메일에 올 수 없는 글자라 이메일로 남의 짝 키를 흉내 낼 수 없다)과 `login:`이메일 계정 전체(5배) · `login-ip:`IP(5배, 성공한 로그인은 빼고 셈) · `password-reset:` 도 로그인과 같은 짝·계정 전체 · `password-reset-ip:`IP · `signup:` 도 같은 짝·계정 전체 · `signup-ip:`IP · `password-check:`사용자 id · `email-change:`사용자 id(주소 변경 메일 폭주 방지). 남의 주소로 틀려도 잠기는 건 그 IP 의 짝뿐이고, 계정 쪽 잠금으로 거절된 시도는 짝과 IP 키(`login-ip:`·`password-reset-ip:`·`signup-ip:`)에 세지 않는다. 시도는 비교 **전에** 센다. IPv6 는 앞 64비트. `X-Forwarded-For` 는 코드가 읽지 않고, 운영 프로파일에서 톰캣이 사설·루프백 프록시에서 온 요청에만 반영한다 |
 | 사용자 열거 | 로그인 실패 문구 통일, 없는 계정도 BCrypt 한 번(응답 시간 맞춤)·횟수 집계. 재설정은 늘 204, 토큰·메일은 다른 스레드(대기 200개 상한). 남의 차량은 404(문구까지 같게). 회원가입도 늘 204 이고, 이미 가입된 주소에는 안내 메일만 간다. 이메일 주소 변경도 같다(새 주소가 남의 계정이면 그 주소에 안내 메일만). 이메일은 출력 가능한 ASCII 만 |
 | 재설정 토큰 | 256비트 난수를 메일로, DB 에는 SHA-256 해시. 30분·1회용, 재발급·비밀번호 변경·이메일 주소 변경 시 삭제. 쓴·만료된 토큰은 BCrypt 전에 거절. 성공해도 자동 로그인하지 않는다 |
 | 가입 토큰 | 재설정과 같은 256비트 난수·SHA-256(`LinkToken`). 24시간·1회용, 재요청 시 그 주소의 옛 링크 삭제. 비밀번호는 링크를 연 뒤에 받는다(남이 자기 비밀번호를 건 링크를 보내지 못하게). 만료된 토큰은 BCrypt 전에 거절. 성공하면 그대로 로그인 |
 | 주소 변경 토큰 | 같은 `LinkToken`. 현재 비밀번호를 확인한 뒤에만 발급, 새 주소로만 보낸다. 24시간·1회용·사용자당 하나. 비밀번호 변경·재설정·탈퇴 때 삭제 — 훔친 비밀번호로 건 변경을 비밀번호를 바꿔 막을 수 있게. 옛 주소에 요청·완료 알림 |
 | 본문 크기 | 10MB(`RequestSizeLimitFilter`) — 검증 애노테이션은 Jackson 이 다 읽은 뒤에야 돌아서 그 앞에서 끊는다 |
-| 응답 헤더 | `nosniff` · `X-Frame-Options: DENY` · `Referrer-Policy: no-referrer` · HSTS(`request.isSecure()` 일 때만). CORS 바로 뒤에서 붙여 앞에서 끝나는 413·CSRF 403 에도 나간다. 프런트 `index.html` 에도 `no-referrer` 메타. 빌드한 `index.html` 에는 CSP 메타(`vite.config.ts` — 인라인 테마 스크립트는 해시로만, API 출처는 `VITE_API_BASE_URL`) |
+| 응답 헤더 | `nosniff` · `X-Frame-Options: DENY` · `Referrer-Policy: no-referrer` · HSTS(`request.isSecure()` 일 때만 — 운영은 프록시의 `X-Forwarded-Proto` 를 톰캣이 반영). CORS 바로 뒤에서 붙여 앞에서 끝나는 413·CSRF 403 에도 나간다. 프런트 `index.html` 에도 `no-referrer` 메타. 빌드한 `index.html` 에는 CSP 메타(`vite.config.ts` — 인라인 테마 스크립트는 해시로만, API 출처는 `VITE_API_BASE_URL`) |
 | 숫자 id | URL·API 에는 12자 무작위 공개 id 만 나간다 — 연속 id 는 서비스 규모와 등록 순서를 말한다 |
 
 **아직 안 한 것** — 시도 잠금 기록은 메모리에 있어 재시작하면 풀리고 서버를 두 대 띄우면 따로 센다.
@@ -1027,7 +1027,7 @@ Spring Security 를 안 쓰므로 아래가 전부 직접 만든 것이다. 근�
 
 **배포는 아직 하지 않는다.** 남은 것:
 - 사람이 정할 것 — 약관·개인정보처리방침의 운영자 정보(지금은 자리표시자와 "공개 전 초안" 표시), 메일 발송 서비스
-- 배포 준비 — HTTPS·프록시 설정(`sw.js` 는 캐시 없이 내줄 것 — 오래 캐시하면 새 빌드가 늦게 깔린다), 시도 잠금 기록을 메모리 밖으로, CI 의 DB 정렬 규칙을 운영과 맞추기, 백업
+- 배포 준비 — 서버의 HTTPS·프록시(화면과 `/api` 를 같은 호스트로, `X-Forwarded-For`·`X-Forwarded-Proto` 를 넘길 것, `sw.js` 는 캐시 없이 — 오래 캐시하면 새 빌드가 늦게 깔린다), 시도 잠금 기록을 메모리 밖으로, 백업. 앱 쪽 프록시 설정과 CI 정렬 규칙은 끝났다
 - 그 전에 이 README 와 코드를 함께 읽으며 구조를 이해하는 단계를 먼저 둔다(2026-10-24 결정)
 
 체크리스트와 백로그는 `docs/QA.md`, 완료한 작업과 그 근거는 `HISTORY.md`.
