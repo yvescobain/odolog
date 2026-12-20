@@ -67,8 +67,8 @@ export function VehicleListPage() {
       {/* 목록과 페이지 이동 한 덩어리 */}
       <div className="flex flex-col gap-10">
         {error !== null && <ErrorText message={errorMessage(error, t, t.vehicles.list.loadFailed)} />}
-        {/* 카드 대신 괘선 행. 번호판·주행거리 세로 정렬로 여러 대 비교 */}
-        <ul className="border-t border-border">
+        {/* 카드 대신 괘선 행. 번호판·주행거리 세로 정렬로 여러 대 비교. 첫 행 위 괘선은 머리말 기준선이 대신 */}
+        <ul>
           {shown.items.map((vehicle) => (
             <li key={vehicle.id} className="border-b border-border">
               <Link
@@ -161,7 +161,8 @@ function EmptyGarage() {
   const { t } = useI18n()
 
   return (
-    <div className="flex flex-col items-center gap-7 border-y border-border px-5 py-20 text-center sm:gap-8 sm:px-8 sm:py-32">
+    // 위 괘선은 머리말 기준선이 대신. 둘이면 두 줄로 겹쳐 보임
+    <div className="flex flex-col items-center gap-7 border-b border-border px-5 py-20 text-center sm:gap-8 sm:px-8 sm:py-32">
       <GaugeMark className="size-10 text-muted-foreground" />
 
       <div className="flex max-w-sm flex-col gap-2">

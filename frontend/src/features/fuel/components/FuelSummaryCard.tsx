@@ -122,10 +122,11 @@ function EnergyCard({
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle>{s.title}</CardTitle>
-        {/* 기록이 없으면 초기화 버튼 없음 */}
+        {/* 계산된 평균이 없으면 초기화할 것도 없어 버튼 없음. 해제는 기준점이 있으면 늘 */}
         {view !== undefined &&
           view.latestRecordId !== null &&
           (view.resetPointId === null ? (
+            view.average !== null && (
             <Button
               size="sm"
               variant="ghost"
@@ -140,6 +141,7 @@ function EnergyCard({
             >
               {pending ? t.common.processing : s.reset}
             </Button>
+            )
           ) : (
             <Button
               size="sm"

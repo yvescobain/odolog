@@ -78,7 +78,8 @@ function EmptyGarage() {
 
   return (
     <Page eyebrow={t.eyebrows.garage} title={t.home.empty.title} description={t.home.empty.description}>
-      <div className="flex flex-col items-center gap-7 border-y border-border px-5 py-20 text-center sm:gap-8 sm:px-8 sm:py-32">
+      {/* 위 괘선은 머리말 기준선이 대신. 둘이면 두 줄로 겹쳐 보임 */}
+      <div className="flex flex-col items-center gap-7 border-b border-border px-5 py-20 text-center sm:gap-8 sm:px-8 sm:py-32">
         <GaugeMark className="size-10 text-muted-foreground" />
 
         <div className="flex max-w-sm flex-col gap-2">

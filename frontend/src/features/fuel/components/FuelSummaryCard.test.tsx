@@ -119,6 +119,13 @@ describe('FuelSummaryCard', () => {
     await waitFor(() => expect(updateFuelRecord).toHaveBeenCalledWith('V1', 'FUEL00000002', { resetPoint: false }))
   })
 
+  it('기록이 하나뿐이라 평균이 없으면 초기화 버튼이 없다', async () => {
+    vi.mocked(fetchFuelSummary).mockResolvedValue(summary({ recordCount: 1, averageEfficiency: null }))
+    renderWithProviders(<FuelSummaryCard vehicleId="V1" powertrain="COMBUSTION" />)
+    expect(await screen.findByText(/첫 주유 기록은 기준점이 됩니다/)).toBeTruthy()
+    expect(screen.queryByRole('button', { name: '연비 초기화' })).toBeNull()
+  })
+
   it('기록이 없으면 초기화 버튼이 없다', async () => {
     vi.mocked(fetchFuelSummary).mockResolvedValue(summary({ recordCount: 0, latestRecordId: null, averageEfficiency: null }))
     renderWithProviders(<FuelSummaryCard vehicleId="V1" powertrain="COMBUSTION" />)
