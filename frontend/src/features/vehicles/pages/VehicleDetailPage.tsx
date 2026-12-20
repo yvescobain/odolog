@@ -31,6 +31,7 @@ import { errorMessage } from '@/shared/i18n/errorMessage'
 import { deleteVehicle, fetchVehicle } from '@/features/vehicles/api/endpoints'
 import type { VehicleResponse } from '@/features/vehicles/api/types'
 import type { RecordListHandle } from '@/shared/lib/hooks/useRecordList'
+import { useMediaQuery } from '@/shared/lib/hooks/useMediaQuery'
 
 export function VehicleDetailPage() {
   // URL 파라미터는 문자열
@@ -58,6 +59,8 @@ export function VehicleDetailPage() {
   const maintenanceRef = useRef<RecordListHandle>(null)
   const fuelRef = useRef<RecordListHandle>(null)
   const expenseRef = useRef<RecordListHandle>(null)
+  // 두 열(lg, 64rem)인지. 차량 정보·공유 카드의 자리를 가름
+  const twoColumns = useMediaQuery('(min-width: 64rem)')
 
   // 응답으로 받은 차량으로 캐시 교체. 재조회 불필요
   // 먼저 출발한 재조회(기록 저장 뒤 무효화)가 늦게 도착해 새 값을 옛 값으로 덮지 않게 취소 후 교체
@@ -146,6 +149,16 @@ export function VehicleDetailPage() {
         </Button>
       </div>
     </div>
+  )
+
+  // 주인만의 카드. 두 열이면 왼쪽 열, 한 열이면 기록 아래
+  // CSS 로 숨겨 두 번 그리지 않음. 입력칸 id 가 겹치고 열어 둔 수정 폼이 둘이 됨
+  // 응답으로 바로 교체. 재조회 불필요
+  const ownerCards = isOwner && (
+    <>
+      <VehicleInfoForm vehicle={vehicle} onUpdated={replaceVehicle} />
+      <ShareCard vehicleId={vehicle.id} />
+    </>
   )
 
   // 가장 자주 누를 입력. 폰에서 주행거리 갱신·차량 정보 아래 네 번째 칸으로 밀리지 않게 두 자리에 둠
@@ -240,10 +253,7 @@ export function VehicleDetailPage() {
             }}
           />
 
-          {/* 응답으로 바로 교체. 재조회 불필요 */}
-          {isOwner && <VehicleInfoForm vehicle={vehicle} onUpdated={replaceVehicle} />}
-
-          {isOwner && <ShareCard vehicleId={vehicle.id} />}
+          {twoColumns && ownerCards}
 
           {/* 넓은 화면은 왼쪽 열 끝 */}
           <div className="hidden lg:block">{deleteSection}</div>
@@ -324,6 +334,9 @@ export function VehicleDetailPage() {
               <ExpenseSection ref={expenseRef} vehicleId={vehicle.id} currency={vehicle.currency} />
             </div>
           </Group>
+
+          {/* 한 열이면 기록 아래, 삭제 바로 위. 가끔 고치는 카드가 다음 정비·시작하기를 밀어내지 않게 */}
+          {!twoColumns && ownerCards}
 
           {/* 좁은 화면은 페이지 맨 아래 */}
           <div className="lg:hidden">{deleteSection}</div>

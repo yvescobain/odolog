@@ -91,6 +91,21 @@ describe('VehicleDetailPage', () => {
     expect(screen.getAllByRole('button', { name: '차량 삭제' }).length).toBeGreaterThan(0)
   })
 
+  it('한 열(좁은 화면)이면 차량 정보·공유 카드가 기록 아래, 두 열이면 다음 정비보다 앞', async () => {
+    vi.mocked(fetchVehicle).mockResolvedValue(vehicle)
+    window.matchMedia = vi.fn(() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as never
+    renderPage()
+    const info = await screen.findByText('차량 정보 카드')
+    const next = screen.getByText('다음 정비 true')
+    expect(next.compareDocumentPosition(info) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    cleanup()
+
+    window.matchMedia = vi.fn(() => ({ matches: true, addEventListener() {}, removeEventListener() {} })) as never
+    renderPage()
+    const wideInfo = await screen.findByText('차량 정보 카드')
+    expect(wideInfo.compareDocumentPosition(screen.getByText('다음 정비 true')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
   it('공유받은 차는 그 카드들 대신 그만두기, 주기는 못 고치고 금액은 주인 통화로', async () => {
     vi.mocked(fetchVehicle).mockResolvedValue({ ...vehicle, role: 'MEMBER', ownerNickname: '엄마', currency: 'USD' })
     renderPage()
