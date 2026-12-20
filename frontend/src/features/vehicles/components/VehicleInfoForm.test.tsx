@@ -1,0 +1,123 @@
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { VehicleResponse } from '@/features/vehicles/api/types'
+import { VehicleInfoForm } from '@/features/vehicles/components/VehicleInfoForm'
+import { ApiError } from '@/shared/api/client'
+import { renderWithProviders } from '@/shared/lib/renderWithProviders'
+
+vi.mock('@/features/vehicles/api/endpoints', () => ({ updateVehicle: vi.fn() }))
+const { updateVehicle } = await import('@/features/vehicles/api/endpoints')
+
+const vehicle: VehicleResponse = {
+  id: 'VEH000000001',
+  plateNumber: '12가3456',
+  manufacturer: '현대',
+  modelName: '아반떼',
+  modelYear: 2023,
+  odometer: 45000,
+  color: 'RED',
+  powertrain: 'COMBUSTION',
+  overdueServiceCount: 0,
+  dueSoonServiceCount: 0,
+  role: 'OWNER',
+  ownerNickname: null,
+  currency: 'KRW',
+}
+
+function openForm(v: VehicleResponse = vehicle, onUpdated = vi.fn()) {
+  renderWithProviders(<VehicleInfoForm vehicle={v} onUpdated={onUpdated} />)
+  fireEvent.click(screen.getByRole('button', { name: '수정' }))
+  return onUpdated
+}
+
+function save() {
+  fireEvent.click(screen.getByRole('button', { name: '저장' }))
+}
+
+describe('VehicleInfoForm', () => {
+  afterEach(cleanup)
+  beforeEach(() => {
+    vi.mocked(updateVehicle).mockReset()
+  })
+
+  it('닫힌 동안 여섯 값을 보여 준다 — 연식 없음은 미상, 모르는 색은 선택 안 함', () => {
+    renderWithProviders(<VehicleInfoForm vehicle={{ ...vehicle, modelYear: null, color: 'PURPLE' }} onUpdated={() => {}} />)
+    const list = document.querySelector('dl') as HTMLElement
+    expect(within(list).getByText('12가3456')).toBeTruthy()
+    expect(within(list).getByText('미상')).toBeTruthy()
+    expect(within(list).getByText('선택 안 함')).toBeTruthy()
+    expect(within(list).getByText('연료(가솔린·디젤·LPG·하이브리드)')).toBeTruthy()
+  })
+
+  it('열면 번호판에 포커스', () => {
+    openForm()
+    expect(document.activeElement).toBe(screen.getByLabelText('번호판'))
+  })
+
+  it('아무것도 안 바꾸고 저장하면 보내지 않고 닫는다', () => {
+    openForm()
+    save()
+    expect(updateVehicle).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: '수정' })).toBeTruthy()
+  })
+
+  it('바꾼 칸만 보낸다', async () => {
+    vi.mocked(updateVehicle).mockResolvedValue({ ...vehicle, modelName: '쏘나타' })
+    const onUpdated = openForm()
+    fireEvent.change(screen.getByLabelText('모델'), { target: { value: '쏘나타' } })
+    fireEvent.change(screen.getByLabelText('연식'), { target: { value: '2024' } })
+    save()
+
+    await waitFor(() => expect(onUpdated).toHaveBeenCalledWith({ ...vehicle, modelName: '쏘나타' }))
+    expect(updateVehicle).toHaveBeenCalledWith('VEH000000001', { modelName: '쏘나타', modelYear: 2024 })
+  })
+
+  it('연식 칸을 비우면 바꾸지 않는다(보내지 않음)', () => {
+    openForm()
+    fireEvent.change(screen.getByLabelText('연식'), { target: { value: '' } })
+    save()
+    expect(updateVehicle).not.toHaveBeenCalled()
+  })
+
+  it('색을 선택 안 함으로 바꾸면 null 이 아니라 비움 플래그로', async () => {
+    vi.mocked(updateVehicle).mockResolvedValue({ ...vehicle, color: null })
+    openForm()
+    fireEvent.click(screen.getByLabelText('선택 안 함'))
+    save()
+
+    await waitFor(() => expect(updateVehicle).toHaveBeenCalledWith('VEH000000001', { clearColor: true }))
+  })
+
+  it('색·동력을 바꾸면 그 값으로', async () => {
+    vi.mocked(updateVehicle).mockResolvedValue(vehicle)
+    openForm()
+    fireEvent.click(screen.getByLabelText('파랑'))
+    fireEvent.change(screen.getByLabelText('동력'), { target: { value: 'PLUG_IN_HYBRID' } })
+    save()
+
+    await waitFor(() =>
+      expect(updateVehicle).toHaveBeenCalledWith('VEH000000001', { color: 'BLUE', powertrain: 'PLUG_IN_HYBRID' }),
+    )
+  })
+
+  it('같은 번호판이 있으면 그 문구, 폼은 열린 채', async () => {
+    vi.mocked(updateVehicle).mockRejectedValue(new ApiError(409, '중복', { code: 'PLATE_DUPLICATE' }))
+    const onUpdated = openForm()
+    fireEvent.change(screen.getByLabelText('번호판'), { target: { value: '34나5678' } })
+    save()
+
+    expect((await screen.findByRole('alert')).textContent).toBe('이미 등록하신 차량 번호입니다.')
+    expect(onUpdated).not.toHaveBeenCalled()
+    expect((screen.getByLabelText('번호판') as HTMLInputElement).value).toBe('34나5678')
+  })
+
+  it('취소하면 고친 값을 버리고 수정 버튼으로 포커스', () => {
+    openForm()
+    fireEvent.change(screen.getByLabelText('번호판'), { target: { value: '34나5678' } })
+    fireEvent.click(screen.getByRole('button', { name: '취소' }))
+
+    expect(screen.getByText('12가3456')).toBeTruthy()
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: '수정' }))
+  })
+})

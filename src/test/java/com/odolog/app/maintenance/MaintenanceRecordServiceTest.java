@@ -25,12 +25,16 @@ import org.springframework.test.util.ReflectionTestUtils;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -389,5 +393,136 @@ class MaintenanceRecordServiceTest {
         assertThatThrownBy(() -> maintenanceRecordService.update(1L, "V10", "R100", new MaintenanceRecordUpdateRequest(
                 null, "TYPE00000001", null, null, null, null, null, null)))
                 .isInstanceOf(InvalidRequestException.class);
+    }
+
+    @Test
+    @DisplayName("목록은 거르는 값이 없으면 전체, 종류만 있으면 그 종류로 묻는다")
+    void listByTypeOrAll() {
+        when(vehicleService.findAccessibleVehicle(1L, "V10")).thenReturn(createVehicle(10L));
+        Page<MaintenanceRecord> empty = new PageImpl<>(List.of());
+        when(maintenanceRecordRepository.findByVehicleId(eq(10L), any())).thenReturn(empty);
+        when(maintenanceRecordRepository.findByVehicleIdAndType(eq(10L), eq(ServiceType.TIRE), any())).thenReturn(empty);
+
+        assertThat(maintenanceRecordService.findByVehicle(1L, "V10", null, null, PageRequest.of(0, 20))).isSameAs(empty);
+        assertThat(maintenanceRecordService.findByVehicle(1L, "V10", ServiceType.TIRE, null, PageRequest.of(0, 20)))
+                .isSameAs(empty);
+        verify(maintenanceRecordRepository, never()).findByVehicleIdAndCustomType_PublicId(any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("만든 종류 id 가 있으면 종류보다 우선해 그 종류로만 묻는다")
+    void listByCustomTypeWins() {
+        when(vehicleService.findAccessibleVehicle(1L, "V10")).thenReturn(createVehicle(10L));
+        when(maintenanceRecordRepository.findByVehicleIdAndCustomType_PublicId(eq(10L), eq("TYPE00000001"), any()))
+                .thenReturn(new PageImpl<>(List.of()));
+
+        maintenanceRecordService.findByVehicle(1L, "V10", ServiceType.TIRE, "TYPE00000001", PageRequest.of(0, 20));
+
+        verify(maintenanceRecordRepository, never()).findByVehicleIdAndType(any(), any(), any());
+        verify(maintenanceRecordRepository, never()).findByVehicleId(any(), any());
+    }
+
+    @Test
+    @DisplayName("허용된 정렬은 같은 방향의 id 를 보조 키로 붙여 넘긴다 — 동점 행이 쪽 사이에서 겹치지 않게")
+    void listAddsIdTiebreaker() {
+        when(vehicleService.findAccessibleVehicle(1L, "V10")).thenReturn(createVehicle(10L));
+        when(maintenanceRecordRepository.findByVehicleId(eq(10L), any())).thenReturn(new PageImpl<>(List.of()));
+
+        maintenanceRecordService.findByVehicle(1L, "V10", null, null,
+                PageRequest.of(0, 20, Sort.by(Sort.Direction.ASC, "cost")));
+
+        ArgumentCaptor<Pageable> passed = ArgumentCaptor.forClass(Pageable.class);
+        verify(maintenanceRecordRepository).findByVehicleId(eq(10L), passed.capture());
+        assertThat(passed.getValue().getSort().getOrderFor("cost").getDirection()).isEqualTo(Sort.Direction.ASC);
+        assertThat(passed.getValue().getSort().getOrderFor("id").getDirection()).isEqualTo(Sort.Direction.ASC);
+    }
+
+    @Test
+    @DisplayName("쪽 번호 × 크기가 int 를 넘으면 조회 전에 400")
+    void listRejectsOverflowingPage() {
+        when(vehicleService.findAccessibleVehicle(1L, "V10")).thenReturn(createVehicle(10L));
+
+        assertThatThrownBy(() -> maintenanceRecordService.findByVehicle(1L, "V10", null, null,
+                PageRequest.of(Integer.MAX_VALUE, 100)))
+                .isInstanceOf(InvalidRequestException.class);
+        verify(maintenanceRecordRepository, never()).findByVehicleId(any(), any());
+    }
+
+    @Test
+    @DisplayName("폼이 고를 만든 종류는 요청자가 아니라 차 주인의 것 — 공유받은 사람도 주인의 종류로 적는다")
+    void serviceTypesAreOwners() {
+        Vehicle vehicle = createVehicle(10L);
+        ReflectionTestUtils.setField(vehicle.getOwner(), "id", 7L);
+        CustomServiceType dashcam = new CustomServiceType(vehicle.getOwner(), "블랙박스 점검", null, 12);
+        when(vehicleService.findAccessibleVehicle(2L, "V10")).thenReturn(vehicle);
+        when(customServiceTypeService.findMine(7L)).thenReturn(List.of(dashcam));
+
+        assertThat(maintenanceRecordService.findServiceTypes(2L, "V10")).containsExactly(dashcam);
+    }
+
+    @Test
+    @DisplayName("수정은 보낸 칸만 바꾼다 — 날짜·설명만 보내면 비용·주행거리는 그대로")
+    void updateChangesOnlySentFields() {
+        Vehicle vehicle = createVehicle(10L);
+        MaintenanceRecord record = new MaintenanceRecord(vehicle, ServiceType.TIRE, "옛 메모", 50000, "KRW", 40000,
+                LocalDate.of(2026, 6, 1));
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(maintenanceRecordRepository.findByPublicIdAndVehicleId("R100", 10L)).thenReturn(Optional.of(record));
+
+        maintenanceRecordService.update(1L, "V10", "R100", new MaintenanceRecordUpdateRequest(
+                null, "  새 메모  ", null, null, LocalDate.of(2026, 7, 1), null, null));
+
+        assertThat(record.getServiceDate()).isEqualTo(LocalDate.of(2026, 7, 1));
+        assertThat(record.getDescription()).isEqualTo("새 메모");
+        assertThat(record.getCost()).isEqualTo(50000);
+        assertThat(record.getServiceOdometer()).isEqualTo(40000);
+        assertThat(record.getType()).isEqualTo(ServiceType.TIRE);
+    }
+
+    @Test
+    @DisplayName("비움 플래그가 값보다 우선한다 — 비용·주행거리를 같이 보내도 비운다")
+    void clearWinsOverValue() {
+        Vehicle vehicle = createVehicle(10L);
+        MaintenanceRecord record = new MaintenanceRecord(vehicle, ServiceType.TIRE, null, 50000, "KRW", 40000,
+                LocalDate.of(2026, 6, 1));
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(maintenanceRecordRepository.findByPublicIdAndVehicleId("R100", 10L)).thenReturn(Optional.of(record));
+
+        maintenanceRecordService.update(1L, "V10", "R100", new MaintenanceRecordUpdateRequest(
+                null, null, 70000, 45000, null, true, true));
+
+        assertThat(record.getCost()).isNull();
+        assertThat(record.getServiceOdometer()).isNull();
+    }
+
+    @Test
+    @DisplayName("수정의 주행거리를 차량 값보다 작게 고치면 기록만 바뀌고 차량은 그대로 — 올리기만 따라간다")
+    void updateWithLowerOdometerKeepsVehicle() {
+        Vehicle vehicle = createVehicle(10L);
+        vehicle.updateOdometer(40000);
+        MaintenanceRecord record = new MaintenanceRecord(vehicle, ServiceType.TIRE, null, null, "KRW", 30000,
+                LocalDate.of(2026, 6, 1));
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(maintenanceRecordRepository.findByPublicIdAndVehicleId("R100", 10L)).thenReturn(Optional.of(record));
+
+        maintenanceRecordService.update(1L, "V10", "R100", new MaintenanceRecordUpdateRequest(
+                null, null, null, 45000, null, null, null));
+        assertThat(vehicle.getOdometer()).isEqualTo(45000);
+
+        maintenanceRecordService.update(1L, "V10", "R100", new MaintenanceRecordUpdateRequest(
+                null, null, null, 20000, null, null, null));
+        assertThat(vehicle.getOdometer()).isEqualTo(45000);
+        assertThat(record.getServiceOdometer()).isEqualTo(20000);
+    }
+
+    @Test
+    @DisplayName("다른 차의 기록 id 로 수정하면 404")
+    void updateOtherVehiclesRecordIsNotFound() {
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(createVehicle(10L));
+        when(maintenanceRecordRepository.findByPublicIdAndVehicleId("R999", 10L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> maintenanceRecordService.update(1L, "V10", "R999", new MaintenanceRecordUpdateRequest(
+                null, "x", null, null, null, null, null)))
+                .isInstanceOf(ResourceNotFoundException.class);
     }
 }

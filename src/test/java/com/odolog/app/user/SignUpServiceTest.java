@@ -1,5 +1,8 @@
 package com.odolog.app.user;
 
+import static org.mockito.Mockito.times;
+import org.springframework.core.task.TaskRejectedException;
+import org.springframework.dao.CannotAcquireLockException;
 import com.odolog.app.common.auth.LoginAttemptLimiter;
 import com.odolog.app.common.exception.ErrorCode;
 import com.odolog.app.common.exception.type.AuthenticationFailedException;
@@ -227,5 +230,124 @@ class SignUpServiceTest {
         String hash = LinkToken.hash(TOKEN);
         when(tokenRepository.findUsableEmail(hash, NOW)).thenReturn(Optional.of(email));
         when(tokenRepository.findByTokenHash(hash)).thenReturn(Optional.of(new SignUpToken(email, hash, NOW.plusHours(1))));
+    }
+
+    // 다른 스레드의 발급 작업
+
+    @Test
+    @DisplayName("맡긴 작업은 만료 링크를 먼저 정리한 뒤 발급한다")
+    void scheduledJobCleansThenIssues() {
+        when(userRepository.findByEmail("new@odolog.com")).thenReturn(Optional.empty());
+
+        service.request("new@odolog.com", Language.KO, "10.0.0.1");
+        runScheduled();
+
+        verify(tokenRepository).deleteByExpiresAtBefore(NOW);
+        verify(tokenRepository).save(any());
+        verify(mailer).sendVerification(eq("new@odolog.com"), any(), eq(SignUpService.VALID_HOURS), eq(Language.KO));
+    }
+
+    @Test
+    @DisplayName("언어를 안 보내면 한국어 메일")
+    void defaultsToKorean() {
+        when(userRepository.findByEmail("new@odolog.com")).thenReturn(Optional.empty());
+
+        service.request("new@odolog.com", null, "10.0.0.1");
+        runScheduled();
+
+        verify(mailer).sendVerification(eq("new@odolog.com"), any(), anyInt(), eq(Language.KO));
+    }
+
+    @Test
+    @DisplayName("만료 정리가 실패해도 발급은 계속된다")
+    void cleanupFailureDoesNotBlockIssue() {
+        when(userRepository.findByEmail("new@odolog.com")).thenReturn(Optional.empty());
+        when(tokenRepository.deleteByExpiresAtBefore(any())).thenThrow(new CannotAcquireLockException("changed"));
+
+        service.request("new@odolog.com", Language.KO, "10.0.0.1");
+        runScheduled();
+
+        verify(tokenRepository).save(any());
+    }
+
+    @Test
+    @DisplayName("동시 요청과 한 번 충돌하면 다시 시도해 보낸다")
+    void retriesOnceOnConcurrencyFailure() {
+        when(userRepository.findByEmail("new@odolog.com")).thenReturn(Optional.empty());
+        when(tokenRepository.deleteByEmail("new@odolog.com"))
+                .thenThrow(new CannotAcquireLockException("changed"))
+                .thenReturn(0);
+
+        service.request("new@odolog.com", Language.KO, "10.0.0.1");
+        runScheduled();
+
+        verify(tokenRepository, times(2)).deleteByEmail("new@odolog.com");
+        verify(tokenRepository).save(any());
+        verify(mailer).sendVerification(eq("new@odolog.com"), any(), anyInt(), any());
+    }
+
+    @Test
+    @DisplayName("두 번 충돌하면 포기한다 — 메일이 없고 예외도 밖으로 나가지 않는다")
+    void givesUpAfterSecondConcurrencyFailure() {
+        when(userRepository.findByEmail("new@odolog.com")).thenReturn(Optional.empty());
+        when(tokenRepository.deleteByEmail("new@odolog.com")).thenThrow(new CannotAcquireLockException("changed"));
+
+        service.request("new@odolog.com", Language.KO, "10.0.0.1");
+        runScheduled();
+
+        verify(tokenRepository, times(2)).deleteByEmail("new@odolog.com");
+        verify(tokenRepository, never()).save(any());
+        verifyNoInteractions(mailer);
+    }
+
+    @Test
+    @DisplayName("충돌이 아닌 오류는 다시 시도하지 않는다")
+    void otherFailureIsNotRetried() {
+        when(userRepository.findByEmail("new@odolog.com")).thenThrow(new IllegalStateException("db down"));
+
+        service.request("new@odolog.com", Language.KO, "10.0.0.1");
+        runScheduled();
+
+        verify(userRepository, times(1)).findByEmail("new@odolog.com");
+        verifyNoInteractions(mailer);
+    }
+
+    @Test
+    @DisplayName("작업이 끝나면 대기 자리를 돌려준다 — 실패한 작업도")
+    void slotReturnedAfterJob() {
+        when(userRepository.findByEmail(any())).thenThrow(new IllegalStateException("db down"));
+        for (int i = 0; i < SignUpService.MAX_PENDING; i++) {
+            service.request("a" + i + "@odolog.com", null, "10.0.0.1");
+        }
+        runScheduled();
+
+        service.request("late@odolog.com", null, "10.0.0.1");
+        assertThat(scheduled).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("실행기가 작업을 거절해도 204 로 끝나고 대기 자리를 돌려준다")
+    void rejectedJobReturnsSlot() {
+        List<Runnable> accepted = new ArrayList<>();
+        int[] calls = {0};
+        SignUpService rejecting = new SignUpService(userRepository, tokenRepository, mailer, rateLimiter, task -> {
+            if (calls[0]++ < SignUpService.MAX_PENDING) {
+                throw new TaskRejectedException("full");
+            }
+            accepted.add(task);
+        }, transactionManager, passwordEncoder, Clock.fixed(FIXED, ZoneOffset.UTC));
+
+        for (int i = 0; i <= SignUpService.MAX_PENDING; i++) {
+            rejecting.request("a" + i + "@odolog.com", null, "10.0.0.1");
+        }
+
+        // 거절된 만큼 자리가 남아 있어야 마지막 요청이 맡겨진다
+        assertThat(accepted).hasSize(1);
+    }
+
+    private void runScheduled() {
+        List<Runnable> jobs = new ArrayList<>(scheduled);
+        scheduled.clear();
+        jobs.forEach(Runnable::run);
     }
 }

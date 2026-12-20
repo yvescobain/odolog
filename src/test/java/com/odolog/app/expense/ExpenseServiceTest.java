@@ -1,5 +1,12 @@
 package com.odolog.app.expense;
 
+import static org.mockito.ArgumentMatchers.eq;
+import java.util.List;
+import org.mockito.ArgumentCaptor;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.PageImpl;
 import com.odolog.app.common.exception.ErrorCode;
 import com.odolog.app.common.exception.type.InvalidRequestException;
 import com.odolog.app.common.exception.type.ResourceNotFoundException;
@@ -127,5 +134,47 @@ class ExpenseServiceTest {
                 .isInstanceOf(ResourceNotFoundException.class)
                 .extracting("code").isEqualTo(ErrorCode.EXPENSE_NOT_FOUND);
         verify(expenseRepository, never()).delete(any());
+    }
+
+    @Test
+    @DisplayName("목록은 볼 수 있는 차만, 허용 정렬에 같은 방향의 id 를 보조 키로 붙인다")
+    void listGuardsSort() {
+        when(vehicleService.findAccessibleVehicle(1L, "V10")).thenReturn(createVehicle(10L));
+        when(expenseRepository.findByVehicleId(eq(10L), any())).thenReturn(new PageImpl<>(List.of()));
+
+        expenseService.findByVehicle(1L, "V10", PageRequest.of(0, 20, Sort.by(Sort.Direction.DESC, "amount")));
+
+        ArgumentCaptor<Pageable> passed = ArgumentCaptor.forClass(Pageable.class);
+        verify(expenseRepository).findByVehicleId(eq(10L), passed.capture());
+        assertThat(passed.getValue().getSort().getOrderFor("id").getDirection()).isEqualTo(Sort.Direction.DESC);
+    }
+
+    @Test
+    @DisplayName("목록은 허용 밖 정렬(연관 타기)을 400 으로 거절한다")
+    void listRejectsUnknownSort() {
+        when(vehicleService.findAccessibleVehicle(1L, "V10")).thenReturn(createVehicle(10L));
+
+        assertThatThrownBy(() -> expenseService.findByVehicle(1L, "V10",
+                PageRequest.of(0, 20, Sort.by("vehicle.owner.password"))))
+                .isInstanceOfSatisfying(InvalidRequestException.class,
+                        e -> assertThat(e.getCode()).isEqualTo(ErrorCode.INVALID_SORT));
+        verify(expenseRepository, never()).findByVehicleId(any(), any());
+    }
+
+    @Test
+    @DisplayName("수정은 종류·날짜·메모를 보낸 대로 바꾸고, 빈 메모는 null 로 지운다")
+    void updateCategoryDateMemo() {
+        Vehicle vehicle = createVehicle(10L);
+        Expense expense = new Expense(vehicle, ExpenseCategory.PARKING, 1000, "KRW", LocalDate.of(2026, 3, 1), "메모");
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(expenseRepository.findByPublicIdAndVehicleId("E1", 10L)).thenReturn(Optional.of(expense));
+
+        expenseService.update(1L, "V10", "E1",
+                new ExpenseUpdateRequest(ExpenseCategory.TOLL, null, LocalDate.of(2026, 3, 5), "   "));
+
+        assertThat(expense.getCategory()).isEqualTo(ExpenseCategory.TOLL);
+        assertThat(expense.getExpenseDate()).isEqualTo(LocalDate.of(2026, 3, 5));
+        assertThat(expense.getMemo()).isNull();
+        assertThat(expense.getAmount()).isEqualTo(1000);
     }
 }

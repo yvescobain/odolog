@@ -1,5 +1,7 @@
 package com.odolog.app.user;
 
+import static org.mockito.Mockito.times;
+import org.springframework.core.task.TaskRejectedException;
 import com.odolog.app.common.auth.LoginAttemptLimiter;
 import com.odolog.app.common.auth.LoginSessionRegistry;
 import com.odolog.app.common.exception.type.AuthenticationFailedException;
@@ -328,5 +330,51 @@ class PasswordResetServiceTest {
     private void runScheduled() {
         scheduled.forEach(Runnable::run);
         scheduled.clear();
+    }
+
+    @Test
+    @DisplayName("두 번 충돌하면 포기한다 — 메일이 없고 예외도 밖으로 나가지 않는다")
+    void givesUpAfterSecondConcurrencyFailure() {
+        when(userRepository.findLockedByEmail("me@odolog.com")).thenReturn(Optional.of(user));
+        when(tokenRepository.deleteByUserId(1L)).thenThrow(new CannotAcquireLockException("changed"));
+
+        service.request("me@odolog.com", "127.0.0.1");
+        runScheduled();
+
+        verify(tokenRepository, times(2)).deleteByUserId(1L);
+        verify(tokenRepository, never()).save(any());
+        verifyNoInteractions(mailer);
+    }
+
+    @Test
+    @DisplayName("충돌이 아닌 오류는 다시 시도하지 않는다")
+    void otherFailureIsNotRetried() {
+        when(userRepository.findLockedByEmail("me@odolog.com")).thenThrow(new IllegalStateException("db down"));
+
+        service.request("me@odolog.com", "127.0.0.1");
+        runScheduled();
+
+        verify(userRepository, times(1)).findLockedByEmail("me@odolog.com");
+        verifyNoInteractions(mailer);
+    }
+
+    @Test
+    @DisplayName("실행기가 작업을 거절해도 204 로 끝나고 대기 자리를 돌려준다")
+    void rejectedJobReturnsSlot() {
+        java.util.List<Runnable> accepted = new java.util.ArrayList<>();
+        int[] calls = {0};
+        PasswordResetService rejecting = new PasswordResetService(userRepository, tokenRepository,
+                emailChangeTokenRepository, mailer, rateLimiter, sessionRegistry, task -> {
+                    if (calls[0]++ < PasswordResetService.MAX_PENDING) {
+                        throw new TaskRejectedException("full");
+                    }
+                    accepted.add(task);
+                }, transactionManager, new BCryptPasswordEncoder(), Clock.fixed(FIXED, ZoneOffset.UTC));
+
+        for (int i = 0; i <= PasswordResetService.MAX_PENDING; i++) {
+            rejecting.request("a" + i + "@odolog.com", "127.0.0.1");
+        }
+
+        assertThat(accepted).hasSize(1);
     }
 }

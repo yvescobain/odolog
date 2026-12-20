@@ -1,5 +1,7 @@
 package com.odolog.app.common.exception;
 
+import com.odolog.app.common.exception.type.ForbiddenAccessException;
+import com.odolog.app.common.exception.type.ConflictException;
 import com.odolog.app.common.dto.response.ErrorResponse;
 import jakarta.persistence.PersistenceException;
 import org.hibernate.exception.ConstraintViolationException;
@@ -107,5 +109,59 @@ class GlobalExceptionHandlerTest {
                 new ServletWebRequest(new MockHttpServletRequest(), committed));
 
         assertThat(response).isNull();
+    }
+
+    @Test
+    @DisplayName("공유받은 사람의 주인 전용 요청은 403 과 우리 코드")
+    void forbiddenIs403() {
+        ResponseEntity<ErrorResponse> response = handler.handleForbiddenAccess(
+                new ForbiddenAccessException(ErrorCode.FORBIDDEN, "주인만"));
+
+        assertThat(response.getStatusCode().value()).isEqualTo(403);
+        assertThat(response.getBody().code()).isEqualTo(ErrorCode.FORBIDDEN);
+    }
+
+    @Test
+    @DisplayName("서비스가 던진 409 는 그 코드 그대로")
+    void conflictKeepsCode() {
+        ResponseEntity<ErrorResponse> response = handler.handleConflict(
+                new ConflictException(ErrorCode.ODOMETER_DECREASE, "줄어듦"));
+
+        assertThat(response.getStatusCode().value()).isEqualTo(409);
+        assertThat(response.getBody().code()).isEqualTo(ErrorCode.ODOMETER_DECREASE);
+    }
+
+    @Test
+    @DisplayName("유니크가 아닌 제약 위반(외래키·NOT NULL)은 409 가 아니라 500 SAVE_FAILED 이고 로그에 남는다 — 스키마 어긋남을 숨기지 않게")
+    void nonUniqueViolationIs500(CapturedOutput output) {
+        ConstraintViolationException foreignKey = new ConstraintViolationException("fk", new SQLException("fk"),
+                ConstraintViolationException.ConstraintKind.FOREIGN_KEY, "fk_vehicles_user");
+
+        ResponseEntity<ErrorResponse> response = handler.handleDataIntegrityViolation(
+                new DataIntegrityViolationException("x", foreignKey));
+
+        assertThat(response.getStatusCode().value()).isEqualTo(500);
+        assertThat(response.getBody().code()).isEqualTo(ErrorCode.SAVE_FAILED);
+        assertThat(response.getBody().message()).doesNotContain("fk_vehicles_user");
+        assertThat(output).contains("데이터 제약 위반");
+    }
+
+    @Test
+    @DisplayName("원인 사슬에 제약 정보가 아예 없어도 500 SAVE_FAILED")
+    void violationWithoutConstraintIs500() {
+        ResponseEntity<ErrorResponse> response = handler.handleDataIntegrityViolation(
+                new DataIntegrityViolationException("x", new SQLException("Data too long")));
+
+        assertThat(response.getStatusCode().value()).isEqualTo(500);
+        assertThat(response.getBody().code()).isEqualTo(ErrorCode.SAVE_FAILED);
+    }
+
+    @Test
+    @DisplayName("이름 붙은 정비 종류 제약은 SERVICE_TYPE_DUPLICATE")
+    void customTypeRaceKeepsItsCode() {
+        ResponseEntity<ErrorResponse> response = handler.handleDataIntegrityViolation(
+                new DataIntegrityViolationException("x", unique("uk_custom_service_types_user_name")));
+
+        assertThat(response.getBody().code()).isEqualTo(ErrorCode.SERVICE_TYPE_DUPLICATE);
     }
 }

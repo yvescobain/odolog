@@ -1,5 +1,10 @@
 package com.odolog.app.maintenance;
 
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verify;
+import com.odolog.app.user.domain.User;
+import com.odolog.app.maintenance.dto.request.MaintenanceRecordUpdateRequest;
+import com.odolog.app.maintenance.domain.CustomServiceType;
 import tools.jackson.databind.ObjectMapper;
 import com.odolog.app.common.auth.SessionConst;
 import com.odolog.app.common.exception.ErrorCode;
@@ -222,5 +227,108 @@ class MaintenanceRecordControllerTest {
         mockMvc.perform(delete("/api/vehicles/10/maintenance-records/100")
                         .session(loginSessionOf(1L)))
                 .andExpect(status().isNoContent());
+    }
+
+    @Test
+    @DisplayName("만든 종류 id 로 거르면 그 id 를 서비스에 넘긴다")
+    void findByVehicleFilteredByCustomType() throws Exception {
+        when(maintenanceRecordService.findByVehicle(eq(1L), eq("10"), isNull(), eq("TYPE00000001"), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 20), 0));
+
+        mockMvc.perform(get("/api/vehicles/10/maintenance-records?customTypeId=TYPE00000001")
+                        .session(loginSessionOf(1L)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(0));
+    }
+
+    @Test
+    @DisplayName("이 차의 폼이 고를 만든 종류를 이름·주기와 함께 배열로 준다")
+    void findServiceTypes() throws Exception {
+        CustomServiceType dashcam = new CustomServiceType(new User("me@odolog.com", "h", "나"), "블랙박스 점검", 5000, 12);
+        when(maintenanceRecordService.findServiceTypes(1L, "10")).thenReturn(List.of(dashcam));
+
+        mockMvc.perform(get("/api/vehicles/10/maintenance-records/service-types").session(loginSessionOf(1L)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].name").value("블랙박스 점검"))
+                .andExpect(jsonPath("$[0].intervalKm").value(5000))
+                .andExpect(jsonPath("$[0].intervalMonths").value(12));
+    }
+
+    @Test
+    @DisplayName("주기 변경은 두 값을 넘기고 204, 둘 다 비우면 기본값으로(null 둘)")
+    void changeInterval() throws Exception {
+        mockMvc.perform(patch("/api/vehicles/10/maintenance-records/intervals/ENGINE_OIL").session(loginSessionOf(1L))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"intervalKm\":8000,\"intervalMonths\":6}"))
+                .andExpect(status().isNoContent());
+        mockMvc.perform(patch("/api/vehicles/10/maintenance-records/intervals/TIRE").session(loginSessionOf(1L))
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isNoContent());
+
+        verify(maintenanceRecordService).changeInterval(1L, "10", ServiceType.ENGINE_OIL, 8000, 6);
+        verify(maintenanceRecordService).changeInterval(1L, "10", ServiceType.TIRE, null, null);
+    }
+
+    @Test
+    @DisplayName("주기가 0 이하이거나 상한을 넘으면 400, 서비스에 닿지 않는다")
+    void changeIntervalValidated() throws Exception {
+        for (String body : new String[] {"{\"intervalKm\":0}", "{\"intervalMonths\":-1}",
+                "{\"intervalKm\":500001}", "{\"intervalMonths\":121}"}) {
+            mockMvc.perform(patch("/api/vehicles/10/maintenance-records/intervals/ENGINE_OIL").session(loginSessionOf(1L))
+                            .contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
+        }
+        verifyNoInteractions(maintenanceRecordService);
+    }
+
+    @Test
+    @DisplayName("없는 정비 종류의 주기를 바꾸려 하면 400")
+    void changeIntervalUnknownType() throws Exception {
+        mockMvc.perform(patch("/api/vehicles/10/maintenance-records/intervals/NOPE").session(loginSessionOf(1L))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"intervalKm\":8000}"))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(maintenanceRecordService);
+    }
+
+    @Test
+    @DisplayName("수정은 고친 기록을 돌려준다")
+    void update() throws Exception {
+        MaintenanceRecord record = new MaintenanceRecord(null, ServiceType.TIRE, "새 메모", 70000, "KRW", 45000,
+                LocalDate.of(2026, 7, 1));
+        when(maintenanceRecordService.update(eq(1L), eq("10"), eq("R1"), any(MaintenanceRecordUpdateRequest.class)))
+                .thenReturn(record);
+
+        mockMvc.perform(patch("/api/vehicles/10/maintenance-records/R1").session(loginSessionOf(1L))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"description\":\"새 메모\",\"cost\":70000}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.type").value("TIRE"))
+                .andExpect(jsonPath("$.description").value("새 메모"))
+                .andExpect(jsonPath("$.cost").value(70000))
+                .andExpect(jsonPath("$.currency").value("KRW"));
+    }
+
+    @Test
+    @DisplayName("수정에서 음수 비용·소수 주행거리·긴 메모는 400")
+    void updateValidated() throws Exception {
+        for (String body : new String[] {"{\"cost\":-1}", "{\"serviceOdometer\":1.5}",
+                "{\"description\":\"" + "x".repeat(256) + "\"}"}) {
+            mockMvc.perform(patch("/api/vehicles/10/maintenance-records/R1").session(loginSessionOf(1L))
+                            .contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isBadRequest());
+        }
+        verifyNoInteractions(maintenanceRecordService);
+    }
+
+    @Test
+    @DisplayName("로그인하지 않으면 목록·등록·수정·삭제·주기 모두 401")
+    void requiresLogin() throws Exception {
+        mockMvc.perform(get("/api/vehicles/10/maintenance-records")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/vehicles/10/maintenance-records/service-types")).andExpect(status().isUnauthorized());
+        mockMvc.perform(patch("/api/vehicles/10/maintenance-records/R1")
+                .contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isUnauthorized());
+        mockMvc.perform(delete("/api/vehicles/10/maintenance-records/R1")).andExpect(status().isUnauthorized());
+        mockMvc.perform(patch("/api/vehicles/10/maintenance-records/intervals/TIRE")
+                .contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isUnauthorized());
+        verifyNoInteractions(maintenanceRecordService);
     }
 }

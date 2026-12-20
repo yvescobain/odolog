@@ -1,5 +1,9 @@
 package com.odolog.app.renewal;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.verifyNoInteractions;
 import com.odolog.app.common.auth.SessionConst;
 import com.odolog.app.renewal.domain.RenewalKind;
 import com.odolog.app.renewal.dto.request.RenewalRequest;
@@ -88,5 +92,64 @@ class RenewalControllerTest {
                 .andExpect(status().isNoContent());
 
         verify(renewalService).complete(1L, "V10", "R1", LocalDate.of(2027, 3, 1));
+    }
+
+    @Test
+    @DisplayName("수정은 판정을 다시 실은 일정을 돌려준다")
+    void update() throws Exception {
+        when(renewalService.update(eq(1L), eq("V10"), eq("R1"), any(RenewalRequest.class))).thenReturn(
+                new RenewalResponse("R1", RenewalKind.TAX, null, LocalDate.of(2027, 6, 30), 6, false, false, 190));
+
+        mockMvc.perform(patch("/api/vehicles/V10/renewals/R1").session(loginSessionOf(1L))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"kind\":\"TAX\",\"dueDate\":\"2027-06-30\",\"repeatMonths\":6}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.kind").value("TAX"))
+                .andExpect(jsonPath("$.remainingDays").value(190));
+    }
+
+    @Test
+    @DisplayName("종류·마감일이 없거나 반복이 0·121개월·이름에 줄바꿈이면 400")
+    void requestValidated() throws Exception {
+        for (String body : new String[] {
+                "{\"dueDate\":\"2027-01-01\"}",
+                "{\"kind\":\"TAX\"}",
+                "{\"kind\":\"TAX\",\"dueDate\":\"2027-01-01\",\"repeatMonths\":0}",
+                "{\"kind\":\"TAX\",\"dueDate\":\"2027-01-01\",\"repeatMonths\":121}",
+                "{\"kind\":\"OTHER\",\"name\":\"a\\nb\",\"dueDate\":\"2027-01-01\"}"}) {
+            mockMvc.perform(patch("/api/vehicles/V10/renewals/R1").session(loginSessionOf(1L))
+                            .contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isBadRequest());
+        }
+        verifyNoInteractions(renewalService);
+    }
+
+    @Test
+    @DisplayName("했음은 본 마감일을 쿼리로 넘기고, 옛 앱처럼 안 보내면 null")
+    void completePassesSeenDueDate() throws Exception {
+        mockMvc.perform(post("/api/vehicles/V10/renewals/R1/complete?dueDate=2026-12-31").session(loginSessionOf(1L)))
+                .andExpect(status().isNoContent());
+        mockMvc.perform(post("/api/vehicles/V10/renewals/R2/complete").session(loginSessionOf(1L)))
+                .andExpect(status().isNoContent());
+
+        verify(renewalService).complete(1L, "V10", "R1", LocalDate.of(2026, 12, 31));
+        verify(renewalService).complete(eq(1L), eq("V10"), eq("R2"), isNull());
+    }
+
+    @Test
+    @DisplayName("삭제는 204")
+    void delete_() throws Exception {
+        mockMvc.perform(delete("/api/vehicles/V10/renewals/R1").session(loginSessionOf(1L)))
+                .andExpect(status().isNoContent());
+        verify(renewalService).delete(1L, "V10", "R1");
+    }
+
+    @Test
+    @DisplayName("로그인하지 않으면 401")
+    void requiresLogin() throws Exception {
+        mockMvc.perform(get("/api/vehicles/V10/renewals")).andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/api/vehicles/V10/renewals/R1/complete")).andExpect(status().isUnauthorized());
+        mockMvc.perform(delete("/api/vehicles/V10/renewals/R1")).andExpect(status().isUnauthorized());
+        verifyNoInteractions(renewalService);
     }
 }

@@ -1,5 +1,8 @@
 package com.odolog.app.user;
 
+import static org.mockito.Mockito.times;
+import org.springframework.core.task.TaskRejectedException;
+import org.springframework.dao.CannotAcquireLockException;
 import com.odolog.app.common.auth.LoginAttemptLimiter;
 import com.odolog.app.common.exception.ErrorCode;
 import com.odolog.app.common.exception.type.AuthenticationFailedException;
@@ -243,5 +246,135 @@ class EmailChangeServiceTest {
                         e -> assertThat(e.getCode()).isEqualTo(ErrorCode.EMAIL_DUPLICATE));
         assertThat(user.getEmail()).isEqualTo("me@odolog.com");
         verify(mailer, never()).sendChanged(any(), any(), any());
+    }
+
+    // 다른 스레드의 발급 작업
+
+    private void requestFor(String newEmail) {
+        when(userService.verifyPassword(1L, "password1234")).thenReturn("hash");
+        service.request(1L, new EmailChangeRequest(newEmail, "password1234"));
+    }
+
+    @Test
+    @DisplayName("맡긴 작업은 만료 링크를 먼저 정리한 뒤, 요청 때 맞춘 해시로 발급한다")
+    void scheduledJobCleansThenIssues() {
+        when(userRepository.findByEmail("new@odolog.com")).thenReturn(Optional.empty());
+        when(userRepository.findLockedById(1L)).thenReturn(Optional.of(user));
+
+        requestFor("new@odolog.com");
+        runScheduled();
+
+        verify(tokenRepository).deleteByExpiresAtBefore(NOW);
+        verify(tokenRepository).save(any());
+    }
+
+    @Test
+    @DisplayName("만료 정리가 실패해도 발급은 계속된다")
+    void cleanupFailureDoesNotBlockIssue() {
+        when(userRepository.findByEmail("new@odolog.com")).thenReturn(Optional.empty());
+        when(userRepository.findLockedById(1L)).thenReturn(Optional.of(user));
+        when(tokenRepository.deleteByExpiresAtBefore(any())).thenThrow(new CannotAcquireLockException("changed"));
+
+        requestFor("new@odolog.com");
+        runScheduled();
+
+        verify(tokenRepository).save(any());
+    }
+
+    @Test
+    @DisplayName("동시 요청과 한 번 충돌하면 다시 시도해 보낸다")
+    void retriesOnceOnConcurrencyFailure() {
+        when(userRepository.findByEmail("new@odolog.com")).thenReturn(Optional.empty());
+        when(userRepository.findLockedById(1L)).thenReturn(Optional.of(user));
+        when(tokenRepository.deleteByUserId(1L)).thenThrow(new CannotAcquireLockException("changed")).thenReturn(0);
+
+        requestFor("new@odolog.com");
+        runScheduled();
+
+        verify(tokenRepository, times(2)).deleteByUserId(1L);
+        verify(mailer).sendVerification(eq("new@odolog.com"), any(), anyInt(), any());
+    }
+
+    @Test
+    @DisplayName("두 번 충돌하면 포기한다 — 메일이 없고 예외도 밖으로 나가지 않는다")
+    void givesUpAfterSecondConcurrencyFailure() {
+        when(userRepository.findByEmail("new@odolog.com")).thenReturn(Optional.empty());
+        when(userRepository.findLockedById(1L)).thenReturn(Optional.of(user));
+        when(tokenRepository.deleteByUserId(1L)).thenThrow(new CannotAcquireLockException("changed"));
+
+        requestFor("new@odolog.com");
+        runScheduled();
+
+        verify(tokenRepository, times(2)).deleteByUserId(1L);
+        verify(tokenRepository, never()).save(any());
+        verifyNoInteractions(mailer);
+    }
+
+    @Test
+    @DisplayName("충돌이 아닌 오류는 다시 시도하지 않는다")
+    void otherFailureIsNotRetried() {
+        when(userRepository.findByEmail("new@odolog.com")).thenReturn(Optional.empty());
+        when(userRepository.findLockedById(1L)).thenThrow(new IllegalStateException("db down"));
+
+        requestFor("new@odolog.com");
+        runScheduled();
+
+        verify(userRepository, times(1)).findLockedById(1L);
+        verifyNoInteractions(mailer);
+    }
+
+    @Test
+    @DisplayName("새 주소가 이미 내 주소면(그 사이 바뀜) 아무 메일도 보내지 않는다")
+    void issueSkipsWhenAddressAlreadyMine() {
+        when(userRepository.findLockedById(1L)).thenReturn(Optional.of(user));
+        when(userRepository.findByEmail("new@odolog.com")).thenReturn(Optional.of(user));
+
+        service.issue(1L, "hash", "new@odolog.com");
+
+        verifyNoInteractions(mailer);
+        verify(tokenRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("대기 작업이 상한에 닿으면 조용히 버리고, 작업이 끝나면 자리를 돌려준다")
+    void pendingLimitAndRelease() {
+        when(userRepository.findByEmail(any())).thenReturn(Optional.empty());
+        when(userService.verifyPassword(1L, "password1234")).thenReturn("hash");
+        for (int i = 0; i < EmailChangeService.MAX_PENDING + 3; i++) {
+            service.request(1L, new EmailChangeRequest("n" + i + "@odolog.com", "password1234"));
+        }
+        assertThat(scheduled).hasSize(EmailChangeService.MAX_PENDING);
+
+        runScheduled();
+        service.request(1L, new EmailChangeRequest("late@odolog.com", "password1234"));
+        assertThat(scheduled).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("실행기가 작업을 거절해도 204 로 끝나고 대기 자리를 돌려준다")
+    void rejectedJobReturnsSlot() {
+        List<Runnable> accepted = new ArrayList<>();
+        int[] calls = {0};
+        EmailChangeService rejecting = new EmailChangeService(userService, userRepository, tokenRepository,
+                passwordResetTokenRepository, mailer, rateLimiter, task -> {
+                    if (calls[0]++ < EmailChangeService.MAX_PENDING) {
+                        throw new TaskRejectedException("full");
+                    }
+                    accepted.add(task);
+                }, transactionManager, Clock.fixed(FIXED, ZoneOffset.UTC));
+        when(userRepository.findByEmail(any())).thenReturn(Optional.empty());
+        when(userService.verifyPassword(1L, "password1234")).thenReturn("hash");
+
+        for (int i = 0; i <= EmailChangeService.MAX_PENDING; i++) {
+            rejecting.request(1L, new EmailChangeRequest("n" + i + "@odolog.com", "password1234"));
+        }
+
+        assertThat(accepted).hasSize(1);
+    }
+
+    private void runScheduled() {
+        List<Runnable> jobs = new ArrayList<>(scheduled);
+        scheduled.clear();
+        jobs.forEach(Runnable::run);
     }
 }

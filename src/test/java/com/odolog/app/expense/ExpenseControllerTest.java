@@ -1,5 +1,12 @@
 package com.odolog.app.expense;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verify;
+import com.odolog.app.common.exception.type.ResourceNotFoundException;
+import com.odolog.app.common.exception.ErrorCode;
+import com.odolog.app.expense.dto.request.ExpenseUpdateRequest;
 import com.odolog.app.common.auth.SessionConst;
 import com.odolog.app.expense.domain.Expense;
 import com.odolog.app.expense.domain.ExpenseCategory;
@@ -103,5 +110,55 @@ class ExpenseControllerTest {
     @DisplayName("로그인하지 않으면 401")
     void withoutLogin() throws Exception {
         mockMvc.perform(get("/api/vehicles/V10/expenses")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName("수정은 고친 지출을 돌려준다")
+    void update() throws Exception {
+        when(expenseService.update(eq(1L), eq("V10"), eq("E1"), any(ExpenseUpdateRequest.class)))
+                .thenReturn(new Expense(null, ExpenseCategory.PARKING, 5000, "KRW", LocalDate.of(2026, 3, 2), "주차"));
+
+        mockMvc.perform(patch("/api/vehicles/V10/expenses/E1").session(loginSessionOf(1L))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"amount\":5000}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.category").value("PARKING"))
+                .andExpect(jsonPath("$.amount").value(5000))
+                .andExpect(jsonPath("$.memo").value("주차"));
+    }
+
+    @Test
+    @DisplayName("수정 금액이 음수·상한 초과·소수면 400, 없는 종류도 400")
+    void updateValidated() throws Exception {
+        for (String body : new String[] {"{\"amount\":-1}", "{\"amount\":2000000001}", "{\"amount\":1.5}",
+                "{\"category\":\"FOOD\"}"}) {
+            mockMvc.perform(patch("/api/vehicles/V10/expenses/E1").session(loginSessionOf(1L))
+                            .contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isBadRequest());
+        }
+        verifyNoInteractions(expenseService);
+    }
+
+    @Test
+    @DisplayName("삭제는 204, 없는 지출이면 404")
+    void delete_() throws Exception {
+        mockMvc.perform(delete("/api/vehicles/V10/expenses/E1").session(loginSessionOf(1L)))
+                .andExpect(status().isNoContent());
+        verify(expenseService).delete(1L, "V10", "E1");
+
+        doThrow(new ResourceNotFoundException(ErrorCode.EXPENSE_NOT_FOUND, "없음"))
+                .when(expenseService).delete(1L, "V10", "E9");
+        mockMvc.perform(delete("/api/vehicles/V10/expenses/E9").session(loginSessionOf(1L)))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("EXPENSE_NOT_FOUND"));
+    }
+
+    @Test
+    @DisplayName("로그인하지 않으면 401")
+    void requiresLogin() throws Exception {
+        mockMvc.perform(get("/api/vehicles/V10/expenses")).andExpect(status().isUnauthorized());
+        mockMvc.perform(patch("/api/vehicles/V10/expenses/E1")
+                .contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isUnauthorized());
+        mockMvc.perform(delete("/api/vehicles/V10/expenses/E1")).andExpect(status().isUnauthorized());
+        verifyNoInteractions(expenseService);
     }
 }
