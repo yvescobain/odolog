@@ -31,7 +31,7 @@ const sources = import.meta.glob('/src/**/*.{ts,tsx}', {
 const IMPORT = /(?:from|import)\s*\(?\s*['"]@\/([^'"]+)['"]/g
 
 /** src 바로 아래에 둘 수 있는 것. 층 밖의 진입점 */
-const ROOT_FILES = ['main.tsx', 'env.d.ts', 'index.css', 'dependency-direction.test.ts']
+const ROOT_FILES = ['main.tsx', 'env.d.ts', 'index.css', 'dependency-direction.test.ts', 'csp.test.ts']
 
 /** 'features/fuel/...' → 'features/fuel', 'shared/...' → 'shared' */
 function layerOf(path: string) {

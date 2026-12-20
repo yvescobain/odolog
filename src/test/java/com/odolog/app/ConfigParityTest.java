@@ -59,6 +59,18 @@ class ConfigParityTest {
     }
 
     @Test
+    @DisplayName("운영은 루프백에서만 받고, 메일 자격증명이 빠지면 뜨지 않는다")
+    void prodBindsLoopbackAndRequiresMail() throws IOException {
+        Map<String, Object> prod = load(Path.of("src/main/resources/application-prod.yml"));
+
+        // 8080 이 밖에 열리면 https·프록시·접근 로그를 건너뛰는 길
+        assertThat(lookup(prod, "server.address")).isEqualTo("${SERVER_ADDRESS:127.0.0.1}");
+        // 기본값이 있으면 메일 없이 떠서 가입을 아무도 못 끝냄
+        assertThat(lookup(prod, "spring.mail.username")).isEqualTo("${MAIL_USERNAME}");
+        assertThat(lookup(prod, "spring.mail.password")).isEqualTo("${MAIL_PASSWORD}");
+    }
+
+    @Test
     @DisplayName("프로파일 없이 떠도 운영에 안전하다 — 개발 편의(SQL·바인딩 로그, 문서, 재설정 링크 로그)는 dev 에만")
     void baseConfigIsSafeWithoutProfile() throws IOException {
         Map<String, Object> main = load(Path.of("src/main/resources/application.yml"));

@@ -1,0 +1,30 @@
+# OdoLog 백엔드 — systemd 서비스 예시. /etc/systemd/system/odolog.service
+# 앱 전용 사용자(odolog)로, 비밀값은 EnvironmentFile 에서만 읽음
+[Unit]
+Description=OdoLog backend
+After=network-online.target mariadb.service
+Wants=network-online.target
+
+[Service]
+User=odolog
+Group=odolog
+WorkingDirectory=/opt/odolog
+# 권한 600, 주인 root. 이 파일 말고 어디에도 비밀번호를 적지 않음
+EnvironmentFile=/etc/odolog/odolog.env
+ExecStart=/usr/bin/java -Xms256m -Xmx512m -jar /opt/odolog/odolog.jar
+# 정상 종료 신호(SIGTERM)의 종료 코드 143 을 실패로 보지 않음
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=5
+
+# 침해되더라도 할 수 있는 일을 줄임
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+
+[Install]
+WantedBy=multi-user.target

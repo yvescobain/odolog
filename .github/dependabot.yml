@@ -1,0 +1,21 @@
+# 의존성 보안 업데이트 알림. 주 1회 PR 로 — 합칠지는 사람이 CI 결과를 보고 정함
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      # 개발 도구는 묶어서 한 PR
+      dev-tools:
+        dependency-type: development
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
