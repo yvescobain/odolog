@@ -25,7 +25,7 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-mail'
     implementation 'org.springframework.security:spring-security-crypto'
     // 서드파티라 버전 직접 명시. 3.x 가 Spring Boot 4 짝
-    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1'
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.0'
     // 세션을 DB 에 보관. 재시작해도 로그인 유지, 다른 기기 세션 끊기도 DB 기준
     implementation 'org.springframework.boot:spring-boot-starter-session-jdbc'
     // 스키마 변경 이력. Boot 4 부터는 스타터가 있어야 자동 설정이 켜진다(flyway-core 만으로는 안 돈다)
