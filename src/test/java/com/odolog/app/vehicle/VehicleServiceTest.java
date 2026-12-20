@@ -1,5 +1,8 @@
 package com.odolog.app.vehicle;
 
+import static org.mockito.ArgumentMatchers.eq;
+import com.odolog.app.common.exception.type.InvalidRequestException;
+import com.odolog.app.vehicle.domain.Powertrain;
 import com.odolog.app.common.exception.type.ConflictException;
 import com.odolog.app.common.exception.type.ResourceNotFoundException;
 import com.odolog.app.user.UserRepository;
@@ -264,5 +267,56 @@ class VehicleServiceTest {
         assertThatThrownBy(() -> vehicleService.update(999L, "V10",
                 new VehicleUpdateRequest(null, "기아", null, null)))
                 .isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    @Test
+    @DisplayName("동력을 보내면 그 동력으로, 안 보내면 연료차로 등록된다")
+    void registerPowertrain() {
+        when(vehicleRepository.existsByOwnerIdAndPlateNumber(eq(1L), any())).thenReturn(false);
+        when(userRepository.findById(1L)).thenReturn(Optional.of(createOwner(1L)));
+        when(vehicleRepository.save(any(Vehicle.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Vehicle electric = vehicleService.register(1L,
+                new VehicleRegisterRequest("12가3456", "기아", "EV6", 2024, 0, null, Powertrain.ELECTRIC));
+        Vehicle combustion = vehicleService.register(1L, new VehicleRegisterRequest("34나5678", "현대", "아반떼", 2023, 0));
+
+        assertThat(electric.getPowertrain()).isEqualTo(Powertrain.ELECTRIC);
+        assertThat(combustion.getPowertrain()).isEqualTo(Powertrain.COMBUSTION);
+    }
+
+    @Test
+    @DisplayName("세션엔 있는데 DB 에 없는 사용자는 서버 불변식이 깨진 것 — 500 으로 흘려보낸다")
+    void registerMissingUserIsServerError() {
+        when(vehicleRepository.existsByOwnerIdAndPlateNumber(eq(1L), any())).thenReturn(false);
+        when(userRepository.findById(1L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> vehicleService.register(1L, new VehicleRegisterRequest("12가3456", "현대", "아반떼", 2023, 0)))
+                .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    @DisplayName("수정은 모델명·연식·동력도 보낸 것만 바꾼다")
+    void updateModelYearAndPowertrain() {
+        Vehicle vehicle = createVehicle(10L, createOwner(1L));
+        when(vehicleRepository.findLockedByPublicId("V10")).thenReturn(Optional.of(vehicle));
+
+        vehicleService.update(1L, "V10",
+                new VehicleUpdateRequest(null, null, "  아반떼 N  ", 2024, null, null, Powertrain.PLUG_IN_HYBRID));
+
+        assertThat(vehicle.getModelName()).isEqualTo("아반떼 N");
+        assertThat(vehicle.getModelYear()).isEqualTo(2024);
+        assertThat(vehicle.getPowertrain()).isEqualTo(Powertrain.PLUG_IN_HYBRID);
+        assertThat(vehicle.getManufacturer()).isEqualTo("현대");
+    }
+
+    @Test
+    @DisplayName("모델명을 공백만으로 바꾸면 400 — 필수 칸은 비울 수 없다")
+    void updateBlankModelNameFails() {
+        Vehicle vehicle = createVehicle(10L, createOwner(1L));
+        when(vehicleRepository.findLockedByPublicId("V10")).thenReturn(Optional.of(vehicle));
+
+        assertThatThrownBy(() -> vehicleService.update(1L, "V10", new VehicleUpdateRequest(null, null, "\u3000", null)))
+                .isInstanceOf(InvalidRequestException.class);
+        assertThat(vehicle.getModelName()).isEqualTo("아반떼");
     }
 }

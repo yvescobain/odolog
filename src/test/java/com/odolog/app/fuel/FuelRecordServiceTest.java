@@ -1,5 +1,7 @@
 package com.odolog.app.fuel;
 
+import com.odolog.app.common.exception.type.ApiException;
+import com.odolog.app.common.exception.type.ResourceNotFoundException;
 import com.odolog.app.common.exception.ErrorCode;
 import com.odolog.app.common.exception.type.InvalidRequestException;
 import com.odolog.app.fuel.domain.Energy;
@@ -863,5 +865,75 @@ class FuelRecordServiceTest {
         assertThat(summary.electric().totalKwh()).isEqualByComparingTo("50.00");
         assertThat(summary.electric().averageEfficiency()).isEqualByComparingTo("5.00");
         assertThat(summary.electric().latestRecordId()).isEqualTo("R3");
+    }
+
+    @Test
+    @DisplayName("수정은 날짜·메모·가득 여부도 보낸 것만 바꾸고, 메모의 공백만은 비움으로")
+    void updateDateMemoFullTank() {
+        Vehicle vehicle = vehicle(30000);
+        FuelRecord record = record(1L, vehicle, 20000, "30.00", 60000);
+        record.changeMemo("셀프");
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(fuelRecordRepository.findByPublicIdAndVehicleId("R1", 10L)).thenReturn(Optional.of(record));
+
+        fuelRecordService.update(1L, "V10", "R1",
+                new FuelRecordUpdateRequest(LocalDate.of(2026, 8, 15), null, null, null, null, null, null, null, false));
+
+        assertThat(record.getFueledAt()).isEqualTo(LocalDate.of(2026, 8, 15));
+        assertThat(record.isFullTank()).isFalse();
+        assertThat(record.getMemo()).isEqualTo("셀프");
+        assertThat(record.getLiters()).isEqualByComparingTo("30.00");
+
+        fuelRecordService.update(1L, "V10", "R1",
+                new FuelRecordUpdateRequest(null, null, null, null, null, null, "   ", null));
+        assertThat(record.getMemo()).isNull();
+    }
+
+    @Test
+    @DisplayName("충전 기록의 수정은 kWh 칸만 받는다 — 리터 값은 400, 리터 비움은 무시")
+    void updateChargeUsesKwhOnly() {
+        Vehicle vehicle = electricVehicle(Powertrain.ELECTRIC);
+        FuelRecord charge = new FuelRecord(vehicle, Energy.ELECTRIC, LocalDate.of(2026, 9, 1), 10100,
+                new BigDecimal("30.00"), 9000, "KRW", null);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(fuelRecordRepository.findByPublicIdAndVehicleId("C1", 10L)).thenReturn(Optional.of(charge));
+
+        assertThatThrownBy(() -> fuelRecordService.update(1L, "V10", "C1", new FuelRecordUpdateRequest(null, null,
+                new BigDecimal("99.00"), null, null, null, null, null)))
+                .isInstanceOf(InvalidRequestException.class);
+
+        fuelRecordService.update(1L, "V10", "C1", new FuelRecordUpdateRequest(null, null, null,
+                null, true, null, null, null, null, new BigDecimal("42.50"), null));
+        assertThat(charge.getKwh()).isEqualByComparingTo("42.50");
+        assertThat(charge.getLiters()).isNull();
+
+        fuelRecordService.update(1L, "V10", "C1", new FuelRecordUpdateRequest(null, null, null,
+                null, null, null, null, null, null, new BigDecimal("10.00"), true));
+        assertThat(charge.getKwh()).isNull();
+    }
+
+    @Test
+    @DisplayName("삭제는 그 차의 기록을 찾아 지운다")
+    void deleteRemovesRecord() {
+        Vehicle vehicle = vehicle(30000);
+        FuelRecord record = record(1L, vehicle, 20000, "30.00", 60000);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(fuelRecordRepository.findByPublicIdAndVehicleId("R1", 10L)).thenReturn(Optional.of(record));
+
+        fuelRecordService.delete(1L, "V10", "R1");
+
+        verify(fuelRecordRepository).delete(record);
+    }
+
+    @Test
+    @DisplayName("다른 차 경로로 온 기록 id 는 404 FUEL_RECORD_NOT_FOUND — 지우지 않는다")
+    void deleteOtherVehiclesRecordIsNotFound() {
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle(30000));
+        when(fuelRecordRepository.findByPublicIdAndVehicleId("R9", 10L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> fuelRecordService.delete(1L, "V10", "R9"))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .satisfies(e -> assertThat(((ApiException) e).getCode()).isEqualTo(ErrorCode.FUEL_RECORD_NOT_FOUND));
+        verify(fuelRecordRepository, never()).delete(any(FuelRecord.class));
     }
 }

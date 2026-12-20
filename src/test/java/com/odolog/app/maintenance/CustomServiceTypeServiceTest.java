@@ -1,5 +1,7 @@
 package com.odolog.app.maintenance;
 
+import org.mockito.ArgumentCaptor;
+import com.odolog.app.user.domain.User;
 import com.odolog.app.common.exception.ErrorCode;
 import com.odolog.app.common.exception.type.ApiException;
 import com.odolog.app.common.exception.type.ConflictException;
@@ -126,5 +128,65 @@ class CustomServiceTypeServiceTest {
         assertThatThrownBy(() -> customServiceTypeService.findForRecord(1L, "TYPE00000001"))
                 .isInstanceOf(ResourceNotFoundException.class)
                 .satisfies(e -> assertThat(((ApiException) e).getCode()).isEqualTo(ErrorCode.SERVICE_TYPE_NOT_FOUND));
+    }
+
+    @Test
+    @DisplayName("만들기는 잠근 사용자를 주인으로, 지운 이름과 주기로 저장한다")
+    void createSavesTrimmedName() {
+        User owner = new User("me@odolog.com", "hash", "나");
+        when(userService.findByIdForUpdate(1L)).thenReturn(owner);
+        when(customServiceTypeRepository.save(any(CustomServiceType.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        CustomServiceType saved = customServiceTypeService.create(1L, new CustomServiceTypeRequest("  블랙박스 점검 ", 10000, null));
+
+        assertThat(saved.getOwner()).isSameAs(owner);
+        assertThat(saved.getName()).isEqualTo("블랙박스 점검");
+        assertThat(saved.getIntervalKm()).isEqualTo(10000);
+        assertThat(saved.getIntervalMonths()).isNull();
+    }
+
+    @Test
+    @DisplayName("목록은 리포지토리의 이름 순 그대로")
+    void findMineDelegates() {
+        CustomServiceType type = new CustomServiceType(null, "블랙박스", null, 12);
+        when(customServiceTypeRepository.findByOwnerIdOrderByNameAscIdAsc(1L)).thenReturn(List.of(type));
+
+        assertThat(customServiceTypeService.findMine(1L)).containsExactly(type);
+    }
+
+    @Test
+    @DisplayName("이름을 다른 종류와 같게 고치면 409 — 바꾸지 않는다")
+    void updateRejectsDuplicate() {
+        CustomServiceType type = new CustomServiceType(null, "블랙박스", null, 12);
+        ReflectionTestUtils.setField(type, "id", 7L);
+        when(customServiceTypeRepository.findByPublicIdAndOwnerId("TYPE00000001", 1L)).thenReturn(Optional.of(type));
+        when(customServiceTypeRepository.existsByOwnerIdAndNameAndIdNot(1L, "하이패스", 7L)).thenReturn(true);
+
+        assertThatThrownBy(() -> customServiceTypeService.update(1L, "TYPE00000001", new CustomServiceTypeRequest("하이패스", null, 12)))
+                .isInstanceOf(ConflictException.class)
+                .satisfies(e -> assertThat(((ApiException) e).getCode()).isEqualTo(ErrorCode.SERVICE_TYPE_DUPLICATE));
+        assertThat(type.getName()).isEqualTo("블랙박스");
+    }
+
+    @Test
+    @DisplayName("남의 종류는 고치지도 지우지도 못한다 — 404")
+    void foreignTypeCannotBeChanged() {
+        when(customServiceTypeRepository.findByPublicIdAndOwnerId("TYPE00000001", 1L)).thenReturn(Optional.empty());
+        when(customServiceTypeRepository.findLockedByPublicIdAndOwnerId("TYPE00000001", 1L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> customServiceTypeService.update(1L, "TYPE00000001", new CustomServiceTypeRequest("x", null, 12)))
+                .isInstanceOf(ResourceNotFoundException.class);
+        assertThatThrownBy(() -> customServiceTypeService.delete(1L, "TYPE00000001"))
+                .isInstanceOf(ResourceNotFoundException.class);
+        verify(customServiceTypeRepository, never()).delete(any());
+    }
+
+    @Test
+    @DisplayName("기록이 가리킬 종류는 공유 잠금 조회로 찾는다")
+    void findForRecordUsesSharedLock() {
+        CustomServiceType type = new CustomServiceType(null, "블랙박스", null, 12);
+        when(customServiceTypeRepository.findSharedByPublicIdAndOwnerId("TYPE00000001", 1L)).thenReturn(Optional.of(type));
+
+        assertThat(customServiceTypeService.findForRecord(1L, "TYPE00000001")).isSameAs(type);
     }
 }

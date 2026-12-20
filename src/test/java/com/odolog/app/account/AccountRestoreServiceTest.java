@@ -1,5 +1,6 @@
 package com.odolog.app.account;
 
+import com.odolog.app.maintenance.domain.CustomServiceType;
 import com.odolog.app.expense.ExpenseRepository;
 import com.odolog.app.renewal.RenewalRepository;
 import com.odolog.app.account.dto.request.AccountRestoreRequest;
@@ -714,5 +715,35 @@ class AccountRestoreServiceTest {
         ArgumentCaptor<MaintenanceRecord> saved = ArgumentCaptor.forClass(MaintenanceRecord.class);
         verify(maintenanceRecordRepository).save(saved.capture());
         assertThat(saved.getValue().getDescription()).isEqualTo("?x");
+    }
+
+    @Test
+    @DisplayName("새로 만들 정비 종류에 주기가 없으면 파일 전체를 400 — 어느 칸인지 알린다")
+    void rejectsServiceTypeWithoutInterval() {
+        when(userService.findByIdForUpdate(1L)).thenReturn(owner);
+        when(customServiceTypeRepository.findByOwnerIdAndName(any(), eq("블랙박스 점검"))).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> accountRestoreService.restore(1L, new AccountRestoreRequest(List.of(),
+                List.of(new AccountRestoreRequest.ServiceTypeData("블랙박스 점검", null, null)))))
+                .isInstanceOf(InvalidRequestException.class)
+                .satisfies(e -> assertThat(((InvalidRequestException) e).getField()).isEqualTo("customServiceTypes.intervalKm"));
+        verify(customServiceTypeRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("이미 있는 이름이면 주기가 없어도 그 종류를 쓰고, 파일 안 같은 이름은 한 번만 묻는다")
+    void reusesExistingServiceTypeAndSkipsRepeats() {
+        CustomServiceType existing = new CustomServiceType(owner, "블랙박스 점검", null, 12);
+        when(userService.findByIdForUpdate(1L)).thenReturn(owner);
+        when(customServiceTypeRepository.findByOwnerIdAndName(any(), eq("블랙박스 점검"))).thenReturn(Optional.of(existing));
+
+        accountRestoreService.restore(1L, new AccountRestoreRequest(List.of(), List.of(
+                new AccountRestoreRequest.ServiceTypeData("블랙박스 점검", null, null),
+                new AccountRestoreRequest.ServiceTypeData(" 블랙박스 점검 ", 5000, null))));
+
+        verify(customServiceTypeRepository, times(1)).findByOwnerIdAndName(any(), eq("블랙박스 점검"));
+        verify(customServiceTypeRepository, never()).save(any());
+        assertThat(existing.getIntervalMonths()).isEqualTo(12);
+        assertThat(existing.getIntervalKm()).isNull();
     }
 }

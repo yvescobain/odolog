@@ -1,5 +1,8 @@
 package com.odolog.app.reminder;
 
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.lenient;
 import com.odolog.app.maintenance.domain.ServiceType;
 import com.odolog.app.renewal.domain.RenewalKind;
 import com.odolog.app.summary.HomeSummaryService;
@@ -57,8 +60,9 @@ class ReminderServiceTest {
         user = new User("me@odolog.com", "hash", "나");
         ReflectionTestUtils.setField(user, "id", 1L);
         user.turnOnReminderEmail("token");
-        when(userRepository.findReminderRecipientIds()).thenReturn(List.of(1L));
-        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+        // 수신 거부 시험은 보내기 경로를 안 타므로 lenient
+        lenient().when(userRepository.findReminderRecipientIds()).thenReturn(List.of(1L));
+        lenient().when(userRepository.findById(1L)).thenReturn(Optional.of(user));
     }
 
     @Test
@@ -131,5 +135,72 @@ class ReminderServiceTest {
     private static HomeSummaryResponse summary(List<UpcomingService> upcoming, List<UpcomingRenewal> renewals) {
         return new HomeSummaryResponse(1, 0, 0, "KRW", 0, 0, 0, 0, 0, List.of(), List.of(), List.of(), List.of(),
                 List.of(), upcoming, upcoming.size(), renewals, renewals.size());
+    }
+
+    @Test
+    @DisplayName("한 사람의 실패가 다음 사람을 막지 않는다 — 실패는 로그로, 센 수에는 보낸 사람만")
+    void oneFailureDoesNotStopOthers() {
+        User other = new User("you@odolog.com", "hash", "너");
+        ReflectionTestUtils.setField(other, "id", 2L);
+        other.turnOnReminderEmail("token2");
+        when(userRepository.findReminderRecipientIds()).thenReturn(List.of(1L, 2L));
+        when(userRepository.findById(2L)).thenReturn(Optional.of(other));
+        when(userRepository.claimReminder(any(), eq(MONDAY))).thenReturn(1);
+        when(homeSummaryService.summarize(1L, MONDAY, "KRW")).thenThrow(new IllegalStateException("집계 실패"));
+        when(homeSummaryService.summarize(2L, MONDAY, "KRW"))
+                .thenReturn(summary(List.of(service(ServiceType.ENGINE_OIL, true, false)), List.of()));
+
+        assertThat(reminderService.sendDue(MONDAY_0930_SEOUL)).isEqualTo(1);
+        verify(mailer).send(eq(other), anyList(), anyList());
+    }
+
+    @Test
+    @DisplayName("메일 발송이 실패해도 다음 사람으로 넘어간다")
+    void mailFailureIsIsolated() {
+        when(userRepository.claimReminder(1L, MONDAY)).thenReturn(1);
+        when(homeSummaryService.summarize(1L, MONDAY, "KRW"))
+                .thenReturn(summary(List.of(), List.of(renewal(true))));
+        doThrow(new IllegalStateException("SMTP")).when(mailer).send(any(), anyList(), anyList());
+
+        assertThat(reminderService.sendDue(MONDAY_0930_SEOUL)).isZero();
+    }
+
+    @Test
+    @DisplayName("목록을 뽑은 뒤 그 사이 알림을 끈 사람과 탈퇴한 사람은 차지하지 않는다")
+    void skipsTurnedOffOrGone() {
+        user.turnOffReminderEmail();
+        assertThat(reminderService.sendDue(MONDAY_0930_SEOUL)).isZero();
+
+        when(userRepository.findById(1L)).thenReturn(Optional.empty());
+        assertThat(reminderService.sendDue(MONDAY_0930_SEOUL)).isZero();
+
+        verify(userRepository, never()).claimReminder(any(), any());
+    }
+
+    @Test
+    @DisplayName("월요일이 아니면 9시가 넘어도 보내지 않는다")
+    void onlyOnMonday() {
+        assertThat(reminderService.sendDue(Instant.parse("2026-12-22T00:30:00Z"))).isZero();
+        verify(userRepository, never()).claimReminder(any(), any());
+    }
+
+    @Test
+    @DisplayName("수신 거부 링크는 그 토큰의 사용자만 끈다")
+    void unsubscribeTurnsOff() {
+        when(userRepository.findByReminderToken("token")).thenReturn(Optional.of(user));
+
+        reminderService.unsubscribe("token");
+
+        assertThat(user.isReminderEmail()).isFalse();
+    }
+
+    @Test
+    @DisplayName("없는 토큰도 오류 없이 지나간다 — 링크가 무엇을 가리키는지 말하지 않게")
+    void unsubscribeUnknownTokenIsSilent() {
+        when(userRepository.findByReminderToken("nope")).thenReturn(Optional.empty());
+
+        reminderService.unsubscribe("nope");
+
+        assertThat(user.isReminderEmail()).isTrue();
     }
 }
