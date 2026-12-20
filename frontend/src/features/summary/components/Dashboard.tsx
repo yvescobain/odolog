@@ -4,6 +4,7 @@ import { ExpenseCategoryChart, MonthlyCostChart, TypeCostChart } from '@/feature
 import type { HomeData } from '@/features/summary/api/types'
 import { UpcomingServices } from '@/features/summary/components/UpcomingServices'
 import { UpcomingRenewals } from '@/features/summary/components/UpcomingRenewals'
+import { energyWord } from '@/features/summary/components/energyWord'
 import { Button } from '@/shared/ui/base/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/base/card'
 import { Page } from '@/shared/ui/layout/page'
@@ -12,7 +13,8 @@ import { serviceTypeName } from '@/features/maintenance/components/serviceTypeNa
 
 /** 홈 통계. 차량이 한 대 이상일 때의 얼굴 */
 export function Dashboard({ data, nickname }: { data: HomeData; nickname: string }) {
-  const { t, f } = useI18n()
+  const i18n = useI18n()
+  const { t, f } = i18n
 
   return (
     <Page
@@ -54,7 +56,7 @@ export function Dashboard({ data, nickname }: { data: HomeData; nickname: string
       )}
 
       {/* 히어로 숫자가 있는 차트라 전체 폭 */}
-      <MonthlyCostChart monthly={data.monthly} currency={data.currency} />
+      <MonthlyCostChart monthly={data.monthly} currency={data.currency} energy={energyWord(data.vehicles, i18n)} />
 
       {/* 두 카드 나란히. grid-cols-1: 열 최소 0, 긴 한 줄 글자가 좁은 화면 폭을 밀지 않게 */}
       {/* items-start: 짧은 카드가 옆 카드 높이로 늘어 아래가 비지 않게 */}
@@ -80,7 +82,8 @@ export function Dashboard({ data, nickname }: { data: HomeData; nickname: string
 }
 
 function StatTiles({ data }: { data: HomeData }) {
-  const { t, f } = useI18n()
+  const i18n = useI18n()
+  const { t, f } = i18n
   const cost = f.moneyParts(data.totalCost, data.currency)
 
   // 전부 서버 집계값
@@ -101,6 +104,7 @@ function StatTiles({ data }: { data: HomeData }) {
       // 정비·주유·지출 구성 표시
       note: t.home.tiles.breakdown(
         f.moneyParts(data.maintenanceCost, data.currency).value,
+        energyWord(data.vehicles, i18n),
         f.moneyParts(data.fuelCost, data.currency).value,
         // 지출을 안 쓰는 사람에게 '기타 0' 을 늘 보이지 않게
         data.expenseCost > 0 ? f.moneyParts(data.expenseCost, data.currency).value : undefined,
@@ -123,7 +127,8 @@ function StatTiles({ data }: { data: HomeData }) {
             </span>
           </dd>
 
-          {note !== null && <p className="text-caption tabular-nums text-muted-foreground">{note}</p>}
+          {/* dl 안이라 p 가 아니라 같은 항목의 두 번째 dd */}
+          {note !== null && <dd className="text-caption tabular-nums text-muted-foreground">{note}</dd>}
         </div>
       ))}
     </dl>

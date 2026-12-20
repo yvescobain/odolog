@@ -17,7 +17,8 @@ const buttonVariants = cva(
         outline:
           "glass border-border-strong bg-glass-control text-foreground shadow-glass hover:bg-glass-control-hover hover:text-strong",
         ghost: "text-muted-foreground hover:bg-wash hover:text-strong",
-        destructive: "text-destructive hover:bg-destructive/10",
+        // 바탕은 6%까지. 10%면 라이트에서 빨강 글자가 AA(4.5) 밑
+        destructive: "text-destructive hover:bg-destructive/6",
         link: "px-0 text-strong underline-offset-4 hover:underline",
       },
       // 결과가 cn 을 거쳐 size 의 글자 크기가 base 의 14px 을 대체

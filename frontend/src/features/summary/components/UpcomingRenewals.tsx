@@ -52,8 +52,9 @@ export function UpcomingRenewals({ data }: { data: HomeData }) {
                 </div>
 
                 <div className="flex max-w-[45%] items-center gap-2">
+                  {/* keep-all: 중국어·일본어가 "2" 와 "周" 사이에서 갈리지 않게, 띄어쓰기에서만 줄바꿈 */}
                   <p
-                    className={`text-right text-caption tabular-nums ${
+                    className={`text-right text-caption tabular-nums [word-break:keep-all] ${
                       item.overdue ? 'font-medium text-strong' : 'text-foreground'
                     }`}
                   >

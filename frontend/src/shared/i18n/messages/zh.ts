@@ -623,9 +623,7 @@ export const zh: Messages = {
     due: (date: string) => `截止 ${date}`,
     every: (c: Count) => `每${c.text}个月`,
     once: '仅一次',
-    daysLeft: (c: Count) => `还剩${c.text}天`,
     dueToday: '今天截止',
-    daysOver: (c: Count) => `已过${c.text}天`,
     complete: '已完成',
     completeOf: (name: string) => `${name}已完成`,
     completing: '正在更新…',
@@ -852,8 +850,8 @@ export const zh: Messages = {
       distanceNote: '全部车辆合计',
       vehicles: '辆',
       records: '条',
-      breakdown: (maintenance: string, fuel: string, expense?: string) =>
-        `保养 ${maintenance} · 加油 ${fuel}` + (expense === undefined ? '' : ` · 其他 ${expense}`),
+      breakdown: (maintenance: string, energy: string, fuel: string, expense?: string) =>
+        `保养 ${maintenance} · ${energy} ${fuel}` + (expense === undefined ? '' : ` · 其他 ${expense}`),
     },
     otherCurrency: (c: Count, currency: string) => `货币不是 ${currency} 的 ${c.text} 条记录未计入金额合计和图表。`,
     vehicles: {
@@ -897,18 +895,19 @@ export const zh: Messages = {
       body: '不必是新车。只要填写现在开的车和当前里程就能开始，每次记录加油和保养都会累积到这个页面。',
       registerFirst: '添加第一辆车',
     },
+    // 홈 합계의 주유 단어. 차고의 동력으로 고름(전기차만이면 충전, 섞이면 둘 다)
+    energyWord: { COMBUSTION: '加油', ELECTRIC: '充电', PLUG_IN_HYBRID: '加油·充电' },
     monthly: {
       title: '过去 12 个月的养车费用',
       description: '每月保养费、燃油费和其他支出的合计。',
       month: '月份',
       count: '笔数',
       maintenance: '保养',
-      fuel: '加油',
       expense: '其他',
       total: '合计',
       tooltipCount: (month: string, c: Count) => `${month} · ${c.text}条`,
-      breakdown: (maintenance: string, fuel: string, expense?: string) =>
-        `保养 ${maintenance} · 加油 ${fuel}` + (expense === undefined ? '' : ` · 其他 ${expense}`),
+      breakdown: (maintenance: string, energy: string, fuel: string, expense?: string) =>
+        `保养 ${maintenance} · ${energy} ${fuel}` + (expense === undefined ? '' : ` · 其他 ${expense}`),
     },
     byExpenseCategory: {
       title: '按支出类别',

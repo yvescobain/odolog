@@ -110,7 +110,7 @@ export function CustomServiceTypes() {
             <li key={type.id} className="group flex flex-wrap items-baseline gap-x-4 gap-y-2 py-4 first:pt-0 last:pb-0">
               <span className="min-w-0 flex-1 text-body font-medium tracking-[-0.01em] text-strong">{type.name}</span>
               <span className="text-caption tabular-nums text-muted-foreground">{describeInterval(type, i18n)}</span>
-              <span className="ml-auto flex shrink-0 gap-0.5 opacity-70 transition-opacity duration-200 ease-apple group-hover:opacity-100 [@media(pointer:coarse)]:opacity-100">
+              <span className="ml-auto flex shrink-0 gap-0.5">
                 <Button
                   size="xs"
                   variant="ghost"

@@ -141,7 +141,7 @@ export function ExpenseSection({ vehicleId, currency, ref }: Props) {
                   </p>
 
                   {/* 터치 기기에서는 항상 진하게 */}
-                  <div className="ml-auto flex shrink-0 gap-0.5 opacity-70 transition-opacity duration-200 ease-apple group-hover:opacity-100 [@media(pointer:coarse)]:opacity-100">
+                  <div className="ml-auto flex shrink-0 gap-0.5">
                     <Button
                       size="xs"
                       variant="ghost"

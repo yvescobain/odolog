@@ -381,7 +381,8 @@ function EfficiencyTrend({
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1.5 bg-card px-4 py-3.5">
+    // 불투명 바탕. 반투명 bg-card 는 아래 선 색이 비쳐 보조 글자 대비가 AA 밑으로
+    <div className="flex min-w-0 flex-col gap-1.5 bg-background px-4 py-3.5">
       <dt className="text-unit text-muted-foreground">{label}</dt>
       {/* 폰의 두 칸에서 7자리 금액이 22px 로 안 들어감. 잘리면 틀린 숫자로 읽힘 */}
       <dd className="text-section font-normal text-strong [overflow-wrap:anywhere] sm:text-figure">

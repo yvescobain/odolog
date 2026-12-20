@@ -6,6 +6,7 @@ import { Button } from '@/shared/ui/base/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/base/card'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import type { I18nValue } from '@/shared/i18n/I18nContext'
+import { readableDuration } from '@/shared/i18n/duration'
 import { serviceTypeName } from '@/features/maintenance/components/serviceTypeName'
 
 /** 홈 맨 위. 어떤 정비를 언제 해야 하는지 차량을 가로질러 급한 순 */
@@ -64,8 +65,9 @@ export function UpcomingServices({ data }: { data: HomeData }) {
                     </div>
 
                     <div className="flex max-w-[45%] items-center gap-2">
+                      {/* keep-all: 중국어·일본어가 "2" 와 "周" 사이에서 갈리지 않게, 띄어쓰기에서만 줄바꿈 */}
                       <p
-                        className={`text-right text-caption tabular-nums ${
+                        className={`text-right text-caption tabular-nums [word-break:keep-all] ${
                           item.overdue ? 'font-medium text-strong' : 'text-foreground'
                         }`}
                       >
@@ -115,14 +117,15 @@ function describeNext(item: UpcomingService, { t, f }: I18nValue) {
 }
 
 /** 남은(지난) 양. 지났으면 지난 기준만, 아니면 둘 다 "또는" 으로 */
-function describeRemaining(item: UpcomingService, { t, f }: I18nValue) {
+function describeRemaining(item: UpcomingService, i18n: I18nValue) {
+  const { t, f } = i18n
   const km = item.remainingKm
   const days = item.remainingDays
 
   if (item.overdue) {
     const parts: string[] = []
     if (km !== null && km < 0) parts.push(f.distance(-km))
-    if (days !== null && days < 0) parts.push(duration(-days, t, f))
+    if (days !== null && days < 0) parts.push(readableDuration(-days, i18n))
     // 딱 그 값·그 날이면 지남이지만 지난 양이 0
     return parts.length === 0 ? t.home.upcoming.dueToday : t.home.upcoming.over(parts.join(' · '))
   }
@@ -130,14 +133,6 @@ function describeRemaining(item: UpcomingService, { t, f }: I18nValue) {
   // 예상 날은 거리 대신이 아니라 거리 옆의 보조. 오른쪽 "남음" 은 판정 기준만
   const parts: string[] = []
   if (km !== null) parts.push(f.distance(km))
-  if (days !== null) parts.push(duration(days, t, f))
+  if (days !== null) parts.push(readableDuration(days, i18n))
   return t.home.upcoming.left(parts.join(t.maintenance.next.or))
-}
-
-/** 날 수를 읽기 쉬운 단위로. 2주 미만은 일, 두 달 미만은 주, 2년 미만은 개월 */
-function duration(days: number, t: I18nValue['t'], f: I18nValue['f']) {
-  if (days < 14) return t.home.upcoming.days(f.count(days))
-  if (days < 60) return t.home.upcoming.weeks(f.count(Math.round(days / 7)))
-  if (days < 730) return t.home.upcoming.months(f.count(Math.round(days / 30.44)))
-  return t.home.upcoming.years(f.count(Math.floor(days / 365)))
 }

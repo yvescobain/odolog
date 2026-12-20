@@ -96,7 +96,7 @@ struct DashboardView: View {
                 }
             }
 
-            MonthlyCostCard(monthly: s.monthly, currency: s.currency)
+            MonthlyCostCard(monthly: s.monthly, currency: s.currency, energy: GarageEnergy(s.vehicles))
             TypeCostCard(byType: s.byType, currency: s.currency,
                          hasRecords: s.vehicles.contains { $0.maintenanceCount > 0 })
             // 지출을 적은 적이 없으면 카드째 숨김
@@ -266,22 +266,14 @@ private struct UpcomingRow: View {
         if item.overdue {
             var parts: [String] = []
             if let km, km < 0 { parts.append(f.distance(-km)) }
-            if let days, days < 0 { parts.append(duration(-days)) }
+            if let days, days < 0 { parts.append(f.duration(days: -days)) }
             return parts.isEmpty ? String(localized: "오늘이 교환 시점", bundle: .app) : String(localized: "\(parts.joined(separator: " · ")) 지남", bundle: .app)
         }
         var parts: [String] = []
         if let km { parts.append(f.distance(km)) }
-        if let days { parts.append(duration(days)) }
+        if let days { parts.append(f.duration(days: days)) }
         guard !parts.isEmpty else { return "" }
         return String(localized: "\(parts.joined(separator: String(localized: " 또는 ", bundle: .app))) 남음", bundle: .app)
-    }
-
-    /// 2주 미만은 일, 두 달 미만은 주, 2년 미만은 개월
-    private func duration(_ days: Int) -> String {
-        if days < 14 { return String(localized: "\(f.count(days))일", bundle: .app) }
-        if days < 60 { return String(localized: "\(f.count(Int((Double(days) / 7).rounded())))주", bundle: .app) }
-        if days < 730 { return String(localized: "\(f.count(Int((Double(days) / 30.44).rounded())))개월", bundle: .app) }
-        return String(localized: "\(f.count(days / 365))년", bundle: .app)
     }
 }
 
@@ -304,10 +296,38 @@ private struct StatTiles: View {
                 // 정비·주유·지출 한 줄씩. "·" 뒤에서 어중간하게 갈리지 않게. 지출은 있을 때만
                 note: ([
                     String(localized: "정비 \(f.moneyParts(s.maintenanceCost, currency: s.currency).value)", bundle: .app),
-                    String(localized: "주유 \(f.moneyParts(s.fuelCost, currency: s.currency).value)", bundle: .app),
+                    GarageEnergy(s.vehicles).amount(f.moneyParts(s.fuelCost, currency: s.currency).value),
                 ] + (s.expenseCost > 0 ? [String(localized: "기타 \(f.moneyParts(s.expenseCost, currency: s.currency).value)", bundle: .app)] : []))
                     .map(\.unbroken).joined(separator: "\n")
             )
+        }
+    }
+}
+
+/// 홈 합계의 주유 단어. 전기차만이면 충전, 충전하는 차가 섞이면 주유·충전(웹 energyWord, 서버가 주유비에 충전비를 합침)
+private enum GarageEnergy {
+    case fuel, electric, mixed
+
+    init(_ vehicles: [HomeSummary.VehicleLine]) {
+        let kinds = Set(vehicles.map { $0.powertrain ?? "COMBUSTION" })
+        if kinds == ["ELECTRIC"] { self = .electric }
+        else if kinds.contains("ELECTRIC") || kinds.contains("PLUG_IN_HYBRID") { self = .mixed }
+        else { self = .fuel }
+    }
+
+    var word: String {
+        switch self {
+        case .fuel: String(localized: "주유", bundle: .app)
+        case .electric: String(localized: "충전", bundle: .app)
+        case .mixed: String(localized: "주유·충전", bundle: .app)
+        }
+    }
+
+    func amount(_ value: String) -> String {
+        switch self {
+        case .fuel: String(localized: "주유 \(value)", bundle: .app)
+        case .electric: String(localized: "충전 \(value)", bundle: .app)
+        case .mixed: String(localized: "주유·충전 \(value)", bundle: .app)
         }
     }
 }
@@ -317,6 +337,7 @@ private struct StatTiles: View {
 private struct MonthlyCostCard: View {
     let monthly: [HomeSummary.MonthlyCost]
     let currency: String
+    let energy: GarageEnergy
     @Environment(\.formatter) private var f
     @State private var showsTable = false
 
@@ -390,7 +411,8 @@ private struct MonthlyCostCard: View {
     private func detail(_ entry: HomeSummary.MonthlyCost) -> String {
         var parts = [String(localized: "\(f.month(entry.month)) · \(f.count(entry.count))건", bundle: .app), f.money(entry.cost, currency: currency)]
         if entry.cost > 0 {
-            parts.append(String(localized: "정비 \(f.money(entry.maintenanceCost, currency: currency)) · 주유 \(f.money(entry.fuelCost, currency: currency))", bundle: .app))
+            parts.append(String(localized: "정비 \(f.money(entry.maintenanceCost, currency: currency))", bundle: .app)
+                + " · " + energy.amount(f.money(entry.fuelCost, currency: currency)))
             if entry.expenseCost > 0 {
                 parts[parts.count - 1] += " · " + String(localized: "기타 \(f.money(entry.expenseCost, currency: currency))", bundle: .app)
             }
@@ -404,7 +426,7 @@ private struct MonthlyCostCard: View {
                 Text("월").gridColumnAlignment(.leading)
                 Text("건수")
                 Text("정비")
-                Text("주유")
+                Text(verbatim: energy.word)
                 Text("기타")
                 Text("합계")
             }

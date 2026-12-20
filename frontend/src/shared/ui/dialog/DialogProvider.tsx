@@ -92,7 +92,8 @@ export function DialogProvider({ children }: { children: ReactNode }) {
               <Button
                 ref={confirmRef}
                 variant={destructive ? 'destructive' : 'default'}
-                className={destructive ? 'bg-destructive/10' : undefined}
+                // 창 바탕이 카드보다 어두워 3%까지. 더 진하면 빨강 글자가 AA(4.5) 밑
+                className={destructive ? 'bg-destructive/3 hover:bg-destructive/3' : undefined}
                 onClick={() => finish(true)}
               >
                 {request?.confirmLabel ?? t.dialog.ok}

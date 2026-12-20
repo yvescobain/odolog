@@ -18,6 +18,7 @@ describe('MonthlyCostChart', () => {
       <MonthlyCostChart
         monthly={[month('2026-09', 30000, 20000, 3), month('2026-10', 0, 0, 0)]}
         currency="KRW"
+        energy="주유"
       />,
     )
 
@@ -28,11 +29,20 @@ describe('MonthlyCostChart', () => {
     expect(columns[1].getAttribute('aria-label')).toBe('2026년 10월 · 0건, 0원')
   })
 
+  it('구성의 주유 단어는 받은 단어를 쓴다(전기차만이면 충전)', () => {
+    renderWithProviders(
+      <MonthlyCostChart monthly={[month('2026-09', 0, 20000, 1)]} currency="KRW" energy="충전" />,
+    )
+
+    expect(screen.getByRole('img').getAttribute('aria-label')).toBe('2026년 9월 · 1건, 20,000원, 정비 0원 · 충전 20,000원')
+  })
+
   it('지출이 있는 달만 구성에 기타를 붙인다', () => {
     renderWithProviders(
       <MonthlyCostChart
         monthly={[{ ...month('2026-09', 30000, 20000, 4), cost: 62000, expenseCost: 12000 }]}
         currency="KRW"
+        energy="주유"
       />,
     )
 

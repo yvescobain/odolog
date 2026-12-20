@@ -636,9 +636,7 @@ export const ja: Messages = {
     due: (date: string) => `期限 ${date}`,
     every: (c: Count) => `${c.text}か月ごと`,
     once: '1回のみ',
-    daysLeft: (c: Count) => `あと${c.text}日`,
     dueToday: '今日が期限',
-    daysOver: (c: Count) => `${c.text}日超過`,
     complete: '完了',
     completeOf: (name: string) => `${name}を完了`,
     completing: '更新中…',
@@ -869,8 +867,8 @@ export const ja: Messages = {
       distanceNote: '全車両の合計',
       vehicles: '台',
       records: '件',
-      breakdown: (maintenance: string, fuel: string, expense?: string) =>
-        `整備 ${maintenance} · 給油 ${fuel}` + (expense === undefined ? '' : ` · その他 ${expense}`),
+      breakdown: (maintenance: string, energy: string, fuel: string, expense?: string) =>
+        `整備 ${maintenance} · ${energy} ${fuel}` + (expense === undefined ? '' : ` · その他 ${expense}`),
     },
     otherCurrency: (c: Count, currency: string) =>
       `通貨が ${currency} でない記録${c.text}件は、金額の合計とグラフから外しました。`,
@@ -915,18 +913,19 @@ export const ja: Messages = {
       body: '新車でなくても大丈夫です。今乗っている車と現在の走行距離だけ入力すれば始められ、給油・整備を記録するたびにこの画面に積み上がります。',
       registerFirst: '最初の車両を登録する',
     },
+    // 홈 합계의 주유 단어. 차고의 동력으로 고름(전기차만이면 충전, 섞이면 둘 다)
+    energyWord: { COMBUSTION: '給油', ELECTRIC: '充電', PLUG_IN_HYBRID: '給油・充電' },
     monthly: {
       title: '過去12か月の維持費',
       description: '月ごとにかかった整備費・燃料費・その他の支出の合計です。',
       month: '月',
       count: '件数',
       maintenance: '整備',
-      fuel: '給油',
       expense: 'その他',
       total: '合計',
       tooltipCount: (month: string, c: Count) => `${month} · ${c.text}件`,
-      breakdown: (maintenance: string, fuel: string, expense?: string) =>
-        `整備 ${maintenance} · 給油 ${fuel}` + (expense === undefined ? '' : ` · その他 ${expense}`),
+      breakdown: (maintenance: string, energy: string, fuel: string, expense?: string) =>
+        `整備 ${maintenance} · ${energy} ${fuel}` + (expense === undefined ? '' : ` · その他 ${expense}`),
     },
     byExpenseCategory: {
       title: '支出の種類別',

@@ -8,7 +8,8 @@ import { serviceTypeName } from '@/features/maintenance/components/serviceTypeNa
 // 계열 하나라 범례 없음. 눈금선은 1px 실선(점선은 예측선으로 읽힘)
 // 금액은 최소 단위, 통화는 사용자 통화(서버가 같은 통화만 합산)
 
-export function MonthlyCostChart({ monthly, currency }: { monthly: MonthlyCost[]; currency: string }) {
+/** energy: 주유 열·구성의 단어(energyWord). 충전비도 fuelCost 에 들어 있음 */
+export function MonthlyCostChart({ monthly, currency, energy }: { monthly: MonthlyCost[]; currency: string; energy: string }) {
   const { t, f } = useI18n()
   const total = monthly.reduce((acc, entry) => acc + entry.cost, 0)
   const hero = f.moneyParts(total, currency)
@@ -56,6 +57,7 @@ export function MonthlyCostChart({ monthly, currency }: { monthly: MonthlyCost[]
                   total={monthly.length}
                   max={max}
                   currency={currency}
+                  energy={energy}
                   isPeak={index === peakIndex}
                 />
               ))}
@@ -100,7 +102,7 @@ export function MonthlyCostChart({ monthly, currency }: { monthly: MonthlyCost[]
                     {t.home.monthly.maintenance}
                   </th>
                   <th scope="col" className="pb-2 text-right font-medium">
-                    {t.home.monthly.fuel}
+                    {energy}
                   </th>
                   <th scope="col" className="pb-2 text-right font-medium">
                     {t.home.monthly.expense}
@@ -151,6 +153,7 @@ function MonthColumn({
   total,
   max,
   currency,
+  energy,
   isPeak,
 }: {
   entry: MonthlyCost
@@ -158,6 +161,7 @@ function MonthColumn({
   total: number
   max: number
   currency: string
+  energy: string
   isPeak: boolean
 }) {
   const { t, f } = useI18n()
@@ -172,7 +176,7 @@ function MonthColumn({
     t.home.monthly.tooltipCount(f.month(entry.month), f.count(entry.count)),
     f.money(entry.cost, currency),
     ...(entry.cost > 0
-      ? [t.home.monthly.breakdown(f.money(entry.maintenanceCost, currency), f.money(entry.fuelCost, currency), expenseOf(entry, currency, f))]
+      ? [t.home.monthly.breakdown(f.money(entry.maintenanceCost, currency), energy, f.money(entry.fuelCost, currency), expenseOf(entry, currency, f))]
       : []),
   ].join(', ')
 
@@ -218,6 +222,7 @@ function MonthColumn({
           <p className="text-unit tabular-nums text-muted-foreground">
             {t.home.monthly.breakdown(
               f.money(entry.maintenanceCost, currency),
+              energy,
               f.money(entry.fuelCost, currency),
               expenseOf(entry, currency, f),
             )}

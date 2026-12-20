@@ -644,9 +644,7 @@ export const en: Messages = {
     due: (date: string) => `Due ${date}`,
     every: (c: Count) => `Every ${c.text} ${plural(c.n, 'month', 'months')}`,
     once: 'Once',
-    daysLeft: (c: Count) => `${c.text} ${plural(c.n, 'day', 'days')} left`,
     dueToday: 'Due today',
-    daysOver: (c: Count) => `${c.text} ${plural(c.n, 'day', 'days')} overdue`,
     complete: 'Done',
     completeOf: (name: string) => `Mark ${name} done`,
     completing: 'Moving on…',
@@ -879,8 +877,8 @@ export const en: Messages = {
       distanceNote: 'All vehicles combined',
       vehicles: '',
       records: '',
-      breakdown: (maintenance: string, fuel: string, expense?: string) =>
-        `Service ${maintenance} · Fuel ${fuel}` + (expense === undefined ? '' : ` · Other ${expense}`),
+      breakdown: (maintenance: string, energy: string, fuel: string, expense?: string) =>
+        `Service ${maintenance} · ${energy} ${fuel}` + (expense === undefined ? '' : ` · Other ${expense}`),
     },
     otherCurrency: (c: Count, currency: string) =>
       `${c.text} ${plural(c.n, 'record', 'records')} not in ${currency} ${plural(c.n, 'is', 'are')} left out of totals and charts.`,
@@ -925,18 +923,19 @@ export const en: Messages = {
       body: 'It doesn’t have to be a new car. Add the one you drive with its current odometer, and every fill-up and service you log builds up here.',
       registerFirst: 'Add your first vehicle',
     },
+    // 홈 합계의 주유 단어. 차고의 동력으로 고름(전기차만이면 충전, 섞이면 둘 다)
+    energyWord: { COMBUSTION: 'Fuel', ELECTRIC: 'Charging', PLUG_IN_HYBRID: 'Fuel & charging' },
     monthly: {
       title: 'Last 12 months',
       description: 'Service, fuel and other spending per month.',
       month: 'Month',
       count: 'Records',
       maintenance: 'Service',
-      fuel: 'Fuel',
       expense: 'Other',
       total: 'Total',
       tooltipCount: (month: string, c: Count) => `${month} · ${c.text} ${plural(c.n, 'record', 'records')}`,
-      breakdown: (maintenance: string, fuel: string, expense?: string) =>
-        `Service ${maintenance} · Fuel ${fuel}` + (expense === undefined ? '' : ` · Other ${expense}`),
+      breakdown: (maintenance: string, energy: string, fuel: string, expense?: string) =>
+        `Service ${maintenance} · ${energy} ${fuel}` + (expense === undefined ? '' : ` · Other ${expense}`),
     },
     byExpenseCategory: {
       title: 'Expenses by category',

@@ -213,7 +213,8 @@ test('일정은 마감이 가까우면 곧이 붙고, 했음이 다음 마감으
 
   // 12개월 뒤로 넘어가 곧이 사라짐
   await insurance.getByRole('button', { name: /했음/ }).click()
-  await expect(insurance.getByText(/^3\d\d일 남음$/)).toBeVisible()
+  // 1년 안팎이라 개월로(홈 다가오는 정비와 같은 단위)
+  await expect(insurance.getByText(/^1[12]개월 남음$/)).toBeVisible()
   await expect(insurance.getByText('곧', { exact: true })).toHaveCount(0)
 
   // 한 번뿐인 일은 묻고 나서 사라짐(확인 창은 errorGuard 가 누름)

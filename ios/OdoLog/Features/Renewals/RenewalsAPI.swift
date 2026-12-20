@@ -44,12 +44,12 @@ enum RenewalKind: String, CaseIterable, Identifiable {
         return "\(kind.name) · \(name)"
     }
 
-    /// 남은(지난) 날. 마감일 당일은 오늘 마감
+    /// 남은(지난) 날. 마감일 당일은 오늘 마감, 단위는 홈 다가오는 정비와 같게(정확한 날은 행의 마감일)
     static func remaining(_ days: Int, _ f: Formatter) -> String {
         if days == 0 { return String(localized: "오늘 마감", bundle: .app) }
         return days > 0
-            ? String(localized: "\(f.count(days))일 남음", bundle: .app)
-            : String(localized: "\(f.count(-days))일 지남", bundle: .app)
+            ? String(localized: "\(f.duration(days: days)) 남음", bundle: .app)
+            : String(localized: "\(f.duration(days: -days)) 지남", bundle: .app)
     }
 }
 

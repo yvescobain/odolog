@@ -55,6 +55,14 @@ struct Formatter {
         value.formatted(.number.locale(locale))
     }
 
+    /// 날 수를 읽기 쉬운 단위로. 2주 미만은 일, 두 달 미만은 주, 2년 미만은 개월(웹 readableDuration). 홈 정비·일정이 같은 규칙
+    func duration(days: Int) -> String {
+        if days < 14 { return String(localized: "\(count(days))일", bundle: .app) }
+        if days < 60 { return String(localized: "\(count(Int((Double(days) / 7).rounded())))주", bundle: .app) }
+        if days < 730 { return String(localized: "\(count(Int((Double(days) / 30.44).rounded())))개월", bundle: .app) }
+        return String(localized: "\(count(days / 365))년", bundle: .app)
+    }
+
     let language: AppLanguage
 
     /// 한국어·일본어·중국어는 붙여 씀(45,000km), 영어는 띄움(45,000 mi). 웹 withUnit

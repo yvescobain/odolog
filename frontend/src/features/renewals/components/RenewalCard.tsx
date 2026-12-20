@@ -159,7 +159,7 @@ export function RenewalCard({ vehicleId }: { vehicleId: string }) {
                     {describeRemaining(renewal.remainingDays, i18n)}
                   </p>
 
-                  <div className="ml-auto flex shrink-0 gap-0.5 opacity-70 transition-opacity duration-200 ease-apple group-hover:opacity-100 [@media(pointer:coarse)]:opacity-100">
+                  <div className="ml-auto flex shrink-0 gap-0.5">
                     <Button
                       size="xs"
                       variant="secondary"

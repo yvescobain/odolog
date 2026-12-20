@@ -643,9 +643,7 @@ export const ko = {
     due: (date: string) => `마감 ${date}`,
     every: (c: Count) => `${c.text}개월마다`,
     once: '한 번',
-    daysLeft: (c: Count) => `${c.text}일 남음`,
     dueToday: '오늘 마감',
-    daysOver: (c: Count) => `${c.text}일 지남`,
     complete: '했음',
     completeOf: (name: string) => `${name} 했음`,
     completing: '넘기는 중…',
@@ -878,8 +876,8 @@ export const ko = {
       distanceNote: '전체 차량 합계',
       vehicles: '대',
       records: '건',
-      breakdown: (maintenance: string, fuel: string, expense?: string) =>
-        `정비 ${maintenance} · 주유 ${fuel}` + (expense === undefined ? '' : ` · 기타 ${expense}`),
+      breakdown: (maintenance: string, energy: string, fuel: string, expense?: string) =>
+        `정비 ${maintenance} · ${energy} ${fuel}` + (expense === undefined ? '' : ` · 기타 ${expense}`),
     },
     otherCurrency: (c: Count, currency: string) =>
       `통화가 ${currency} 가 아닌 기록 ${c.text}건은 금액 합계와 차트에서 뺐습니다.`,
@@ -924,18 +922,19 @@ export const ko = {
       body: '새 차가 아니어도 됩니다. 지금 타는 차와 현재 주행거리만 적으면 시작할 수 있고, 주유·정비를 적을 때마다 이 화면에 쌓입니다.',
       registerFirst: '첫 차량 등록하기',
     },
+    // 홈 합계의 주유 단어. 차고의 동력으로 고름(전기차만이면 충전, 섞이면 둘 다)
+    energyWord: { COMBUSTION: '주유', ELECTRIC: '충전', PLUG_IN_HYBRID: '주유·충전' },
     monthly: {
       title: '지난 12개월 유지비',
       description: '달마다 들어간 정비비·유류비·기타 지출의 합입니다.',
       month: '월',
       count: '건수',
       maintenance: '정비',
-      fuel: '주유',
       expense: '기타',
       total: '합계',
       tooltipCount: (month: string, c: Count) => `${month} · ${c.text}건`,
-      breakdown: (maintenance: string, fuel: string, expense?: string) =>
-        `정비 ${maintenance} · 주유 ${fuel}` + (expense === undefined ? '' : ` · 기타 ${expense}`),
+      breakdown: (maintenance: string, energy: string, fuel: string, expense?: string) =>
+        `정비 ${maintenance} · ${energy} ${fuel}` + (expense === undefined ? '' : ` · 기타 ${expense}`),
     },
     byExpenseCategory: {
       title: '지출 종류별',
