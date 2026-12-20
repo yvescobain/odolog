@@ -119,11 +119,12 @@ export function NextServiceCard({
                     >
                       {describeNext(result, i18n)}
                     </span>
-                    {/* 만든 종류의 주기는 종류 자체에서(모든 차 공통). 차량별 덮어쓰기 없음 */}
+                    {/* 만든 종류의 주기는 종류 자체에서(모든 차 공통). 차량별 덮어쓰기 없음
+                        음수 여백 + 안쪽 여백: 글자 자리는 그대로 두고 누를 자리만 키움 */}
                     {!canEditIntervals ? null : result.customTypeId !== null ? (
                       <Link
                         to="/me#service-types"
-                        className="shrink-0 whitespace-nowrap text-unit text-muted-foreground underline-offset-4 transition-opacity duration-200 ease-apple hover:opacity-70 hover:underline"
+                        className="-mx-2 -my-3 shrink-0 px-2 py-3 whitespace-nowrap text-unit text-muted-foreground underline-offset-4 transition-opacity duration-200 ease-apple hover:opacity-70 hover:underline"
                         aria-label={t.maintenance.next.customIntervalLabel(name)}
                       >
                         {t.maintenance.next.customInterval}
@@ -131,7 +132,7 @@ export function NextServiceCard({
                     ) : (
                       <button
                         type="button"
-                        className="shrink-0 whitespace-nowrap text-unit text-muted-foreground underline-offset-4 transition-opacity duration-200 ease-apple hover:opacity-70 hover:underline"
+                        className="-mx-2 -my-3 shrink-0 px-2 py-3 whitespace-nowrap text-unit text-muted-foreground underline-offset-4 transition-opacity duration-200 ease-apple hover:opacity-70 hover:underline"
                         aria-expanded={editing === key}
                         onClick={() => setEditing(editing === key ? null : key)}
                         // 종류마다 같은 글자라 이름에 종류를 붙임

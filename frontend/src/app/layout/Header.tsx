@@ -109,8 +109,8 @@ export function Header() {
 
           {user !== null && (
             <>
-              {/* 닉네임 폭 제한. 로그아웃 버튼 밀림 방지. 좁으면 줄어들되 사라지지는 않게(내 정보로 가는 길) */}
-              <Button variant="ghost" size="sm" className="max-w-24 min-w-14 shrink text-foreground" render={<Link to="/me" />}>
+              {/* 닉네임 폭 제한. 로그아웃 버튼 밀림 방지. 좁으면 줄어들되 사라지지는 않게(내 정보로 가는 길), 넓은 화면은 더 보임 */}
+              <Button variant="ghost" size="sm" className="max-w-24 min-w-14 shrink text-foreground sm:max-w-40" render={<Link to="/me" />}>
                 <span className="min-w-0 truncate">{user.nickname}</span>
               </Button>
               <Button variant="ghost" size="sm" className="shrink-0 text-foreground" onClick={handleLogout}>

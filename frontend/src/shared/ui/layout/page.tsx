@@ -32,7 +32,8 @@ export function Page({
   return (
     <div className="flex flex-col gap-10 sm:gap-14">
       {glow !== undefined && <PaintGlow colors={glow} />}
-      <div className="flex flex-col gap-6">
+      {/* data-page-head: 바로 뒤 Section 이 자기 괘선을 빼는 표시 */}
+      <div data-page-head className="flex flex-col gap-6">
         {back !== undefined && (
           <Link
             to={back.to}

@@ -91,8 +91,8 @@ function InfoRow({ label, value }: { label: string; value: string }) {
     <div className="flex items-baseline justify-between gap-4">
       {/* shrink-0: 긴 값에 라벨이 눌려 세로로 쪼개지지 않게 */}
       <dt className="shrink-0 text-muted-foreground">{label}</dt>
-      {/* min-w-0 + truncate: 긴 모델명 대응 */}
-      <dd className="min-w-0 truncate text-right text-strong">{value}</dd>
+      {/* min-w-0 + break-words: 긴 모델명·동력 설명은 줄여 숨기지 않고 줄바꿈 */}
+      <dd className="min-w-0 text-right break-words text-strong">{value}</dd>
     </div>
   )
 }

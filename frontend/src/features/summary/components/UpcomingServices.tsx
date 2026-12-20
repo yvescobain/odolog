@@ -93,9 +93,10 @@ export function UpcomingServices({ data }: { data: HomeData }) {
             <p className="text-caption text-muted-foreground">{t.home.upcoming.noRecords(f.count(unrecorded.length))}</p>
             <div className="flex flex-wrap gap-2">
               {unrecorded.map((line) => (
-                <Button key={line.id} size="sm" variant="secondary" render={<Link to={`/vehicles/${line.id}`} />}>
-                  {line.manufacturer} {line.modelName}
-                  <span className="text-muted-foreground">{line.plateNumber}</span>
+                // max-w-full + truncate: 긴 모델명이 좁은 화면에서 카드 밖으로 나가지 않게
+                <Button key={line.id} size="sm" variant="secondary" className="max-w-full" render={<Link to={`/vehicles/${line.id}`} />}>
+                  <span className="min-w-0 truncate">{line.manufacturer} {line.modelName}</span>
+                  <span className="shrink-0 text-muted-foreground">{line.plateNumber}</span>
                 </Button>
               ))}
             </div>
