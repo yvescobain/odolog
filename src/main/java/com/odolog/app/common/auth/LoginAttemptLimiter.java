@@ -30,6 +30,8 @@ public class LoginAttemptLimiter {
     private static final Duration WINDOW = Duration.ofMinutes(10);
     /** 잠금 유지 시간 */
     private static final Duration LOCK = Duration.ofMinutes(10);
+    /** 하루 한도의 창. 넘으면 창이 끝날 때까지 잠금 */
+    private static final Duration DAY = Duration.ofDays(1);
     /** 만료 항목 정리 기준 크기 */
     private static final int PURGE_THRESHOLD = 10_000;
     /**
@@ -76,12 +78,20 @@ public class LoginAttemptLimiter {
      * reason 은 완성된 문장. 조사 자동 결합 시 받침 오류 방지. 화면 문구는 code 로
      */
     public void acquire(String key, ErrorCode code, String reason) {
-        acquire(key, maxAttempts, code, reason);
+        acquire(key, maxAttempts, WINDOW, code, reason);
     }
 
     /** 여러 사람이 함께 쓰는 키(IP). 한 사람 기준 한도의 SHARED_FACTOR 배 */
     public void acquireShared(String key, ErrorCode code, String reason) {
-        acquire(key, maxAttempts * SHARED_FACTOR, code, reason);
+        acquire(key, maxAttempts * SHARED_FACTOR, WINDOW, code, reason);
+    }
+
+    /**
+     * 첫 시도부터 하루 창에 limit 번. 넘으면 그 창이 끝날 때까지 잠금
+     * 10분 한도만으로는 하루 1,400번이 가능한 메일 발송용. 한도는 부르는 쪽이 정하고 E2E 설정의 영향을 받지 않음
+     */
+    public void acquireDaily(String key, int limit, ErrorCode code, String reason) {
+        acquire(key, limit, DAY, code, reason);
     }
 
     /**
@@ -99,7 +109,7 @@ public class LoginAttemptLimiter {
         }
     }
 
-    private void acquire(String key, int limit, ErrorCode code, String reason) {
+    private void acquire(String key, int limit, Duration window, ErrorCode code, String reason) {
         Instant now = clock.instant();
         Instant[] lockedUntil = new Instant[1];
 
@@ -113,17 +123,19 @@ public class LoginAttemptLimiter {
 
             // 창이 끝났거나 잠금이 끝났으면 지금부터 새 창
             if (attempt.windowStart == null || attempt.lockedUntil != null
-                    || Duration.between(attempt.windowStart, now).compareTo(WINDOW) > 0) {
+                    || Duration.between(attempt.windowStart, now).compareTo(window) > 0) {
                 attempt.attempts = 0;
                 attempt.lockedUntil = null;
                 attempt.windowStart = now;
             }
 
+            attempt.window = window;
             attempt.attempts += 1;
             attempt.lastAttempt = now;
 
             if (attempt.attempts > limit) {
-                attempt.lockedUntil = now.plus(LOCK);
+                // 10분 창은 넘은 때부터 10분, 하루 창은 창이 끝날 때까지
+                attempt.lockedUntil = window.equals(WINDOW) ? now.plus(LOCK) : attempt.windowStart.plus(window);
                 lockedUntil[0] = attempt.lockedUntil;
             }
 
@@ -193,7 +205,7 @@ public class LoginAttemptLimiter {
         attempts.values().removeIf(attempt ->
                 (attempt.lockedUntil == null || now.isAfter(attempt.lockedUntil))
                         && attempt.lastAttempt != null
-                        && Duration.between(attempt.lastAttempt, now).compareTo(WINDOW) > 0);
+                        && Duration.between(attempt.lastAttempt, now).compareTo(attempt.window) > 0);
     }
 
     /** 한 번에 한 스레드만. 여럿이 동시에 정렬하면 그 자체가 부하 */
@@ -224,5 +236,7 @@ public class LoginAttemptLimiter {
         private Instant windowStart;
         private Instant lastAttempt;
         private Instant lockedUntil;
+        /** 이 키의 창. 정리할 때 하루 창의 기록을 10분 쉬었다고 지우지 않게 */
+        private Duration window = WINDOW;
     }
 }

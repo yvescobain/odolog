@@ -108,6 +108,7 @@ enum APIError: Error {
         case "TOO_MANY_PASSWORD_ATTEMPTS": return String(localized: "비밀번호를 너무 많이\u{00A0}틀렸습니다.\n\(minutes)분 후 다시 시도해\u{00A0}주세요.", bundle: .app)
         case "TOO_MANY_EMAIL_CHANGE_REQUESTS": return String(localized: "이메일 변경 요청이 너무\u{00A0}많습니다.\n\(minutes)분 후 다시 시도해\u{00A0}주세요.", bundle: .app)
         case "TOO_MANY_SHARE_INVITES": return String(localized: "공유 초대가 너무\u{00A0}많습니다.\n\(minutes)분 후 다시 시도해\u{00A0}주세요.", bundle: .app)
+        case "SHARE_INVITE_DAILY_LIMIT": return String(localized: "공유 초대는 하루 30통까지 보낼 수\u{00A0}있습니다.\n내일 다시 시도해\u{00A0}주세요.", bundle: .app)
         case "SAVE_FAILED": return String(localized: "저장하지 못했습니다.\n잠시 후 다시 시도해\u{00A0}주세요.", bundle: .app)
         case "SERVER_ERROR": return String(localized: "서버에서 요청을 처리하지\u{00A0}못했습니다.\n잠시 후 다시 시도해\u{00A0}주세요.", bundle: .app)
         default: return nil

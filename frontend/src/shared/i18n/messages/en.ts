@@ -141,6 +141,7 @@ export const en: Messages = {
       SHARE_MEMBER_LIMIT: 'Up to 10 people can share one car.',
       TOO_MANY_SHARE_INVITES: (minutes: number) =>
         `Too many invitations. Try again in ${minutes} ${plural(minutes, 'minute', 'minutes')}.`,
+      SHARE_INVITE_DAILY_LIMIT: 'You can send up to 30 invites a day. Please try again tomorrow.',
       SAVE_FAILED: 'Couldn’t save. Please try again shortly.',
       SERVER_ERROR: 'Something went wrong on our end. Please try again shortly.',
     },

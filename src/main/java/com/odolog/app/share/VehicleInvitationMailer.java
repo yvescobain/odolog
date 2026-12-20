@@ -19,6 +19,7 @@ import java.nio.charset.StandardCharsets;
 /**
  * 차량 공유 초대 메일. 받는 사람의 가입 여부와 무관하게 같은 메일(가입은 링크를 연 뒤)
  * 언어는 보내는 주인의 설정. 커밋 후 다른 스레드에서 발송, 실패는 로그로만
+ * 제목은 고정. 사용자가 정한 닉네임을 제목에 실으면 우리 주소로 나가는 피싱 문구가 됨
  */
 @Component
 public class VehicleInvitationMailer {
@@ -55,7 +56,7 @@ public class VehicleInvitationMailer {
         // switch 식. 언어가 늘면 여기서 컴파일이 깨져 빈 메일이 나가지 않음
         Mail mail = switch (language) {
             case EN -> new Mail(
-                    "[OdoLog] %s shared a car with you".formatted(ownerNickname),
+                    "[OdoLog] Car sharing invitation",
                     """
                     %s invited you to keep records for %s together on OdoLog.
 
@@ -66,7 +67,7 @@ public class VehicleInvitationMailer {
                     If you don't know this person, ignore this email.
                     """.formatted(ownerNickname, vehicleName, link, validDays));
             case KO -> new Mail(
-                    "[오도로그] %s 님이 차량을 공유했습니다".formatted(ownerNickname),
+                    "[오도로그] 차량 공유 초대",
                     """
                     %s 님이 오도로그에서 %s 의 기록을 함께 적자고 초대했습니다.
 
@@ -77,7 +78,7 @@ public class VehicleInvitationMailer {
                     모르는 사람이라면 이 메일을 무시하세요.
                     """.formatted(ownerNickname, vehicleName, link, validDays));
             case JA -> new Mail(
-                    "[OdoLog] %s さんが車を共有しました".formatted(ownerNickname),
+                    "[OdoLog] 車の共有への招待",
                     """
                     %s さんが OdoLog で %s の記録を一緒につけようと招待しています。
 
@@ -88,7 +89,7 @@ public class VehicleInvitationMailer {
                     心当たりがない場合は、このメールを無視してください。
                     """.formatted(ownerNickname, vehicleName, link, validDays));
             case ZH -> new Mail(
-                    "[OdoLog] %s 与你共享了车辆".formatted(ownerNickname),
+                    "[OdoLog] 车辆共享邀请",
                     """
                     %s 邀请你在 OdoLog 上一起记录 %s。
 

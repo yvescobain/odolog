@@ -85,6 +85,9 @@ class VehicleShareFlowTest {
     @Autowired
     private FuelRecordRepository fuelRecordRepository;
 
+    @Autowired
+    private com.odolog.app.common.auth.LoginAttemptLimiter rateLimiter;
+
     // 메일 대신 링크 토큰을 받음
     @MockitoBean
     private VehicleInvitationMailer mailer;
@@ -366,6 +369,21 @@ class VehicleShareFlowTest {
             }
         }).isInstanceOfSatisfying(TooManyRequestsException.class,
                 e -> assertThat(e.getCode()).isEqualTo(ErrorCode.TOO_MANY_SHARE_INVITES));
+    }
+
+    @Test
+    @DisplayName("하루 초대 한도를 넘으면 429 SHARE_INVITE_DAILY_LIMIT, 메일은 나가지 않는다")
+    void dailyInviteLimit() {
+        for (int i = 0; i < VehicleShareService.DAILY_INVITES; i++) {
+            rateLimiter.acquireDaily(VehicleShareService.DAILY_LIMIT_PREFIX + owner.getId(),
+                    VehicleShareService.DAILY_INVITES, ErrorCode.SHARE_INVITE_DAILY_LIMIT, "하루 한도.");
+        }
+
+        assertThatThrownBy(() -> shareService.invite(owner.getId(), vehicle.getPublicId(), "friend@odolog.com"))
+                .isInstanceOfSatisfying(TooManyRequestsException.class,
+                        e -> assertThat(e.getCode()).isEqualTo(ErrorCode.SHARE_INVITE_DAILY_LIMIT));
+        assertThat(sentTokens).isEmpty();
+        assertThat(invitationRepository.count()).isZero();
     }
 
     private void fillMembers(int count) {

@@ -5,6 +5,7 @@ import com.odolog.app.common.exception.ErrorCode;
 import com.odolog.app.common.exception.type.ConflictException;
 import com.odolog.app.common.exception.type.InvalidRequestException;
 import com.odolog.app.common.exception.type.ResourceNotFoundException;
+import com.odolog.app.common.exception.type.TooManyRequestsException;
 import com.odolog.app.common.validation.InputLimits;
 import com.odolog.app.share.domain.VehicleInvitation;
 import com.odolog.app.share.dto.response.InvitationPreviewResponse;
@@ -44,6 +45,10 @@ public class VehicleShareService {
 
     /** 한 계정이 보내는 초대 메일 폭주 방지. 세션 사용자 id 기준 */
     static final String RATE_LIMIT_PREFIX = "share-invite:";
+    /** 하루 한도의 키. 10분 한도만이면 계정 하나로 하루 1,400통이라 발송 평판이 걸림 */
+    static final String DAILY_LIMIT_PREFIX = "share-invite-day:";
+    /** 한 계정이 하루에 보내는 초대 수. 가족·지인에게 보내기엔 넉넉하고 스팸으로는 적게 */
+    public static final int DAILY_INVITES = 30;
 
     private final VehicleService vehicleService;
     private final VehicleRepository vehicleRepository;
@@ -109,6 +114,14 @@ public class VehicleShareService {
     public void invite(Long requesterId, String vehicleId, String email) {
         rateLimiter.acquire(RATE_LIMIT_PREFIX + requesterId,
                 ErrorCode.TOO_MANY_SHARE_INVITES, "공유 초대가 너무 많습니다.");
+        try {
+            rateLimiter.acquireDaily(DAILY_LIMIT_PREFIX + requesterId, DAILY_INVITES,
+                    ErrorCode.SHARE_INVITE_DAILY_LIMIT, "공유 초대는 하루 " + DAILY_INVITES + "통까지입니다.");
+        } catch (TooManyRequestsException e) {
+            // 하루 한도로 거절된 시도는 10분 한도에서 되돌림. 내일 첫 시도가 오늘 누른 횟수로 막히지 않게
+            rateLimiter.refund(RATE_LIMIT_PREFIX + requesterId);
+            throw e;
+        }
 
         // 첫 조회가 차량 행 잠금. 수락·내보내기·차량 삭제와 한 줄로 세움
         Vehicle vehicle = vehicleService.findOwnedVehicleForUpdate(requesterId, vehicleId);

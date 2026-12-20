@@ -379,6 +379,53 @@ class LoginAttemptLimiterTest {
     }
 
     @Test
+    @DisplayName("하루 한도는 첫 시도부터 하루 동안 세고, 넘으면 그 창이 끝날 때까지 잠근다")
+    void dailyLimitLocksUntilWindowEnds() {
+        MovableClock clock = new MovableClock();
+        LoginAttemptLimiter limiter = new LoginAttemptLimiter(clock);
+        Runnable invite = () -> limiter.acquireDaily("share-invite-day:1", 30,
+                ErrorCode.SHARE_INVITE_DAILY_LIMIT, "하루 한도.");
+
+        // 10분 창이면 풀렸을 간격으로 나눠 보내도 하루에 30번
+        for (int i = 0; i < 30; i++) {
+            invite.run();
+            clock.advance(Duration.ofMinutes(20));
+        }
+        // 첫 시도에서 10시간 지난 시점의 31번째
+        assertThatThrownBy(invite::run).isInstanceOfSatisfying(TooManyRequestsException.class, e -> {
+            assertThat(e.getCode()).isEqualTo(ErrorCode.SHARE_INVITE_DAILY_LIMIT);
+            assertThat(e.getRetryAfterMinutes()).isEqualTo(14 * 60);
+        });
+
+        clock.advance(Duration.ofHours(13).plusMinutes(59));
+        assertThatThrownBy(invite::run).isInstanceOf(TooManyRequestsException.class);
+
+        clock.advance(Duration.ofMinutes(2));
+        assertThatCode(invite::run).doesNotThrowAnyException();
+    }
+
+    @Test
+    @DisplayName("정리할 때 하루 창의 기록은 10분 쉬었다고 지우지 않는다")
+    void purgeKeepsDailyRecords() {
+        MovableClock clock = new MovableClock();
+        LoginAttemptLimiter limiter = new LoginAttemptLimiter(clock);
+        for (int i = 0; i < 30; i++) {
+            limiter.acquireDaily("share-invite-day:1", 30, ErrorCode.SHARE_INVITE_DAILY_LIMIT, "하루 한도.");
+        }
+        for (int i = 0; i < 10_000; i++) {
+            limiter.acquire("password-reset:flood" + i + "@x.com", ErrorCode.TOO_MANY_RESET_REQUESTS, "많음.");
+        }
+
+        clock.advance(Duration.ofHours(1));
+        attempt(limiter, "login:trigger@x.com");
+
+        Map<?, ?> map = (Map<?, ?>) ReflectionTestUtils.getField(limiter, "attempts");
+        assertThat(map).hasSize(2);
+        assertThatThrownBy(() -> limiter.acquireDaily("share-invite-day:1", 30,
+                ErrorCode.SHARE_INVITE_DAILY_LIMIT, "하루 한도.")).isInstanceOf(TooManyRequestsException.class);
+    }
+
+    @Test
     @DisplayName("재설정을 마치면 그 계정 키와 모든 IP 짝 키를 지우고, 접두사만 같은 다른 계정은 남긴다")
     void forgetWithPairsClearsAccountAndPairsOnly() {
         LoginAttemptLimiter limiter = new LoginAttemptLimiter(Clock.systemUTC(), 1);

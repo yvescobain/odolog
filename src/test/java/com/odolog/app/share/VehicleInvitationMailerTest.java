@@ -49,19 +49,20 @@ class VehicleInvitationMailerTest {
                 .compose("friend@odolog.com", LINK, "주인", "현대 아반떼", 7, Language.KO);
 
         assertThat(message.getTo()).containsExactly("friend@odolog.com");
-        assertThat(message.getSubject()).isEqualTo("[오도로그] 주인 님이 차량을 공유했습니다");
+        assertThat(message.getSubject()).isEqualTo("[오도로그] 차량 공유 초대");
         assertThat(message.getText()).contains("주인 님", "현대 아반떼", LINK, "7일");
         assertThat(message.getFrom()).isNull();
     }
 
     @Test
-    @DisplayName("모든 언어의 메일에 닉네임·차 이름·링크·일수가 실린다")
+    @DisplayName("모든 언어의 메일 본문에 닉네임·차 이름·링크·일수가 실리고, 제목에는 사용자가 정한 글이 없다")
     void composesEveryLanguage() {
         for (Language language : Language.values()) {
             SimpleMailMessage message = mailer("", false)
                     .compose("friend@odolog.com", LINK, "Owner", "Kia Ray", 7, language);
 
-            assertThat(message.getSubject()).as(language.name()).contains("Owner");
+            // 제목에 닉네임을 실으면 우리 주소로 나가는 피싱 문구가 됨
+            assertThat(message.getSubject()).as(language.name()).doesNotContain("Owner", "Kia Ray");
             assertThat(message.getText()).as(language.name()).contains("Owner", "Kia Ray", LINK, "7");
         }
     }

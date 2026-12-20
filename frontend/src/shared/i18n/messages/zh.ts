@@ -130,6 +130,7 @@ export const zh: Messages = {
       SHARE_LINK_INVALID: '共享邀请链接已过期或已被使用。',
       SHARE_MEMBER_LIMIT: '一辆车最多可与 10 人共享。',
       TOO_MANY_SHARE_INVITES: (minutes: number) => `邀请过多。请在 ${minutes} 分钟后重试。`,
+      SHARE_INVITE_DAILY_LIMIT: '每天最多可发送 30 封邀请。请明天再试。',
       SAVE_FAILED: '无法保存。请稍后重试。',
       SERVER_ERROR: '服务器无法处理请求。请稍后重试。',
     },

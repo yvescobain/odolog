@@ -2046,6 +2046,34 @@
         }
       }
     },
+    "공유 초대는 하루 30통까지 보낼 수 있습니다.\n내일 다시 시도해 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can send up to 30 invites a day.\nPlease try again tomorrow."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "招待は1日30通まで送れます。\n明日もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유 초대는 하루 30통까지 보낼 수 있습니다.\n내일 다시 시도해 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每天最多可发送 30 封邀请。\n请明天再试。"
+          }
+        }
+      }
+    },
     "과태료" : {
       "localizations" : {
         "en" : {

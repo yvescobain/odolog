@@ -137,6 +137,7 @@ export const ko = {
       SHARE_LINK_INVALID: '공유 초대 링크가 만료되었거나 이미 사용되었습니다.',
       SHARE_MEMBER_LIMIT: '차 한 대는 10명까지 함께 쓸 수 있습니다.',
       TOO_MANY_SHARE_INVITES: (minutes: number) => `공유 초대가 너무 많습니다. ${minutes}분 후 다시 시도해 주세요.`,
+      SHARE_INVITE_DAILY_LIMIT: '공유 초대는 하루 30통까지 보낼 수 있습니다. 내일 다시 시도해 주세요.',
       SAVE_FAILED: '저장하지 못했습니다. 잠시 후 다시 시도해 주세요.',
       SERVER_ERROR: '서버에서 요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.',
     },

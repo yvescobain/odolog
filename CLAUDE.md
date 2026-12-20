@@ -275,14 +275,14 @@
       IPv6 는 **앞 64비트로 묶어** 센다(`ClientIp`).
     - **리미터 키에는 반드시 용도 접두사를 붙인다.** 접두사가 없던 로그인 키에 `password-check:1` 을 넣어
       남의 비밀번호 변경·탈퇴를 잠글 수 있었다. 지금은 `login:`·`login-ip:`·`password-reset:`·`password-reset-ip:`·
-      `signup:`·`signup-ip:`·`password-check:`·`email-change:`·`share-invite:`(세션 사용자 id) 아홉이다. 로그인 IP 키는 여러 사람이 한 IP 를 쓰므로 한도가 다섯 배(`acquireShared`)이고,
+      `signup:`·`signup-ip:`·`password-check:`·`email-change:`·`share-invite:`·`share-invite-day:`(둘 다 세션 사용자 id) 열이다. 로그인 IP 키는 여러 사람이 한 IP 를 쓰므로 한도가 다섯 배(`acquireShared`)이고,
       **이메일 키는 IP 와의 짝(`login:이메일 IP`, 구분자는 이메일에 못 오는 공백)으로 10번, 계정 전체는 다섯 배**다 — 남의 주소로 한 곳에서 틀려도 잠기는 건
       그 짝뿐이고, 계정 전체를 잠그려면 다섯 곳 이상이 필요하다. **짝 구분자는 이메일에 올 수 없는 공백**이다 — `|` 였을 때는
       이메일 칸에 `주소|IP` 를 적어 남의 짝 키를 올릴 수 있었다. 재설정 요청·가입 링크 요청도 같다(셋 다 `acquirePaired`).
       계정 쪽 잠금으로 거절된 시도는 짝 키와 IP 키(`login-ip:`·`password-reset-ip:`·`signup-ip:`)에서 되돌린다 — 안 그러면 남이 잠근 동안 다시 누른 횟수로 자기 짝·IP 까지 잠긴다. 재설정을 마치면 짝 키까지 지운다(`forgetWithPairs`).
       대가로 같은 주소로 가는 재설정 메일 상한이 10통에서 IP 여럿이면 50통이 됐다.
       **성공한 로그인은 IP 키(`login-ip:`)에서 그 한 번만 되돌린다**(`refund`). `recordSuccess` 로 통째로 지우면 계정 하나로 성공을 끼워 실패 집계를 비운다.
-      창은 **첫 시도부터 10분**(고정 창)이다.
+      창은 **첫 시도부터 10분**(고정 창)이다. 공유 초대만 하루 창이 하나 더 있다(`acquireDaily`, 계정당 하루 30통 — 10분 한도만이면 하루 1,400통이라 발송 평판이 걸린다). 초대 메일 제목에는 닉네임을 싣지 않는다(우리 주소로 나가는 피싱 문구가 된다)
       잠겼을 때의 문구는 부르는 쪽이 넘긴다(안 그러면 가입 화면에 "로그인 시도가 너무 많습니다"가 뜬다).
     - **로그인은 세션을 저장한 뒤 비밀번호가 그대로인지 다시 본다**(`LoginService`, 규칙 13 의 예외). 맞춰 보는 60ms 사이에
       재설정·변경·탈퇴가 끝나면 그쪽의 세션 끊기를 이미 지나친 세션이 14일 남는다. 그래서 세션은 `flush-mode: immediate`.
@@ -473,7 +473,7 @@
 테스트 쪽에서 DB 주소 한 줄만 빠져도 테스트(create-drop)가 운영 DB 에 붙는다.
 대가로 세션·쿠키·페이지 상한처럼 양쪽이 같아야 하는 키는 두 번 적고 **`ConfigParityTest` 가 같은지 본다.**
 
-테스트 종류 (`./gradlew test`, 766개):
+테스트 종류 (`./gradlew test`, 769개):
 
 - Mockito 단위 테스트 · `@WebMvcTest`(서비스는 `@MockitoBean`) · `@DataJpaTest`(`@Import(JpaAuditingConfig.class)`)
 - **`@SpringBootTest` 열넷** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는

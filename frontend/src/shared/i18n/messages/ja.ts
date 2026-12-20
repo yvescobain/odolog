@@ -135,6 +135,7 @@ export const ja: Messages = {
       SHARE_LINK_INVALID: '共有の招待リンクが期限切れか、すでに使われています。',
       SHARE_MEMBER_LIMIT: '1台の車を共有できるのは10人までです。',
       TOO_MANY_SHARE_INVITES: (minutes: number) => `招待が多すぎます。${minutes}分後にもう一度お試しください。`,
+      SHARE_INVITE_DAILY_LIMIT: '招待は1日30通まで送れます。明日もう一度お試しください。',
       SAVE_FAILED: '保存できませんでした。しばらくしてから、もう一度お試しください。',
       SERVER_ERROR: 'サーバーでリクエストを処理できませんでした。しばらくしてから、もう一度お試しください。',
     },
