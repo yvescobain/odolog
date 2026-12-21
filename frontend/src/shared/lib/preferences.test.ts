@@ -81,3 +81,30 @@ describe('로그인 전 언어 기억', () => {
     expect(readStoredLanguage()).toBeUndefined()
   })
 })
+
+describe('지역 표 전부', () => {
+  it('목록의 지역마다 그 나라 통화와 단위', () => {
+    const expected: Record<string, [string, string]> = {
+      KR: ['KRW', 'KM_PER_L'],
+      JP: ['JPY', 'KM_PER_L'],
+      CN: ['CNY', 'L_PER_100KM'],
+      TW: ['TWD', 'KM_PER_L'],
+      HK: ['HKD', 'L_PER_100KM'],
+      SG: ['SGD', 'L_PER_100KM'],
+      US: ['USD', 'MPG_US'],
+      GB: ['GBP', 'MPG_UK'],
+      CA: ['CAD', 'L_PER_100KM'],
+      AU: ['AUD', 'L_PER_100KM'],
+      NZ: ['NZD', 'L_PER_100KM'],
+      IE: ['EUR', 'L_PER_100KM'],
+    }
+    for (const [region, [currency, unitSystem]] of Object.entries(expected)) {
+      const found = preferencesFrom(`en-${region}`, undefined)
+      expect([found.currency, found.unitSystem], region).toEqual([currency, unitSystem])
+    }
+  })
+
+  it('저장 키 이름은 바꾸지 않는다 — 바꾸면 이미 고른 사람의 언어를 잊는다', () => {
+    expect(LANGUAGE_STORAGE_KEY).toBe('odolog-language')
+  })
+})

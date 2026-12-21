@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import css from '@/index.css?raw'
-import { PAINT_COLORS } from '@/shared/lib/paint'
+import { PAINT_COLORS, paintVar, swatchVar } from '@/shared/lib/paint'
 
 /*
   차 색 빛 위에서도 보조 글자(muted)가 AA(4.5)를 넘는지
@@ -56,4 +56,15 @@ describe('차 색 빛', () => {
       })
     }
   }
+})
+
+describe('차 색 변수 이름', () => {
+  it('빛은 --paint-, 견본은 --swatch- 에 소문자 색 이름 — index.css 에 그 변수가 있다', () => {
+    expect(paintVar('SILVER')).toBe('var(--paint-silver)')
+    expect(swatchVar('SILVER')).toBe('var(--swatch-silver)')
+    for (const color of PAINT_COLORS) {
+      expect(css, color).toContain(paintVar(color).slice(4, -1) + ':')
+      expect(css, color).toContain(swatchVar(color).slice(4, -1) + ':')
+    }
+  })
 })

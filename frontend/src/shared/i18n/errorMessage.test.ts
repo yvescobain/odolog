@@ -79,3 +79,24 @@ describe('오류 문구 — 남은 분이 빠진 429', () => {
     expect(errorMessage(locked, en, 'x')).toBe('Too many login attempts. Try again in 10 minutes.')
   })
 })
+
+describe('오류 문구 — 칸 경로의 끝', () => {
+  it('사전에 없는 코드는 칸 이름이 있어도 기본 문구 — 없는 함수를 부르지 않는다', () => {
+    const unknown = new ApiError(400, '…', { code: 'BRAND_NEW_CODE' as never, field: 'liters' })
+    expect(errorMessage(unknown, ko, '기본')).toBe('기본')
+  })
+
+  it('두 자리 이상 목록 번호도 떼어 칸 이름을 찾는다', () => {
+    const nested = new ApiError(400, '…', { code: 'VALIDATION_FAILED', field: 'vehicles[10].fuelRecords[12].liters' })
+    expect(errorMessage(nested, ko, '기본')).toBe('주유량 값을 확인해 주세요.')
+    const indexed = new ApiError(400, '…', { code: 'VALIDATION_FAILED', field: 'vehicles[0].odometer[12]' })
+    expect(errorMessage(indexed, ko, '기본')).toBe('주행거리 값을 확인해 주세요.')
+  })
+})
+
+describe('오류 문구 — 우리 오류가 아닌 것', () => {
+  it('code 칸이 있어도 ApiError 가 아니면 서버 코드로 읽지 않고 기본 문구', () => {
+    const foreign = Object.assign(new Error('x'), { code: 'EMAIL_DUPLICATE', status: 409 })
+    expect(errorMessage(foreign, ko, '기본')).toBe('기본')
+  })
+})

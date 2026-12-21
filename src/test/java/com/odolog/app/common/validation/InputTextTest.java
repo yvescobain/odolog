@@ -118,4 +118,17 @@ class InputTextTest {
     void plateRemovesEveryBlank() {
         assertThat(InputText.plateNumber("12\t가\u00A0 34\u3000\u200B5\uFEFF6", "plateNumber")).isEqualTo("12가3456");
     }
+
+    @Test
+    @DisplayName("가운데의 탭(공백 글자가 아닌 공백)·NBSP(공백 아닌 공백 글자)도 보이지 않는 글자로 센다")
+    void invisibleCountsWhitespaceAndSpaceCharsInTheMiddle() {
+        assertThatThrownBy(() -> InputText.required("\u3164\t\u3164", "nickname")).isInstanceOf(InvalidRequestException.class);
+        assertThatThrownBy(() -> InputText.required("\u3164\u00A0\u3164", "nickname")).isInstanceOf(InvalidRequestException.class);
+    }
+
+    @Test
+    @DisplayName("보통 글자 뒤의 짝 없는 낮은 서로게이트도 ? 로 — 앞 글자와 짝으로 묶지 않는다")
+    void optionalLowSurrogateAfterNormalChar() {
+        assertThat(InputText.optional("a\uDE97")).isEqualTo("a?");
+    }
 }

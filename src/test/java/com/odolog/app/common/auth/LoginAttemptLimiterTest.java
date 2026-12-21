@@ -577,4 +577,134 @@ class LoginAttemptLimiterTest {
         Map<?, ?> map = (Map<?, ?>) ReflectionTestUtils.getField(limiter, "attempts");
         assertThat(map).isEmpty();
     }
+
+    @Test
+    @DisplayName("창은 첫 시도부터 딱 10분까지 — 10분째의 시도는 아직 같은 창, 그 뒤는 새 창")
+    void windowEndsStrictlyAfterTenMinutes() {
+        MovableClock clock = new MovableClock();
+        LoginAttemptLimiter limiter = new LoginAttemptLimiter(clock);
+        attempt(limiter, "login:edge@x.com", 10);
+
+        clock.advance(Duration.ofMinutes(10));
+        assertThatThrownBy(() -> attempt(limiter, "login:edge@x.com")).isInstanceOf(TooManyRequestsException.class);
+
+        LoginAttemptLimiter fresh = new LoginAttemptLimiter(clock);
+        attempt(fresh, "login:edge@x.com", 10);
+        clock.advance(Duration.ofMinutes(10).plusMillis(1));
+        assertThatCode(() -> attempt(fresh, "login:edge@x.com")).doesNotThrowAnyException();
+    }
+
+    @Test
+    @DisplayName("잠금이 끝나는 바로 그 순간의 시도는 새 창의 첫 시도다 — 10분 창도 하루 창도")
+    void lockEndsExactlyAtLockedUntil() {
+        MovableClock clock = new MovableClock();
+        LoginAttemptLimiter limiter = new LoginAttemptLimiter(clock);
+        lock(limiter, "login:edge@x.com");
+        clock.advance(Duration.ofMinutes(10));
+        assertThatCode(() -> attempt(limiter, "login:edge@x.com")).doesNotThrowAnyException();
+
+        Runnable invite = () -> limiter.acquireDaily("share-invite-day:1", 30, ErrorCode.SHARE_INVITE_DAILY_LIMIT, "하루 한도.");
+        for (int i = 0; i < 30; i++) {
+            invite.run();
+        }
+        assertThatThrownBy(invite::run).isInstanceOf(TooManyRequestsException.class);
+        clock.advance(Duration.ofDays(1));
+        assertThatCode(invite::run).doesNotThrowAnyException();
+    }
+
+    @Test
+    @DisplayName("10분 창의 잠금은 창 끝이 아니라 넘은 때부터 10분 — 창 중간에 넘어도 남은 시간은 10분")
+    void lockRunsTenMinutesFromExceeding() {
+        MovableClock clock = new MovableClock();
+        LoginAttemptLimiter limiter = new LoginAttemptLimiter(clock);
+        attempt(limiter, "login:late@x.com");
+        clock.advance(Duration.ofMinutes(5));
+        attempt(limiter, "login:late@x.com", 9);
+
+        assertThatThrownBy(() -> attempt(limiter, "login:late@x.com"))
+                .isInstanceOfSatisfying(TooManyRequestsException.class, e -> assertThat(e.getRetryAfterMinutes()).isEqualTo(10));
+        clock.advance(Duration.ofMinutes(9));
+        assertThatThrownBy(() -> attempt(limiter, "login:late@x.com")).isInstanceOf(TooManyRequestsException.class);
+    }
+
+    @Test
+    @DisplayName("맵이 상한과 같으면 줄이지 않고, 하나 넘으면 정확히 9할까지 줄인다")
+    void evictsOnlyAboveHardLimitDownToNinetyPercent() {
+        LoginAttemptLimiter limiter = new LoginAttemptLimiter(new MovableClock());
+        Map<?, ?> map = (Map<?, ?>) ReflectionTestUtils.getField(limiter, "attempts");
+        for (int i = 0; i < LoginAttemptLimiter.HARD_LIMIT; i++) {
+            limiter.acquire("password-reset:flood" + i + "@x.com", ErrorCode.TOO_MANY_RESET_REQUESTS, "많음.");
+        }
+        assertThat(map).hasSize(LoginAttemptLimiter.HARD_LIMIT);
+
+        limiter.acquire("password-reset:one-more@x.com", ErrorCode.TOO_MANY_RESET_REQUESTS, "많음.");
+        assertThat(map).hasSize(LoginAttemptLimiter.HARD_LIMIT * 9 / 10);
+    }
+
+    @Test
+    @DisplayName("정리는 키가 정확히 만 개일 때부터 돌고, 창과 딱 같은 시간 쉰 키는 아직 남긴다")
+    void purgeStartsAtThresholdAndKeepsExactWindow() {
+        MovableClock clock = new MovableClock();
+        LoginAttemptLimiter limiter = new LoginAttemptLimiter(clock);
+        Map<?, ?> map = (Map<?, ?>) ReflectionTestUtils.getField(limiter, "attempts");
+        for (int i = 0; i < 9_999; i++) {
+            limiter.acquire("password-reset:flood" + i + "@x.com", ErrorCode.TOO_MANY_RESET_REQUESTS, "많음.");
+        }
+
+        clock.advance(Duration.ofMinutes(10));
+        attempt(limiter, "login:trigger@x.com");
+        assertThat(map).hasSize(10_000);
+
+        clock.advance(Duration.ofMinutes(1));
+        attempt(limiter, "login:trigger2@x.com");
+        assertThat(map).hasSize(2);
+    }
+
+    @Test
+    @DisplayName("넘친 맵을 줄일 때 가장 오래 쉰 키라도 잠금 중이면 버리지 않는다")
+    void evictionKeepsActiveLockEvenIfIdlest() {
+        MovableClock clock = new MovableClock();
+        LoginAttemptLimiter limiter = new LoginAttemptLimiter(clock);
+        lock(limiter, "login:victim@x.com");
+        clock.advance(Duration.ofMillis(1));
+
+        for (int i = 0; i < LoginAttemptLimiter.HARD_LIMIT + 1; i++) {
+            limiter.acquire("password-reset:flood" + i + "@x.com", ErrorCode.TOO_MANY_RESET_REQUESTS, "많음.");
+        }
+
+        Map<?, ?> map = (Map<?, ?>) ReflectionTestUtils.getField(limiter, "attempts");
+        assertThat(map.containsKey("login:victim@x.com")).isTrue();
+        assertThatThrownBy(() -> attempt(limiter, "login:victim@x.com")).isInstanceOf(TooManyRequestsException.class);
+    }
+
+    @Test
+    @DisplayName("정리는 키가 딱 만 개가 된 순간부터 돈다")
+    void purgeRunsAtExactlyThreshold() {
+        MovableClock clock = new MovableClock();
+        LoginAttemptLimiter limiter = new LoginAttemptLimiter(clock);
+        Map<?, ?> map = (Map<?, ?>) ReflectionTestUtils.getField(limiter, "attempts");
+        for (int i = 0; i < 9_999; i++) {
+            limiter.acquire("password-reset:flood" + i + "@x.com", ErrorCode.TOO_MANY_RESET_REQUESTS, "많음.");
+        }
+
+        clock.advance(Duration.ofMinutes(11));
+        attempt(limiter, "login:trigger@x.com");
+
+        assertThat(map).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("키가 만 개보다 적으면 오래 쉰 키가 있어도 훑지 않는다 — 요청마다 맵 전체를 도는 부하를 피하려고")
+    void smallMapIsNotPurged() {
+        MovableClock clock = new MovableClock();
+        LoginAttemptLimiter limiter = new LoginAttemptLimiter(clock);
+        Map<?, ?> map = (Map<?, ?>) ReflectionTestUtils.getField(limiter, "attempts");
+        attempt(limiter, "login:old1@x.com");
+        attempt(limiter, "login:old2@x.com");
+
+        clock.advance(Duration.ofMinutes(11));
+        attempt(limiter, "login:trigger@x.com");
+
+        assertThat(map).hasSize(3);
+    }
 }

@@ -43,3 +43,12 @@ describe('고를 수 있는 통화', () => {
     expect(isMoney('XSU')).toBe(false)
   })
 })
+
+describe('화폐가 아닌 코드 전부', () => {
+  it('금·은·시험용·특별인출권 등 열다섯 코드는 하나도 통화로 받지 않는다', () => {
+    for (const code of ['XAG', 'XAU', 'XBA', 'XBB', 'XBC', 'XBD', 'XDR', 'XFO', 'XFU', 'XPD', 'XPT', 'XSU', 'XTS', 'XUA', 'XXX']) {
+      expect(isMoney(code), code).toBe(false)
+    }
+    expect(isMoney('XAF')).toBe(true)
+  })
+})

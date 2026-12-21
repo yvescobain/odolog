@@ -16,6 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 class UserTodayTest {
@@ -98,5 +99,16 @@ class UserTodayTest {
                     assertThat(e.getCode()).isEqualTo(com.odolog.app.common.exception.ErrorCode.FUTURE_DATE);
                     assertThat(e.getField()).isEqualTo("fueledAt");
                 });
+    }
+
+    @Test
+    @DisplayName("안 보낸 날짜(null)는 사용자를 읽지 않고 통과 — 부분 수정마다 쿼리가 늘지 않게")
+    void nullDateSkipsUserLookup() {
+        UserRepository repository = mock(UserRepository.class);
+        UserToday userToday = new UserToday(repository, CLOCK);
+
+        userToday.rejectOutOfRange(1L, null, "serviceDate");
+
+        verifyNoInteractions(repository);
     }
 }

@@ -151,3 +151,26 @@ describe('부피·연비·전비 표기', () => {
     expect(us.distanceNumber(16093.44)).toBe('10,000')
   })
 })
+
+describe('표기 세부', () => {
+  const japanese = createFormatter({ locale: 'ja-JP', language: 'JA', unitSystem: 'KM_PER_L', currency: 'JPY' })
+
+  it('원·円 은 자기 말로 자기 돈을 볼 때만, 다른 통화는 기호', () => {
+    expect(korean.money(1250, 'USD')).toBe('US$12.50')
+    expect(japanese.money(50000, 'KRW')).toBe('₩50,000')
+    expect(american.money(50000, 'KRW')).not.toContain('원')
+    expect(american.money(8000, 'JPY')).not.toContain('円')
+  })
+
+  it('딱 1만부터 줄인다', () => {
+    expect(korean.compact(10_000)).toBe('1만')
+    expect(american.compact(10_000)).toBe('10K')
+  })
+
+  it('차트 눈금은 월·일만, 달 이름만', () => {
+    expect(korean.shortDate('2026-07-15')).toBe('7. 15.')
+    expect(american.shortDate('2026-07-15')).toBe('7/15')
+    expect(korean.monthTick('2026-07')).toBe('7월')
+    expect(american.monthTick('2026-07')).toBe('Jul')
+  })
+})

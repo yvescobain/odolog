@@ -373,4 +373,17 @@ class FuelEfficiencyTest {
         assertThat(FuelEfficiency.trend(Energy.ELECTRIC, ascending(
                 record(10000, "40.00"), record(10400, "40.00")), 12)).isEmpty();
     }
+
+    @Test
+    @DisplayName("추이는 짧은 거리라도 불가능한 연비면 뺀다 — 빠진 기록 의심과 따로")
+    void trendSkipsShortImpossibleSegment() {
+        List<FuelEfficiency.Point> points = FuelEfficiency.trend(ascending(
+                record(10000, "40.00"),
+                record(10400, "40.00"),
+                record(10800, "40.00"),
+                record(11200, "1.00")), 12);
+
+        assertThat(points).hasSize(2)
+                .allSatisfy(point -> assertThat(point.efficiency()).isEqualByComparingTo("10.00"));
+    }
 }

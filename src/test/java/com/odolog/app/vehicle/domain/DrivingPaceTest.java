@@ -127,4 +127,38 @@ class DrivingPaceTest {
         assertThat(pace.dateAfter(1, TODAY)).isEqualTo(TODAY.plusDays(3650));
         assertThat(pace.dateAfter(Integer.MAX_VALUE, TODAY)).isNull();
     }
+
+    @Test
+    @DisplayName("출발점은 날짜가 가장 이른 점 — 뒤에 더 작은 값이 있어도 날짜가 먼저")
+    void firstIsEarliestDateNotSmallestOdometer() {
+        DrivingPace pace = DrivingPace.of(List.of(
+                new Reading(TODAY.minusDays(100), 10000),
+                new Reading(TODAY.minusDays(60), 9000),
+                new Reading(TODAY, 15000)), TODAY).orElseThrow();
+
+        // 5,000km ÷ 100일 = 하루 50km
+        assertThat(pace.dateAfter(500, TODAY)).isEqualTo(TODAY.plusDays(10));
+    }
+
+    @Test
+    @DisplayName("끝점은 날짜가 가장 늦은 점 — 앞에 더 큰 값이 있어도 날짜가 먼저")
+    void lastIsLatestDateNotLargestOdometer() {
+        DrivingPace pace = DrivingPace.of(List.of(
+                new Reading(TODAY.minusDays(100), 10000),
+                new Reading(TODAY.minusDays(40), 20000),
+                new Reading(TODAY, 15000)), TODAY).orElseThrow();
+
+        assertThat(pace.dateAfter(500, TODAY)).isEqualTo(TODAY.plusDays(10));
+    }
+
+    @Test
+    @DisplayName("끝점은 받은 순서와 무관하게 가장 늦은 날 — 더 큰 값이 뒤에 와도")
+    void lastIgnoresLargerOdometerArrivingLater() {
+        DrivingPace pace = DrivingPace.of(List.of(
+                new Reading(TODAY.minusDays(100), 10000),
+                new Reading(TODAY, 15000),
+                new Reading(TODAY.minusDays(40), 20000)), TODAY).orElseThrow();
+
+        assertThat(pace.dateAfter(500, TODAY)).isEqualTo(TODAY.plusDays(10));
+    }
 }

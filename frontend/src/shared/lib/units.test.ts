@@ -8,6 +8,7 @@ import {
   fromKmPerKwh,
   fromKmPerLiter,
   fromLiters,
+  lowerIsBetter,
   toKm,
   toLiters,
   volumeUnit,
@@ -78,5 +79,14 @@ describe('전비 표기', () => {
     expect(fromKmPerKwh('MPG_US', 5)).toBeCloseTo(3.107, 2)
     expect(fromKmPerKwh('MPG_UK', 5)).toBeCloseTo(3.107, 2)
     expect(fromKmPerKwh('L_PER_100KM', 0)).toBeNaN()
+  })
+})
+
+describe('좋은 방향', () => {
+  it('L/100km 만 작을수록 좋다', () => {
+    expect(lowerIsBetter('L_PER_100KM')).toBe(true)
+    expect(lowerIsBetter('KM_PER_L')).toBe(false)
+    expect(lowerIsBetter('MPG_US')).toBe(false)
+    expect(lowerIsBetter('MPG_UK')).toBe(false)
   })
 })

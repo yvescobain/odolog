@@ -137,3 +137,16 @@ describe('partOrder — 읽을 수 없는 로케일', () => {
     expect(partOrder('not a locale!!')).toEqual(['year', 'month', 'day'])
   })
 })
+
+describe('parse·monthsAgo 세부', () => {
+  it('월이나 일만 깨져도 오늘로 되돌린다', () => {
+    const today = parse('')
+    expect(parse('2026-ab-01')).toEqual(today)
+    expect(parse('2026-03-xx')).toEqual(today)
+    expect(parse('2026-03')).toEqual(today)
+  })
+
+  it('몇 달 전의 한 자리 월·일도 0 을 채운다', () => {
+    expect(monthsAgo('2026-05-05', 2)).toBe('2026-03-05')
+  })
+})

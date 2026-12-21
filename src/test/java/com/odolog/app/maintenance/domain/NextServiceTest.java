@@ -519,4 +519,58 @@ class NextServiceTest {
         changed.change(null, null);
         assertThat(changed.isEmpty()).isTrue();
     }
+
+    @Test
+    @DisplayName("같은 날이면 넣은 순서와 무관하게 id 가 큰 쪽 — 큰 id 가 뒤에 와도")
+    void sameDateLaterIdWinsInEitherOrder() {
+        LocalDate day = LocalDate.of(2026, 9, 1);
+        List<MaintenanceRecord> records = List.of(
+                record(ServiceType.ENGINE_OIL, 29000, day, 3L),
+                record(ServiceType.ENGINE_OIL, 30000, day, 5L));
+
+        assertThat(compute(records, 31000)).singleElement()
+                .satisfies(next -> assertThat(next.lastOdometer()).isEqualTo(30000));
+    }
+
+    @Test
+    @DisplayName("같은 날 한쪽만 id 가 없으면 먼저 본 것을 남긴다 — 비교하다 터지지 않게")
+    void sameDateOneIdMissingKeepsFirst() {
+        LocalDate day = LocalDate.of(2026, 9, 1);
+        MaintenanceRecord saved = record(ServiceType.ENGINE_OIL, 29000, day, 3L);
+        MaintenanceRecord unsaved = record(ServiceType.ENGINE_OIL, 30000, day, null);
+
+        assertThat(compute(List.of(saved, unsaved), 31000)).singleElement()
+                .satisfies(next -> assertThat(next.lastOdometer()).isEqualTo(29000));
+        assertThat(compute(List.of(unsaved, saved), 31000)).singleElement()
+                .satisfies(next -> assertThat(next.lastOdometer()).isEqualTo(30000));
+    }
+
+    @Test
+    @DisplayName("곧: 주행거리만 가까워도 곧 — 날짜는 멀어도")
+    void dueSoonByDistanceOnly() {
+        NextService next = compute(List.of(oil(20000, TODAY.minusMonths(1))), 24500).get(0);
+
+        assertThat(next.dueSoon()).isTrue();
+        assertThat(next.overdue()).isFalse();
+    }
+
+    @Test
+    @DisplayName("곧은 다음 날짜 한 달 전부터 — 주기의 4/5 지점이 더 이르면 한 달 전이 이긴다")
+    void dueSoonByDateWaitsForMonthWindow() {
+        // 2026-04-30 정비 → 다음 10-30. 4/5 지점은 09-23, 한 달 전은 09-30. 오늘(09-25)은 아직
+        NextService next = compute(List.of(oil(20000, LocalDate.of(2026, 4, 30))), 20000).get(0);
+
+        assertThat(next.dueSoon()).isFalse();
+    }
+
+    @Test
+    @DisplayName("그때 주행거리를 모르면 남은 몫은 날짜로만 — km 주기가 있어도 나누지 않는다")
+    void remainingShareWithoutOdometerUsesDate() {
+        MaintenanceRecord unknown = new MaintenanceRecord(vehicle, ServiceType.ENGINE_OIL, null, 80000, "KRW", null,
+                TODAY.minusMonths(3));
+        ReflectionTestUtils.setField(unknown, "id", 1L);
+        NextService next = compute(List.of(unknown), 30000).get(0);
+
+        assertThat(next.remainingShare(30000, TODAY)).isBetween(0.4, 0.6);
+    }
 }
