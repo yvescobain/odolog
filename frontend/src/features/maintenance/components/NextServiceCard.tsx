@@ -279,10 +279,6 @@ function IntervalForm({
 
 /** 마지막 정비 시점 */
 function describeLast(result: NextServiceResponse, { t, f }: I18nValue) {
-  if (result.lastServiceDate === null) {
-    return ''
-  }
-
   // 날짜·거리 안에서는 줄바꿈하지 않게 줄바꿈 없는 공백
   const parts = [f.date(result.lastServiceDate).replaceAll(' ', '\u00a0')]
   if (result.lastServiceOdometer !== null) {

@@ -138,4 +138,156 @@ class FuelSegmentTest {
         // 연비가 나온 구간은 이유 없음
         assertThat(FuelSegment.gaps(unknownSplit)).doesNotContainKey(unknownSplit.get(3).getId());
     }
+
+    @Test
+    @DisplayName("빈 목록과 한 건뿐인 목록은 구간·쓰임·이유가 모두 없다")
+    void emptyAndSingle() {
+        assertThat(FuelSegment.between(List.of())).isEmpty();
+        assertThat(FuelSegment.litersUses(List.of())).isEmpty();
+        FuelRecord only = full(10000, "40.00");
+        assertThat(FuelSegment.between(List.of(only))).isEmpty();
+        assertThat(FuelSegment.gaps(List.of(only))).isEmpty();
+        assertThat(FuelSegment.byClosingRecord(List.of(only))).isEmpty();
+    }
+
+    @Test
+    @DisplayName("출발이 덜 채움이고 같은 주행거리에 이어 넣은 것도 덜 채움이면 출발은 여전히 덜 채움")
+    void startStaysNotFullWithPartialTopUp() {
+        FuelRecord closing = full(10500, "30.00");
+        List<FuelRecord> records = List.of(partial(10000, "40.00"), partial(10000, "5.00"), closing);
+
+        assertThat(FuelSegment.between(records)).isEmpty();
+        assertThat(FuelSegment.gaps(records)).containsEntry(closing.getId(), FuelSegment.Gap.START_NOT_FULL);
+    }
+
+    @Test
+    @DisplayName("출발이 덜 채움이어도 같은 주행거리에 이어 넣은 가득이 있으면 구간을 낸다")
+    void startBecomesFullWithFullTopUp() {
+        FuelRecord closing = full(10500, "25.00");
+        List<FuelRecord> records = List.of(partial(10000, "40.00"), full(10000, "5.00"), closing);
+
+        assertThat(FuelSegment.byClosingRecord(records)).containsKey(closing.getId());
+        assertThat(FuelSegment.byClosingRecord(records).get(closing.getId()).efficiency()).isEqualByComparingTo("20.00");
+    }
+
+    @Test
+    @DisplayName("사이의 덜 채움 중 하나라도 양을 모르면 뒤에 아는 양이 와도 구간은 모른다")
+    void unknownPartialStaysUnknown() {
+        FuelRecord unknown = partial(10200, null);
+        FuelRecord known = partial(10400, "10.00");
+        FuelRecord closing = full(10600, "30.00");
+        List<FuelRecord> records = List.of(full(10000, "40.00"), unknown, known, closing);
+
+        assertThat(FuelSegment.between(records)).isEmpty();
+        assertThat(FuelSegment.gaps(records)).containsEntry(closing.getId(), FuelSegment.Gap.LITERS_UNKNOWN);
+        assertThat(useOf(records, unknown)).isEqualTo(LitersUse.NONE);
+        assertThat(useOf(records, known)).isEqualTo(LitersUse.NONE);
+    }
+
+    @Test
+    @DisplayName("닫히지 않은 덜 채움의 양을 모르면 다음으로 넘기지 않는다")
+    void pendingUnknownPartialIsNone() {
+        FuelRecord unknown = partial(10200, null);
+        FuelRecord known = partial(10400, "10.00");
+        List<FuelRecord> records = List.of(full(10000, "40.00"), unknown, known);
+
+        assertThat(useOf(records, unknown)).isEqualTo(LitersUse.NONE);
+        assertThat(useOf(records, known)).isEqualTo(LitersUse.NONE);
+    }
+
+    @Test
+    @DisplayName("구간에 넣은 양이 0 이면 나누지 않고 양을 모르는 것으로 둔다")
+    void zeroAmountIsNotDivided() {
+        FuelRecord closing = full(10500, "0");
+        List<FuelRecord> records = List.of(full(10000, "40.00"), closing);
+
+        assertThat(FuelSegment.between(records)).isEmpty();
+        assertThat(FuelSegment.gaps(records)).containsEntry(closing.getId(), FuelSegment.Gap.LITERS_UNKNOWN);
+    }
+
+    @Test
+    @DisplayName("가득 기준점 뒤의 구간은 기준점에서 출발하고, 기준점 앞의 덜 채움은 버린다")
+    void fullResetPointStartsFresh() {
+        FuelRecord dropped = partial(10300, "10.00");
+        FuelRecord reset = full(20000, "40.00");
+        reset.changeResetPoint(true);
+        FuelRecord closing = full(20400, "20.00");
+        List<FuelRecord> records = List.of(full(10000, "40.00"), dropped, reset, closing);
+
+        assertThat(FuelSegment.between(records)).singleElement()
+                .satisfies(segment -> {
+                    assertThat(segment.to()).isSameAs(closing);
+                    assertThat(segment.distance()).isEqualTo(400);
+                    assertThat(segment.efficiency()).isEqualByComparingTo("20.00");
+                });
+        assertThat(useOf(records, dropped)).isEqualTo(LitersUse.NONE);
+        assertThat(useOf(records, reset)).isEqualTo(LitersUse.NONE);
+    }
+
+    @Test
+    @DisplayName("덜 채운 기준점 앞의 같은 주행거리 기록이 모두 덜 채움이면 출발은 덜 채움")
+    void partialResetPointAfterPartialsAtSameOdometer() {
+        FuelRecord reset = partial(20000, "5.00");
+        reset.changeResetPoint(true);
+        FuelRecord closing = full(20500, "25.00");
+        List<FuelRecord> records = List.of(full(10000, "40.00"), partial(20000, "30.00"), reset, closing);
+
+        assertThat(FuelSegment.between(records)).hasSize(0);
+        assertThat(FuelSegment.gaps(records)).containsEntry(closing.getId(), FuelSegment.Gap.START_NOT_FULL);
+    }
+
+    @Test
+    @DisplayName("덜 채운 기준점이 첫 기록이면 앞을 보지 않고 덜 채움으로 출발한다")
+    void partialResetPointAtFirstDifferentOdometer() {
+        FuelRecord reset = partial(20000, "5.00");
+        reset.changeResetPoint(true);
+        FuelRecord closing = full(20500, "25.00");
+        List<FuelRecord> records = List.of(full(10000, "40.00"), reset, closing);
+
+        assertThat(FuelSegment.gaps(records)).containsEntry(closing.getId(), FuelSegment.Gap.START_NOT_FULL);
+    }
+
+    @Test
+    @DisplayName("가득으로 닫은 뒤 같은 주행거리에 이어 넣은 양은 닫는 구간에 더해 나눈다")
+    void splitClosingAddsAmounts() {
+        FuelRecord closing = full(10500, "20.00");
+        FuelRecord split = partial(10500, "5.00");
+        List<FuelRecord> records = List.of(full(10000, "40.00"), closing, split);
+
+        assertThat(FuelSegment.between(records)).singleElement()
+                .satisfies(segment -> assertThat(segment.amount()).isEqualByComparingTo("25.00"));
+        assertThat(useOf(records, split)).isEqualTo(LitersUse.PREVIOUS);
+    }
+
+    @Test
+    @DisplayName("닫는 주행거리 뒤에 같은 값의 기준점이 오면 기준점은 닫는 묶음에 넣지 않는다")
+    void resetPointAtClosingOdometerStartsNewGroup() {
+        FuelRecord closing = full(10500, "25.00");
+        FuelRecord reset = full(10500, "7.00");
+        reset.changeResetPoint(true);
+        FuelRecord next = full(10900, "20.00");
+        List<FuelRecord> records = List.of(full(10000, "40.00"), closing, reset, next);
+
+        List<FuelSegment> segments = FuelSegment.between(records);
+        assertThat(segments).hasSize(2);
+        assertThat(segments.get(0).amount()).isEqualByComparingTo("25.00");
+        assertThat(segments.get(1).distance()).isEqualTo(400);
+    }
+
+    @Test
+    @DisplayName("에너지로 거르면 순서는 그대로, 다른 에너지는 빠진다")
+    void onlyKeepsOrder() {
+        FuelRecord a = full(10000, "40.00");
+        FuelRecord b = full(10500, "30.00");
+        assertThat(FuelSegment.only(Energy.FUEL, List.of(a, b))).containsExactly(a, b);
+        assertThat(FuelSegment.only(Energy.ELECTRIC, List.of(a, b))).isEmpty();
+    }
+
+    @Test
+    @DisplayName("연비는 소수 둘째 자리에서 반올림한다")
+    void divideRoundsHalfUp() {
+        assertThat(FuelSegment.divide(100, new BigDecimal("3"))).isEqualByComparingTo("33.33");
+        assertThat(FuelSegment.divide(200, new BigDecimal("3"))).isEqualByComparingTo("66.67");
+        assertThat(FuelSegment.divide(1, new BigDecimal("8"))).isEqualByComparingTo("0.13");
+    }
 }

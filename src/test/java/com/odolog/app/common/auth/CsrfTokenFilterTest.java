@@ -117,4 +117,78 @@ class CsrfTokenFilterTest {
             assertThat(chain.getRequest()).as(uri).isNull();
         }
     }
+
+    @Test
+    @DisplayName("빈 쿠키와 빈 헤더를 맞춰 보내도 통과하지 못한다 — 빈 값은 토큰으로 치지 않고 새로 발급")
+    void emptyCookieAndHeaderDoNotMatch() throws Exception {
+        for (String blank : new String[] {"", " ", "\t"}) {
+            MockHttpServletRequest request = request("POST", "/api/vehicles");
+            request.setCookies(new Cookie(CsrfTokenFilter.COOKIE_NAME, blank));
+            request.addHeader(CsrfTokenFilter.HEADER_NAME, blank);
+            MockHttpServletResponse response = new MockHttpServletResponse();
+            MockFilterChain chain = new MockFilterChain();
+
+            filter.doFilter(request, response, chain);
+
+            assertThat(response.getStatus()).as("[" + blank + "]").isEqualTo(403);
+            assertThat(chain.getRequest()).isNull();
+            assertThat(response.getCookie(CsrfTokenFilter.COOKIE_NAME).getValue()).isNotBlank();
+        }
+    }
+
+    @Test
+    @DisplayName("다른 쿠키만 있으면 토큰을 새로 발급하고, 그 자리의 쓰기는 막는다")
+    void otherCookiesOnly() throws Exception {
+        MockHttpServletRequest request = request("DELETE", "/api/vehicles/x");
+        request.setCookies(new Cookie("JSESSIONID", "abc"));
+        request.addHeader(CsrfTokenFilter.HEADER_NAME, "abc");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        filter.doFilter(request, response, new MockFilterChain());
+
+        assertThat(response.getStatus()).isEqualTo(403);
+        assertThat(response.getContentAsString()).contains("CSRF_REJECTED");
+        assertThat(response.getCookie(CsrfTokenFilter.COOKIE_NAME)).isNotNull();
+    }
+
+    @Test
+    @DisplayName("쿠키가 여럿이면 비지 않은 첫 토큰과 맞춰 본다")
+    void firstNonBlankTokenWins() throws Exception {
+        MockHttpServletRequest request = request("PATCH", "/api/users/me");
+        request.setCookies(new Cookie(CsrfTokenFilter.COOKIE_NAME, ""),
+                new Cookie(CsrfTokenFilter.COOKIE_NAME, "real"));
+        request.addHeader(CsrfTokenFilter.HEADER_NAME, "real");
+        MockFilterChain chain = new MockFilterChain();
+
+        filter.doFilter(request, new MockHttpServletResponse(), chain);
+
+        assertThat(chain.getRequest()).isNotNull();
+    }
+
+    @Test
+    @DisplayName("HEAD·OPTIONS·TRACE 는 검사하지 않고, PUT·DELETE·PATCH 는 검사한다")
+    void methodList() throws Exception {
+        for (String method : new String[] {"HEAD", "OPTIONS", "TRACE"}) {
+            MockFilterChain chain = new MockFilterChain();
+            filter.doFilter(request(method, "/api/vehicles"), new MockHttpServletResponse(), chain);
+            assertThat(chain.getRequest()).as(method).isNotNull();
+        }
+        for (String method : new String[] {"PUT", "DELETE", "PATCH"}) {
+            MockHttpServletResponse response = new MockHttpServletResponse();
+            filter.doFilter(request(method, "/api/vehicles"), response, new MockFilterChain());
+            assertThat(response.getStatus()).as(method).isEqualTo(403);
+        }
+    }
+
+    @Test
+    @DisplayName("이미 토큰 쿠키가 있으면 새로 내려주지 않는다 — 열어 둔 다른 탭의 토큰이 바뀌지 않게")
+    void keepsExistingToken() throws Exception {
+        MockHttpServletRequest request = request("GET", "/api/users/me");
+        request.setCookies(new Cookie(CsrfTokenFilter.COOKIE_NAME, "kept"));
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        filter.doFilter(request, response, new MockFilterChain());
+
+        assertThat(response.getCookie(CsrfTokenFilter.COOKIE_NAME)).isNull();
+    }
 }

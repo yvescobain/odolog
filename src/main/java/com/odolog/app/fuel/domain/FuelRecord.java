@@ -134,10 +134,6 @@ public class FuelRecord extends BaseTimeEntity {
         this.odometer = odometer;
     }
 
-    public void changeLiters(BigDecimal liters) {
-        this.liters = liters;
-    }
-
     /** 에너지에 맞는 칸. 주유는 L, 충전은 kWh */
     public void changeAmount(BigDecimal amount) {
         if (energy == Energy.ELECTRIC) {

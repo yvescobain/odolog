@@ -208,4 +208,20 @@ class NextServiceQueryServiceTest {
         // plusMonths 사용. 없는 날(2/31)은 그 달 말일로
         assertThat(response.nextServiceDate()).isEqualTo(LocalDate.of(2027, 2, 28));
     }
+
+    @Test
+    @DisplayName("하루 평균의 점은 주행거리를 적은 정비와 모든 주유 — 주행거리 없는 정비는 뺀다")
+    void readingsSkipUnknownOdometer() {
+        Vehicle vehicle = new Vehicle(new User("me@odolog.com", "hash", "나"), "12가3456", "현대", "아반떼", 2023);
+        MaintenanceRecord known = new MaintenanceRecord(vehicle, ServiceType.TIRE, null, null, "KRW", 12000,
+                LocalDate.of(2026, 9, 1));
+        MaintenanceRecord unknown = new MaintenanceRecord(vehicle, ServiceType.TIRE, null, null, "KRW", null,
+                LocalDate.of(2026, 9, 2));
+        FuelRecord fuel = new FuelRecord(vehicle, LocalDate.of(2026, 9, 3), 12500, null, null, "KRW", null);
+
+        assertThat(NextServiceQueryService.readings(List.of(known, unknown), List.of(fuel)))
+                .containsExactly(new com.odolog.app.vehicle.domain.DrivingPace.Reading(LocalDate.of(2026, 9, 1), 12000),
+                        new com.odolog.app.vehicle.domain.DrivingPace.Reading(LocalDate.of(2026, 9, 3), 12500));
+        assertThat(NextServiceQueryService.readings(List.of(), List.of())).isEmpty();
+    }
 }

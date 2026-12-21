@@ -89,3 +89,33 @@ describe('RenewalForm', () => {
     expect(Number(max.slice(0, 4))).toBeGreaterThan(new Date().getFullYear() + 20)
   })
 })
+
+describe('RenewalForm 세부', () => {
+  afterEach(cleanup)
+
+  beforeEach(() => {
+    vi.mocked(registerRenewal).mockReset()
+    vi.mocked(updateRenewal).mockReset()
+    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} }))
+  })
+
+  it('한 번뿐인 일은 반복 칸이 비어 열린다', () => {
+    renderWithProviders(
+      <RenewalForm vehicleId="vehicle00001" renewal={{ ...RENEWAL, repeatMonths: null }} onSaved={() => {}} onCancel={() => {}} />,
+    )
+
+    expect(screen.getByLabelText<HTMLInputElement>('반복 (개월)').value).toBe('')
+  })
+
+  it('저장이 실패하면 폼 안에 알리고 다시 누를 수 있다', async () => {
+    vi.mocked(registerRenewal).mockRejectedValue(new TypeError('Failed to fetch'))
+    const onSaved = vi.fn()
+    renderWithProviders(<RenewalForm vehicleId="vehicle00001" renewal={null} onSaved={onSaved} onCancel={() => {}} />)
+
+    fireEvent.click(screen.getByRole('button', { name: '등록' }))
+
+    expect((await screen.findByRole('alert')).textContent).toBe('일정을 저장하지 못했습니다.')
+    expect(screen.getByRole('button', { name: '등록' })).toHaveProperty('disabled', false)
+    expect(onSaved).not.toHaveBeenCalled()
+  })
+})

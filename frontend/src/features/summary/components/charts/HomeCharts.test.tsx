@@ -73,3 +73,28 @@ describe('TypeCostChart', () => {
     expect(screen.queryByText(/비용을 적으면/)).toBeNull()
   })
 })
+
+describe('HomeCharts 세부', () => {
+  afterEach(cleanup)
+
+  it('말풍선은 앞 두 칸은 왼쪽, 끝 두 칸은 오른쪽, 가운데는 가운데에 붙는다', () => {
+    const months = ['01', '02', '03', '04', '05', '06'].map((m) => month(`2026-${m}`, 10000, 0, 1))
+    renderWithProviders(<MonthlyCostChart monthly={months} currency="KRW" energy="주유" />)
+
+    const columns = screen.getAllByRole('img')
+    const alignOf = (column: HTMLElement) => {
+      const tooltip = [...column.querySelectorAll('div')].find((el) => /left-0|right-0|left-1\/2/.test(el.className))
+      return tooltip?.className.match(/left-0|right-0|left-1\/2/)?.[0]
+    }
+    expect(columns.map(alignOf)).toEqual(['left-0', 'left-0', 'left-1/2', 'left-1/2', 'right-0', 'right-0'])
+  })
+
+  it('종류별이 비었는데 기록은 있으면 다른 통화뿐이라고, 기록도 없으면 없다고', () => {
+    renderWithProviders(<TypeCostChart byType={[]} currency="USD" hasRecords />)
+    expect(screen.getByText(/통화가 USD 인 정비 비용이 없습니다/)).toBeTruthy()
+    cleanup()
+
+    renderWithProviders(<TypeCostChart byType={[]} currency="USD" hasRecords={false} />)
+    expect(screen.getByText('아직 등록된 정비 이력이 없습니다.')).toBeTruthy()
+  })
+})

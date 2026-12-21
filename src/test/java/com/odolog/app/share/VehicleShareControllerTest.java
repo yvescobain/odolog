@@ -6,6 +6,7 @@ import com.odolog.app.common.exception.type.ForbiddenAccessException;
 import com.odolog.app.common.exception.type.ResourceNotFoundException;
 import com.odolog.app.share.dto.response.InvitationPreviewResponse;
 import com.odolog.app.share.dto.response.VehicleShareResponse;
+import com.odolog.app.vehicle.dto.response.VehicleResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -192,5 +193,19 @@ class VehicleShareControllerTest {
 
     private static long anyLong() {
         return org.mockito.ArgumentMatchers.anyLong();
+    }
+
+    @Test
+    @DisplayName("수락은 세션 사용자와 본문 토큰으로 하고 받은 차량을 MEMBER 로 돌려준다")
+    void accept() throws Exception {
+        when(shareService.accept(1L, "tok")).thenReturn(new VehicleResponse("CAR000000001", "12가3456", "현대", "아반떼",
+                2023, 1000, null, "COMBUSTION", null, null, VehicleResponse.MEMBER, "주인", "KRW"));
+
+        mockMvc.perform(post("/api/vehicle-invitations/accept").session(session)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"token\":\"tok\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value("CAR000000001"))
+                .andExpect(jsonPath("$.role").value("MEMBER"))
+                .andExpect(jsonPath("$.ownerNickname").value("주인"));
     }
 }

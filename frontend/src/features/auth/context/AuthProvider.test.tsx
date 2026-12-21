@@ -190,3 +190,47 @@ describe('AuthProvider', () => {
     expect(state()).toBe('new@odolog.com')
   })
 })
+
+describe('AuthProvider 늦은 응답', () => {
+  afterEach(cleanup)
+  beforeEach(() => {
+    for (const fn of Object.values(endpoints)) vi.mocked(fn as () => unknown).mockReset()
+  })
+
+  it('늦게 실패한 첫 /me 도 그 사이 끝난 로그인을 비우지 않는다', async () => {
+    let rejectMe: (error: unknown) => void = () => {}
+    vi.mocked(endpoints.fetchMe).mockReturnValue(new Promise((_, reject) => (rejectMe = reject)))
+    vi.mocked(endpoints.login).mockResolvedValue(other)
+    renderProvider()
+
+    await act(() => auth().login({ email: 'other@odolog.com', password: 'p' }))
+    await act(async () => rejectMe(new ApiError(401, 'no')))
+
+    expect(state()).toBe('other@odolog.com')
+  })
+
+  it('화면이 사라진 뒤 도착한 /me 는 무시한다', async () => {
+    let resolveMe: (user: UserResponse) => void = () => {}
+    vi.mocked(endpoints.fetchMe).mockReturnValue(new Promise((resolve) => (resolveMe = resolve)))
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    renderProvider()
+
+    cleanup()
+    await act(async () => resolveMe(me))
+
+    expect(error).not.toHaveBeenCalled()
+    error.mockRestore()
+  })
+})
+
+describe('useAuth 공급자 밖', () => {
+  it('AuthProvider 밖에서 부르면 바로 던진다', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    function Outside() {
+      useAuth()
+      return null
+    }
+    expect(() => render(<Outside />)).toThrow('AuthProvider')
+    error.mockRestore()
+  })
+})

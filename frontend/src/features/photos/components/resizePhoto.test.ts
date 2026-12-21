@@ -93,3 +93,34 @@ describe('resizePhoto', () => {
     expect(draws[0]).toMatchObject({ width: 1, height: 1 })
   })
 })
+
+describe('resizePhoto — 캔버스를 못 쓰는 브라우저', () => {
+  beforeEach(() => vi.restoreAllMocks())
+  afterEach(() => vi.restoreAllMocks())
+
+  function canvasWith(getContext: () => unknown, blob: Blob | null) {
+    const original = document.createElement.bind(document)
+    vi.spyOn(document, 'createElement').mockImplementation((tag: string) => {
+      if (tag !== 'canvas') return original(tag)
+      return {
+        width: 0,
+        height: 0,
+        getContext,
+        toBlob: (callback: (value: Blob | null) => void) => callback(blob),
+      } as unknown as HTMLCanvasElement
+    })
+  }
+
+  it('2D 문맥이 없으면 읽을 수 없는 사진, 비트맵은 닫는다', async () => {
+    const bitmap = bitmapOf(800, 600)
+    canvasWith(() => null, null)
+    await expect(resizePhoto(new Blob(['x']))).rejects.toBeInstanceOf(UnreadablePhotoError)
+    expect(bitmap.close).toHaveBeenCalled()
+  })
+
+  it('JPEG 로 굽지 못하면(toBlob 이 null) 읽을 수 없는 사진', async () => {
+    bitmapOf(800, 600)
+    canvasWith(() => ({ fillStyle: '', fillRect: vi.fn(), drawImage: vi.fn() }), null)
+    await expect(resizePhoto(new Blob(['x']))).rejects.toBeInstanceOf(UnreadablePhotoError)
+  })
+})

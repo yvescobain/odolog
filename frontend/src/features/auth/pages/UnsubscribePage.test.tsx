@@ -66,3 +66,35 @@ describe('UnsubscribePage — 알림 메일의 수신 거부 링크', () => {
     expect(screen.queryByRole('button')).toBeNull()
   })
 })
+
+describe('UnsubscribePage 세부', () => {
+  afterEach(cleanup)
+
+  beforeEach(() => {
+    auth.user = null
+    auth.replaceUser.mockReset()
+    vi.mocked(unsubscribeReminder).mockReset()
+    vi.mocked(fetchMe).mockReset()
+  })
+
+  it('끄지 못하면 버튼을 남기고 다시 시도하라고', async () => {
+    vi.mocked(unsubscribeReminder).mockRejectedValue(new TypeError('Failed to fetch'))
+    renderPage()
+
+    fireEvent.click(screen.getByRole('button', { name: '알림 메일 끄기' }))
+
+    expect((await screen.findByRole('alert')).textContent).toBe('알림 메일을 끄지 못했습니다. 잠시 뒤 다시 시도해 주세요.')
+    expect(screen.getByRole('button', { name: '알림 메일 끄기' })).toHaveProperty('disabled', false)
+  })
+
+  it('로그인해 있어도 이미 꺼 둔 계정이면 다시 읽지 않는다', async () => {
+    auth.user = { reminderEmail: false }
+    vi.mocked(unsubscribeReminder).mockResolvedValue(undefined)
+    renderPage()
+
+    fireEvent.click(screen.getByRole('button', { name: '알림 메일 끄기' }))
+
+    expect(await screen.findByText('알림 메일을 껐습니다.')).toBeTruthy()
+    expect(fetchMe).not.toHaveBeenCalled()
+  })
+})

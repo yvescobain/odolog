@@ -136,3 +136,53 @@ describe('ExpenseSection', () => {
     expect((await screen.findByRole('alert')).textContent).toBe('지출 기록을 불러오지 못했습니다.')
   })
 })
+
+describe('ExpenseSection 세부', () => {
+  afterEach(cleanup)
+  beforeEach(async () => {
+    vi.mocked(fetchExpenses).mockReset()
+    vi.mocked(deleteExpense).mockReset()
+    vi.mocked(fetchPhotos).mockReset().mockResolvedValue([])
+    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} }))
+  })
+
+  it('지우는 동안 그 행의 버튼은 삭제 중으로 읽히고 잠긴다', async () => {
+    vi.mocked(fetchExpenses).mockResolvedValue(page([expense()]))
+    vi.mocked(deleteExpense).mockReturnValue(new Promise(() => {}))
+    renderWithProviders(<ExpenseSection vehicleId="V1" />)
+
+    fireEvent.click(await screen.findByRole('button', { name: /보험.*삭제$/ }))
+    await answerDialog('삭제')
+
+    const deleting = await screen.findByRole('button', { name: '삭제 중…' })
+    expect(deleting).toHaveProperty('disabled', true)
+  })
+
+  it('새 지출을 저장하면 폼을 닫고 첫 쪽을 다시 읽는다', async () => {
+    const { registerExpense } = await import('@/features/expenses/api/endpoints')
+    vi.mocked(registerExpense).mockResolvedValue(expense())
+    vi.mocked(fetchExpenses).mockResolvedValue(page([expense()]))
+    renderWithProviders(<ExpenseSection vehicleId="V1" />)
+
+    fireEvent.click(await screen.findByRole('button', { name: '지출 추가' }))
+    fireEvent.change(screen.getByLabelText(/금액/), { target: { value: '5000' } })
+    fireEvent.click(screen.getByRole('button', { name: '등록' }))
+
+    await waitFor(() => expect(screen.queryByLabelText(/금액/)).toBeNull())
+    await waitFor(() => expect(vi.mocked(fetchExpenses).mock.calls.length).toBeGreaterThanOrEqual(2))
+  })
+
+  it('고친 지출이 날짜가 바뀌어 지금 쪽에서 빠지면 옮겨졌다고 알린다', async () => {
+    const { updateExpense } = await import('@/features/expenses/api/endpoints')
+    vi.mocked(updateExpense).mockResolvedValue(expense({ expenseDate: '2020-01-01' }))
+    vi.mocked(fetchExpenses).mockResolvedValueOnce(page([expense()]))
+    vi.mocked(fetchExpenses).mockResolvedValue(page([expense({ id: 'EXP000000009' })]))
+    renderWithProviders(<ExpenseSection vehicleId="V1" />)
+
+    fireEvent.click(await screen.findByRole('button', { name: /보험.*수정$/ }))
+    fireEvent.change(screen.getByLabelText('날짜'), { target: { value: '2020-01-01' } })
+    fireEvent.click(screen.getByRole('button', { name: '저장' }))
+
+    expect(await screen.findByText('고친 기록은 순서가 바뀌어 다른 쪽으로 옮겨졌습니다.')).toBeTruthy()
+  })
+})

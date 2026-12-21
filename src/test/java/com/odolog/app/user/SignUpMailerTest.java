@@ -5,6 +5,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.mail.MailSendException;
@@ -22,6 +23,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 /** 가입 메일 둘의 내용과 발송 시점. 요청 스레드에서 보내면 응답 시간 차이 발생 */
@@ -117,5 +119,39 @@ class SignUpMailerTest {
 
         assertThat(output.getOut()).contains("(on@odolog.com): http://localhost:5173/signup/complete?token=secret-on");
         assertThat(output.getOut()).doesNotContain("secret-off");
+    }
+
+    @Test
+    @DisplayName("보내는 주소가 있으면 From 으로 싣고, 없으면 비워 메일 서버가 채운다")
+    void fromAddress() {
+        SignUpMailer withFrom = new SignUpMailer(mailSender, queued::add, "http://localhost:5173", "noreply@odolog.app", false);
+        assertThat(withFrom.composeVerification("a@odolog.com", "t", 24, Language.KO).getFrom()).isEqualTo("noreply@odolog.app");
+        assertThat(withFrom.composeAlreadyRegistered("a@odolog.com", Language.EN).getFrom()).isEqualTo("noreply@odolog.app");
+        assertThat(mailer.composeVerification("a@odolog.com", "t", 24, Language.KO).getFrom()).isNull();
+    }
+
+    @Test
+    @DisplayName("실행기가 돌면 메일을 실제로 보낸다 — 받는 사람은 그 주소 하나")
+    void deliversWhenRun() {
+        mailer.sendVerification("new@odolog.com", "token", 24, Language.KO);
+        mailer.sendAlreadyRegistered("me@odolog.com", Language.KO);
+        queued.forEach(Runnable::run);
+
+        ArgumentCaptor<SimpleMailMessage> sent = ArgumentCaptor.forClass(SimpleMailMessage.class);
+        verify(mailSender, times(2)).send(sent.capture());
+        assertThat(sent.getAllValues()).extracting(message -> message.getTo()[0])
+                .containsExactly("new@odolog.com", "me@odolog.com");
+    }
+
+    @Test
+    @DisplayName("링크 없는 안내 메일이 실패하면 개발 설정이어도 링크 줄을 남기지 않는다")
+    void noLinkLineForNotice(CapturedOutput output) {
+        doThrow(new MailSendException("SMTP 실패")).when(mailSender).send(any(SimpleMailMessage.class));
+        SignUpMailer local = new SignUpMailer(mailSender, queued::add, "http://localhost:5173", "", true);
+
+        local.sendAlreadyRegistered("taken@odolog.com", Language.KO);
+        queued.forEach(Runnable::run);
+
+        assertThat(output.getOut()).contains("가입 메일 발송 실패").doesNotContain("[개발용]");
     }
 }

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { LanguageMenu } from '@/app/layout/LanguageMenu'
 import type { UserResponse } from '@/features/auth/api/types'
-import { renderWithProviders } from '@/shared/lib/renderWithProviders'
+import { answerDialog, renderWithProviders } from '@/shared/lib/renderWithProviders'
 
 vi.mock('@/features/account/api/endpoints', () => ({
   updateProfile: vi.fn(),
@@ -62,5 +62,38 @@ describe('LanguageMenu — 헤더의 지구본 메뉴', () => {
 
     await waitFor(() => expect(auth.replaceUser).toHaveBeenCalledWith(saved))
     expect(updateProfile).toHaveBeenCalledWith({ language: 'EN' })
+  })
+})
+
+describe('LanguageMenu 세부', () => {
+  afterEach(cleanup)
+
+  beforeEach(() => {
+    auth.user = null
+    auth.replaceUser.mockReset()
+    vi.mocked(updateProfile).mockReset()
+  })
+
+  it('지금 언어를 다시 고르면 아무것도 하지 않는다', async () => {
+    const chooseLanguage = vi.fn()
+    auth.user = { language: 'KO' } as UserResponse
+    renderWithProviders(<LanguageMenu />, { chooseLanguage })
+    open()
+    fireEvent.click(await screen.findByRole('menuitemradio', { name: '한국어' }))
+
+    expect(chooseLanguage).not.toHaveBeenCalled()
+    expect(updateProfile).not.toHaveBeenCalled()
+  })
+
+  it('저장이 실패하면 앱 안 알림으로 알리고 언어를 그대로 둔다', async () => {
+    auth.user = { language: 'KO' } as UserResponse
+    vi.mocked(updateProfile).mockRejectedValue(new TypeError('Failed to fetch'))
+    renderWithProviders(<LanguageMenu />)
+    open()
+    fireEvent.click(await screen.findByRole('menuitemradio', { name: 'English' }))
+
+    expect((await screen.findByRole('alertdialog')).textContent).toContain('언어를 바꾸지 못했습니다.')
+    expect(auth.replaceUser).not.toHaveBeenCalled()
+    await answerDialog('확인')
   })
 })

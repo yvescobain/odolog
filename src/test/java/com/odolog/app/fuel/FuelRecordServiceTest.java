@@ -936,4 +936,104 @@ class FuelRecordServiceTest {
                 .satisfies(e -> assertThat(((ApiException) e).getCode()).isEqualTo(ErrorCode.FUEL_RECORD_NOT_FOUND));
         verify(fuelRecordRepository, never()).delete(any(FuelRecord.class));
     }
+
+    private FuelRecord charge(Long id, Vehicle vehicle, int odometer, String kwh) {
+        FuelRecord record = new FuelRecord(vehicle, Energy.ELECTRIC, LocalDate.of(2026, 9, 1), odometer,
+                kwh == null ? null : new BigDecimal(kwh), null, "KRW", null);
+        ReflectionTestUtils.setField(record, "id", id);
+        ReflectionTestUtils.setField(record, "publicId", "R" + id);
+        return record;
+    }
+
+    @Test
+    @DisplayName("목록 행의 직전은 같은 에너지의 앞 행 — 사이의 충전을 건너뛰고, 쪽 안에 없으면 그 에너지로 한 번 묻는다")
+    void listPreviousSkipsOtherEnergy() {
+        Vehicle vehicle = electricVehicle(Powertrain.PLUG_IN_HYBRID);
+        vehicle.liftOdometerTo(11000);
+        when(vehicleService.findAccessibleVehicle(1L, "V10")).thenReturn(vehicle);
+        FuelRecord fuelLatest = record(4L, vehicle, 11000, "25.00", 50000);
+        FuelRecord chargeMid = charge(3L, vehicle, 10800, "20.00");
+        FuelRecord fuelPrev = record(2L, vehicle, 10500, "25.00", 50000);
+        FuelRecord chargeOld = charge(1L, vehicle, 10000, "30.00");
+        List<FuelRecord> items = List.of(fuelLatest, chargeMid, fuelPrev);
+        Pageable pageable = PageRequest.of(0, 3);
+        when(fuelRecordRepository.findByVehicleId(eq(10L), any(Pageable.class))).thenReturn(new PageImpl<>(items, pageable, 4));
+        when(fuelRecordRepository.findAllByVehicleIdOrderByOdometerAscIdAsc(10L))
+                .thenReturn(List.of(chargeOld, fuelPrev, chargeMid, fuelLatest));
+        when(fuelRecordRepository.findPrevious(10L, Energy.ELECTRIC, 10800, 3L)).thenReturn(Optional.of(chargeOld));
+        when(fuelRecordRepository.findPrevious(10L, Energy.FUEL, 10500, 2L)).thenReturn(Optional.empty());
+
+        List<FuelRecordResponse> rows = fuelRecordService.findByVehicle(1L, "V10", pageable).getContent();
+
+        // 주유 11000 의 직전은 쪽 안의 주유 10500(충전 10800 이 아니라). 500km ÷ 25L
+        assertThat(rows.get(0).distance()).isEqualTo(500);
+        assertThat(rows.get(0).efficiency()).isEqualByComparingTo("20.00");
+        // 충전 10800 의 직전은 쪽 밖의 충전 10000. 800km ÷ 20kWh
+        assertThat(rows.get(1).distance()).isEqualTo(800);
+        assertThat(rows.get(1).efficiency()).isEqualByComparingTo("40.00");
+        // 주유 10500 은 앞 주유가 없음
+        assertThat(rows.get(2).distance()).isNull();
+        verify(fuelRecordRepository, never()).findPrevious(eq(10L), eq(Energy.FUEL), eq(11000), any());
+    }
+
+    @Test
+    @DisplayName("기준점은 에너지마다 하나 — 주유 기준점을 찍어도 충전 기준점은 남는다")
+    void resetPointPerEnergy() {
+        Vehicle vehicle = electricVehicle(Powertrain.PLUG_IN_HYBRID);
+        vehicle.liftOdometerTo(30000);
+        FuelRecord chargeReset = charge(1L, vehicle, 20000, "30.00");
+        chargeReset.changeResetPoint(true);
+        FuelRecord fuelReset = resetPointAt(2L, vehicle, 21000, "30.00", 60000);
+        FuelRecord fuel = record(3L, vehicle, 25000, "30.00", 60000);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(fuelRecordRepository.findByPublicIdAndVehicleId("R3", 10L)).thenReturn(Optional.of(fuel));
+        when(fuelRecordRepository.findAllByVehicleIdOrderByOdometerAscIdAsc(10L))
+                .thenReturn(List.of(chargeReset, fuelReset, fuel));
+
+        fuelRecordService.update(1L, "V10", "R3",
+                new FuelRecordUpdateRequest(null, null, null, null, null, null, null, true));
+
+        assertThat(fuel.isResetPoint()).isTrue();
+        assertThat(fuelReset.isResetPoint()).isFalse();
+        assertThat(chargeReset.isResetPoint()).isTrue();
+    }
+
+    @Test
+    @DisplayName("이미 기준점인 기록에 다시 찍어도 기준점 그대로")
+    void resetPointTwiceStays() {
+        Vehicle vehicle = vehicle(30000);
+        FuelRecord reset = resetPointAt(1L, vehicle, 25000, "30.00", 60000);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(fuelRecordRepository.findByPublicIdAndVehicleId("R1", 10L)).thenReturn(Optional.of(reset));
+        when(fuelRecordRepository.findAllByVehicleIdOrderByOdometerAscIdAsc(10L)).thenReturn(List.of(reset));
+
+        fuelRecordService.update(1L, "V10", "R1",
+                new FuelRecordUpdateRequest(null, null, null, null, null, null, null, true));
+
+        assertThat(reset.isResetPoint()).isTrue();
+    }
+
+    @Test
+    @DisplayName("충전량 합계는 적힌 것만 더하고, 하나도 없으면 0 이 아니라 null. 충전이 없으면 건수 0")
+    void electricTotalKwh() {
+        Vehicle vehicle = electricVehicle(Powertrain.ELECTRIC);
+        when(vehicleService.findAccessibleVehicle(1L, "V10")).thenReturn(vehicle);
+
+        when(fuelRecordRepository.findAllByVehicleIdOrderByOdometerAscIdAsc(10L))
+                .thenReturn(List.of(charge(1L, vehicle, 10000, "30.00"), charge(2L, vehicle, 10100, null),
+                        charge(3L, vehicle, 10200, "12.50")));
+        assertThat(fuelRecordService.summary(1L, "V10").electric().totalKwh()).isEqualByComparingTo("42.50");
+
+        when(fuelRecordRepository.findAllByVehicleIdOrderByOdometerAscIdAsc(10L))
+                .thenReturn(List.of(charge(1L, vehicle, 10000, null), charge(2L, vehicle, 10100, null)));
+        FuelSummaryResponse unknown = fuelRecordService.summary(1L, "V10");
+        assertThat(unknown.electric().totalKwh()).isNull();
+        assertThat(unknown.electric().recordCount()).isEqualTo(2);
+
+        when(fuelRecordRepository.findAllByVehicleIdOrderByOdometerAscIdAsc(10L)).thenReturn(List.of());
+        FuelSummaryResponse none = fuelRecordService.summary(1L, "V10");
+        assertThat(none.electric().recordCount()).isZero();
+        assertThat(none.electric().averageEfficiency()).isNull();
+        assertThat(none.electric().latestRecordId()).isNull();
+    }
 }

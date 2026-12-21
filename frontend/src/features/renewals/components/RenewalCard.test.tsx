@@ -122,3 +122,37 @@ describe('RenewalCard', () => {
     expect((await screen.findByRole('alert')).textContent).toBe('일정을 불러오지 못했습니다.')
   })
 })
+
+describe('RenewalCard 세부', () => {
+  afterEach(cleanup)
+  beforeEach(() => {
+    for (const fn of [fetchRenewals, completeRenewal, deleteRenewal]) vi.mocked(fn).mockReset()
+    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} }))
+  })
+
+  it('지우기를 취소하면 보내지 않는다', async () => {
+    vi.mocked(fetchRenewals).mockResolvedValue([renewal()])
+    renderWithProviders(<RenewalCard vehicleId="V1" />)
+
+    fireEvent.click(await screen.findByRole('button', { name: '보험 만기 삭제' }))
+    await answerDialog('취소')
+
+    expect(deleteRenewal).not.toHaveBeenCalled()
+  })
+
+  it('수정 폼을 저장하면 닫고 다시 읽는다, 취소하면 그냥 닫는다', async () => {
+    const { updateRenewal } = await import('@/features/renewals/api/endpoints')
+    vi.mocked(updateRenewal).mockResolvedValue(renewal())
+    vi.mocked(fetchRenewals).mockResolvedValue([renewal()])
+    renderWithProviders(<RenewalCard vehicleId="V1" />)
+
+    fireEvent.click(await screen.findByRole('button', { name: '보험 만기 수정' }))
+    fireEvent.click(screen.getByRole('button', { name: '취소' }))
+    expect(screen.queryByLabelText('마감일')).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: '보험 만기 수정' }))
+    fireEvent.click(screen.getByRole('button', { name: '저장' }))
+    await waitFor(() => expect(screen.queryByLabelText('마감일')).toBeNull())
+    await waitFor(() => expect(fetchRenewals).toHaveBeenCalledTimes(2))
+  })
+})

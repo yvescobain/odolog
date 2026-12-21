@@ -5,6 +5,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.mail.MailSendException;
@@ -115,5 +116,20 @@ class PasswordResetMailerTest {
 
         assertThat(output.getOut()).contains("/reset-password?token=secret-on");
         assertThat(output.getOut()).doesNotContain("secret-off");
+    }
+
+    @Test
+    @DisplayName("보내는 주소가 있으면 From 으로 싣고, 실행기가 돌면 그 주소로 보낸다")
+    void fromAddressAndDelivery() {
+        PasswordResetMailer withFrom = new PasswordResetMailer(mailSender, queued::add, "http://localhost:5173", "noreply@odolog.app", false);
+        assertThat(withFrom.compose("a@odolog.com", "t", 30, Language.KO).getFrom()).isEqualTo("noreply@odolog.app");
+        assertThat(mailer.compose("a@odolog.com", "t", 30, Language.KO).getFrom()).isNull();
+
+        withFrom.send("a@odolog.com", "t", 30, Language.KO);
+        queued.forEach(Runnable::run);
+        ArgumentCaptor<SimpleMailMessage> sent = ArgumentCaptor.forClass(SimpleMailMessage.class);
+        verify(mailSender).send(sent.capture());
+        assertThat(sent.getValue().getTo()).containsExactly("a@odolog.com");
+        assertThat(sent.getValue().getFrom()).isEqualTo("noreply@odolog.app");
     }
 }

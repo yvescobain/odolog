@@ -155,4 +155,40 @@ class RenewalServiceTest {
         assertThat(tax.getRepeatMonths()).isNull();
         assertThat(tax.getDueDate()).isEqualTo(TODAY.plusMonths(6));
     }
+
+    @Test
+    @DisplayName("삭제는 차량을 잠그고 그 차량의 일정만 지운다")
+    void delete() {
+        Renewal tax = renewal(12, TODAY.plusDays(3));
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(renewalRepository.findByPublicIdAndVehicleId("R1", 10L)).thenReturn(Optional.of(tax));
+
+        renewalService.delete(1L, "V10", "R1");
+
+        verify(renewalRepository).delete(tax);
+    }
+
+    @Test
+    @DisplayName("남의 차·없는 차의 삭제·했음·수정은 차량 확인에서 멈추고 일정을 찾지 않는다")
+    void inaccessibleVehicleStops() {
+        com.odolog.app.common.exception.type.ResourceNotFoundException notFound =
+                new com.odolog.app.common.exception.type.ResourceNotFoundException(
+                        com.odolog.app.common.exception.ErrorCode.VEHICLE_NOT_FOUND, "없음");
+        when(vehicleService.findAccessibleVehicleForUpdate(2L, "V10")).thenThrow(notFound);
+
+        assertThatThrownBy(() -> renewalService.delete(2L, "V10", "R1")).isSameAs(notFound);
+        assertThatThrownBy(() -> renewalService.complete(2L, "V10", "R1", null)).isSameAs(notFound);
+        assertThatThrownBy(() -> renewalService.update(2L, "V10", "R1",
+                new RenewalRequest(RenewalKind.TAX, null, TODAY, 12))).isSameAs(notFound);
+        verify(renewalRepository, never()).findByPublicIdAndVehicleId(any(), any());
+        verify(renewalRepository, never()).delete(any());
+    }
+
+    @Test
+    @DisplayName("차량 삭제 조율은 그 차량 id 로 한 번에 지운다")
+    void deleteAllOf() {
+        renewalService.deleteAllOf(10L);
+
+        verify(renewalRepository).deleteByVehicleId(10L);
+    }
 }

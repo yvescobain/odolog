@@ -163,9 +163,9 @@ public class Renewal extends BaseTimeEntity {
         if (kind != RenewalKind.OTHER) {
             return InputText.optional(name);
         }
-        // required 는 null 을 그대로 돌려줌. 안 보낸 이름도 여기서 막음
+        // required 는 null 을 그대로 돌려줌(빈 문자열은 required 가 400). 안 보낸 이름도 여기서 막음
         String cleaned = InputText.required(name, "name");
-        if (cleaned == null || cleaned.isEmpty()) {
+        if (cleaned == null) {
             throw new InvalidRequestException(ErrorCode.VALIDATION_FAILED, "name: 기타는 이름이 필요합니다.", "name");
         }
         return cleaned;

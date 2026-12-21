@@ -52,4 +52,45 @@ class MaintenanceRecordTest {
         record.detachCustomType();
         assertThat(record.getDescription()).isEqualTo(longText);
     }
+
+    @Test
+    @DisplayName("만든 종류가 없는 기록에서 떼기는 아무것도 바꾸지 않는다")
+    void detachWithoutCustomTypeIsNoOp() {
+        MaintenanceRecord plain = new MaintenanceRecord(null, ServiceType.TIRE, null, "앞바퀴", null, "KRW", null,
+                LocalDate.of(2026, 3, 1));
+        plain.detachCustomType();
+        assertThat(plain.getDescription()).isEqualTo("앞바퀴");
+        assertThat(plain.getType()).isEqualTo(ServiceType.TIRE);
+    }
+
+    @Test
+    @DisplayName("비용을 처음 채울 때만 지금 통화로 바뀌고, 있던 비용을 고치거나 지우면 통화는 그대로")
+    void changeCostCurrency() {
+        MaintenanceRecord empty = new MaintenanceRecord(null, ServiceType.TIRE, null, null, null, "KRW", null,
+                LocalDate.of(2026, 3, 1));
+        empty.changeCost(null, "USD");
+        assertThat(empty.getCurrency()).isEqualTo("KRW");
+        empty.changeCost(5000, "USD");
+        assertThat(empty.getCurrency()).isEqualTo("USD");
+        assertThat(empty.getCost()).isEqualTo(5000);
+
+        empty.changeCost(6000, "JPY");
+        assertThat(empty.getCurrency()).isEqualTo("USD");
+        empty.changeCost(null, "JPY");
+        assertThat(empty.getCurrency()).isEqualTo("USD");
+        assertThat(empty.getCost()).isNull();
+    }
+
+    @Test
+    @DisplayName("이름을 설명 앞에 붙이되 칸 길이를 넘으면 설명만 남긴다 — 경계는 딱 맞으면 붙임")
+    void describedWithLength() {
+        assertThat(MaintenanceRecord.describedWith("블랙박스", null)).isEqualTo("블랙박스");
+        assertThat(MaintenanceRecord.describedWith("블랙박스", "메모")).isEqualTo("블랙박스 · 메모");
+
+        int room = MaintenanceRecord.DESCRIPTION_LENGTH - "이름".length() - 3;
+        String fits = "가".repeat(room);
+        assertThat(MaintenanceRecord.describedWith("이름", fits)).isEqualTo("이름 · " + fits);
+        String tooLong = "가".repeat(room + 1);
+        assertThat(MaintenanceRecord.describedWith("이름", tooLong)).isEqualTo(tooLong);
+    }
 }

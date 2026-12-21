@@ -74,3 +74,24 @@ describe('SignUpCompletePage — 메일 링크로 가입 마치기', () => {
     expect(screen.getByText('다시 가입하기')).toBeTruthy()
   })
 })
+
+describe('SignUpCompletePage 실패', () => {
+  afterEach(cleanup)
+
+  it('그 사이 같은 주소로 가입을 마쳤으면(409) 폼을 남기고 그 문구', async () => {
+    auth.completeSignUp.mockReset().mockRejectedValue(new ApiError(409, '중복', { code: 'EMAIL_DUPLICATE' }))
+    renderPage()
+    submit()
+
+    expect((await screen.findByRole('alert')).textContent).toBe('이미 가입된 이메일입니다.')
+    expect(screen.getByRole('button', { name: '가입 완료' })).toHaveProperty('disabled', false)
+  })
+
+  it('연결이 끊기면 기본 실패 문구', async () => {
+    auth.completeSignUp.mockReset().mockRejectedValue(new TypeError('Failed to fetch'))
+    renderPage()
+    submit()
+
+    expect((await screen.findByRole('alert')).textContent).toBe('가입을 마치지 못했습니다.')
+  })
+})

@@ -94,39 +94,12 @@ public record AccountRestoreRequest(
             Powertrain powertrain
     ) {
 
-        /** 동력 칸이 생기기 전의 생성자 */
-        public VehicleData(String plateNumber, String manufacturer, String modelName, Integer modelYear,
-                           Integer odometer, List<MaintenanceData> maintenanceRecords,
-                           List<FuelData> fuelRecords, List<ExpenseData> expenses,
-                           List<IntervalData> serviceIntervals, VehicleColor color, List<RenewalData> renewals) {
-            this(plateNumber, manufacturer, modelName, modelYear, odometer, maintenanceRecords, fuelRecords,
-                    expenses, serviceIntervals, color, renewals, null);
-        }
-
-        /** 일정 칸이 생기기 전의 생성자 */
-        public VehicleData(String plateNumber, String manufacturer, String modelName, Integer modelYear,
-                           Integer odometer, List<MaintenanceData> maintenanceRecords,
-                           List<FuelData> fuelRecords, List<ExpenseData> expenses,
-                           List<IntervalData> serviceIntervals, VehicleColor color) {
-            this(plateNumber, manufacturer, modelName, modelYear, odometer, maintenanceRecords, fuelRecords,
-                    expenses, serviceIntervals, color, null, null);
-        }
-
-        /** 지출 칸이 생기기 전의 생성자. 옛 테스트·호출 유지 */
+        /** 지출 칸이 생기기 전의 모양. 테스트가 씀 */
         public VehicleData(String plateNumber, String manufacturer, String modelName, Integer modelYear,
                            Integer odometer, List<MaintenanceData> maintenanceRecords,
                            List<FuelData> fuelRecords, List<IntervalData> serviceIntervals) {
             this(plateNumber, manufacturer, modelName, modelYear, odometer, maintenanceRecords, fuelRecords,
                     null, serviceIntervals, null, null, null);
-        }
-
-        /** 색 칸이 생기기 전의 생성자 */
-        public VehicleData(String plateNumber, String manufacturer, String modelName, Integer modelYear,
-                           Integer odometer, List<MaintenanceData> maintenanceRecords,
-                           List<FuelData> fuelRecords, List<ExpenseData> expenses,
-                           List<IntervalData> serviceIntervals) {
-            this(plateNumber, manufacturer, modelName, modelYear, odometer, maintenanceRecords, fuelRecords,
-                    expenses, serviceIntervals, null, null);
         }
 
         /** 옛 파일 대비 빈 목록 반환 */

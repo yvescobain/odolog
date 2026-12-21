@@ -334,4 +334,43 @@ class FuelEfficiencyTest {
         assertThat(result.excludedSegments()).isEqualTo(1);
         assertThat(result.average()).isEqualByComparingTo("6.00");
     }
+
+    @Test
+    @DisplayName("추이는 불가능한 구간과 기록이 빠진 구간을 평균과 같이 뺀다")
+    void trendSkipsExcludedSegments() {
+        List<FuelEfficiency.Point> points = FuelEfficiency.trend(ascending(
+                record(10000, "40.00"),
+                record(10400, "40.00"),
+                record(10800, "40.00"),
+                record(11200, "40.00"),
+                record(12000, "40.00"),
+                record(5000000, "40.00")), 12);
+
+        assertThat(points).hasSize(3)
+                .allSatisfy(point -> assertThat(point.efficiency()).isEqualByComparingTo("10.00"));
+    }
+
+    @Test
+    @DisplayName("추이는 최근 limit 개만, 그보다 적으면 전부")
+    void trendKeepsLatest() {
+        List<FuelRecord> records = ascending(
+                record(10000, "40.00"),
+                record(10400, "40.00"),
+                record(10800, "20.00"),
+                record(11200, "10.00"));
+
+        assertThat(FuelEfficiency.trend(records, 2)).extracting(FuelEfficiency.Point::efficiency)
+                .usingElementComparator(BigDecimal::compareTo)
+                .containsExactly(new BigDecimal("20.00"), new BigDecimal("40.00"));
+        assertThat(FuelEfficiency.trend(records, 3)).hasSize(3);
+        assertThat(FuelEfficiency.trend(records, 10)).hasSize(3);
+        assertThat(FuelEfficiency.trend(List.of(), 10)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("충전만 있는 차의 주유 추이는 비어 있다")
+    void trendOfOtherEnergyIsEmpty() {
+        assertThat(FuelEfficiency.trend(Energy.ELECTRIC, ascending(
+                record(10000, "40.00"), record(10400, "40.00")), 12)).isEmpty();
+    }
 }

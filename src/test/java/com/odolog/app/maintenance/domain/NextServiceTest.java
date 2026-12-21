@@ -1,8 +1,7 @@
 package com.odolog.app.maintenance.domain;
 
-import com.odolog.app.vehicle.domain.DrivingPace;
-
 import com.odolog.app.maintenance.dto.response.NextServiceResponse;
+import com.odolog.app.vehicle.domain.DrivingPace;
 import com.odolog.app.vehicle.domain.Vehicle;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -464,5 +463,60 @@ class NextServiceTest {
 
         assertThat(compute(List.of(record), 20000)).singleElement()
                 .satisfies(next -> assertThat(next.overdue()).isTrue());
+    }
+
+    @Test
+    @DisplayName("저장 전(id 없음) 같은 날 두 기록은 먼저 온 것을 남긴다")
+    void sameDayWithoutIdsKeepsFirst() {
+        MaintenanceRecord first = record(ServiceType.ENGINE_OIL, 20000, LocalDate.of(2026, 9, 1), null);
+        MaintenanceRecord second = record(ServiceType.ENGINE_OIL, 21000, LocalDate.of(2026, 9, 1), null);
+
+        assertThat(compute(List.of(first, second), 21000)).singleElement()
+                .satisfies(next -> assertThat(next.lastOdometer()).isEqualTo(20000));
+        assertThat(compute(List.of(second, first), 21000)).singleElement()
+                .satisfies(next -> assertThat(next.lastOdometer()).isEqualTo(21000));
+    }
+
+    @Test
+    @DisplayName("남은 몫은 km·날짜 중 급한 쪽, 지났으면 음수")
+    void remainingShareTakesUrgent() {
+        // 5,000km 주기에 2,500km 남음(0.5), 6개월 주기에 한 달 남짓 남음
+        NextService next = compute(List.of(oil(20000, LocalDate.of(2026, 4, 1))), 22500).get(0);
+        double share = next.remainingShare(22500, TODAY);
+        assertThat(share).isLessThan(0.5).isGreaterThan(0);
+
+        assertThat(next.remainingShare(26000, TODAY)).isEqualTo(-0.2, org.assertj.core.data.Offset.offset(1e-9));
+    }
+
+    @Test
+    @DisplayName("주기가 하나도 없으면 남은 몫은 가장 큰 값(맨 뒤로)")
+    void remainingShareWithoutIntervals() {
+        NextService none = new NextService(ServiceType.OTHER, 20000, null, TODAY, null, false, false,
+                null, null, false, null, null, null, null);
+        assertThat(none.remainingShare(20000, TODAY)).isEqualTo(Double.MAX_VALUE);
+
+        // km 주기가 0 이면 나누지 않음
+        NextService zeroKm = new NextService(ServiceType.OTHER, 20000, 20000, TODAY, null, false, false,
+                0, null, true, 0, null, null, null);
+        assertThat(zeroKm.remainingShare(20000, TODAY)).isEqualTo(Double.MAX_VALUE);
+    }
+
+    @Test
+    @DisplayName("정비한 날과 다음 날짜가 같으면 날짜 몫은 계산하지 않는다(0 으로 나누지 않음)")
+    void remainingShareSameDay() {
+        NextService sameDay = new NextService(ServiceType.OTHER, null, null, TODAY, TODAY, true, false,
+                null, 0, true, null, 0, null, null);
+        assertThat(sameDay.remainingShare(0, TODAY)).isEqualTo(Double.MAX_VALUE);
+    }
+
+    @Test
+    @DisplayName("차량별 주기 행은 두 칸이 모두 비어야 빈 행이다")
+    void intervalIsEmpty() {
+        assertThat(new ServiceInterval(vehicle, ServiceType.ENGINE_OIL, null, null).isEmpty()).isTrue();
+        assertThat(new ServiceInterval(vehicle, ServiceType.ENGINE_OIL, 7000, null).isEmpty()).isFalse();
+        assertThat(new ServiceInterval(vehicle, ServiceType.ENGINE_OIL, null, 6).isEmpty()).isFalse();
+        ServiceInterval changed = new ServiceInterval(vehicle, ServiceType.ENGINE_OIL, 7000, 6);
+        changed.change(null, null);
+        assertThat(changed.isEmpty()).isTrue();
     }
 }

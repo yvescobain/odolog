@@ -63,4 +63,59 @@ class InputTextTest {
         assertThat(InputText.required("\u3164가", "nickname")).isEqualTo("\u3164가");
         assertThat(InputText.required("👨\u200D👩\u200D👧", "nickname")).isEqualTo("👨\u200D👩\u200D👧");
     }
+
+    @Test
+    @DisplayName("보이지 않는 글자 목록의 나머지도 하나씩 거절한다 — 한글 중성 채움·조합 무시·이형 선택자 앞뒤 끝·보충 이형 선택자")
+    void requiredRejectsEveryInvisibleKind() {
+        String[] invisibles = {
+                "\u1160", "\u034F", "\uFE00", "\uFE0F",
+                // U+E0100, U+E01EF(보충 이형 선택자 처음과 끝)
+                new String(Character.toChars(0xE0100)), new String(Character.toChars(0xE01EF)),
+                // 서식 문자(글자 방향 표시)
+                "\u200E", "\u2060",
+                // 탭·줄바꿈이 가운데 있는 공백 덩어리
+                "\u3000\t\u3164"
+        };
+        for (String invisible : invisibles) {
+            assertThatThrownBy(() -> InputText.required(invisible, "nickname"))
+                    .as(Integer.toHexString(invisible.codePointAt(0)))
+                    .isInstanceOfSatisfying(InvalidRequestException.class,
+                            e -> assertThat(e.getField()).isEqualTo("nickname"));
+        }
+
+        // 범위 바로 밖의 글자는 보이는 글자
+        assertThat(InputText.required("\uFDFF", "nickname")).isEqualTo("\uFDFF");
+        assertThat(InputText.required(new String(Character.toChars(0xE01F0)), "nickname")).isNotNull();
+    }
+
+    @Test
+    @DisplayName("null 은 세 함수 모두 null 로 돌려준다 — 부분 수정의 '안 보냄'")
+    void nullPassesThrough() {
+        assertThat(InputText.required(null, "nickname")).isNull();
+        assertThat(InputText.plateNumber(null, "plateNumber")).isNull();
+        assertThat(InputText.optional(null)).isNull();
+        assertThat(InputText.strip(null)).isNull();
+    }
+
+    @Test
+    @DisplayName("빈 문자열과 공백뿐인 필수 입력은 거절한다")
+    void requiredRejectsEmpty() {
+        assertThatThrownBy(() -> InputText.required("", "nickname")).isInstanceOf(InvalidRequestException.class);
+        assertThatThrownBy(() -> InputText.required(" \u00A0 ", "nickname")).isInstanceOf(InvalidRequestException.class);
+    }
+
+    @Test
+    @DisplayName("서로게이트가 끝에 홀로 있거나, 앞이 높은 쪽인데 뒤가 낮은 쪽이 아니거나, 낮은 쪽만 있어도 '?'")
+    void optionalUnpairedSurrogateShapes() {
+        assertThat(InputText.optional("a\uD83D")).isEqualTo("a?");
+        assertThat(InputText.optional("\uD83Dx")).isEqualTo("?x");
+        assertThat(InputText.optional("\uDE97a")).isEqualTo("?a");
+        assertThat(InputText.optional("\uD83D\uD83D\uDE97")).isEqualTo("?\uD83D\uDE97");
+    }
+
+    @Test
+    @DisplayName("번호판은 탭·NBSP·전각 공백·폭 없는 공백·BOM 을 가운데서도 지운다")
+    void plateRemovesEveryBlank() {
+        assertThat(InputText.plateNumber("12\t가\u00A0 34\u3000\u200B5\uFEFF6", "plateNumber")).isEqualTo("12가3456");
+    }
 }

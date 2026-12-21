@@ -215,4 +215,16 @@ class ReminderMailerTest {
         user.turnOnReminderEmail(token);
         return user;
     }
+
+    @Test
+    @DisplayName("일본어·중국어의 남은 거리 표기(지나지 않은 것)")
+    void japaneseAndChineseRemainingDistance() {
+        List<UpcomingService> services = List.of(
+                new UpcomingService("V1", "車", ServiceType.ENGINE_OIL, false, true, 800, 20, null, null, null, null, null));
+
+        assertThat(mailer.compose(user(Language.JA, UnitSystem.KM_PER_L, "t"), services, List.of()).getText())
+                .contains("(20日後, 800 km 残り)");
+        assertThat(mailer.compose(user(Language.ZH, UnitSystem.KM_PER_L, "t"), services, List.of()).getText())
+                .contains("还剩 800 km");
+    }
 }

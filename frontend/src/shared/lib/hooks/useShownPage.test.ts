@@ -40,3 +40,42 @@ describe('useShownPage', () => {
     expect(result.current.error).toBeInstanceOf(Error)
   })
 })
+
+describe('useShownPage 쪽 옮기기', () => {
+  function renderWith(props: Props, refetch: () => void, setPage: (next: unknown) => void) {
+    return renderHook(() => useShownPage({ ...props, setPage, isPlaceholderData: false, refetch }))
+  }
+
+  it('보이는 쪽 기준으로 옮긴다', () => {
+    const setPage = vi.fn()
+    const refetch = vi.fn()
+    const { result } = renderWith({ page: 1, data: pageOf(1, ['a'], 3), isError: false, error: null }, refetch, setPage)
+
+    result.current.changePage((current) => current + 1)
+
+    expect(setPage).toHaveBeenCalledWith(2)
+    expect(refetch).not.toHaveBeenCalled()
+  })
+
+  it('같은 쪽이면 아무것도 안 하고, 그 쪽의 재조회가 실패한 상태면 다시 읽는다', () => {
+    const setPage = vi.fn()
+    const refetch = vi.fn()
+    const ok = renderWith({ page: 1, data: pageOf(1, ['a'], 3), isError: false, error: null }, refetch, setPage)
+    ok.result.current.changePage((current) => current)
+    expect(setPage).not.toHaveBeenCalled()
+    expect(refetch).not.toHaveBeenCalled()
+
+    const failed = renderWith({ page: 0, data: undefined, isError: true, error: new Error('500') }, refetch, setPage)
+    failed.result.current.changePage((current) => current)
+    expect(refetch).toHaveBeenCalledTimes(1)
+    expect(setPage).not.toHaveBeenCalled()
+  })
+
+  it('받아 둔 쪽이 없으면 지금 쪽 기준이고 오류는 그대로 내보낸다', () => {
+    const error = new Error('500')
+    const { result } = renderWith({ page: 0, data: undefined, isError: true, error }, () => {}, vi.fn())
+
+    expect(result.current.shown).toBeUndefined()
+    expect(result.current.error).toBe(error)
+  })
+})

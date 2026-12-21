@@ -203,4 +203,26 @@ class ReminderServiceTest {
 
         assertThat(user.isReminderEmail()).isTrue();
     }
+
+    @Test
+    @DisplayName("일정은 지남만·곧만인 것을 모두 보내고 여유 있는 것은 뺀다. 정비 없이 일정만이어도 보낸다")
+    void sendsRenewalsOnly() {
+        UpcomingRenewal overdue = new UpcomingRenewal("V1", "현대 아반떼", "R1", RenewalKind.INSPECTION, null,
+                LocalDate.of(2026, 12, 1), null, true, false, -5);
+        UpcomingRenewal soon = renewal(true);
+        UpcomingRenewal later = renewal(false);
+        when(userRepository.claimReminder(1L, MONDAY)).thenReturn(1);
+        when(homeSummaryService.summarize(1L, MONDAY, "KRW")).thenReturn(summary(
+                List.of(service(ServiceType.BATTERY, false, false)), List.of(overdue, soon, later)));
+
+        assertThat(reminderService.sendDue(MONDAY_0930_SEOUL)).isEqualTo(1);
+
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<UpcomingService>> services = ArgumentCaptor.forClass(List.class);
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<UpcomingRenewal>> renewals = ArgumentCaptor.forClass(List.class);
+        verify(mailer).send(any(), services.capture(), renewals.capture());
+        assertThat(services.getValue()).isEmpty();
+        assertThat(renewals.getValue()).containsExactly(overdue, soon);
+    }
 }

@@ -377,4 +377,17 @@ class EmailChangeServiceTest {
         scheduled.clear();
         jobs.forEach(Runnable::run);
     }
+
+    @Test
+    @DisplayName("새 주소의 계정이 바로 나 자신이면(그 사이 같은 주소로 바뀜) 409 가 아니라 그대로 마친다")
+    void confirmWhenAddressIsAlreadyMine() {
+        EmailChangeToken token = new EmailChangeToken(user, "new@odolog.com", LinkToken.hash(TOKEN), NOW.plusHours(1));
+        when(tokenRepository.findUsableOwnerId(LinkToken.hash(TOKEN), NOW)).thenReturn(Optional.of(1L));
+        when(userRepository.findLockedById(1L)).thenReturn(Optional.of(user));
+        when(tokenRepository.findByTokenHash(LinkToken.hash(TOKEN))).thenReturn(Optional.of(token));
+        when(userRepository.findByEmail("new@odolog.com")).thenReturn(Optional.of(user));
+
+        assertThat(service.confirm(TOKEN)).isEqualTo(1L);
+        assertThat(user.getEmail()).isEqualTo("new@odolog.com");
+    }
 }

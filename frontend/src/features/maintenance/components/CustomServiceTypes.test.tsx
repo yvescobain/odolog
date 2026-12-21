@@ -162,3 +162,75 @@ describe('CustomServiceTypes', () => {
     await waitFor(() => expect(scroll).toHaveBeenCalledWith({ block: 'start' }))
   })
 })
+
+describe('CustomServiceTypes 세부', () => {
+  afterEach(cleanup)
+  beforeEach(() => {
+    for (const fn of Object.values(api)) vi.mocked(fn as () => unknown).mockReset()
+  })
+
+  it('목록을 못 받으면 불러오기 실패', async () => {
+    vi.mocked(api.fetchCustomServiceTypes).mockRejectedValue(new TypeError('Failed to fetch'))
+    renderTypes()
+
+    expect((await screen.findByRole('alert')).textContent).toBe('정비 종류를 불러오지 못했습니다.')
+  })
+
+  it('지우기를 취소하면 보내지 않는다', async () => {
+    vi.mocked(api.fetchCustomServiceTypes).mockResolvedValue([dashcam])
+    renderTypes()
+
+    fireEvent.click(await screen.findByRole('button', { name: '블랙박스 점검 삭제' }))
+    await answerDialog('취소')
+
+    expect(api.deleteCustomServiceType).not.toHaveBeenCalled()
+  })
+
+  it('다른 종류를 지우면 열어 둔 폼은 남는다. 새 종류 폼도', async () => {
+    const belt = { id: 'TYPE00000002', name: '구동 벨트', intervalKm: 40000, intervalMonths: null }
+    vi.mocked(api.fetchCustomServiceTypes).mockResolvedValue([dashcam, belt])
+    vi.mocked(api.deleteCustomServiceType).mockResolvedValue(undefined)
+    renderTypes()
+
+    fireEvent.click(await screen.findByRole('button', { name: '블랙박스 점검 수정' }))
+    fireEvent.click(screen.getByRole('button', { name: '구동 벨트 삭제' }))
+    await answerDialog('삭제')
+    await waitFor(() => expect(api.deleteCustomServiceType).toHaveBeenCalledWith('TYPE00000002'))
+    expect(screen.getByLabelText<HTMLInputElement>('이름').value).toBe('블랙박스 점검')
+
+    fireEvent.click(screen.getByRole('button', { name: '취소' }))
+    fireEvent.click(screen.getByRole('button', { name: '종류 추가' }))
+    fireEvent.click(screen.getByRole('button', { name: '구동 벨트 삭제' }))
+    await answerDialog('삭제')
+    await waitFor(() => expect(api.deleteCustomServiceType).toHaveBeenCalledTimes(2))
+    expect(screen.getByLabelText<HTMLInputElement>('이름').value).toBe('')
+  })
+
+  it('주기를 둘 다 비우면 null 로, 개월만 고치면 숫자로 보낸다', async () => {
+    vi.mocked(api.fetchCustomServiceTypes).mockResolvedValue([dashcam])
+    vi.mocked(api.updateCustomServiceType).mockResolvedValue(dashcam)
+    renderTypes()
+
+    fireEvent.click(await screen.findByRole('button', { name: '블랙박스 점검 수정' }))
+    fireEvent.change(screen.getByLabelText(/주행거리 주기/), { target: { value: '' } })
+    fireEvent.change(screen.getByLabelText(/기간 주기/), { target: { value: '6' } })
+    fireEvent.click(screen.getByRole('button', { name: '저장' }))
+
+    await waitFor(() =>
+      expect(api.updateCustomServiceType).toHaveBeenCalledWith('TYPE00000001', {
+        name: '블랙박스 점검',
+        intervalKm: null,
+        intervalMonths: 6,
+      }),
+    )
+  })
+
+  it('개월이 비어 있던 종류는 빈 칸으로 연다', async () => {
+    vi.mocked(api.fetchCustomServiceTypes).mockResolvedValue([{ ...dashcam, intervalMonths: null }])
+    renderTypes()
+
+    fireEvent.click(await screen.findByRole('button', { name: '블랙박스 점검 수정' }))
+    expect(screen.getByLabelText<HTMLInputElement>(/기간 주기/).value).toBe('')
+    expect(screen.getByLabelText<HTMLInputElement>(/주행거리 주기/).value).toBe('40000')
+  })
+})

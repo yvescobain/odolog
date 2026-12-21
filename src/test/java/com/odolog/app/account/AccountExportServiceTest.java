@@ -168,4 +168,19 @@ class AccountExportServiceTest {
         assertThat(accountExportService.export(1L, NOW).exportedAt())
                 .isEqualTo(OffsetDateTime.of(2026, 9, 20, 20, 0, 0, 0, ZoneOffset.ofHours(-7)));
     }
+
+    @Test
+    @DisplayName("차체 색은 이름으로, 고르지 않은 차는 null. 동력도 이름으로 담는다")
+    void exportsColorAndPowertrain() {
+        first.changeColor(com.odolog.app.vehicle.domain.VehicleColor.BLUE);
+        second.changePowertrain(com.odolog.app.vehicle.domain.Powertrain.ELECTRIC);
+        when(userService.findById(1L)).thenReturn(owner);
+        when(vehicleRepository.findAllByOwnerId(1L)).thenReturn(List.of(first, second));
+
+        AccountExportResponse response = accountExportService.export(1L, NOW);
+
+        assertThat(response.vehicles()).extracting(AccountExportResponse.VehicleData::color).containsExactly("BLUE", null);
+        assertThat(response.vehicles()).extracting(AccountExportResponse.VehicleData::powertrain)
+                .containsExactly("COMBUSTION", "ELECTRIC");
+    }
 }

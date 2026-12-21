@@ -114,3 +114,37 @@ describe('UpcomingServices', () => {
     expect(screen.queryByText('다가오는 일정')).toBeNull()
   })
 })
+
+describe('UpcomingServices 세부', () => {
+  afterEach(cleanup)
+
+  it('지난 양이 0 이면 오늘이 교환 시점, 거리와 날짜가 다 지났으면 둘 다', () => {
+    render(home([
+      item({ overdue: true, remainingKm: 0, remainingDays: 0 }),
+      item({ type: 'TIRE', overdue: true, remainingKm: -300, remainingDays: -14 }),
+      item({ type: 'WIPER', overdue: true, remainingKm: null, remainingDays: null }),
+    ]))
+
+    expect(screen.getAllByText('오늘이 교환 시점')).toHaveLength(2)
+    expect(screen.getByText('300km · 2주 지남')).toBeTruthy()
+  })
+
+  it('정비 기록이 없는 차는 목록 아래에 버튼으로 모은다', () => {
+    const data = home([item({})])
+    data.vehicles.push({
+      ...data.vehicles[0],
+      id: 'V2',
+      plateNumber: '34나5678',
+      manufacturer: '현대',
+      modelName: '아반떼',
+      maintenanceCount: 0,
+    })
+    render(data)
+
+    expect(screen.getByText(/정비 기록이 아직 없는 차 1대/)).toBeTruthy()
+    // 버튼 모양의 링크
+    const link = screen.getByText('34나5678').closest('a')!
+    expect(link.getAttribute('href')).toBe('/vehicles/V2')
+    expect(link.textContent).toContain('현대 아반떼')
+  })
+})

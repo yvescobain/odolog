@@ -122,3 +122,17 @@ describe('RestoreForm', () => {
     expect((await screen.findByRole('alert')).textContent).toContain('값을 확인해 주세요.')
   })
 })
+
+describe('RestoreForm 파일 고르기 취소', () => {
+  afterEach(cleanup)
+
+  it('고르는 창을 닫아 파일이 없으면 아무것도 하지 않는다', () => {
+    vi.mocked(restoreAccount).mockReset()
+    renderWithProviders(<RestoreForm />)
+    const input = document.querySelector('input[type=file]') as HTMLInputElement
+    fireEvent.change(input, { target: { files: [] } })
+
+    expect(restoreAccount).not.toHaveBeenCalled()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+})

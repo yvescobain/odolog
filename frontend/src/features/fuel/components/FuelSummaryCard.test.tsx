@@ -170,3 +170,88 @@ describe('FuelSummaryCard', () => {
     expect((await screen.findByRole('alert')).textContent).toBe('주유 요약을 불러오지 못했습니다.')
   })
 })
+
+const TREND = (n: number) =>
+  Array.from({ length: n }, (_, i) => ({ fueledAt: `2026-0${(i % 9) + 1}-01`, efficiency: 10 + i }))
+
+describe('FuelSummaryCard 세부', () => {
+  afterEach(cleanup)
+  beforeEach(() => {
+    vi.mocked(fetchFuelSummary).mockReset()
+    vi.mocked(updateFuelRecord).mockReset()
+  })
+
+  it('기록은 둘 이상인데 구간이 없으면 이유를 단정하지 않는 안내', async () => {
+    vi.mocked(fetchFuelSummary).mockResolvedValue(summary({ averageEfficiency: null }))
+    renderWithProviders(<FuelSummaryCard vehicleId="V1" powertrain="COMBUSTION" />)
+
+    const card = await screen.findByText(/구간이/)
+    expect(card.textContent).not.toContain('기준점')
+  })
+
+  it('하나도 안 적은 합계는 0 이 아니라 —', async () => {
+    vi.mocked(fetchFuelSummary).mockResolvedValue(summary({ totalDistance: null, totalLiters: null, totalCost: null }))
+    renderWithProviders(<FuelSummaryCard vehicleId="V1" powertrain="COMBUSTION" />)
+
+    await screen.findByText('주유량')
+    expect(screen.getAllByText('—')).toHaveLength(3)
+  })
+
+  it('전기차는 충전량·총 충전비, 플러그인은 둘 다와 주유·충전비', async () => {
+    const electric = {
+      ...summary().electric,
+      recordCount: 2,
+      totalKwh: 80,
+      averageEfficiency: 6,
+      latestRecordId: 'FUEL00000009',
+      trend: [
+        { fueledAt: '2026-05-01', efficiency: 5.5 },
+        { fueledAt: '2026-06-01', efficiency: 6.5 },
+      ],
+    }
+    vi.mocked(fetchFuelSummary).mockResolvedValue(summary({ totalLiters: null, electric }))
+    renderWithProviders(<FuelSummaryCard vehicleId="V1" powertrain="ELECTRIC" />)
+
+    expect(await screen.findByText('충전량')).toBeTruthy()
+    expect(screen.getByText('총 충전비')).toBeTruthy()
+    expect(screen.queryByText('주유량')).toBeNull()
+    expect(document.body.textContent).toContain("80.00 kWh")
+    expect(screen.getByRole('button', { name: '전비 초기화' })).toBeTruthy()
+    cleanup()
+
+    vi.mocked(fetchFuelSummary).mockResolvedValue(summary({ electric: { ...electric, totalKwh: null } }))
+    renderWithProviders(<FuelSummaryCard vehicleId="V1" powertrain="PLUG_IN_HYBRID" />)
+    expect(await screen.findByText('총 주유·충전비')).toBeTruthy()
+    expect(screen.getByText('주유량')).toBeTruthy()
+    expect(screen.getByText('충전량')).toBeTruthy()
+  })
+
+  it('초기화가 진행되는 동안은 처리 중', async () => {
+    vi.mocked(fetchFuelSummary).mockResolvedValue(summary({ resetPointId: 'FUEL00000002' }))
+    vi.mocked(updateFuelRecord).mockReturnValue(new Promise(() => {}))
+    renderWithProviders(<FuelSummaryCard vehicleId="V1" powertrain="COMBUSTION" />)
+
+    fireEvent.click(await screen.findByRole('button', { name: '초기화 해제' }))
+
+    expect(await screen.findByRole('button', { name: '처리 중…' })).toHaveProperty('disabled', true)
+  })
+
+  it('평균이 없는데 추이가 있으면 점들의 평균으로 선을 긋는다', async () => {
+    vi.mocked(fetchFuelSummary).mockResolvedValue(summary({ averageEfficiency: null, trend: TREND(2) }))
+    renderWithProviders(<FuelSummaryCard vehicleId="V1" powertrain="COMBUSTION" />)
+
+    expect(await screen.findByText('최근 2회 구간 연비')).toBeTruthy()
+    expect(screen.getAllByRole('img')).toHaveLength(2)
+  })
+
+  it('칸이 여섯을 넘으면 날짜를 최근부터 한 칸 걸러 보인다', async () => {
+    vi.mocked(fetchFuelSummary).mockResolvedValue(summary({ trend: TREND(8) }))
+    const { container } = renderWithProviders(<FuelSummaryCard vehicleId="V1" powertrain="COMBUSTION" />)
+
+    await screen.findByText('최근 8회 구간 연비')
+    const ticks = Array.from(container.querySelectorAll('.text-axis.truncate'))
+    expect(ticks.map((tick) => tick.classList.contains('invisible'))).toEqual([
+      true, false, true, false, true, false, true, false,
+    ])
+  })
+})

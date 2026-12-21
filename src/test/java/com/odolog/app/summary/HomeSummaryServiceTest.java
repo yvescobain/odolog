@@ -610,4 +610,48 @@ class HomeSummaryServiceTest {
                 .extracting(HomeSummaryResponse.UpcomingService::vehicleId, HomeSummaryResponse.UpcomingService::overdue)
                 .containsExactly(tuple("V10", true), tuple("V20", false));
     }
+
+    @Test
+    @DisplayName("날짜·주행거리 둘 다 있는 정비는 날짜 기준과 예상 날 중 이른 쪽으로 줄 선다")
+    void upcomingUsesSoonerOfDateAndEstimate() {
+        Vehicle car = vehicle(10L, "12가3456", 13000);
+        // 엔진오일 10,000km·30일 전 → 다음 15,000km·5개월 뒤. 하루 50km 로 남은 2,000km 는 40일
+        // 배터리는 약 2년. 예상 날을 안 쓰면 오일은 약 150일
+        MaintenanceRecord oil = record(1L, car, ServiceType.ENGINE_OIL, 10000, TODAY.minusDays(30));
+        MaintenanceRecord battery = undatedOdometer(2L, car, ServiceType.BATTERY, TODAY.minusYears(1));
+        MaintenanceRecord cabin = undatedOdometer(5L, car, ServiceType.CABIN_FILTER, TODAY.minusMonths(6));
+        given(List.of(car), List.of(battery, cabin, oil), List.of(
+                fuel(3L, car, 10000, "40", 70000, TODAY.minusDays(60)),
+                fuel(4L, car, 13000, "40", 70000, TODAY)));
+
+        HomeSummaryResponse summary = homeSummaryService.summarize(1L, TODAY, "KRW");
+
+        HomeSummaryResponse.UpcomingService oilLine = summary.upcoming().get(0);
+        assertThat(oilLine.type()).isEqualTo(ServiceType.ENGINE_OIL);
+        assertThat(oilLine.estimatedDays()).isEqualTo(40);
+        assertThat(oilLine.remainingDays()).isGreaterThan(40);
+        // 에어컨 필터(약 6개월 남음)가 배터리(약 2년)보다 앞
+        assertThat(summary.upcoming()).extracting(HomeSummaryResponse.UpcomingService::type)
+                .containsExactly(ServiceType.ENGINE_OIL, ServiceType.CABIN_FILTER, ServiceType.BATTERY);
+    }
+
+    @Test
+    @DisplayName("곧인 것끼리는 여러 차를 섞어 주기 중 남은 몫이 작은 쪽이 먼저 — 차량 순서와 무관")
+    void dueSoonAcrossVehiclesByShare() {
+        Vehicle roomy = vehicle(10L, "11가1111", 14200);
+        Vehicle tight = vehicle(20L, "22나2222", 14500);
+        // 둘 다 엔진오일 10,000km(5,000km 주기). 남은 800km(0.16) · 500km(0.10)
+        MaintenanceRecord roomyOil = record(1L, roomy, ServiceType.ENGINE_OIL, 10000, TODAY.minusDays(10));
+        MaintenanceRecord tightOil = record(2L, tight, ServiceType.ENGINE_OIL, 10000, TODAY.minusDays(10));
+        given(List.of(roomy, tight), List.of(roomyOil, tightOil), List.of());
+
+        HomeSummaryResponse summary = homeSummaryService.summarize(1L, TODAY, "KRW");
+
+        assertThat(summary.upcoming()).allSatisfy(line -> {
+            assertThat(line.dueSoon()).isTrue();
+            assertThat(line.overdue()).isFalse();
+        });
+        assertThat(summary.upcoming()).extracting(HomeSummaryResponse.UpcomingService::remainingKm)
+                .containsExactly(500, 800);
+    }
 }

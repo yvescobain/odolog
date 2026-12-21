@@ -12,7 +12,7 @@ vi.mock('@/features/maintenance/api/endpoints', () => ({
   fetchVehicleServiceTypes: vi.fn(async () => [{ id: 'typeAAAAAAAA', name: '블랙박스 점검', intervalKm: null, intervalMonths: 12 }]),
 }))
 
-const { registerRecord, updateRecord } = await import('@/features/maintenance/api/endpoints')
+const { registerRecord, updateRecord, fetchVehicleServiceTypes } = await import('@/features/maintenance/api/endpoints')
 
 const SAVED: MaintenanceRecordResponse = {
   id: 'mntAAAAAAAAA',
@@ -256,5 +256,87 @@ describe('MaintenanceForm 날짜·확인·실패', () => {
 
     expect((await screen.findByRole('alert')).textContent).toBe('저장에 실패했습니다.')
     expect(onSaved).not.toHaveBeenCalled()
+  })
+})
+
+describe('MaintenanceForm 세부', () => {
+  afterEach(cleanup)
+
+  beforeEach(() => {
+    vi.mocked(registerRecord).mockReset().mockResolvedValue(SAVED)
+    vi.mocked(updateRecord).mockReset().mockResolvedValue(SAVED)
+    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} }))
+  })
+
+  it('고치는 기록의 만든 종류가 목록에 없어도 그 이름으로 고른 채 연다', async () => {
+    vi.mocked(fetchVehicleServiceTypes).mockResolvedValueOnce([])
+    const record = { ...SAVED, type: 'OTHER' as const, customTypeId: 'goneAAAAAAAA', customTypeName: '지운 종류' }
+    renderWithProviders(
+      <MaintenanceForm vehicleId="vehicle00001" record={record} defaultOdometer={45000} onSaved={() => {}} onCancel={() => {}} />,
+    )
+
+    expect(await screen.findByRole('option', { name: '지운 종류' })).toBeTruthy()
+    expect(screen.getByLabelText('정비 종류')).toHaveProperty('value', 'custom:goneAAAAAAAA')
+  })
+
+  it('주행거리를 몰랐던 기록은 빈 칸으로 열고, 적으면 그 값을 보낸다. 손대지 않은 비용은 보내지 않는다', async () => {
+    const onSaved = vi.fn()
+    const { container } = renderWithProviders(
+      <MaintenanceForm
+        vehicleId="vehicle00001"
+        record={{ ...SAVED, serviceOdometer: null, cost: 30000 }}
+        defaultOdometer={45000}
+        onSaved={onSaved}
+        onCancel={() => {}}
+      />,
+    )
+
+    const odometer = screen.getByLabelText(/정비 시 주행거리/) as HTMLInputElement
+    expect(odometer.value).toBe('')
+    expect(screen.getByLabelText<HTMLInputElement>(/비용/).value).toBe('30000')
+    fireEvent.change(odometer, { target: { value: '44000' } })
+    fireEvent.change(screen.getByLabelText(/메모/), { target: { value: '앞 범퍼' } })
+    fireEvent.submit(container.querySelector('form') as HTMLFormElement)
+
+    await vi.waitFor(() => expect(onSaved).toHaveBeenCalledWith('ENGINE_OIL'))
+    expect(vi.mocked(updateRecord).mock.calls[0][2]).toEqual({ serviceOdometer: 44000, description: '앞 범퍼' })
+  })
+
+  it('수정 폼은 차량 주행거리가 바뀌어도 그때 주행거리를 그대로 둔다', () => {
+    function Wrapper() {
+      const [odometer, setOdometer] = useState(45000)
+      return (
+        <>
+          <button type="button" onClick={() => setOdometer(46000)}>
+            갱신
+          </button>
+          <MaintenanceForm vehicleId="vehicle00001" record={SAVED} defaultOdometer={odometer} onSaved={() => {}} onCancel={() => {}} />
+        </>
+      )
+    }
+    renderWithProviders(<Wrapper />)
+
+    fireEvent.click(screen.getByRole('button', { name: '갱신' }))
+    expect(screen.getByLabelText<HTMLInputElement>(/정비 시 주행거리/).value).toBe('45000')
+  })
+
+  it('등록은 고른 종류·비용·메모를 실어 보내고, 공유받은 차는 주인 통화로 받는다', async () => {
+    const onSaved = vi.fn()
+    const { container } = renderWithProviders(
+      <MaintenanceForm vehicleId="vehicle00001" currency="USD" record={null} defaultOdometer={45000} onSaved={onSaved} onCancel={() => {}} />,
+    )
+
+    fireEvent.change(screen.getByLabelText('정비 종류'), { target: { value: 'TIRE' } })
+    fireEvent.change(screen.getByLabelText(/USD/), { target: { value: '12.5' } })
+    fireEvent.change(screen.getByLabelText(/메모/), { target: { value: '앞바퀴' } })
+    fireEvent.submit(container.querySelector('form') as HTMLFormElement)
+
+    await vi.waitFor(() => expect(onSaved).toHaveBeenCalledWith('TIRE'))
+    expect(vi.mocked(registerRecord).mock.calls[0][1]).toMatchObject({
+      type: 'TIRE',
+      cost: 1250,
+      description: '앞바퀴',
+      serviceOdometer: 45000,
+    })
   })
 })

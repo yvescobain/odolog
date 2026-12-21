@@ -161,3 +161,63 @@ describe('NextServiceCard', () => {
     expect((await screen.findByRole('alert')).textContent).toBe('다음 정비 시점을 불러오지 못했습니다.')
   })
 })
+
+describe('NextServiceCard 세부', () => {
+  afterEach(cleanup)
+  beforeEach(() => {
+    vi.mocked(fetchNextServices).mockReset()
+    vi.mocked(changeServiceInterval).mockReset()
+  })
+
+  it('곧은 지남보다 낮은 표시, 그때 주행거리를 모르면 마지막 정비는 날짜만', async () => {
+    vi.mocked(fetchNextServices).mockResolvedValue([
+      next({ dueSoon: true }),
+      next({ type: 'WIPER', lastServiceOdometer: null }),
+    ])
+    const { container } = renderCard()
+
+    expect(await screen.findByText('곧')).toBeTruthy()
+    expect(screen.queryByText('지남')).toBeNull()
+    const lasts = Array.from(container.querySelectorAll('*')).filter((node) => node.textContent?.startsWith('마지막 ') && node.children.length === 0)
+    expect(lasts).toHaveLength(2)
+    expect(lasts[1].textContent).not.toContain('km')
+  })
+
+  it('주기 폼의 자리 글자는 기본 주기, 기본이 없으면 없음', async () => {
+    vi.mocked(fetchNextServices).mockResolvedValue([
+      next({ type: 'BATTERY', defaultIntervalKm: null, defaultIntervalMonths: null, intervalKm: null, intervalMonths: null }),
+    ])
+    renderCard()
+
+    fireEvent.click(await screen.findByRole('button', { name: '배터리 주기' }))
+    expect(screen.getByLabelText<HTMLInputElement>('주행거리 주기 (km)').placeholder).toBe('없음')
+    expect(screen.getByLabelText<HTMLInputElement>(/기간 주기/).placeholder).toBe('없음')
+  })
+
+  it('저장하면 폼을 닫고 다시 읽는다, 취소하면 그냥 닫는다', async () => {
+    vi.mocked(fetchNextServices).mockResolvedValue([next()])
+    vi.mocked(changeServiceInterval).mockResolvedValue(undefined as never)
+    renderCard()
+
+    fireEvent.click(await screen.findByRole('button', { name: '엔진오일 주기' }))
+    fireEvent.click(screen.getByRole('button', { name: '취소' }))
+    expect(screen.queryByLabelText('주행거리 주기 (km)')).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: '엔진오일 주기' }))
+    fireEvent.click(screen.getByRole('button', { name: '저장' }))
+    await waitFor(() => expect(screen.queryByLabelText('주행거리 주기 (km)')).toBeNull())
+    await waitFor(() => expect(fetchNextServices).toHaveBeenCalledTimes(2))
+  })
+
+  it('받아 둔 목록이 있는데 다시 읽기가 실패하면 목록 위에 한 줄', async () => {
+    vi.mocked(fetchNextServices).mockResolvedValue([next()])
+    const { queryClient } = renderCard()
+    await screen.findByText('엔진오일')
+
+    vi.mocked(fetchNextServices).mockRejectedValue(new TypeError('Failed to fetch'))
+    await queryClient.refetchQueries()
+
+    expect((await screen.findByRole('alert')).className).toContain('mb-5')
+    expect(screen.getByText('엔진오일')).toBeTruthy()
+  })
+})

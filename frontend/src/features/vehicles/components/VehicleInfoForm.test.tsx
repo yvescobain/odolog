@@ -121,3 +121,34 @@ describe('VehicleInfoForm', () => {
     expect(document.activeElement).toBe(screen.getByRole('button', { name: '수정' }))
   })
 })
+
+describe('VehicleInfoForm 세부', () => {
+  afterEach(cleanup)
+  beforeEach(() => {
+    vi.mocked(updateVehicle).mockReset()
+  })
+
+  it('번호판·제조사를 바꾸면 그 둘만, 연식 미상 차는 빈 칸으로 열린다', async () => {
+    vi.mocked(updateVehicle).mockResolvedValue(vehicle)
+    openForm({ ...vehicle, modelYear: null })
+
+    expect(screen.getByLabelText<HTMLInputElement>('연식').value).toBe('')
+    fireEvent.change(screen.getByLabelText('번호판'), { target: { value: '34나5678' } })
+    fireEvent.change(screen.getByLabelText('제조사'), { target: { value: '기아' } })
+    save()
+
+    await waitFor(() =>
+      expect(updateVehicle).toHaveBeenCalledWith('VEH000000001', { plateNumber: '34나5678', manufacturer: '기아' }),
+    )
+  })
+
+  it('모르는 색은 손대지 않으면 보내지 않는다', async () => {
+    vi.mocked(updateVehicle).mockResolvedValue(vehicle)
+    openForm({ ...vehicle, color: 'PURPLE' })
+
+    fireEvent.change(screen.getByLabelText('모델'), { target: { value: '쏘나타' } })
+    save()
+
+    await waitFor(() => expect(updateVehicle).toHaveBeenCalledWith('VEH000000001', { modelName: '쏘나타' }))
+  })
+})

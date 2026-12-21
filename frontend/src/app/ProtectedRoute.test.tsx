@@ -61,3 +61,13 @@ describe('ProtectedRoute', () => {
     expect(loginState()).toEqual({ from: '/vehicles/V1', notice: 'sessionEnded', owner: 'me@odolog.com' })
   })
 })
+
+describe('ProtectedRoute 끊긴 주소를 모를 때', () => {
+  afterEach(cleanup)
+
+  it('끊긴 계정 주소가 없으면 owner 를 싣지 않는다', () => {
+    auth = { user: null, loading: false, sessionEnded: true, endedEmail: null }
+    renderAt('/vehicles/V1')
+    expect(loginState()).toEqual({ from: '/vehicles/V1', notice: 'sessionEnded' })
+  })
+})

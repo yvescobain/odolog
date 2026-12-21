@@ -746,4 +746,100 @@ class AccountRestoreServiceTest {
         assertThat(existing.getIntervalMonths()).isEqualTo(12);
         assertThat(existing.getIntervalKm()).isNull();
     }
+
+    private AccountRestoreRequest.VehicleData vehicleWith(List<AccountRestoreRequest.MaintenanceData> maintenance,
+                                                          List<AccountRestoreRequest.ExpenseData> expenses,
+                                                          List<AccountRestoreRequest.RenewalData> renewals) {
+        return new AccountRestoreRequest.VehicleData("12가1212", "기아", "카니발", 2020, 30000, maintenance, List.of(),
+                expenses, List.of(), null, renewals, null);
+    }
+
+    @Test
+    @DisplayName("차량 하나의 정비·지출·일정 중 하나라도 5,000건을 넘으면 IMPORT_TOO_LARGE 이고 아무것도 넣지 않는다")
+    void rejectsEachKindOverLimit() {
+        when(userService.findByIdForUpdate(1L)).thenReturn(owner);
+        List<AccountRestoreRequest.MaintenanceData> oils = IntStream.range(0, 5001)
+                .mapToObj(i -> oilData(LocalDate.of(2026, 5, 1), 30000 + i)).toList();
+        List<AccountRestoreRequest.ExpenseData> expenses = IntStream.range(0, 5001)
+                .mapToObj(i -> new AccountRestoreRequest.ExpenseData(
+                        com.odolog.app.expense.domain.ExpenseCategory.TOLL, 1000, null, LocalDate.of(2026, 5, 1), null))
+                .toList();
+        List<AccountRestoreRequest.RenewalData> renewals = IntStream.range(0, 5001)
+                .mapToObj(i -> new AccountRestoreRequest.RenewalData(
+                        com.odolog.app.renewal.domain.RenewalKind.TAX, null, LocalDate.of(2027, 1, 1), 12))
+                .toList();
+
+        for (AccountRestoreRequest.VehicleData oversized : List.of(
+                vehicleWith(oils, List.of(), List.of()),
+                vehicleWith(List.of(), expenses, List.of()),
+                vehicleWith(List.of(), List.of(), renewals))) {
+            assertThatThrownBy(() -> accountRestoreService.restore(1L, new AccountRestoreRequest(List.of(oversized))))
+                    .isInstanceOf(InvalidRequestException.class)
+                    .extracting("code").isEqualTo(ErrorCode.IMPORT_TOO_LARGE);
+        }
+        verify(vehicleRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("기준점이 최신순으로 적힌 파일이어도 주행거리가 가장 큰 것 하나만 기준점이다")
+    void latestResetPointRegardlessOfOrder() {
+        emptyAccount();
+
+        accountRestoreService.restore(1L, new AccountRestoreRequest(List.of(vehicleData("12가1212",
+                List.of(), List.of(
+                        resetPointData(LocalDate.of(2026, 6, 2), 30600),
+                        fuelData(LocalDate.of(2026, 5, 20), 30300),
+                        resetPointData(LocalDate.of(2026, 5, 2), 30100))))));
+
+        ArgumentCaptor<FuelRecord> saved = ArgumentCaptor.forClass(FuelRecord.class);
+        verify(fuelRecordRepository, times(3)).save(saved.capture());
+        assertThat(saved.getAllValues()).filteredOn(FuelRecord::isResetPoint)
+                .singleElement()
+                .extracting(FuelRecord::getOdometer).isEqualTo(30600);
+    }
+
+    @Test
+    @DisplayName("계정에 똑같은 기록이 둘이면 파일의 하나는 건너뛰고 남은 하나가 파일의 다음 것을 또 막는다")
+    void existingTwinsConsumeOneByOne() {
+        Vehicle vehicle = existing("12가1212", 10L);
+        when(userService.findByIdForUpdate(1L)).thenReturn(owner);
+        when(vehicleRepository.findLockedByOwnerIdAndPlateNumber(eq(1L), any())).thenReturn(Optional.of(vehicle));
+        MaintenanceRecord twin = new MaintenanceRecord(vehicle, ServiceType.ENGINE_OIL, null, 80000, "KRW", 30000,
+                LocalDate.of(2026, 5, 1));
+        MaintenanceRecord twin2 = new MaintenanceRecord(vehicle, ServiceType.ENGINE_OIL, null, 80000, "KRW", 30000,
+                LocalDate.of(2026, 5, 1));
+        when(maintenanceRecordRepository.findByVehicleIdOrderByServiceDateDescIdDesc(10L)).thenReturn(List.of(twin, twin2));
+
+        AccountRestoreResponse one = accountRestoreService.restore(1L, new AccountRestoreRequest(List.of(
+                vehicleData("12가1212", List.of(oilData(LocalDate.of(2026, 5, 1), 30000)), List.of()))));
+        assertThat(one.addedMaintenanceRecords()).isZero();
+        assertThat(one.skippedRecords()).isEqualTo(1);
+
+        AccountRestoreResponse three = accountRestoreService.restore(1L, new AccountRestoreRequest(List.of(
+                vehicleData("12가1212", List.of(oilData(LocalDate.of(2026, 5, 1), 30000),
+                        oilData(LocalDate.of(2026, 5, 1), 30000), oilData(LocalDate.of(2026, 5, 1), 30000)), List.of()))));
+        assertThat(three.addedMaintenanceRecords()).isEqualTo(1);
+        assertThat(three.skippedRecords()).isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("개월만 있는 주기 항목·개월만 있는 새 정비 종류도 받는다")
+    void monthsOnlyIntervalAndType() {
+        emptyAccount();
+        when(customServiceTypeRepository.findByOwnerIdAndName(any(), eq("코팅"))).thenReturn(Optional.empty());
+        when(customServiceTypeRepository.save(any(CustomServiceType.class))).thenAnswer(call -> call.getArgument(0));
+
+        accountRestoreService.restore(1L, new AccountRestoreRequest(List.of(
+                new AccountRestoreRequest.VehicleData("12가1212", "기아", "카니발", 2020, 30000, List.of(), List.of(),
+                        List.of(new AccountRestoreRequest.IntervalData(ServiceType.WIPER, null, 6)))),
+                List.of(new AccountRestoreRequest.ServiceTypeData("코팅", null, 6))));
+
+        ArgumentCaptor<ServiceInterval> interval = ArgumentCaptor.forClass(ServiceInterval.class);
+        verify(serviceIntervalRepository).save(interval.capture());
+        assertThat(interval.getValue().getIntervalMonths()).isEqualTo(6);
+        assertThat(interval.getValue().getIntervalKm()).isNull();
+        ArgumentCaptor<CustomServiceType> type = ArgumentCaptor.forClass(CustomServiceType.class);
+        verify(customServiceTypeRepository).save(type.capture());
+        assertThat(type.getValue().getIntervalMonths()).isEqualTo(6);
+    }
 }

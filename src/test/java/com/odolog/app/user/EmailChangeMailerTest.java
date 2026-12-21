@@ -5,6 +5,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.mail.MailSendException;
@@ -20,6 +21,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
 /** 주소 변경 메일 넷의 받는 사람·내용·발송 시점 */
 @ExtendWith(OutputCaptureExtension.class)
@@ -109,5 +112,45 @@ class EmailChangeMailerTest {
         assertThat(output.getOut())
                 .contains("(on@odolog.com): http://localhost:5173/email-change/confirm?token=secret-on");
         assertThat(output.getOut()).doesNotContain("secret-off");
+    }
+
+    @Test
+    @DisplayName("보내는 주소가 있으면 네 메일 모두 From 으로 싣는다")
+    void fromAddress() {
+        EmailChangeMailer withFrom = new EmailChangeMailer(mailSender, queued::add, "http://localhost:5173", "noreply@odolog.app", false);
+        assertThat(withFrom.composeVerification("n@odolog.com", "t", 24, Language.KO).getFrom()).isEqualTo("noreply@odolog.app");
+        assertThat(withFrom.composeAddressInUse("n@odolog.com", Language.KO).getFrom()).isEqualTo("noreply@odolog.app");
+        assertThat(withFrom.composeRequested("o@odolog.com", "n@odolog.com", Language.KO).getFrom()).isEqualTo("noreply@odolog.app");
+        assertThat(withFrom.composeChanged("o@odolog.com", "n@odolog.com", Language.KO).getFrom()).isEqualTo("noreply@odolog.app");
+        assertThat(mailer.composeChanged("o@odolog.com", "n@odolog.com", Language.KO).getFrom()).isNull();
+    }
+
+    @Test
+    @DisplayName("실행기가 돌면 네 메일을 각자의 주소로 보낸다 — 링크는 새 주소로, 알림은 옛 주소로")
+    void deliversWhenRun() {
+        mailer.sendVerification("new@odolog.com", "token", 24, Language.KO);
+        mailer.sendAddressInUse("taken@odolog.com", Language.KO);
+        mailer.sendRequested("old@odolog.com", "new@odolog.com", Language.KO);
+        mailer.sendChanged("old@odolog.com", "new@odolog.com", Language.KO);
+        queued.forEach(Runnable::run);
+
+        ArgumentCaptor<SimpleMailMessage> sent = ArgumentCaptor.forClass(SimpleMailMessage.class);
+        verify(mailSender, times(4)).send(sent.capture());
+        assertThat(sent.getAllValues()).extracting(message -> message.getTo()[0])
+                .containsExactly("new@odolog.com", "taken@odolog.com", "old@odolog.com", "old@odolog.com");
+    }
+
+    @Test
+    @DisplayName("링크 없는 알림이 실패하면 개발 설정이어도 링크 줄을 남기지 않는다")
+    void noLinkLineForNotices(CapturedOutput output) {
+        doThrow(new MailSendException("SMTP 실패")).when(mailSender).send(any(SimpleMailMessage.class));
+        EmailChangeMailer local = new EmailChangeMailer(mailSender, queued::add, "http://localhost:5173", "", true);
+
+        local.sendAddressInUse("taken@odolog.com", Language.KO);
+        local.sendRequested("old@odolog.com", "new@odolog.com", Language.KO);
+        local.sendChanged("old@odolog.com", "new@odolog.com", Language.KO);
+        queued.forEach(Runnable::run);
+
+        assertThat(output.getOut()).doesNotContain("[개발용]");
     }
 }

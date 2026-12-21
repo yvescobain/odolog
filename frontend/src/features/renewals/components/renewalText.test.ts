@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { describeRemaining } from '@/features/renewals/components/renewalText'
+import { describeRemaining, renewalName } from '@/features/renewals/components/renewalText'
 import type { I18nValue } from '@/shared/i18n/I18nContext'
 import { en } from '@/shared/i18n/messages/en'
 import { ko } from '@/shared/i18n/messages/ko'
@@ -30,5 +30,14 @@ describe('일정의 남은 날', () => {
   it('영어는 단·복수를 고른다', () => {
     expect(describeRemaining(1, english)).toBe('1 day left')
     expect(describeRemaining(-45, english)).toBe('6 weeks overdue')
+  })
+})
+
+describe('일정 이름', () => {
+  it('기타는 붙인 이름만, 다른 종류는 종류 뒤에 이름, 이름이 없으면 종류만', () => {
+    expect(renewalName({ kind: 'OTHER', name: '블랙박스 점검' }, korean)).toBe('블랙박스 점검')
+    expect(renewalName({ kind: 'OTHER', name: null }, korean)).toBe(ko.renewalKinds.OTHER)
+    expect(renewalName({ kind: 'INSURANCE', name: '다이렉트' }, korean)).toBe(`${ko.renewalKinds.INSURANCE} · 다이렉트`)
+    expect(renewalName({ kind: 'TAX', name: null }, english)).toBe(en.renewalKinds.TAX)
   })
 })

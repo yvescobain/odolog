@@ -63,3 +63,27 @@ describe('사전의 문장 함수', () => {
     expect(en.profile.data.merged(many)).toContain('vehicles')
   })
 })
+
+describe('사전 문장 함수의 갈래', () => {
+  for (const [language, messages] of Object.entries(dictionaries)) {
+    it(`${language}: 참·거짓, 12개월, 생략된 인자마다 다른 문장이 나온다`, () => {
+      const breakdowns = functionsOf(messages).filter((found) => found.path.endsWith('.breakdown'))
+      expect(breakdowns.length).toBeGreaterThanOrEqual(2)
+      for (const { fn } of breakdowns) {
+        const without = fn('1', '2', '3') as string
+        const withExpense = fn('1', '2', '3', '4') as string
+        expect(withExpense.startsWith(without)).toBe(true)
+        expect(withExpense.length).toBeGreaterThan(without.length)
+        expect(without).not.toContain('undefined')
+      }
+
+      const appearance = messages.profile.appearance
+      expect(appearance.followsSystem(true)).not.toBe(appearance.followsSystem(false))
+      expect(appearance.fixed(true)).not.toBe(appearance.fixed(false))
+
+      const monthsAgo = messages.maintenance.quick.monthsAgo
+      expect(monthsAgo({ n: 12, text: '12' })).not.toContain('12')
+      expect(monthsAgo({ n: 6, text: '6' })).toContain('6')
+    })
+  }
+})

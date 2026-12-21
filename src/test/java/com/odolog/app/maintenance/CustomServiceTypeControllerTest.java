@@ -17,9 +17,11 @@ import java.util.List;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -80,5 +82,49 @@ class CustomServiceTypeControllerTest {
         verify(customServiceTypeService).delete(1L, "TYPE00000001");
 
         mockMvc.perform(get("/api/service-types")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName("수정은 PATCH 로 칸 셋을 함께 받아 세션 사용자·주소의 id 로 고치고 고친 모양을 돌려준다")
+    void update() throws Exception {
+        when(customServiceTypeService.update(eq(1L), eq("TYPE00000001"), any(CustomServiceTypeRequest.class)))
+                .thenReturn(new CustomServiceType(null, "블랙박스", null, 6));
+
+        mockMvc.perform(patch("/api/service-types/TYPE00000001").session(loginSessionOf(1L))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"블랙박스\",\"intervalMonths\":6}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("블랙박스"))
+                .andExpect(jsonPath("$.intervalMonths").value(6))
+                .andExpect(jsonPath("$.intervalKm").doesNotExist());
+        verify(customServiceTypeService).update(eq(1L), eq("TYPE00000001"),
+                eq(new CustomServiceTypeRequest("블랙박스", null, 6)));
+    }
+
+    @Test
+    @DisplayName("수정도 이름이 비면 400 이고 서비스에 닿지 않는다. 주기가 0·음수·상한 초과면 400")
+    void updateValidated() throws Exception {
+        for (String body : new String[] {
+                "{\"name\":\" \",\"intervalKm\":1000}",
+                "{\"name\":\"벨트\",\"intervalKm\":0}",
+                "{\"name\":\"벨트\",\"intervalMonths\":-1}",
+                "{\"name\":\"벨트\",\"intervalKm\":500001}",
+                "{\"name\":\"벨트\",\"intervalMonths\":121}"}) {
+            mockMvc.perform(patch("/api/service-types/TYPE00000001").session(loginSessionOf(1L))
+                            .contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isBadRequest());
+        }
+        verifyNoInteractions(customServiceTypeService);
+    }
+
+    @Test
+    @DisplayName("로그인하지 않으면 등록·수정·삭제 모두 401")
+    void writesNeedLogin() throws Exception {
+        mockMvc.perform(post("/api/service-types").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"벨트\"}")).andExpect(status().isUnauthorized());
+        mockMvc.perform(patch("/api/service-types/TYPE00000001").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"벨트\"}")).andExpect(status().isUnauthorized());
+        mockMvc.perform(delete("/api/service-types/TYPE00000001")).andExpect(status().isUnauthorized());
+        verifyNoInteractions(customServiceTypeService);
     }
 }

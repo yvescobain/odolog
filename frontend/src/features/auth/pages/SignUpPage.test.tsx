@@ -86,3 +86,16 @@ describe('SignUpPage', () => {
     expect((await screen.findByRole('alert')).textContent).toBe('회원가입에 실패했습니다.')
   })
 })
+
+describe('SignUpPage 세션 복구 중', () => {
+  afterEach(cleanup)
+
+  it('로그인 여부를 아직 모르면 폼 대신 불러오는 중', () => {
+    auth.user = null
+    auth.loading = true
+    renderPage()
+    expect(screen.getByRole('status')).toBeTruthy()
+    expect(screen.queryByLabelText('이메일')).toBeNull()
+    auth.loading = false
+  })
+})

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { FuelForm } from '@/features/fuel/components/FuelForm'
 import type { FuelRecordResponse } from '@/features/fuel/api/types'
 import { answerDialog, renderWithProviders } from '@/shared/lib/renderWithProviders'
+import { createFormatter } from '@/shared/lib/format'
 
 vi.mock('@/features/fuel/api/endpoints', () => ({
   registerFuelRecord: vi.fn(),
@@ -237,5 +238,282 @@ describe('FuelForm 충전', () => {
 
     await vi.waitFor(() => expect(onSaved).toHaveBeenCalled())
     expect(sentFields()).toEqual({ clearKwh: true })
+  })
+})
+
+/** 등록·수정 공용 그리기. 단위·통화는 overrides 로 */
+function renderForm(
+  props: Partial<Parameters<typeof FuelForm>[0]> = {},
+  overrides: Parameters<typeof renderWithProviders>[1] = {},
+) {
+  const onSaved = vi.fn()
+  const onCancel = vi.fn()
+  renderWithProviders(
+    <FuelForm
+      vehicleId="vehicle00001"
+      powertrain="COMBUSTION"
+      record={null}
+      defaultOdometer={20000}
+      onSaved={onSaved}
+      onCancel={onCancel}
+      {...props}
+    />,
+    overrides,
+  )
+  return { onSaved, onCancel }
+}
+
+const US = {
+  unitSystem: 'MPG_US' as const,
+  currency: 'USD',
+  f: createFormatter({ locale: 'en-US', language: 'EN', unitSystem: 'MPG_US', currency: 'USD' }),
+}
+
+describe('FuelForm 세부', () => {
+  afterEach(cleanup)
+
+  beforeEach(() => {
+    vi.mocked(registerFuelRecord).mockReset().mockResolvedValue(RECORD)
+    vi.mocked(updateFuelRecord).mockReset().mockResolvedValue(RECORD)
+    vi.stubGlobal('matchMedia', () => ({
+      matches: false,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }))
+  })
+
+  it('수정에서 아무것도 안 고치고 저장하면 요청 없이 닫는다', async () => {
+    const { onSaved, onCancel } = renderForm({ record: RECORD })
+
+    fireEvent.click(screen.getByRole('button', { name: '저장' }))
+
+    await vi.waitFor(() => expect(onCancel).toHaveBeenCalled())
+    expect(updateFuelRecord).not.toHaveBeenCalled()
+    expect(onSaved).not.toHaveBeenCalled()
+  })
+
+  it('모든 칸을 고치면 바뀐 값이 다 실린다', async () => {
+    const { onSaved } = renderForm({ record: RECORD })
+
+    fireEvent.change(screen.getByLabelText(/주행거리/), { target: { value: '15200' } })
+    fireEvent.change(screen.getByLabelText(/주유량/), { target: { value: '40' } })
+    fireEvent.change(screen.getByLabelText(/KRW/), { target: { value: '70000' } })
+    fireEvent.click(screen.getByLabelText('가득 채움'))
+    fireEvent.change(screen.getByLabelText(/메모/), { target: { value: '' } })
+    fireEvent.click(screen.getByRole('button', { name: '저장' }))
+
+    await vi.waitFor(() => expect(onSaved).toHaveBeenCalled())
+    expect(sentFields()).toEqual({ odometer: 15200, liters: 40, totalCost: 70000, fullTank: false, memo: '' })
+  })
+
+  it('금액을 비우면 확인 뒤 clearTotalCost 만', async () => {
+    const { onSaved } = renderForm({ record: RECORD })
+
+    fireEvent.change(screen.getByLabelText(/KRW/), { target: { value: '' } })
+    fireEvent.click(screen.getByRole('button', { name: '저장' }))
+    const dialog = await screen.findByRole('alertdialog')
+    expect(dialog.textContent).toContain('결제 금액이 비어 있어 유류비')
+    expect(dialog.textContent).not.toContain('주유량이 비어')
+    await answerDialog('확인')
+
+    await vi.waitFor(() => expect(onSaved).toHaveBeenCalled())
+    expect(sentFields()).toEqual({ clearTotalCost: true })
+  })
+
+  it('이미 비어 있던 주유량·금액은 다시 묻지 않는다', async () => {
+    const { onSaved } = renderForm({ record: { ...RECORD, liters: null, totalCost: null, pricePerLiter: null } })
+
+    expect(screen.getByLabelText(/주유량/)).toHaveProperty('value', '')
+    fireEvent.change(screen.getByLabelText(/메모/), { target: { value: 'x' } })
+    fireEvent.click(screen.getByRole('button', { name: '저장' }))
+
+    await vi.waitFor(() => expect(onSaved).toHaveBeenCalled())
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+  })
+
+  it('확인 창에서 취소하면 보내지 않는다', async () => {
+    const { onSaved } = renderForm()
+
+    fireEvent.click(screen.getByRole('button', { name: '등록' }))
+    const dialog = await screen.findByRole('alertdialog')
+    // 주행거리 그대로·주유량·금액 비움 셋을 한 번에
+    expect(dialog.textContent).toContain('이대로 저장하면:')
+    expect(dialog.textContent).toContain('주유량이 비어')
+    expect(dialog.textContent).toContain('결제 금액이 비어')
+    expect(dialog.textContent).toContain('계속할까요?')
+    await answerDialog('취소')
+
+    expect(registerFuelRecord).not.toHaveBeenCalled()
+    expect(onSaved).not.toHaveBeenCalled()
+  })
+
+  it('저장이 실패하면 오류를 보이고 버튼을 다시 누를 수 있다', async () => {
+    vi.mocked(updateFuelRecord).mockRejectedValue(new Error('network'))
+    const { onSaved } = renderForm({ record: RECORD })
+
+    fireEvent.change(screen.getByLabelText(/메모/), { target: { value: '고침' } })
+    fireEvent.click(screen.getByRole('button', { name: '저장' }))
+
+    expect(await screen.findByText('저장에 실패했습니다.')).toBeTruthy()
+    expect(screen.getByRole('button', { name: '저장' })).toHaveProperty('disabled', false)
+    expect(onSaved).not.toHaveBeenCalled()
+  })
+
+  it('주행거리 도움말: 비움 → 과거 → 급증 → 평소 순', () => {
+    renderForm()
+    const field = screen.getByLabelText(/주행거리/)
+    const hint = () => document.body.textContent ?? ''
+
+    fireEvent.change(field, { target: { value: '' } })
+    expect(hint()).toContain('주행거리를 적지 않으면 연비를 계산할 수 없습니다.')
+    fireEvent.change(field, { target: { value: '19000' } })
+    expect(hint()).toContain('보다 작습니다')
+    fireEvent.change(field, { target: { value: '90000' } })
+    expect(hint()).toContain('크게 뜁니다')
+    fireEvent.change(field, { target: { value: '20100' } })
+    expect(hint()).toContain('계기판 숫자.')
+  })
+
+  it('급증한 주행거리는 저장 전에 묻고, 등록 메모는 적었을 때만 싣는다', async () => {
+    const { onSaved } = renderForm()
+
+    fireEvent.change(screen.getByLabelText(/주행거리/), { target: { value: '90000' } })
+    fireEvent.change(screen.getByLabelText(/주유량/), { target: { value: '30' } })
+    fireEvent.change(screen.getByLabelText(/KRW/), { target: { value: '50000' } })
+    fireEvent.click(screen.getByRole('button', { name: '등록' }))
+    const dialog = await screen.findByRole('alertdialog')
+    expect(dialog.textContent).toContain('90,000')
+    await answerDialog('확인')
+
+    await vi.waitFor(() => expect(onSaved).toHaveBeenCalled())
+    const request = vi.mocked(registerFuelRecord).mock.calls[0][1]
+    expect(request).toMatchObject({ odometer: 90000, liters: 30, totalCost: 50000, energy: 'FUEL', kwh: null, fullTank: true })
+    expect(request.memo).toBeUndefined()
+  })
+
+  it('양과 금액을 적으면 단가를 보이고, 0 이면 보이지 않는다', () => {
+    renderForm()
+
+    fireEvent.change(screen.getByLabelText(/KRW/), { target: { value: '50000' } })
+    expect(document.body.textContent).not.toContain('L당 약')
+    fireEvent.change(screen.getByLabelText(/주유량/), { target: { value: '0' } })
+    expect(document.body.textContent).not.toContain('L당 약')
+    fireEvent.change(screen.getByLabelText(/주유량/), { target: { value: '25' } })
+    expect(document.body.textContent).toContain('L당 약 2,000원')
+  })
+
+  it('가득 채움을 끄면 도움말이 덜 채운 쪽으로, 충전은 완충 문구로', () => {
+    renderForm()
+    expect(document.body.textContent).toContain('가득 채운 주유 사이로')
+    fireEvent.click(screen.getByLabelText('가득 채움'))
+    expect(document.body.textContent).toContain('다음 가득 주유의 연비에 합쳐')
+    cleanup()
+
+    renderForm({ powertrain: 'ELECTRIC' })
+    expect(document.body.textContent).toContain('완충한 충전 사이로')
+    fireEvent.click(screen.getByLabelText('완충'))
+    expect(document.body.textContent).toContain('다음 완충의 전비에 합쳐')
+    expect(document.body.textContent).toContain('충전비 합계에서 빠집니다')
+  })
+
+  it('충전 등록의 확인 창은 충전 문구', async () => {
+    renderForm({ powertrain: 'ELECTRIC' })
+
+    fireEvent.click(screen.getByRole('button', { name: '등록' }))
+    const dialog = await screen.findByRole('alertdialog')
+    expect(dialog.textContent).toContain('충전량이 비어')
+    expect(dialog.textContent).toContain('충전비 합계')
+    await answerDialog('취소')
+  })
+
+  it('충전 기록 수정은 kWh 만 바꿔 보내고, 비어 있던 kWh 는 빈 칸', async () => {
+    const charge = { ...RECORD, energy: 'ELECTRIC' as const, liters: null, kwh: null }
+    const { onSaved } = renderForm({ powertrain: 'PLUG_IN_HYBRID', record: charge })
+
+    // 고친 기록은 에너지를 못 바꿈
+    expect(screen.queryByLabelText('기록')).toBeNull()
+    expect(screen.getByLabelText('충전량 (kWh)')).toHaveProperty('value', '')
+    fireEvent.change(screen.getByLabelText('충전량 (kWh)'), { target: { value: '41.23' } })
+    fireEvent.click(screen.getByRole('button', { name: '저장' }))
+
+    await vi.waitFor(() => expect(onSaved).toHaveBeenCalled())
+    expect(sentFields()).toEqual({ kwh: 41.23 })
+  })
+
+  it('미국 단위는 마일·갤런(소수 셋째 자리)로 보이고 바꾼 칸만 km·L 로 되돌려 보낸다', async () => {
+    const { onSaved } = renderForm({ record: { ...RECORD, currency: 'USD', totalCost: 4500 } }, US)
+
+    expect(screen.getByLabelText(/gal/)).toHaveProperty('placeholder', '9.87')
+    expect(screen.getByLabelText(/gal/)).toHaveProperty('step', '0.001')
+    expect(screen.getByLabelText(/gal/)).toHaveProperty('min', '0.002')
+    // 32.45L = 8.572gal
+    expect(screen.getByLabelText(/gal/)).toHaveProperty('value', '8.572')
+    expect(screen.getByLabelText(/USD/)).toHaveProperty('value', '45')
+
+    fireEvent.change(screen.getByLabelText(/gal/), { target: { value: '10' } })
+    fireEvent.click(screen.getByRole('button', { name: /Save|저장/ }))
+
+    await vi.waitFor(() => expect(onSaved).toHaveBeenCalled())
+    // 손대지 않은 주행거리·금액은 그대로, 갤런만 리터로
+    expect(sentFields()).toEqual({ liters: 37.85 })
+  })
+
+  it('공유받은 차의 새 기록은 차 주인의 통화로 받는다', () => {
+    renderForm({ currency: 'JPY' })
+
+    expect(screen.getByLabelText(/JPY/)).toHaveProperty('step', '1')
+  })
+
+  it('수정 폼은 차량 주행거리가 바뀌어도 기록의 주행거리를 그대로 둔다', () => {
+    function Wrapper() {
+      const [odometer, setOdometer] = useState(20000)
+      return (
+        <>
+          <button type="button" onClick={() => setOdometer(20500)}>
+            갱신
+          </button>
+          <FuelForm
+            vehicleId="vehicle00001"
+            powertrain="COMBUSTION"
+            record={RECORD}
+            defaultOdometer={odometer}
+            onSaved={() => {}}
+            onCancel={() => {}}
+          />
+        </>
+      )
+    }
+    renderWithProviders(<Wrapper />)
+
+    fireEvent.click(screen.getByRole('button', { name: '갱신' }))
+    expect(screen.getByLabelText(/주행거리/)).toHaveProperty('value', '15000')
+  })
+
+  it('등록 폼에서 직접 적은 주행거리는 차량 값이 바뀌어도 남는다', () => {
+    function Wrapper() {
+      const [odometer, setOdometer] = useState(20000)
+      return (
+        <>
+          <button type="button" onClick={() => setOdometer(20500)}>
+            갱신
+          </button>
+          <FuelForm
+            vehicleId="vehicle00001"
+            powertrain="COMBUSTION"
+            record={null}
+            defaultOdometer={odometer}
+            onSaved={() => {}}
+            onCancel={() => {}}
+          />
+        </>
+      )
+    }
+    renderWithProviders(<Wrapper />)
+
+    fireEvent.change(screen.getByLabelText(/주행거리/), { target: { value: '20300' } })
+    fireEvent.click(screen.getByRole('button', { name: '갱신' }))
+    expect(screen.getByLabelText(/주행거리/)).toHaveProperty('value', '20300')
+    // 기준만 새 값 — 20300 은 이제 과거
+    expect(document.body.textContent).toContain('보다 작습니다')
   })
 })

@@ -85,4 +85,18 @@ class UserTodayTest {
         assertThatCode(() -> UserToday.rejectOutOfRange(LocalDate.of(2026, 9, 29), LocalDate.of(1900, 1, 1), "serviceDate"))
                 .doesNotThrowAnyException();
     }
+
+    @Test
+    @DisplayName("이미 계산한 오늘로 보는 판정도 null 은 통과, 오늘 당일과 1900-01-01 은 받는다")
+    void staticRangeEdges() {
+        LocalDate today = LocalDate.of(2026, 9, 29);
+        assertThatCode(() -> UserToday.rejectOutOfRange(today, null, "fueledAt")).doesNotThrowAnyException();
+        assertThatCode(() -> UserToday.rejectOutOfRange(today, today, "fueledAt")).doesNotThrowAnyException();
+        assertThatCode(() -> UserToday.rejectOutOfRange(today, LocalDate.of(1900, 1, 1), "fueledAt")).doesNotThrowAnyException();
+        assertThatThrownBy(() -> UserToday.rejectOutOfRange(today, today.plusDays(1), "fueledAt"))
+                .isInstanceOfSatisfying(InvalidRequestException.class, e -> {
+                    assertThat(e.getCode()).isEqualTo(com.odolog.app.common.exception.ErrorCode.FUTURE_DATE);
+                    assertThat(e.getField()).isEqualTo("fueledAt");
+                });
+    }
 }

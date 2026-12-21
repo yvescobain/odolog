@@ -131,3 +131,9 @@ describe('몇 달 전', () => {
     expect(monthsAgo('2024-03-31', 1)).toBe('2024-02-29')
   })
 })
+
+describe('partOrder — 읽을 수 없는 로케일', () => {
+  it('Intl 이 거절하는 태그면 년·월·일로', () => {
+    expect(partOrder('not a locale!!')).toEqual(['year', 'month', 'day'])
+  })
+})

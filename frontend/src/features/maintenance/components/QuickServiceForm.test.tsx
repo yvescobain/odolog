@@ -103,3 +103,33 @@ describe('QuickServiceForm', () => {
     expect(handlers.onCancel).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('QuickServiceForm 세부', () => {
+  afterEach(cleanup)
+  beforeEach(() => {
+    vi.mocked(registerRecord).mockReset().mockResolvedValue({} as never)
+    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} }))
+  })
+
+  it('크게 뛴 주행거리도 확인하면 보낸다', async () => {
+    const handlers = renderForm()
+    fireEvent.click(within(row('엔진오일')).getByRole('button', { name: '3개월 전' }))
+    fireEvent.change(screen.getByLabelText(/엔진오일 그때 주행거리/), { target: { value: '450000' } })
+    submit()
+    await answerDialog('확인')
+
+    await waitFor(() => expect(handlers.onSaved).toHaveBeenCalled())
+    expect(vi.mocked(registerRecord).mock.calls[0][1].serviceOdometer).toBe(450000)
+  })
+
+  it('첫 줄부터 실패하면 저장 건수 없이 실패 이유만', async () => {
+    vi.mocked(registerRecord).mockRejectedValue(new TypeError('Failed to fetch'))
+    const handlers = renderForm()
+    fireEvent.click(within(row('엔진오일')).getByRole('button', { name: '6개월 전' }))
+    submit()
+
+    expect((await screen.findByRole('alert')).textContent).toBe('저장하지 못했습니다.')
+    expect(handlers.onRecordSaved).not.toHaveBeenCalled()
+    expect(handlers.onSaved).not.toHaveBeenCalled()
+  })
+})

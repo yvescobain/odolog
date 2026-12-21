@@ -103,3 +103,13 @@ describe('HomePage — 홈의 세 얼굴', () => {
     expect(alert.textContent).toBe('서버에서 요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.')
   })
 })
+
+describe('HomePage 끊긴 주소를 모를 때', () => {
+  afterEach(cleanup)
+
+  it('끊긴 계정 주소가 없으면 owner 없이 로그인 화면으로', () => {
+    auth = { user: null, loading: false, sessionEnded: true, endedEmail: null }
+    renderHome()
+    expect(JSON.parse(screen.getByTestId('state').textContent ?? '')).toEqual({ from: '/', notice: 'sessionEnded' })
+  })
+})

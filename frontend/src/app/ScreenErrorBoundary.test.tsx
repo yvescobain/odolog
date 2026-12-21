@@ -39,3 +39,23 @@ describe('ScreenErrorBoundary', () => {
     expect(screen.queryByRole('alert')).toBeNull()
   })
 })
+
+describe('ScreenErrorBoundary 새로고침', () => {
+  it('새로고침 버튼은 페이지를 다시 읽는다 — 배포 뒤 바뀐 조각 이름을 새로 받게', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const reload = vi.fn()
+    vi.stubGlobal('location', { ...window.location, reload })
+    const Missing = lazy(() => Promise.reject(new TypeError('Failed to fetch dynamically imported module')))
+    renderWithProviders(
+      <ScreenErrorBoundary>
+        <Suspense fallback={null}>
+          <Missing />
+        </Suspense>
+      </ScreenErrorBoundary>,
+    )
+
+    ;(await screen.findByRole('button', { name: '새로고침' })).click()
+    expect(reload).toHaveBeenCalled()
+    vi.unstubAllGlobals()
+  })
+})

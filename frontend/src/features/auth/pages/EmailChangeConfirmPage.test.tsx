@@ -81,3 +81,44 @@ describe('EmailChangeConfirmPage — 새 주소로 받은 링크', () => {
     expect(screen.queryByRole('button', { name: '주소 바꾸기' })).toBeNull()
   })
 })
+
+describe('EmailChangeConfirmPage 실패', () => {
+  afterEach(cleanup)
+
+  beforeEach(() => {
+    auth.user = null
+    vi.mocked(confirmEmailChange).mockReset()
+    vi.mocked(fetchMe).mockReset()
+  })
+
+  it('링크 밖의 실패(그 사이 새 주소로 가입된 계정 409)는 버튼을 남기고 그 문구', async () => {
+    vi.mocked(confirmEmailChange).mockRejectedValue(new ApiError(409, '중복', { code: 'EMAIL_DUPLICATE' }))
+    renderPage()
+
+    fireEvent.click(screen.getByRole('button', { name: '주소 바꾸기' }))
+
+    expect((await screen.findByRole('alert')).textContent).toBe('이미 가입된 이메일입니다.')
+    expect(screen.getByRole('button', { name: '주소 바꾸기' })).toHaveProperty('disabled', false)
+  })
+
+  it('연결이 끊기면 기본 실패 문구', async () => {
+    vi.mocked(confirmEmailChange).mockRejectedValue(new TypeError('Failed to fetch'))
+    renderPage()
+
+    fireEvent.click(screen.getByRole('button', { name: '주소 바꾸기' }))
+
+    expect((await screen.findByRole('alert')).textContent).toBe('주소를 바꾸지 못했습니다.')
+  })
+
+  it('로그인해 있어도 다시 읽기가 실패하면 바뀐 사실만 보인다', async () => {
+    auth.user = { email: 'old@odolog.com' }
+    vi.mocked(confirmEmailChange).mockResolvedValue(undefined)
+    vi.mocked(fetchMe).mockRejectedValue(new TypeError('Failed to fetch'))
+    renderPage()
+
+    fireEvent.click(screen.getByRole('button', { name: '주소 바꾸기' }))
+
+    await waitFor(() => expect(fetchMe).toHaveBeenCalled())
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+})

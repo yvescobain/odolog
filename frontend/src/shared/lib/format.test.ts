@@ -117,3 +117,37 @@ describe('todayString — UTC 함정', () => {
     expect(todayString('Pacific/Auckland')).toBe('2026-09-30')
   })
 })
+
+describe('부피·연비·전비 표기', () => {
+  const ko = createFormatter({ locale: 'ko-KR', language: 'KO', unitSystem: 'KM_PER_L', currency: 'KRW' })
+  const per100 = createFormatter({ locale: 'ko-KR', language: 'KO', unitSystem: 'L_PER_100KM', currency: 'KRW' })
+  const us = createFormatter({ locale: 'en-US', language: 'EN', unitSystem: 'MPG_US', currency: 'USD' })
+
+  it('부피는 둘째 자리까지, 갤런으로 바꿔 숫자만도', () => {
+    expect(ko.volumeNumber(32.456)).toBe('32.46')
+    expect(us.volumeNumber(37.85)).toBe('10.00')
+    expect(us.volume(37.85)).toBe('10.00 gal')
+  })
+
+  it('연비는 자릿수를 고를 수 있고, 계산 불가(L/100km 에서 0)는 —', () => {
+    expect(ko.efficiencyNumber(12.345, 1)).toBe('12.3')
+    expect(ko.efficiency(12.345)).toBe('12.35 km/L')
+    expect(per100.efficiencyNumber(0)).toBe('—')
+    expect(per100.efficiency(0)).toBe('— L/100km')
+    expect(per100.efficiency(10)).toBe('10.00 L/100km')
+  })
+
+  it('전비도 같은 규칙, kWh 는 단위 체계와 무관', () => {
+    expect(ko.energy(42.5)).toBe('42.50 kWh')
+    expect(us.energy(42.5)).toBe('42.50 kWh')
+    expect(ko.electricEfficiencyNumber(6.234, 1)).toBe('6.2')
+    expect(ko.electricEfficiency(6.234)).toBe('6.23 km/kWh')
+    expect(per100.electricEfficiencyNumber(0)).toBe('—')
+    expect(per100.electricEfficiency(0)).toMatch(/^— /)
+  })
+
+  it('거리 숫자는 정수로 반올림', () => {
+    expect(ko.distanceNumber(12345.6)).toBe('12,346')
+    expect(us.distanceNumber(16093.44)).toBe('10,000')
+  })
+})

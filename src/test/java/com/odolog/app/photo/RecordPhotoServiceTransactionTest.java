@@ -231,4 +231,43 @@ class RecordPhotoServiceTransactionTest {
     private RecordPhotoResponse attach(PhotoTarget target, String recordId) {
         return recordPhotoService.attach(owner.getId(), vehicle.getPublicId(), target, recordId, JPEG);
     }
+
+    @Test
+    @DisplayName("남의 주유·지출 기록에 붙이면 각자의 404 코드 — 다른 차 경로로 공개 id 를 알아도")
+    void otherVehiclesFuelAndExpense() {
+        User stranger = userRepository.save(new User("stranger2@odolog.com", "encoded-pw", "남"));
+        Vehicle strangerVehicle = vehicleRepository.save(new Vehicle(stranger, "34나5678", "기아", "K5", 2021));
+
+        assertThatThrownBy(() -> recordPhotoService.attach(stranger.getId(), strangerVehicle.getPublicId(),
+                PhotoTarget.FUEL, fuel.getPublicId(), JPEG))
+                .extracting(e -> ((ApiException) e).getCode()).isEqualTo(ErrorCode.FUEL_RECORD_NOT_FOUND);
+        assertThatThrownBy(() -> recordPhotoService.attach(stranger.getId(), strangerVehicle.getPublicId(),
+                PhotoTarget.EXPENSE, expense.getPublicId(), JPEG))
+                .extracting(e -> ((ApiException) e).getCode()).isEqualTo(ErrorCode.EXPENSE_NOT_FOUND);
+        assertThat(recordPhotoRepository.count()).isZero();
+    }
+
+    @Test
+    @DisplayName("JPEG 머리는 세 바이트가 모두 맞아야 하고, 머리만 있는 3바이트·빈 본문은 거절한다")
+    void jpegHeaderBytes() {
+        byte[][] invalid = {
+                {},
+                {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF},
+                {(byte) 0x00, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0},
+                {(byte) 0xFF, (byte) 0x00, (byte) 0xFF, (byte) 0xE0},
+                {(byte) 0xFF, (byte) 0xD8, (byte) 0x00, (byte) 0xE0},
+        };
+        for (byte[] content : invalid) {
+            assertThatThrownBy(() -> recordPhotoService.attach(owner.getId(), vehicle.getPublicId(), PhotoTarget.FUEL,
+                    fuel.getPublicId(), content))
+                    .as(java.util.Arrays.toString(content))
+                    .extracting(e -> ((ApiException) e).getCode()).isEqualTo(ErrorCode.PHOTO_INVALID);
+        }
+
+        // 딱 2MB 는 받는다
+        byte[] limit = new byte[InputLimits.MAX_PHOTO_BYTES];
+        System.arraycopy(JPEG, 0, limit, 0, 4);
+        recordPhotoService.attach(owner.getId(), vehicle.getPublicId(), PhotoTarget.FUEL, fuel.getPublicId(), limit);
+        assertThat(recordPhotoRepository.count()).isEqualTo(1);
+    }
 }

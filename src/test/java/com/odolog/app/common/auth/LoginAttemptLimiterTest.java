@@ -488,4 +488,93 @@ class LoginAttemptLimiterTest {
         assertThatCode(() -> limiter.acquirePaired(victim, "1.2.3.4", ErrorCode.TOO_MANY_LOGIN_ATTEMPTS, REASON))
                 .doesNotThrowAnyException();
     }
+
+    private void lock(LoginAttemptLimiter limiter, String key) {
+        for (int i = 0; i < 11; i++) {
+            try {
+                attempt(limiter, key);
+            } catch (TooManyRequestsException expected) {
+                // 11번째에 잠김
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("되돌리기는 0 아래로 내려가지 않는다 — 여러 번 되돌려 한도를 늘리지 못하게. 없는 키는 아무 일 없음")
+    void refundStopsAtZero() {
+        LoginAttemptLimiter limiter = new LoginAttemptLimiter(new MovableClock());
+        limiter.refund("login-ip:nobody");
+        Map<?, ?> map = (Map<?, ?>) ReflectionTestUtils.getField(limiter, "attempts");
+        assertThat(map).isEmpty();
+
+        attempt(limiter, "login-ip:1.2.3.4");
+        for (int i = 0; i < 5; i++) {
+            limiter.refund("login-ip:1.2.3.4");
+        }
+
+        attempt(limiter, "login-ip:1.2.3.4", 10);
+        assertThatThrownBy(() -> attempt(limiter, "login-ip:1.2.3.4")).isInstanceOf(TooManyRequestsException.class);
+    }
+
+    @Test
+    @DisplayName("null 키는 빈 키 하나로 세고 지울 수 있다 — NPE(500)가 나지 않게")
+    void nullKey() {
+        LoginAttemptLimiter limiter = new LoginAttemptLimiter(new MovableClock());
+
+        assertThatCode(() -> attempt(limiter, null, 10)).doesNotThrowAnyException();
+        assertThatThrownBy(() -> attempt(limiter, null)).isInstanceOf(TooManyRequestsException.class);
+        // 빈 문자열과 같은 키
+        assertThatThrownBy(() -> attempt(limiter, "  ")).isInstanceOf(TooManyRequestsException.class);
+        limiter.recordSuccess(null);
+        assertThatCode(() -> attempt(limiter, null)).doesNotThrowAnyException();
+    }
+
+    @Test
+    @DisplayName("정리는 잠금이 풀리고 창보다 오래 쉰 키도 지운다")
+    void purgesExpiredLocks() {
+        MovableClock clock = new MovableClock();
+        LoginAttemptLimiter limiter = new LoginAttemptLimiter(clock);
+        lock(limiter, "login:old@x.com");
+        for (int i = 0; i < 10_000; i++) {
+            limiter.acquire("password-reset:flood" + i + "@x.com", ErrorCode.TOO_MANY_RESET_REQUESTS, "많음.");
+        }
+
+        // 잠금(10분)도 창(10분)도 지난 뒤
+        clock.advance(Duration.ofMinutes(21));
+        attempt(limiter, "login:trigger@x.com");
+
+        Map<?, ?> map = (Map<?, ?>) ReflectionTestUtils.getField(limiter, "attempts");
+        assertThat(map).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("넘친 맵을 줄일 때 잠금이 이미 풀린 키는 버릴 수 있다")
+    void evictsExpiredLockedKeys() {
+        MovableClock clock = new MovableClock();
+        LoginAttemptLimiter limiter = new LoginAttemptLimiter(clock);
+        lock(limiter, "login:expired@x.com");
+        clock.advance(Duration.ofMinutes(11));
+
+        for (int i = 0; i < LoginAttemptLimiter.HARD_LIMIT + 1; i++) {
+            limiter.acquire("password-reset:flood" + i + "@x.com", ErrorCode.TOO_MANY_RESET_REQUESTS, "많음.");
+        }
+
+        Map<?, ?> map = (Map<?, ?>) ReflectionTestUtils.getField(limiter, "attempts");
+        // 가장 오래 쉰 키가 잠금이 풀린 그 키
+        assertThat(map.containsKey("login:expired@x.com")).isFalse();
+    }
+
+    @Test
+    @DisplayName("재설정 마침의 지우기는 그 계정과 짝만 — 키를 대소문자·공백과 무관하게 맞춘다")
+    void forgetWithPairsNormalizes() {
+        LoginAttemptLimiter limiter = new LoginAttemptLimiter(new MovableClock());
+        lock(limiter, "password-reset:a@x.com");
+        limiter.acquire(LoginAttemptLimiter.pair("password-reset:a@x.com", "1.2.3.4"),
+                ErrorCode.TOO_MANY_RESET_REQUESTS, "많음.");
+
+        limiter.forgetWithPairs(" Password-Reset:A@X.com ");
+
+        Map<?, ?> map = (Map<?, ?>) ReflectionTestUtils.getField(limiter, "attempts");
+        assertThat(map).isEmpty();
+    }
 }

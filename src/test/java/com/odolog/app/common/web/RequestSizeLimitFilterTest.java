@@ -92,4 +92,78 @@ class RequestSizeLimitFilterTest {
         BufferedReader reader = chain.getRequest().getReader();
         assertThatThrownBy(() -> reader.lines().count()).hasRootCauseInstanceOf(IOException.class);
     }
+
+    private static MockHttpServletRequest undeclared(String method, byte[] content) {
+        MockHttpServletRequest request = new MockHttpServletRequest(method, "/api/users/me") {
+            @Override
+            public long getContentLengthLong() {
+                return -1;
+            }
+        };
+        request.setContent(content);
+        return request;
+    }
+
+    @Test
+    @DisplayName("한 바이트씩 읽어도 상한에서 끊기고, 상한 딱까지는 읽은 뒤 끝(-1)을 돌려준다")
+    void singleByteReads() throws Exception {
+        MockFilterChain over = new MockFilterChain();
+        filter.doFilter(undeclared("POST", new byte[11]), new MockHttpServletResponse(), over);
+        InputStream overBody = over.getRequest().getInputStream();
+        for (int i = 0; i < 10; i++) {
+            assertThat(overBody.read()).isNotEqualTo(-1);
+        }
+        assertThatThrownBy(overBody::read).isInstanceOf(IOException.class);
+
+        MockFilterChain exact = new MockFilterChain();
+        filter.doFilter(undeclared("POST", new byte[10]), new MockHttpServletResponse(), exact);
+        InputStream exactBody = exact.getRequest().getInputStream();
+        for (int i = 0; i < 10; i++) {
+            exactBody.read();
+        }
+        assertThat(exactBody.read()).isEqualTo(-1);
+        assertThat(exactBody.read(new byte[4], 0, 4)).isEqualTo(-1);
+    }
+
+    @Test
+    @DisplayName("같은 요청에서 스트림을 두 번 받아도 같은 집계 — 나눠 읽어 상한을 피하지 못한다")
+    void sameStreamTwice() throws Exception {
+        MockFilterChain chain = new MockFilterChain();
+        filter.doFilter(undeclared("POST", new byte[11]), new MockHttpServletResponse(), chain);
+
+        chain.getRequest().getInputStream().readNBytes(6);
+        assertThat(chain.getRequest().getInputStream()).isSameAs(chain.getRequest().getInputStream());
+        assertThatThrownBy(() -> chain.getRequest().getInputStream().readAllBytes()).isInstanceOf(IOException.class);
+    }
+
+    @Test
+    @DisplayName("문자 인코딩을 밝히면 그 인코딩으로 읽는다(한글 UTF-8), 없으면 ISO-8859-1")
+    void readerCharset() throws Exception {
+        RequestSizeLimitFilter roomy = new RequestSizeLimitFilter(100);
+        MockHttpServletRequest utf8 = undeclared("POST", "닉네임".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        utf8.setCharacterEncoding("UTF-8");
+        MockFilterChain chain = new MockFilterChain();
+        roomy.doFilter(utf8, new MockHttpServletResponse(), chain);
+        assertThat(chain.getRequest().getReader().readLine()).isEqualTo("닉네임");
+
+        MockHttpServletRequest latin = undeclared("POST", new byte[] {(byte) 0xE9});
+        MockFilterChain latinChain = new MockFilterChain();
+        roomy.doFilter(latin, new MockHttpServletResponse(), latinChain);
+        assertThat(latinChain.getRequest().getReader().readLine()).isEqualTo("é");
+    }
+
+    @Test
+    @DisplayName("감싼 스트림은 끝남·준비됨·비동기 읽기 등록을 원본에 넘긴다")
+    void delegatesStreamState() throws Exception {
+        MockFilterChain chain = new MockFilterChain();
+        filter.doFilter(undeclared("POST", new byte[3]), new MockHttpServletResponse(), chain);
+        jakarta.servlet.ServletInputStream body = chain.getRequest().getInputStream();
+
+        assertThat(body.isFinished()).isFalse();
+        assertThat(body.isReady()).isTrue();
+        body.readAllBytes();
+        assertThat(body.isFinished()).isTrue();
+        // 목 스트림은 비동기 읽기를 지원하지 않아 원본의 예외가 그대로 올라옴 — 원본에 넘겼다는 증거
+        assertThatThrownBy(() -> body.setReadListener(null)).isInstanceOf(UnsupportedOperationException.class);
+    }
 }

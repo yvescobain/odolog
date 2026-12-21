@@ -77,3 +77,67 @@ describe('ExpenseForm', () => {
     expect(updateExpense).not.toHaveBeenCalled()
   })
 })
+
+describe('ExpenseForm 세부', () => {
+  afterEach(cleanup)
+
+  beforeEach(() => {
+    vi.mocked(registerExpense).mockReset().mockResolvedValue(RECORD)
+    vi.mocked(updateExpense).mockReset().mockResolvedValue(RECORD)
+    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} }))
+  })
+
+  it('종류·금액·날짜를 고치면 그 셋을, 손대지 않은 메모는 보내지 않는다', async () => {
+    const onSaved = vi.fn()
+    renderWithProviders(<ExpenseForm vehicleId="vehicle00001" record={RECORD} onSaved={onSaved} onCancel={() => {}} />)
+
+    fireEvent.change(screen.getByLabelText('종류'), { target: { value: 'TOLL' } })
+    fireEvent.change(screen.getByLabelText(/금액/), { target: { value: '50' } })
+    fireEvent.change(screen.getByLabelText('날짜'), { target: { value: '2026-08-15' } })
+    fireEvent.click(screen.getByRole('button', { name: '저장' }))
+
+    await vi.waitFor(() => expect(onSaved).toHaveBeenCalled())
+    expect(sentFields()).toEqual({ category: 'TOLL', amount: 5000, expenseDate: '2026-08-15' })
+  })
+
+  it('메모가 없던 기록에 메모를 적으면 그것만', async () => {
+    const onSaved = vi.fn()
+    renderWithProviders(
+      <ExpenseForm vehicleId="vehicle00001" record={{ ...RECORD, memo: null }} onSaved={onSaved} onCancel={() => {}} />,
+    )
+
+    expect(screen.getByLabelText<HTMLTextAreaElement>(/메모/).value).toBe('')
+    fireEvent.change(screen.getByLabelText(/메모/), { target: { value: '갱신' } })
+    fireEvent.click(screen.getByRole('button', { name: '저장' }))
+
+    await vi.waitFor(() => expect(onSaved).toHaveBeenCalled())
+    expect(sentFields()).toEqual({ memo: '갱신' })
+  })
+
+  it('등록 메모는 적었을 때만 싣고, 공유받은 차는 주인 통화로 받는다', async () => {
+    const onSaved = vi.fn()
+    renderWithProviders(
+      <ExpenseForm vehicleId="vehicle00001" currency="USD" record={null} onSaved={onSaved} onCancel={() => {}} />,
+    )
+
+    fireEvent.change(screen.getByLabelText(/금액 \(USD\)/), { target: { value: '12.34' } })
+    fireEvent.change(screen.getByLabelText(/메모/), { target: { value: '주차장' } })
+    fireEvent.click(screen.getByRole('button', { name: '등록' }))
+
+    await vi.waitFor(() => expect(onSaved).toHaveBeenCalled())
+    expect(vi.mocked(registerExpense).mock.calls[0][1]).toMatchObject({ amount: 1234, memo: '주차장' })
+  })
+
+  it('저장이 실패하면 폼 안에 알리고 다시 누를 수 있다', async () => {
+    vi.mocked(registerExpense).mockRejectedValue(new TypeError('Failed to fetch'))
+    const onSaved = vi.fn()
+    renderWithProviders(<ExpenseForm vehicleId="vehicle00001" record={null} onSaved={onSaved} onCancel={() => {}} />)
+
+    fireEvent.change(screen.getByLabelText(/금액/), { target: { value: '1000' } })
+    fireEvent.click(screen.getByRole('button', { name: '등록' }))
+
+    expect((await screen.findByRole('alert')).textContent).toBe('저장에 실패했습니다.')
+    expect(screen.getByRole('button', { name: '등록' })).toHaveProperty('disabled', false)
+    expect(onSaved).not.toHaveBeenCalled()
+  })
+})

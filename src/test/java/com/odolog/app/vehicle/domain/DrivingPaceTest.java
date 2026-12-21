@@ -82,4 +82,49 @@ class DrivingPaceTest {
         assertThat(slow.dateAfter(3651, TODAY)).isNull();
         assertThat(slow.dateAfter(0, TODAY)).isNull();
     }
+
+    @Test
+    @DisplayName("오늘 뒤 날짜의 기록은 쓰지 않는다(시간대를 서쪽으로 바꾼 뒤의 '내일' 기록)")
+    void ignoresFutureReadings() {
+        DrivingPace pace = DrivingPace.of(List.of(
+                new Reading(TODAY.minusDays(100), 10000),
+                new Reading(TODAY, 13000),
+                new Reading(TODAY.plusDays(1), 99000)), TODAY).orElseThrow();
+
+        assertThat(pace).isEqualTo(new DrivingPace(3000, 100));
+    }
+
+    @Test
+    @DisplayName("같은 날 여러 기록이면 첫날은 가장 작은 값, 끝날은 가장 큰 값을 쓴다")
+    void sameDayUsesOuterValues() {
+        DrivingPace pace = DrivingPace.of(List.of(
+                new Reading(TODAY.minusDays(100), 10500),
+                new Reading(TODAY.minusDays(100), 10000),
+                new Reading(TODAY.minusDays(100), 10200),
+                new Reading(TODAY, 12800),
+                new Reading(TODAY, 13000),
+                new Reading(TODAY, 12900)), TODAY).orElseThrow();
+
+        assertThat(pace).isEqualTo(new DrivingPace(3000, 100));
+    }
+
+    @Test
+    @DisplayName("1년 경계의 기록은 쓴다")
+    void includesWindowEdge() {
+        assertThat(DrivingPace.of(List.of(
+                new Reading(TODAY.minusDays(365), 10000),
+                new Reading(TODAY, 13650)), TODAY)).contains(new DrivingPace(3650, 365));
+        assertThat(DrivingPace.of(List.of(
+                new Reading(TODAY.minusDays(366), 10000),
+                new Reading(TODAY.minusDays(10), 13650)), TODAY)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("아주 먼 거리도 int 를 넘치지 않고 계산한다")
+    void noOverflow() {
+        DrivingPace pace = new DrivingPace(1, 3650);
+
+        assertThat(pace.dateAfter(1, TODAY)).isEqualTo(TODAY.plusDays(3650));
+        assertThat(pace.dateAfter(Integer.MAX_VALUE, TODAY)).isNull();
+    }
 }

@@ -1,21 +1,20 @@
 package com.odolog.app.user;
 
-import org.mockito.ArgumentCaptor;
-import com.odolog.app.user.domain.UnitSystem;
-import com.odolog.app.user.dto.request.UpdateProfileRequest;
-import tools.jackson.databind.ObjectMapper;
 import com.odolog.app.common.auth.LoginAttemptLimiter;
 import com.odolog.app.common.auth.LoginSessionRegistry;
 import com.odolog.app.common.auth.SessionConst;
 import com.odolog.app.common.exception.ErrorCode;
 import com.odolog.app.common.exception.type.AuthenticationFailedException;
 import com.odolog.app.common.exception.type.TooManyRequestsException;
+import com.odolog.app.user.domain.UnitSystem;
 import com.odolog.app.user.domain.User;
 import com.odolog.app.user.dto.request.ChangePasswordRequest;
 import com.odolog.app.user.dto.request.LoginRequest;
+import com.odolog.app.user.dto.request.UpdateProfileRequest;
 import jakarta.servlet.http.HttpSession;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
@@ -24,7 +23,7 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
-
+import tools.jackson.databind.ObjectMapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -335,5 +334,19 @@ class UserControllerTest {
                         .content("{\"nickname\":\"x\"}"))
                 .andExpect(status().isUnauthorized());
         verify(userService, never()).updateProfile(any(), any());
+    }
+
+    @Test
+    @DisplayName("로그아웃은 세션이 없어도 204 이고 세션을 새로 만들지 않는다. 있으면 무효로 만든다")
+    void logout() throws Exception {
+        var noSession = mockMvc.perform(post("/api/users/logout"))
+                .andExpect(status().isNoContent())
+                .andReturn();
+        org.assertj.core.api.Assertions.assertThat(noSession.getRequest().getSession(false)).isNull();
+
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute(com.odolog.app.common.auth.SessionConst.LOGIN_USER_ID, 1L);
+        mockMvc.perform(post("/api/users/logout").session(session)).andExpect(status().isNoContent());
+        org.assertj.core.api.Assertions.assertThat(session.isInvalid()).isTrue();
     }
 }

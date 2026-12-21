@@ -108,3 +108,33 @@ describe('RegionForm', () => {
     expect((await screen.findByRole('alert')).textContent).toBe('설정을 저장하지 못했습니다.')
   })
 })
+
+describe('RegionForm 세부', () => {
+  afterEach(() => {
+    cleanup()
+    vi.restoreAllMocks()
+  })
+  beforeEach(() => {
+    vi.mocked(updateProfile).mockReset()
+    auth.replaceUser.mockReset()
+  })
+
+  it('언어·시간대를 바꾸면 그 둘만 보낸다', async () => {
+    vi.mocked(updateProfile).mockResolvedValue({ ...me, language: 'EN', timeZone: 'Europe/London' })
+    renderWithProviders(<RegionForm user={me} />)
+
+    fireEvent.change(select('언어'), { target: { value: 'EN' } })
+    fireEvent.change(select('시간대'), { target: { value: 'Europe/London' } })
+    save()
+
+    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ language: 'EN', timeZone: 'Europe/London' }))
+  })
+
+  it('브라우저가 이름을 모르는 통화는 코드만 두 번', () => {
+    vi.spyOn(Intl.DisplayNames.prototype, 'of').mockReturnValue(undefined)
+    renderWithProviders(<RegionForm user={me} />)
+
+    const usd = [...select('통화').options].find((option) => option.value === 'USD')!
+    expect(usd.textContent).toBe('USD · USD')
+  })
+})

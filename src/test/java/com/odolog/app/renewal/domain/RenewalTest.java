@@ -102,4 +102,13 @@ class RenewalTest {
         assertThatThrownBy(() -> once.complete(TODAY)).isInstanceOf(IllegalStateException.class);
         assertThat(once.getDueDate()).isEqualTo(TODAY.plusDays(5));
     }
+
+    @Test
+    @DisplayName("기타의 빈 문자열 이름도 400 이고 칸 이름은 name 이다")
+    void cleanNameEmptyOther() {
+        assertThatThrownBy(() -> Renewal.cleanName(RenewalKind.OTHER, ""))
+                .isInstanceOfSatisfying(InvalidRequestException.class, e -> assertThat(e.getField()).isEqualTo("name"));
+        assertThat(Renewal.cleanName(RenewalKind.INSPECTION, null)).isNull();
+        assertThat(Renewal.cleanName(RenewalKind.INSURANCE, " 자동차보험 ")).isEqualTo("자동차보험");
+    }
 }

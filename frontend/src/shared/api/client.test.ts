@@ -192,3 +192,59 @@ describe('401 전역 처리', () => {
     expect(handler).not.toHaveBeenCalled()
   })
 })
+
+describe('본문 모양', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('JSON 본문은 문자열로, 형식은 application/json', async () => {
+    const spy = mockFetch(200, { ok: true })
+
+    await expect(api.patch('/api/users/me', { nickname: '닉' })).resolves.toEqual({ ok: true })
+
+    const init = spy.mock.calls[0][1]!
+    expect(init.method).toBe('PATCH')
+    expect(init.body).toBe('{"nickname":"닉"}')
+    expect((init.headers as Record<string, string>)['Content-Type']).toBe('application/json')
+  })
+
+  it('사진 올리기는 바이트 그대로, 형식은 Blob 의 type', async () => {
+    const spy = mockFetch(200, { id: 'p' })
+    const jpeg = new Blob([new Uint8Array([0xff, 0xd8])], { type: 'image/jpeg' })
+
+    await api.upload('/api/vehicles/v/expenses/r/photos', jpeg)
+
+    const init = spy.mock.calls[0][1]!
+    expect(init.method).toBe('POST')
+    expect(init.body).toBe(jpeg)
+    expect((init.headers as Record<string, string>)['Content-Type']).toBe('image/jpeg')
+  })
+
+  it('사진 내용은 JSON 이 아니라 Blob 으로 읽는다', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(new Uint8Array([1, 2, 3]), { status: 200 })))
+
+    const blob = await api.getBlob('/api/vehicles/v/photos/p')
+
+    expect(blob.size).toBe(3)
+  })
+
+  it('오류 본문이 JSON 이 아니면 상태 코드로만 말한다', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('<html>Bad Gateway</html>', { status: 502 })))
+
+    const caught = (await api.get('/api/summary').catch((error: unknown) => error)) as ApiError
+
+    expect(caught.status).toBe(502)
+    expect(caught.message).toBe('HTTP 502')
+    expect(caught.code).toBeNull()
+  })
+
+  it('본문 없는 POST 는 본문도 형식도 없다', async () => {
+    const spy = mockFetch(204)
+
+    await api.post('/api/users/logout')
+
+    expect(spy.mock.calls[0][1]!.body).toBeUndefined()
+    expect(spy.mock.calls[0][1]!.headers).toEqual({})
+  })
+})

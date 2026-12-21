@@ -525,4 +525,19 @@ class MaintenanceRecordServiceTest {
                 null, "x", null, null, null, null, null)))
                 .isInstanceOf(ResourceNotFoundException.class);
     }
+
+    @Test
+    @DisplayName("주기 변경: 설정이 없던 종류에 개월만 보내도 새로 만든다")
+    void changeIntervalCreatesMonthsOnly() {
+        Vehicle vehicle = createVehicle(10L);
+        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(serviceIntervalRepository.findByVehicleIdAndType(10L, ServiceType.WIPER)).thenReturn(Optional.empty());
+
+        maintenanceRecordService.changeInterval(1L, "V10", ServiceType.WIPER, null, 6);
+
+        ArgumentCaptor<ServiceInterval> saved = ArgumentCaptor.forClass(ServiceInterval.class);
+        verify(serviceIntervalRepository).save(saved.capture());
+        assertThat(saved.getValue().getIntervalKm()).isNull();
+        assertThat(saved.getValue().getIntervalMonths()).isEqualTo(6);
+    }
 }

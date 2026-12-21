@@ -43,4 +43,21 @@ class LoginUserArgumentResolverTest {
 
         assertThat(resolver.resolveArgument(parameter(0), null, new ServletWebRequest(request), null)).isEqualTo(7L);
     }
+
+    @Test
+    @DisplayName("세션이 없거나, 있어도 로그인 표시가 없으면 401 LOGIN_REQUIRED")
+    void requiresLoginAttribute() throws Exception {
+        MockHttpServletRequest noSession = new MockHttpServletRequest();
+        assertThatThrownBy(() -> resolver.resolveArgument(parameter(0), null, new ServletWebRequest(noSession), null))
+                .isInstanceOfSatisfying(com.odolog.app.common.exception.type.AuthenticationFailedException.class,
+                        e -> assertThat(e.getCode()).isEqualTo(com.odolog.app.common.exception.ErrorCode.LOGIN_REQUIRED));
+
+        MockHttpServletRequest anonymous = new MockHttpServletRequest();
+        anonymous.setSession(new org.springframework.mock.web.MockHttpSession());
+        anonymous.getSession().setAttribute("other", "x");
+        assertThatThrownBy(() -> resolver.resolveArgument(parameter(0), null, new ServletWebRequest(anonymous), null))
+                .isInstanceOf(com.odolog.app.common.exception.type.AuthenticationFailedException.class);
+        // 401 을 내려고 세션을 새로 만들지 않음
+        assertThat(noSession.getSession(false)).isNull();
+    }
 }

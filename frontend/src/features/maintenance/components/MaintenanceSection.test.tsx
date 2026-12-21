@@ -1,9 +1,12 @@
-import { useState } from 'react'
-import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { createRef, useState } from 'react'
+import type { Ref } from 'react'
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { MaintenanceSection } from '@/features/maintenance/components/MaintenanceSection'
 import { ALL_MAINTENANCE } from '@/features/maintenance/components/maintenanceView'
+import type { MaintenanceView } from '@/features/maintenance/components/maintenanceView'
+import type { RecordListHandle } from '@/shared/lib/hooks/useRecordList'
 import type { MaintenanceRecordResponse } from '@/features/maintenance/api/types'
 import { answerDialog, renderWithProviders } from '@/shared/lib/renderWithProviders'
 import { queryKeys } from '@/shared/api/queryKeys'
@@ -16,7 +19,7 @@ vi.mock('@/features/maintenance/api/endpoints', () => ({
   fetchVehicleServiceTypes: vi.fn(async () => []),
 }))
 
-const { fetchRecords, deleteRecord, updateRecord } = await import('@/features/maintenance/api/endpoints')
+const { fetchRecords, deleteRecord, updateRecord, fetchVehicleServiceTypes } = await import('@/features/maintenance/api/endpoints')
 
 function record(id: string, description: string, serviceDate: string): MaintenanceRecordResponse {
   return {
@@ -321,5 +324,183 @@ describe('MaintenanceSection', () => {
     await waitFor(() => expect(vi.mocked(fetchRecords).mock.calls).toHaveLength(4))
     expect(vi.mocked(fetchRecords).mock.calls[3][1]).toBe(0)
     expect(screen.queryByText('둘째 쪽 메모')).toBeNull()
+  })
+})
+
+function listOf(items: MaintenanceRecordResponse[]) {
+  return { items, page: 0, size: 10, totalElements: items.length, totalPages: 1, hasNext: false }
+}
+
+/** 보기 상태를 밖에서 정하고 바뀐 값을 받아 봄 */
+function ViewHarness({
+  initial,
+  onView,
+  sectionRef,
+  onChanged = () => {},
+}: {
+  initial: MaintenanceView
+  onView?: (view: MaintenanceView) => void
+  sectionRef?: Ref<RecordListHandle>
+  onChanged?: () => void
+}) {
+  const [view, setView] = useState(initial)
+  return (
+    <MaintenanceSection
+      ref={sectionRef}
+      vehicleId="vehicle00001"
+      currentOdometer={20000}
+      view={view}
+      onViewChange={(next) => {
+        setView((current) => {
+          const value = typeof next === 'function' ? next(current) : next
+          onView?.(value)
+          return value
+        })
+      }}
+      onChanged={onChanged}
+    />
+  )
+}
+
+describe('MaintenanceSection 세부', () => {
+  afterEach(cleanup)
+
+  beforeEach(() => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} }))
+    vi.mocked(fetchRecords).mockReset().mockResolvedValue(listOf([record('recordAAAAAA', '메모', '2026-09-01')]))
+    vi.mocked(fetchVehicleServiceTypes).mockReset().mockResolvedValue([
+      { id: 'customAAAAAA', name: '블랙박스 점검', intervalKm: null, intervalMonths: 12 },
+    ])
+    vi.mocked(deleteRecord).mockReset().mockResolvedValue(undefined)
+    vi.mocked(updateRecord).mockReset()
+  })
+
+  it('기록이 없으면 전체·기본 종류·만든 종류마다 맞는 안내', async () => {
+    vi.mocked(fetchRecords).mockResolvedValue(listOf([]))
+    renderWithProviders(<ViewHarness initial={ALL_MAINTENANCE} />)
+    expect(await screen.findByText(/아직 정비 이력이 없습니다|정비 이력이 없습니다/)).toBeTruthy()
+    cleanup()
+
+    renderWithProviders(<ViewHarness initial={{ page: 0, filter: 'TIRE' }} />)
+    expect(await screen.findByText(/^타이어.*이력이 없습니다/)).toBeTruthy()
+    cleanup()
+
+    renderWithProviders(<ViewHarness initial={{ page: 0, filter: 'custom:customAAAAAA' }} />)
+    expect(await screen.findByText(/^블랙박스 점검 이력이 없습니다/)).toBeTruthy()
+  })
+
+  it('거르기 목록에 만든 종류가 붙고, 고르면 첫 쪽부터 그 종류로 묻는다', async () => {
+    const onView = vi.fn()
+    renderWithProviders(<ViewHarness initial={{ page: 2, filter: null }} onView={onView} />)
+
+    const select = await screen.findByLabelText('정비 종류로 거르기')
+    await screen.findByRole('option', { name: '블랙박스 점검' })
+    fireEvent.change(select, { target: { value: 'custom:customAAAAAA' } })
+    expect(onView).toHaveBeenLastCalledWith({ page: 0, filter: 'custom:customAAAAAA' })
+    await waitFor(() => expect(fetchRecords).toHaveBeenLastCalledWith('vehicle00001', 0, 'custom:customAAAAAA'))
+
+    fireEvent.change(select, { target: { value: '' } })
+    expect(onView).toHaveBeenLastCalledWith({ page: 0, filter: null })
+  })
+
+  it('지운 만든 종류로 거르던 중이면 그 값이 내 종류 칸으로 남는다', async () => {
+    vi.mocked(fetchVehicleServiceTypes).mockResolvedValue([])
+    vi.mocked(fetchRecords).mockResolvedValue(listOf([]))
+    renderWithProviders(<ViewHarness initial={{ page: 0, filter: 'custom:goneAAAAAAAA' }} />)
+
+    expect(await screen.findByRole('option', { name: '내 종류' })).toBeTruthy()
+    expect(screen.getByLabelText<HTMLSelectElement>('정비 종류로 거르기').value).toBe('custom:goneAAAAAAAA')
+  })
+
+  it('만든 종류를 못 읽어도 기본 종류로 거른다', async () => {
+    vi.mocked(fetchVehicleServiceTypes).mockRejectedValue(new Error('down'))
+    renderWithProviders(<ViewHarness initial={ALL_MAINTENANCE} />)
+
+    await screen.findByRole('listitem')
+    expect(screen.queryByRole('option', { name: '블랙박스 점검' })).toBeNull()
+    expect(screen.getByRole('option', { name: '엔진오일' })).toBeTruthy()
+  })
+
+  it('거르던 종류와 다른 종류로 저장하면 거르기를 푼다', async () => {
+    vi.mocked(updateRecord).mockResolvedValue(record('recordAAAAAA', '고침', '2026-09-01'))
+    const onView = vi.fn()
+    renderWithProviders(<ViewHarness initial={{ page: 0, filter: 'TIRE' }} onView={onView} />)
+
+    const row = await screen.findByRole('listitem')
+    fireEvent.click(within(row).getByRole('button', { name: /수정$/ }))
+    fireEvent.change(screen.getByLabelText(/메모|설명/), { target: { value: '고침' } })
+    fireEvent.click(screen.getByRole('button', { name: '저장' }))
+
+    await waitFor(() => expect(onView).toHaveBeenCalledWith(ALL_MAINTENANCE))
+  })
+
+  it('같은 종류로 저장하면 거르기를 둔다', async () => {
+    vi.mocked(updateRecord).mockResolvedValue(record('recordAAAAAA', '고침', '2026-09-01'))
+    const onView = vi.fn()
+    renderWithProviders(<ViewHarness initial={{ page: 0, filter: 'ENGINE_OIL' }} onView={onView} />)
+
+    const row = await screen.findByRole('listitem')
+    fireEvent.click(within(row).getByRole('button', { name: /수정$/ }))
+    fireEvent.change(screen.getByLabelText(/메모|설명/), { target: { value: '고침' } })
+    fireEvent.click(screen.getByRole('button', { name: '저장' }))
+
+    await waitFor(() => expect(updateRecord).toHaveBeenCalled())
+    await waitFor(() => expect(screen.queryByRole('button', { name: '저장' })).toBeNull())
+    expect(onView).not.toHaveBeenCalledWith(ALL_MAINTENANCE)
+  })
+
+  it('바깥 버튼(ref)은 닫혀 있을 때만 새 폼을 연다', async () => {
+    const ref = createRef<RecordListHandle>()
+    renderWithProviders(<ViewHarness initial={ALL_MAINTENANCE} sectionRef={ref} />)
+
+    const row = await screen.findByRole('listitem')
+    fireEvent.click(within(row).getByRole('button', { name: /수정$/ }))
+    act(() => ref.current?.openNew())
+    expect(screen.getByLabelText<HTMLTextAreaElement>(/메모|설명/).value).toBe('메모')
+
+    fireEvent.click(screen.getByRole('button', { name: '취소' }))
+    act(() => ref.current?.openNew())
+    expect(screen.getByLabelText<HTMLTextAreaElement>(/메모|설명/).value).toBe('')
+  })
+
+  it('지우면 부모에 알리고, 못 읽으면 불러오기 실패 문구', async () => {
+    const onChanged = vi.fn()
+    renderWithProviders(<ViewHarness initial={ALL_MAINTENANCE} onChanged={onChanged} />)
+
+    const row = await screen.findByRole('listitem')
+    fireEvent.click(within(row).getByRole('button', { name: /삭제$/ }))
+    await answerDialog('삭제')
+    await waitFor(() => expect(onChanged).toHaveBeenCalled())
+    expect(deleteRecord).toHaveBeenCalledWith('vehicle00001', 'recordAAAAAA')
+    cleanup()
+
+    vi.mocked(fetchRecords).mockRejectedValue(new Error('down'))
+    renderWithProviders(<ViewHarness initial={ALL_MAINTENANCE} />)
+    expect(await screen.findByText('정비 이력을 불러오지 못했습니다.')).toBeTruthy()
+  })
+
+  it('만든 종류 기록은 그 이름으로, 모르는 주행거리·비용·빈 설명은 줄째 뺀다', async () => {
+    vi.mocked(fetchRecords).mockResolvedValue(
+      listOf([
+        {
+          ...record('recordAAAAAA', '', '2026-09-01'),
+          type: 'OTHER',
+          customTypeId: 'customAAAAAA',
+          customTypeName: '블랙박스 점검',
+          cost: null,
+          serviceOdometer: null,
+        },
+        { ...record('recordBBBBBB', '설명', '2026-08-01'), cost: null },
+      ]),
+    )
+    renderWithProviders(<ViewHarness initial={ALL_MAINTENANCE} />)
+
+    const rows = await screen.findAllByRole('listitem')
+    expect(rows[0].textContent).toContain('블랙박스 점검')
+    expect(rows[0].textContent).not.toContain('km')
+    expect(rows[0].querySelectorAll('p')).toHaveLength(0)
+    expect(rows[1].textContent).toContain('12,000km')
+    expect(rows[1].textContent).not.toContain('원')
+    expect(within(rows[0]).getByRole('button', { name: /블랙박스 점검.*수정$/ })).toBeTruthy()
   })
 })

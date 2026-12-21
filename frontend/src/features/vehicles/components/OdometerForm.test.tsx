@@ -144,3 +144,34 @@ describe('OdometerForm — 올리기·급증·공유받은 사람·실패', () =
     expect((await screen.findByRole('alert')).textContent).not.toBe('')
   })
 })
+
+describe('OdometerForm 세부', () => {
+  afterEach(cleanup)
+  beforeEach(() => {
+    vi.mocked(updateOdometer).mockReset().mockResolvedValue({ ...vehicle, odometer: 450000 })
+  })
+
+  it('크게 뛰어도 확인하면 그 값을 보낸다', async () => {
+    const onUpdated = vi.fn()
+    renderWithProviders(<OdometerForm vehicle={vehicle} onUpdated={onUpdated} conflict={null} onConflict={() => {}} />)
+
+    fireEvent.change(screen.getByLabelText(/주행거리/), { target: { value: '450000' } })
+    fireEvent.submit(screen.getByLabelText(/주행거리/).closest('form')!)
+    await answerDialog('확인')
+
+    await waitFor(() => expect(updateOdometer).toHaveBeenCalledWith('vehicle00001', { odometer: 450000, force: false }))
+    expect(onUpdated).toHaveBeenCalled()
+  })
+
+  it('409 뒤 최신 값을 받았으면 문구에 현재 값을 붙인다, 받기 전이면 그대로', () => {
+    const conflict = { message: '다른 곳에서 바뀜', staleOdometer: 44000 }
+    renderWithProviders(<OdometerForm vehicle={vehicle} onUpdated={() => {}} conflict={conflict} onConflict={() => {}} />)
+    expect(screen.getByRole('alert').textContent).toBe('다른 곳에서 바뀜 (현재 45,000km)')
+    cleanup()
+
+    renderWithProviders(
+      <OdometerForm vehicle={vehicle} onUpdated={() => {}} conflict={{ ...conflict, staleOdometer: 45000 }} onConflict={() => {}} />,
+    )
+    expect(screen.getByRole('alert').textContent).toBe('다른 곳에서 바뀜')
+  })
+})

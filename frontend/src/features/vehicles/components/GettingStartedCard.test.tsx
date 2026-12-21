@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { GettingStartedCard } from '@/features/vehicles/components/GettingStartedCard'
@@ -203,5 +203,72 @@ describe('GettingStartedCard', () => {
     renderWithProviders(<GettingStartedCard vehicle={{ ...vehicle, powertrain: 'ELECTRIC' }} onServicesSaved={() => {}} />)
     expect(await screen.findByRole('button', { name: '충전 기록으로' })).toBeTruthy()
     section.remove()
+  })
+})
+
+describe('GettingStartedCard 세부', () => {
+  afterEach(() => {
+    cleanup()
+    vi.restoreAllMocks()
+    localStorage.clear()
+  })
+
+  beforeEach(() => {
+    vi.mocked(fetchRecords).mockReset().mockResolvedValue(page(0))
+    vi.mocked(fetchFuelSummary).mockReset().mockResolvedValue(fuelSummary(0))
+  })
+
+  it('저장소가 막혀 있어도 안내는 보이고, 닫으면 이번 화면에서는 닫힌다', async () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked')
+    })
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('blocked')
+    })
+    renderWithProviders(<GettingStartedCard vehicle={vehicle} onServicesSaved={() => {}} />)
+
+    fireEvent.click(await screen.findByRole('button', { name: '안내 닫기' }))
+    expect(screen.queryByText('시작하기')).toBeNull()
+  })
+
+  it('빠른 정비를 열었다가 취소하면 닫고 여는 버튼이 돌아온다', async () => {
+    renderWithProviders(<GettingStartedCard vehicle={vehicle} onServicesSaved={() => {}} />)
+
+    fireEvent.click(await screen.findByRole('button', { name: '적기' }))
+    expect(screen.queryByRole('button', { name: '적기' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: '취소' }))
+
+    expect(await screen.findByRole('button', { name: '적기' })).toBeTruthy()
+  })
+
+  it('기준점·뺀 구간·전비만 있어도 연비 단계는 끝난 것', async () => {
+    const electric = { ...fuelSummary(0).electric }
+    // 대조: 연비가 하나도 없으면 같은 기다림 뒤에 카드가 있음
+    vi.mocked(fetchRecords).mockResolvedValue(page(1))
+    vi.mocked(fetchFuelSummary).mockResolvedValue(fuelSummary(2))
+    renderWithProviders(<GettingStartedCard vehicle={vehicle} onServicesSaved={() => {}} />)
+    await waitFor(() => expect(fetchFuelSummary).toHaveBeenCalled())
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)))
+    expect(screen.getByText('시작하기')).toBeTruthy()
+    cleanup()
+    vi.mocked(fetchFuelSummary).mockClear()
+
+    for (const summary of [
+      { ...fuelSummary(2), resetPointId: 'FUEL00000001' },
+      { ...fuelSummary(2), excludedSegmentCount: 1 },
+      { ...fuelSummary(2), electric: { ...electric, averageEfficiency: 6 } },
+      { ...fuelSummary(2), electric: { ...electric, longSegmentCount: 1 } },
+      { ...fuelSummary(2), electric: { ...electric, resetPointId: 'FUEL00000002' } },
+    ]) {
+      vi.mocked(fetchRecords).mockResolvedValue(page(1))
+      vi.mocked(fetchFuelSummary).mockResolvedValue(summary)
+      renderWithProviders(<GettingStartedCard vehicle={vehicle} onServicesSaved={() => {}} />)
+      await waitFor(() => expect(fetchFuelSummary).toHaveBeenCalled())
+      // 응답을 다 받은 뒤. 받기 전에도 카드는 없어서 기다리지 않으면 아무것도 보지 못함
+      await act(() => new Promise((resolve) => setTimeout(resolve, 0)))
+      expect(screen.queryByText('시작하기')).toBeNull()
+      cleanup()
+      vi.mocked(fetchFuelSummary).mockClear()
+    }
   })
 })

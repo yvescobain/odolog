@@ -72,3 +72,10 @@ describe('번역 누락', () => {
     expect(errorMessage(unknownField, ko, '가져오지 못했습니다.')).toBe('가져오지 못했습니다.')
   })
 })
+
+describe('오류 문구 — 남은 분이 빠진 429', () => {
+  it('서버가 남은 분을 안 보내면 창 길이(10분)로 말한다', () => {
+    const locked = new ApiError(429, '…', { code: 'TOO_MANY_LOGIN_ATTEMPTS' })
+    expect(errorMessage(locked, en, 'x')).toBe('Too many login attempts. Try again in 10 minutes.')
+  })
+})

@@ -164,4 +164,148 @@ class GlobalExceptionHandlerTest {
 
         assertThat(response.getBody().code()).isEqualTo(ErrorCode.SERVICE_TYPE_DUPLICATE);
     }
+
+    private static ServletWebRequest webRequest() {
+        return new ServletWebRequest(new MockHttpServletRequest(), new MockHttpServletResponse());
+    }
+
+    private ErrorResponse bodyOf(ResponseEntity<Object> response) {
+        return (ErrorResponse) response.getBody();
+    }
+
+    @Test
+    @DisplayName("스프링이 정한 404·405·415 는 각자의 코드, 그 밖의 4xx(406·빠진 파라미터)는 BAD_REQUEST")
+    void parentStatusCodes() throws Exception {
+        ResponseEntity<Object> notFound = handler.handleException(
+                new org.springframework.web.servlet.resource.NoResourceFoundException(
+                        org.springframework.http.HttpMethod.GET, "/api/nope", "api/nope"), webRequest());
+        assertThat(notFound.getStatusCode().value()).isEqualTo(404);
+        assertThat(bodyOf(notFound).code()).isEqualTo(ErrorCode.NOT_FOUND);
+
+        ResponseEntity<Object> method = handler.handleException(
+                new org.springframework.web.HttpRequestMethodNotSupportedException("PUT"), webRequest());
+        assertThat(method.getStatusCode().value()).isEqualTo(405);
+        assertThat(bodyOf(method).code()).isEqualTo(ErrorCode.METHOD_NOT_ALLOWED);
+
+        ResponseEntity<Object> media = handler.handleException(
+                new org.springframework.web.HttpMediaTypeNotSupportedException("text/plain"), webRequest());
+        assertThat(media.getStatusCode().value()).isEqualTo(415);
+        assertThat(bodyOf(media).code()).isEqualTo(ErrorCode.UNSUPPORTED_MEDIA_TYPE);
+
+        ResponseEntity<Object> notAcceptable = handler.handleException(
+                new org.springframework.web.HttpMediaTypeNotAcceptableException("application/xml"), webRequest());
+        assertThat(notAcceptable.getStatusCode().value()).isEqualTo(406);
+        assertThat(bodyOf(notAcceptable).code()).isEqualTo(ErrorCode.BAD_REQUEST);
+
+        ResponseEntity<Object> missing = handler.handleException(
+                new org.springframework.web.bind.MissingServletRequestParameterException("page", "int"), webRequest());
+        assertThat(missing.getStatusCode().value()).isEqualTo(400);
+        assertThat(bodyOf(missing).code()).isEqualTo(ErrorCode.BAD_REQUEST);
+        // 예외 원문(파라미터 이름·타입)은 내보내지 않음
+        assertThat(bodyOf(missing).message()).doesNotContain("page");
+    }
+
+    @Test
+    @DisplayName("응답 객체가 없는 요청에서도 본문을 만든다")
+    void requestWithoutResponse() throws Exception {
+        ResponseEntity<Object> response = handler.handleException(
+                new org.springframework.web.HttpMediaTypeNotSupportedException("text/plain"),
+                new ServletWebRequest(new MockHttpServletRequest()));
+
+        assertThat(response.getStatusCode().value()).isEqualTo(415);
+    }
+
+    /** 본문 해석 실패 시험용 요청 모양 */
+    record Payload(java.util.List<Item> items) {
+    }
+
+    record Item(int odometer) {
+    }
+
+    @Test
+    @DisplayName("본문 해석 실패는 칸 경로를 점으로 잇되 배열 번호는 뺀다. 깨진 JSON 은 칸이 없다")
+    void malformedBodyField() throws Exception {
+        tools.jackson.databind.json.JsonMapper mapper = tools.jackson.databind.json.JsonMapper.builder().build();
+        Exception mapping = null;
+        try {
+            mapper.readValue("{\"items\":[{\"odometer\":\"많이\"}]}", Payload.class);
+        } catch (tools.jackson.core.JacksonException e) {
+            mapping = e;
+        }
+        ResponseEntity<Object> typed = handler.handleException(new org.springframework.http.converter.HttpMessageNotReadableException(
+                "x", mapping, new org.springframework.mock.http.MockHttpInputMessage(new byte[0])), webRequest());
+        assertThat(typed.getStatusCode().value()).isEqualTo(400);
+        assertThat(bodyOf(typed).code()).isEqualTo(ErrorCode.MALFORMED_BODY);
+        assertThat(bodyOf(typed).field()).isEqualTo("items.odometer");
+
+        Exception broken = null;
+        try {
+            mapper.readValue("{\"items\":[", Payload.class);
+        } catch (tools.jackson.core.JacksonException e) {
+            broken = e;
+        }
+        ResponseEntity<Object> unreadable = handler.handleException(new org.springframework.http.converter.HttpMessageNotReadableException(
+                "x", broken, new org.springframework.mock.http.MockHttpInputMessage(new byte[0])), webRequest());
+        assertThat(bodyOf(unreadable).field()).isNull();
+        assertThat(bodyOf(unreadable).code()).isEqualTo(ErrorCode.MALFORMED_BODY);
+    }
+
+    /** 검증 실패 시험용 요청 모양. 칸 순서가 곧 고르는 순서 */
+    record Form(String name, java.util.List<String> vehicles, String memo) {
+    }
+
+    /** 레코드가 아닌 요청 */
+    static final class PlainForm {
+    }
+
+    void validated(Form form) {
+    }
+
+    private ResponseEntity<Object> invalid(Object target, String... fields) throws Exception {
+        org.springframework.validation.BeanPropertyBindingResult result =
+                new org.springframework.validation.BeanPropertyBindingResult(target, "form");
+        for (String field : fields) {
+            result.addError(new org.springframework.validation.FieldError("form", field, "틀림"));
+        }
+        org.springframework.core.MethodParameter parameter = new org.springframework.core.MethodParameter(
+                getClass().getDeclaredMethod("validated", Form.class), 0);
+        return handler.handleException(
+                new org.springframework.web.bind.MethodArgumentNotValidException(parameter, result), webRequest());
+    }
+
+    @Test
+    @DisplayName("여러 칸이 틀리면 레코드의 칸 순서로 첫 칸 — 중첩 칸(vehicles[0].x, vehicles.size)은 바깥 칸의 자리")
+    void firstFieldByRecordOrder() throws Exception {
+        Form form = new Form(null, java.util.List.of(), null);
+
+        assertThat(bodyOf(invalid(form, "memo", "vehicles[0].plateNumber")).field()).isEqualTo("vehicles[0].plateNumber");
+        assertThat(bodyOf(invalid(form, "memo", "vehicles.size", "name")).field()).isEqualTo("name");
+        // 같은 바깥 칸 안에서는 이름순
+        assertThat(bodyOf(invalid(form, "vehicles[1].b", "vehicles[0].a")).field()).isEqualTo("vehicles[0].a");
+        // 레코드에 없는 칸은 맨 뒤
+        assertThat(bodyOf(invalid(form, "unknown", "memo")).field()).isEqualTo("memo");
+        assertThat(bodyOf(invalid(form, "memo")).message()).isEqualTo("memo: 틀림");
+    }
+
+    @Test
+    @DisplayName("레코드가 아닌 요청이면 칸 이름순, 틀린 칸이 없으면 칸 없이 기본 문구")
+    void nonRecordTargetAndNoFieldErrors() throws Exception {
+        assertThat(bodyOf(invalid(new PlainForm(), "zeta", "alpha")).field()).isEqualTo("alpha");
+
+        ResponseEntity<Object> none = invalid(new PlainForm());
+        assertThat(bodyOf(none).field()).isNull();
+        assertThat(bodyOf(none).message()).isEqualTo("잘못된 요청입니다.");
+        assertThat(bodyOf(none).code()).isEqualTo(ErrorCode.VALIDATION_FAILED);
+    }
+
+    @Test
+    @DisplayName("처리하지 못한 예외는 500 SERVER_ERROR 이고 예외 문구를 내보내지 않는다")
+    void unexpectedHidesMessage(CapturedOutput output) {
+        ResponseEntity<ErrorResponse> response = handler.handleUnexpected(new IllegalStateException("비밀 내부 사정"));
+
+        assertThat(response.getStatusCode().value()).isEqualTo(500);
+        assertThat(response.getBody().code()).isEqualTo(ErrorCode.SERVER_ERROR);
+        assertThat(response.getBody().message()).doesNotContain("비밀");
+        assertThat(output).contains("비밀 내부 사정");
+    }
 }
