@@ -349,7 +349,14 @@ export const ja: Messages = {
       importing: '取り込み中…',
       importFailed: '取り込みに失敗しました。',
       notOurFile: 'OdoLogからダウンロードしたJSONファイルか確認してください。',
-      imported: (vehicles: Count, records: Count) => `車両${vehicles.text}台と記録${records.text}件を取り込みました。`,
+      imported: (vehicles: Count, records: Count, detail: string) =>
+        `車両${vehicles.text}台と記録${records.text}件（${detail}）を取り込みました。`,
+      importedParts: {
+        maintenance: (c: Count) => `整備${c.text}件`,
+        fuel: (c: Count) => `給油・充電${c.text}件`,
+        expense: (c: Count) => `支出${c.text}件`,
+        renewal: (c: Count) => `予定${c.text}件`,
+      },
       nothingNew: '新しく取り込む記録はありません。',
       onlyIntervals: (c: Count) => `新しい記録はなく、車両ごとの整備周期${c.text}件を復元しました。`,
       merged: (c: Count) => ` すでにあった車両${c.text}台には新しい車を作らず、その車に追加しました。`,
@@ -860,7 +867,7 @@ export const ja: Messages = {
 
   home: {
     title: (nickname: string) => `${nickname}さんのガレージ`,
-    description: '車両と整備・給油の記録、かかった維持費をひと目で見られます。',
+    description: (energy: string) => `車両と整備・${energy}の記録、かかった維持費をひと目で見られます。`,
     loadFailed: 'ガレージの情報を読み込めませんでした。',
     goRecord: '記録しに行く',
     myVehicles: 'マイカー',
@@ -919,7 +926,7 @@ export const ja: Messages = {
     energyWord: { COMBUSTION: '給油', ELECTRIC: '充電', PLUG_IN_HYBRID: '給油・充電' },
     monthly: {
       title: '過去12か月の維持費',
-      description: '月ごとにかかった整備費・燃料費・その他の支出の合計です。',
+      description: (energy: string) => `月ごとにかかった整備費・${energy}費・その他の支出の合計です。`,
       month: '月',
       count: '件数',
       maintenance: '整備',
@@ -931,11 +938,11 @@ export const ja: Messages = {
     },
     byExpenseCategory: {
       title: '支出の種類別',
-      description: '全期間の合計です。整備費と燃料費は含みません。',
+      description: (energy: string) => `全期間の合計です。整備費と${energy}費は含みません。`,
     },
     byType: {
       title: '整備の種類別費用',
-      description: '全期間の合計です。燃料費は含みません。',
+      description: (energy: string) => `全期間の合計です。${energy}費は含みません。`,
       empty: 'まだ登録された整備履歴がありません。',
       otherCurrencyOnly: (currency: string) =>
         `通貨が ${currency} の整備費用がありません。別の通貨で入力した整備は合計しません。`,

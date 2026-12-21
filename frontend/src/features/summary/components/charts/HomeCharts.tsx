@@ -17,12 +17,14 @@ export function MonthlyCostChart({ monthly, currency, energy }: { monthly: Month
   const max = niceMax(peak)
   // 값을 직접 적는 막대는 최고값 한 칸만
   const peakIndex = peak > 0 ? monthly.findIndex((entry) => entry.cost === peak) : -1
+  // 지출을 안 쓰는 사람에게 0원만 있는 기타 열을 보이지 않게
+  const hasExpense = monthly.some((entry) => entry.expenseCost > 0)
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>{t.home.monthly.title}</CardTitle>
-        <CardDescription>{t.home.monthly.description}</CardDescription>
+        <CardDescription>{t.home.monthly.description(energy)}</CardDescription>
       </CardHeader>
 
       <CardContent className="flex flex-col gap-8">
@@ -86,7 +88,7 @@ export function MonthlyCostChart({ monthly, currency, energy }: { monthly: Month
           <summary className="w-fit cursor-pointer list-none text-caption text-muted-foreground transition-opacity duration-200 ease-apple hover:opacity-70">
             {t.common.showAsTable}
           </summary>
-          {/* 열 6개라 좁은 화면에서 가로 스크롤 허용 */}
+          {/* 열이 많아 좁은 화면에서 가로 스크롤 허용 */}
           {/* overscroll-x-contain: iOS 사파리 뒤로가기 제스처 방지 */}
           <div className="mt-4 overflow-x-auto overscroll-x-contain">
             <table className="w-full min-w-[32rem] text-caption">
@@ -104,9 +106,11 @@ export function MonthlyCostChart({ monthly, currency, energy }: { monthly: Month
                   <th scope="col" className="pb-2 text-right font-medium">
                     {energy}
                   </th>
-                  <th scope="col" className="pb-2 text-right font-medium">
-                    {t.home.monthly.expense}
-                  </th>
+                  {hasExpense && (
+                    <th scope="col" className="pb-2 text-right font-medium">
+                      {t.home.monthly.expense}
+                    </th>
+                  )}
                   <th scope="col" className="pb-2 text-right font-medium">
                     {t.home.monthly.total}
                   </th>
@@ -125,9 +129,11 @@ export function MonthlyCostChart({ monthly, currency, energy }: { monthly: Month
                     <td className="py-2 text-right tabular-nums text-muted-foreground">
                       {f.money(entry.fuelCost, currency)}
                     </td>
-                    <td className="py-2 text-right tabular-nums text-muted-foreground">
-                      {f.money(entry.expenseCost, currency)}
-                    </td>
+                    {hasExpense && (
+                      <td className="py-2 text-right tabular-nums text-muted-foreground">
+                        {f.money(entry.expenseCost, currency)}
+                      </td>
+                    )}
                     <td className="py-2 text-right tabular-nums text-strong">
                       {f.money(entry.cost, currency)}
                     </td>
@@ -240,10 +246,12 @@ function MonthColumn({
 export function TypeCostChart({
   byType,
   currency,
+  energy,
   hasRecords,
 }: {
   byType: TypeCost[]
   currency: string
+  energy: string
   hasRecords: boolean
 }) {
   const { t, f } = useI18n()
@@ -255,7 +263,7 @@ export function TypeCostChart({
       <CardHeader>
         <CardTitle>{t.home.byType.title}</CardTitle>
         {/* 유류비 제외 명시. 옆 차트(정비+주유)와의 혼동 방지 */}
-        <CardDescription>{t.home.byType.description}</CardDescription>
+        <CardDescription>{t.home.byType.description(energy)}</CardDescription>
       </CardHeader>
 
       <CardContent>
@@ -310,7 +318,15 @@ export function TypeCostChart({
 }
 
 /** 지출 종류별 합계. 정비 종류별과 같은 막대, 금액이 늘 있어 미입력 안내 없음 */
-export function ExpenseCategoryChart({ byCategory, currency }: { byCategory: CategoryCost[]; currency: string }) {
+export function ExpenseCategoryChart({
+  byCategory,
+  currency,
+  energy,
+}: {
+  byCategory: CategoryCost[]
+  currency: string
+  energy: string
+}) {
   const { t, f } = useI18n()
   const max = Math.max(...byCategory.map((entry) => entry.cost), 1)
 
@@ -318,7 +334,7 @@ export function ExpenseCategoryChart({ byCategory, currency }: { byCategory: Cat
     <Card>
       <CardHeader>
         <CardTitle>{t.home.byExpenseCategory.title}</CardTitle>
-        <CardDescription>{t.home.byExpenseCategory.description}</CardDescription>
+        <CardDescription>{t.home.byExpenseCategory.description(energy)}</CardDescription>
       </CardHeader>
 
       <CardContent>

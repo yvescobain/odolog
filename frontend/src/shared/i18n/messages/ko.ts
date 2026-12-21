@@ -354,7 +354,14 @@ export const ko = {
       importing: '가져오는 중…',
       importFailed: '가져오기에 실패했습니다.',
       notOurFile: '오도로그에서 내려받은 JSON 파일이 맞는지 확인해 주세요.',
-      imported: (vehicles: Count, records: Count) => `차량 ${vehicles.text}대와 기록 ${records.text}건을 넣었습니다.`,
+      imported: (vehicles: Count, records: Count, detail: string) =>
+        `차량 ${vehicles.text}대와 기록 ${records.text}건(${detail})을 넣었습니다.`,
+      importedParts: {
+        maintenance: (c: Count) => `정비 ${c.text}건`,
+        fuel: (c: Count) => `주유·충전 ${c.text}건`,
+        expense: (c: Count) => `지출 ${c.text}건`,
+        renewal: (c: Count) => `일정 ${c.text}건`,
+      },
       nothingNew: '새로 넣을 기록이 없습니다.',
       onlyIntervals: (c: Count) => `새 기록은 없고 차량별 정비 주기 ${c.text}개를 되살렸습니다.`,
       merged: (c: Count) => ` 이미 있던 차량 ${c.text}대에는 새 차를 만들지 않고 그 차에 더했습니다.`,
@@ -869,7 +876,7 @@ export const ko = {
 
   home: {
     title: (nickname: string) => `${nickname}님의 차고`,
-    description: '차량과 정비·주유 기록, 들어간 유지비를 한눈에 봅니다.',
+    description: (energy: string) => `차량과 정비·${energy} 기록, 들어간 유지비를 한눈에 봅니다.`,
     loadFailed: '차고 정보를 불러오지 못했습니다.',
     goRecord: '기록하러 가기',
     myVehicles: '내 차량',
@@ -928,7 +935,7 @@ export const ko = {
     energyWord: { COMBUSTION: '주유', ELECTRIC: '충전', PLUG_IN_HYBRID: '주유·충전' },
     monthly: {
       title: '지난 12개월 유지비',
-      description: '달마다 들어간 정비비·유류비·기타 지출의 합입니다.',
+      description: (energy: string) => `달마다 들어간 정비비·${energy}비·기타 지출의 합입니다.`,
       month: '월',
       count: '건수',
       maintenance: '정비',
@@ -940,11 +947,11 @@ export const ko = {
     },
     byExpenseCategory: {
       title: '지출 종류별',
-      description: '전체 기간 합계입니다. 정비비와 유류비는 포함하지 않습니다.',
+      description: (energy: string) => `전체 기간 합계입니다. 정비비와 ${energy}비는 포함하지 않습니다.`,
     },
     byType: {
       title: '정비 종류별 비용',
-      description: '전체 기간 합계입니다. 유류비는 포함하지 않습니다.',
+      description: (energy: string) => `전체 기간 합계입니다. ${energy}비는 포함하지 않습니다.`,
       empty: '아직 등록된 정비 이력이 없습니다.',
       otherCurrencyOnly: (currency: string) =>
         `통화가 ${currency} 인 정비 비용이 없습니다. 다른 통화로 적은 정비는 더하지 않습니다.`,

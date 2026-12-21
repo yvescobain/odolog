@@ -97,23 +97,29 @@ struct ColumnChart<Overlay: View>: View {
         let span = max(ceiling - floor, .leastNonzeroMagnitude)
         let ratio = min(max((column.value - floor) / span, 0), 1)
         let barHeight = column.value > floor ? max(CGFloat(ratio) * plotHeight, 3) : 0
-        return VStack(spacing: 4) {
+        return VStack(spacing: 0) {
             Spacer(minLength: 0)
-            if index == labeledIndex, let label, selected == nil {
-                Text(label)
-                    .type(.axis)
-                    .fontWeight(.medium)
-                    .monospacedDigit()
-                    .foregroundStyle(Odo.muted)
-                    .fixedSize()
-                    .opacity(grown ? 1 : 0)
-            }
             UnevenRoundedRectangle(topLeadingRadius: Radius.bar, topTrailingRadius: Radius.bar, style: .continuous)
                 .fill(column.emphasized ? Odo.primary : Odo.primary.opacity(0.3))
                 .frame(maxWidth: maxBarWidth)
                 .frame(height: grown ? barHeight : 0)
                 .opacity(selected == nil || selected == index ? 1 : 0.5)
                 .padding(.horizontal, 1)
+                // 값 이름표는 막대 위에 겹쳐 그림. 자리를 차지하면 꼭대기에 닿는 막대가 바닥 아래로 밀림
+                .overlay(alignment: .top) {
+                    if index == labeledIndex, let label, selected == nil {
+                        Text(label)
+                            .type(.axis)
+                            .fontWeight(.medium)
+                            .monospacedDigit()
+                            .foregroundStyle(Odo.muted)
+                            .fixedSize()
+                            .padding(.bottom, 4)
+                            // 높이 0 틀의 바닥에 맞춰 막대 꼭대기 위로 올라감
+                            .frame(height: 0, alignment: .bottom)
+                            .opacity(grown ? 1 : 0)
+                    }
+                }
         }
         .accessibilityElement()
         .accessibilityLabel(Text(column.detail))

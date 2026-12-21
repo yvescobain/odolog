@@ -3989,7 +3989,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "月ごとにかかった整備費・燃料費・その他の支出の合計です。"
+            "value" : "月ごとにかかった整備費・給油費・その他の支出の合計です。"
           }
         },
         "ko" : {
@@ -4001,7 +4001,63 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每月保养费、燃油费和其他支出的合计。"
+            "value" : "每月保养费、加油费和其他支出的合计。"
+          }
+        }
+      }
+    },
+    "달마다 들어간 정비비·주유·충전비·기타 지출의 합입니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Service, fuel & charging and other spending per month."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "月ごとにかかった整備費・給油・充電費・その他の支出の合計です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "달마다 들어간 정비비·주유·충전비·기타 지출의 합입니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每月保养费、加油·充电费和其他支出的合计。"
+          }
+        }
+      }
+    },
+    "달마다 들어간 정비비·충전비·기타 지출의 합입니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Service, charging and other spending per month."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "月ごとにかかった整備費・充電費・その他の支出の合計です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "달마다 들어간 정비비·충전비·기타 지출의 합입니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每月保养费、充电费和其他支出的合计。"
           }
         }
       }
@@ -10933,7 +10989,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "全期間の合計です。\n燃料費は含みません。"
+            "value" : "全期間の合計です。\n給油費は含みません。"
           }
         },
         "ko" : {
@@ -10945,7 +11001,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "全部期间的合计。\n不包括燃油费。"
+            "value" : "全部期间的合计。\n不包括加油费。"
           }
         }
       }
@@ -10961,7 +11017,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "全期間の合計です。\n整備費と燃料費は含みません。"
+            "value" : "全期間の合計です。\n整備費と給油費は含みません。"
           }
         },
         "ko" : {
@@ -10973,7 +11029,119 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "全部期间的合计。\n不含保养费和燃油费。"
+            "value" : "全部期间的合计。\n不含保养费和加油费。"
+          }
+        }
+      }
+    },
+    "전체 기간 합계입니다.\n정비비와 주유·충전비는 포함하지 않습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All-time totals.\nExcludes service and fuel & charging."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全期間の合計です。\n整備費と給油・充電費は含みません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체 기간 합계입니다.\n정비비와 주유·충전비는 포함하지 않습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部期间的合计。\n不含保养费和加油·充电费。"
+          }
+        }
+      }
+    },
+    "전체 기간 합계입니다.\n정비비와 충전비는 포함하지 않습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All-time totals.\nExcludes service and charging."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全期間の合計です。\n整備費と充電費は含みません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체 기간 합계입니다.\n정비비와 충전비는 포함하지 않습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部期间的合计。\n不含保养费和充电费。"
+          }
+        }
+      }
+    },
+    "전체 기간 합계입니다.\n주유·충전비는 포함하지 않습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All-time totals.\nFuel & charging isn’t included."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全期間の合計です。\n給油・充電費は含みません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체 기간 합계입니다.\n주유·충전비는 포함하지 않습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部期间的合计。\n不包括加油·充电费。"
+          }
+        }
+      }
+    },
+    "전체 기간 합계입니다.\n충전비는 포함하지 않습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All-time totals.\nCharging isn’t included."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全期間の合計です。\n充電費は含みません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체 기간 합계입니다.\n충전비는 포함하지 않습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部期间的合计。\n不包括充电费。"
           }
         }
       }
@@ -14254,30 +14422,30 @@
         }
       }
     },
-    "차량 %@대, 정비 %@건, 주유 %@건, 지출 %@건을 더했습니다.\n이미 있던 기록 %@건은 건너뛰었습니다." : {
+    "차량 %@대, 정비 %@건, 주유 %@건, 지출 %@건, 일정 %@건을 더했습니다.\n이미 있던 기록 %@건은 건너뛰었습니다." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Added %@ vehicles, %@ services, %@ fill-ups and %@ expenses.\nSkipped %@ records you already had."
+            "value" : "Added %@ vehicles, %@ services, %@ fill-ups, %@ expenses and %@ deadlines.\nSkipped %@ records you already had."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "車両%@台、整備%@件、給油%@件、支出%@件を追加しました。\n既にあった記録%@件はスキップしました。"
+            "value" : "車両%@台、整備%@件、給油%@件、支出%@件、予定%@件を追加しました。\n既にあった記録%@件はスキップしました。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "차량 %@대, 정비 %@건, 주유 %@건, 지출 %@건을 더했습니다.\n이미 있던 기록 %@건은 건너뛰었습니다."
+            "value" : "차량 %@대, 정비 %@건, 주유 %@건, 지출 %@건, 일정 %@건을 더했습니다.\n이미 있던 기록 %@건은 건너뛰었습니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已添加 %@ 辆车、%@ 条保养、%@ 条加油、%@ 条支出记录。\n跳过了已有的 %@ 条记录。"
+            "value" : "已添加 %@ 辆车、%@ 条保养、%@ 条加油、%@ 条支出、%@ 条日程记录。\n跳过了已有的 %@ 条记录。"
           }
         }
       }
@@ -14558,6 +14726,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "一眼看到车辆、保养和加油记录，以及花费的养车费用。"
+          }
+        }
+      }
+    },
+    "차량과 정비·주유·충전 기록, 들어간 유지비를 한눈에 봅니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your vehicles, service and fuel & charging records, and what you’ve spent — at a glance."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "車両と整備・給油・充電の記録、かかった維持費をひと目で見られます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "차량과 정비·주유·충전 기록, 들어간 유지비를 한눈에 봅니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一眼看到车辆、保养和加油·充电记录，以及花费的养车费用。"
+          }
+        }
+      }
+    },
+    "차량과 정비·충전 기록, 들어간 유지비를 한눈에 봅니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your vehicles, service and charging records, and what you’ve spent — at a glance."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "車両と整備・充電の記録、かかった維持費をひと目で見られます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "차량과 정비·충전 기록, 들어간 유지비를 한눈에 봅니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一眼看到车辆、保养和充电记录，以及花费的养车费用。"
           }
         }
       }

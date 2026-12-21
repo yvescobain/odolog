@@ -66,7 +66,7 @@ struct DashboardView: View {
         Screen(
             eyebrow: String(localized: "개요", bundle: .app),
             title: String(localized: "\(nickname)님의 차고", bundle: .app),
-            description: String(localized: "차량과 정비·주유 기록, 들어간 유지비를 한눈에\u{00A0}봅니다.", bundle: .app)
+            description: GarageEnergy(s.vehicles).pageDescription
         ) {
             // 한 대면 그 차로, 여러 대면 목록으로
             Button(s.vehicles.count == 1 ? "기록하러 가기" : "내 차량") {
@@ -97,11 +97,11 @@ struct DashboardView: View {
             }
 
             MonthlyCostCard(monthly: s.monthly, currency: s.currency, energy: GarageEnergy(s.vehicles))
-            TypeCostCard(byType: s.byType, currency: s.currency,
+            TypeCostCard(byType: s.byType, currency: s.currency, energy: GarageEnergy(s.vehicles),
                          hasRecords: s.vehicles.contains { $0.maintenanceCount > 0 })
             // 지출을 적은 적이 없으면 카드째 숨김
             if !s.byExpenseCategory.isEmpty {
-                ExpenseCategoryCard(byCategory: s.byExpenseCategory, currency: s.currency)
+                ExpenseCategoryCard(byCategory: s.byExpenseCategory, currency: s.currency, energy: GarageEnergy(s.vehicles))
             }
             RecentCard(recent: s.recent)
             VehicleBreakdownCard(vehicles: s.vehicles)
@@ -323,6 +323,39 @@ private enum GarageEnergy {
         }
     }
 
+    /// 화면 설명. 사전 키가 문장 하나씩이라 경우마다 통째로
+    var pageDescription: String {
+        switch self {
+        case .fuel: String(localized: "차량과 정비·주유 기록, 들어간 유지비를 한눈에\u{00A0}봅니다.", bundle: .app)
+        case .electric: String(localized: "차량과 정비·충전 기록, 들어간 유지비를 한눈에\u{00A0}봅니다.", bundle: .app)
+        case .mixed: String(localized: "차량과 정비·주유·충전 기록, 들어간 유지비를 한눈에\u{00A0}봅니다.", bundle: .app)
+        }
+    }
+
+    var monthlyDescription: LocalizedStringKey {
+        switch self {
+        case .fuel: "달마다 들어간 정비비·유류비·기타 지출의\u{00A0}합입니다."
+        case .electric: "달마다 들어간 정비비·충전비·기타 지출의\u{00A0}합입니다."
+        case .mixed: "달마다 들어간 정비비·주유·충전비·기타 지출의\u{00A0}합입니다."
+        }
+    }
+
+    var typeDescription: LocalizedStringKey {
+        switch self {
+        case .fuel: "전체 기간 합계입니다.\n유류비는 포함하지 않습니다."
+        case .electric: "전체 기간 합계입니다.\n충전비는 포함하지 않습니다."
+        case .mixed: "전체 기간 합계입니다.\n주유·충전비는 포함하지 않습니다."
+        }
+    }
+
+    var expenseDescription: LocalizedStringKey {
+        switch self {
+        case .fuel: "전체 기간 합계입니다.\n정비비와 유류비는 포함하지\u{00A0}않습니다."
+        case .electric: "전체 기간 합계입니다.\n정비비와 충전비는 포함하지\u{00A0}않습니다."
+        case .mixed: "전체 기간 합계입니다.\n정비비와 주유·충전비는 포함하지\u{00A0}않습니다."
+        }
+    }
+
     func amount(_ value: String) -> String {
         switch self {
         case .fuel: String(localized: "주유 \(value)", bundle: .app)
@@ -348,7 +381,7 @@ private struct MonthlyCostCard: View {
         let ceiling = niceMax(Money.fromMinor(peak, currency))
         let peakIndex = peak > 0 ? monthly.firstIndex { $0.cost == peak } : nil
 
-        Card(title: "지난 12개월 유지비", description: "달마다 들어간 정비비·유류비·기타 지출의\u{00A0}합입니다.") {
+        Card(title: "지난 12개월 유지비", description: energy.monthlyDescription) {
             VStack(alignment: .leading, spacing: 28) {
                 // 히어로 숫자. 맞출 상대가 없어 고정폭 숫자 미사용
                 HeroNumber(value: Double(total), text: hero.value, unit: hero.unit, size: 48)
@@ -421,13 +454,15 @@ private struct MonthlyCostCard: View {
     }
 
     private var table: some View {
-        Grid(alignment: .trailing, horizontalSpacing: 12, verticalSpacing: 8) {
+        // 지출을 안 쓰는 사람에게 0 만 있는 기타 칸을 보이지 않게(유지비 칸의 기타 줄과 같은 기준)
+        let hasExpense = monthly.contains { $0.expenseCost > 0 }
+        return Grid(alignment: .trailing, horizontalSpacing: 12, verticalSpacing: 8) {
             GridRow {
                 Text("월").gridColumnAlignment(.leading)
                 Text("건수")
                 Text("정비")
                 Text(verbatim: energy.word)
-                Text("기타")
+                if hasExpense { Text("기타") }
                 Text("합계")
             }
             .foregroundStyle(Odo.muted)
@@ -439,7 +474,7 @@ private struct MonthlyCostCard: View {
                     Text(f.count(entry.count))
                     Text(f.moneyParts(entry.maintenanceCost, currency: currency).value)
                     Text(f.moneyParts(entry.fuelCost, currency: currency).value)
-                    Text(f.moneyParts(entry.expenseCost, currency: currency).value)
+                    if hasExpense { Text(f.moneyParts(entry.expenseCost, currency: currency).value) }
                     Text(f.moneyParts(entry.cost, currency: currency).value).foregroundStyle(Odo.strong)
                 }
                 .foregroundStyle(Odo.muted)
@@ -457,12 +492,13 @@ private struct MonthlyCostCard: View {
 private struct TypeCostCard: View {
     let byType: [HomeSummary.TypeCost]
     let currency: String
+    let energy: GarageEnergy
     let hasRecords: Bool
     @Environment(\.formatter) private var f
 
     var body: some View {
         let largest = max(byType.map(\.cost).max() ?? 1, 1)
-        Card(title: "정비 종류별 비용", description: "전체 기간 합계입니다.\n유류비는 포함하지 않습니다.") {
+        Card(title: "정비 종류별 비용", description: energy.typeDescription) {
             if byType.isEmpty {
                 // 기록은 있는데 비었으면 전부 다른 통화. 없다고 말하면 거짓
                 Text(hasRecords
@@ -518,11 +554,12 @@ private struct TypeCostCard: View {
 private struct ExpenseCategoryCard: View {
     let byCategory: [HomeSummary.CategoryCost]
     let currency: String
+    let energy: GarageEnergy
     @Environment(\.formatter) private var f
 
     var body: some View {
         let largest = max(byCategory.map(\.cost).max() ?? 1, 1)
-        Card(title: "지출 종류별", description: "전체 기간 합계입니다.\n정비비와 유류비는 포함하지\u{00A0}않습니다.") {
+        Card(title: "지출 종류별", description: energy.expenseDescription) {
             VStack(alignment: .leading, spacing: 18) {
                 ForEach(byCategory) { entry in
                     VStack(alignment: .leading, spacing: 8) {

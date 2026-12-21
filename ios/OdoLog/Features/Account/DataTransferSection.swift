@@ -100,7 +100,7 @@ struct DataTransferSection: View {
             defer { importing = false }
             do throws(APIError) {
                 let r = try await AccountAPI.restore(payload)
-                message = String(localized: "차량 \(f.count(r.addedVehicles))대, 정비 \(f.count(r.addedMaintenanceRecords))건, 주유 \(f.count(r.addedFuelRecords))건, 지출 \(f.count(r.addedExpenses + (r.addedRenewals ?? 0)))건을\u{00A0}더했습니다.\n이미 있던 기록 \(f.count(r.skippedRecords))건은\u{00A0}건너뛰었습니다.", bundle: .app)
+                message = String(localized: "차량 \(f.count(r.addedVehicles))대, 정비 \(f.count(r.addedMaintenanceRecords))건, 주유 \(f.count(r.addedFuelRecords))건, 지출 \(f.count(r.addedExpenses))건, 일정 \(f.count(r.addedRenewals ?? 0))건을\u{00A0}더했습니다.\n이미 있던 기록 \(f.count(r.skippedRecords))건은\u{00A0}건너뛰었습니다.", bundle: .app)
             } catch {
                 errorMessage = error.displayMessage
             }

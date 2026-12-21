@@ -37,7 +37,7 @@ describe('RestoreForm', () => {
     vi.mocked(restoreAccount).mockReset()
   })
 
-  it('차량·만든 종류만 보내고, 넣은 수와 건너뛴 수를 알린 뒤 차량 캐시를 버린다', async () => {
+  it('차량·만든 종류만 보내고, 넣은 수(종류별, 0건인 종류는 빼고)와 건너뛴 수를 알린 뒤 차량 캐시를 버린다', async () => {
     vi.mocked(restoreAccount).mockResolvedValue(
       result({ addedVehicles: 1, addedMaintenanceRecords: 2, addedFuelRecords: 3, addedExpenses: 1, skippedRecords: 4 }),
     )
@@ -46,7 +46,7 @@ describe('RestoreForm', () => {
 
     choose(JSON.stringify({ user: { email: 'x' }, vehicles: [{ plateNumber: '1' }], customServiceTypes: [] }))
 
-    expect(await screen.findByText(/차량 1대와 기록 6건을 넣었습니다\. 이미 같은 기록이 있어 4건은 건너뛰었습니다\./)).toBeTruthy()
+    expect(await screen.findByText(/차량 1대와 기록 6건\(정비 2건 · 주유·충전 3건 · 지출 1건\)을 넣었습니다\. 이미 같은 기록이 있어 4건은 건너뛰었습니다\./)).toBeTruthy()
     expect(restoreAccount).toHaveBeenCalledWith({ vehicles: [{ plateNumber: '1' }], customServiceTypes: [] })
     expect(queryClient.getQueryData(['vehicles', 'V1'])).toBeUndefined()
   })
@@ -78,7 +78,7 @@ describe('RestoreForm', () => {
     renderWithProviders(<RestoreForm />)
     choose(JSON.stringify({ vehicles: [] }))
 
-    const notice = await screen.findByText(/차량 0대와 기록 1건을 넣었습니다/)
+    const notice = await screen.findByText(/차량 0대와 기록 1건\(일정 1건\)을 넣었습니다/)
     expect(notice.textContent).toContain('이미 있던 차량 1대')
     expect(notice.textContent).toContain('정비 주기 3개도')
   })

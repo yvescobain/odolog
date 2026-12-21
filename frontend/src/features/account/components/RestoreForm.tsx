@@ -4,6 +4,7 @@ import type { ChangeEvent } from 'react'
 
 import { ErrorText, NoticeText } from '@/shared/ui/state'
 import { useI18n } from '@/shared/i18n/I18nContext'
+import type { I18nValue } from '@/shared/i18n/I18nContext'
 import { errorMessage } from '@/shared/i18n/errorMessage'
 import type { Messages } from '@/shared/i18n/messages/ko'
 import { restoreAccount } from '@/features/account/api/endpoints'
@@ -16,7 +17,8 @@ import type { AccountExport, AccountRestoreResult } from '@/features/account/api
  * 브라우저에서 읽어 JSON 전송. multipart 미사용
  */
 export function RestoreForm() {
-  const { t, f } = useI18n()
+  const i18n = useI18n()
+  const { t, f } = i18n
   const queryClient = useQueryClient()
   const [result, setResult] = useState<AccountRestoreResult | null>(null)
   // 문구가 아니라 문구를 고르는 함수. 언어를 바꾸면 남은 안내도 새 언어로
@@ -109,6 +111,7 @@ export function RestoreForm() {
               : t.profile.data.imported(
                   f.count(result.addedVehicles),
                   f.count(result.addedMaintenanceRecords + result.addedFuelRecords + result.addedExpenses + result.addedRenewals),
+                  importedDetail(result, i18n),
                 ) +
                 (result.mergedVehicles > 0 ? t.profile.data.merged(f.count(result.mergedVehicles)) : '') +
                 (result.addedServiceIntervals > 0 ? t.profile.data.intervals(f.count(result.addedServiceIntervals)) : '')) +
@@ -120,4 +123,19 @@ export function RestoreForm() {
       {error !== null && <ErrorText message={error(t)} />}
     </div>
   )
+}
+
+/** 넣은 기록의 종류별 수. 0건인 종류는 뺌 */
+function importedDetail(result: AccountRestoreResult, { t, f }: I18nValue) {
+  const parts = t.profile.data.importedParts
+  const counted: [number, (c: ReturnType<typeof f.count>) => string][] = [
+    [result.addedMaintenanceRecords, parts.maintenance],
+    [result.addedFuelRecords, parts.fuel],
+    [result.addedExpenses, parts.expense],
+    [result.addedRenewals, parts.renewal],
+  ]
+  return counted
+    .filter(([count]) => count > 0)
+    .map(([count, part]) => part(f.count(count)))
+    .join(' · ')
 }

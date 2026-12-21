@@ -340,7 +340,14 @@ export const zh: Messages = {
       importing: '导入中…',
       importFailed: '导入失败。',
       notOurFile: '请确认这是从 OdoLog 下载的 JSON 文件。',
-      imported: (vehicles: Count, records: Count) => `已导入 ${vehicles.text} 辆车和 ${records.text} 条记录。`,
+      imported: (vehicles: Count, records: Count, detail: string) =>
+        `已导入 ${vehicles.text} 辆车和 ${records.text} 条记录（${detail}）。`,
+      importedParts: {
+        maintenance: (c: Count) => `保养 ${c.text} 条`,
+        fuel: (c: Count) => `加油·充电 ${c.text} 条`,
+        expense: (c: Count) => `支出 ${c.text} 条`,
+        renewal: (c: Count) => `日程 ${c.text} 条`,
+      },
       nothingNew: '没有新的记录可导入。',
       onlyIntervals: (c: Count) => `没有新记录，已恢复 ${c.text} 个车辆保养周期。`,
       merged: (c: Count) => ` 已有的 ${c.text} 辆车没有新建，而是把记录加到了原来的车上。`,
@@ -843,7 +850,7 @@ export const zh: Messages = {
 
   home: {
     title: (nickname: string) => `${nickname}的车库`,
-    description: '一眼看到车辆、保养和加油记录，以及花费的养车费用。',
+    description: (energy: string) => `一眼看到车辆、保养和${energy}记录，以及花费的养车费用。`,
     loadFailed: '无法加载车库信息。',
     goRecord: '去记录',
     myVehicles: '我的车辆',
@@ -901,7 +908,7 @@ export const zh: Messages = {
     energyWord: { COMBUSTION: '加油', ELECTRIC: '充电', PLUG_IN_HYBRID: '加油·充电' },
     monthly: {
       title: '过去 12 个月的养车费用',
-      description: '每月保养费、燃油费和其他支出的合计。',
+      description: (energy: string) => `每月保养费、${energy}费和其他支出的合计。`,
       month: '月份',
       count: '笔数',
       maintenance: '保养',
@@ -913,11 +920,11 @@ export const zh: Messages = {
     },
     byExpenseCategory: {
       title: '按支出类别',
-      description: '全部期间的合计。不含保养费和燃油费。',
+      description: (energy: string) => `全部期间的合计。不含保养费和${energy}费。`,
     },
     byType: {
       title: '按保养项目的费用',
-      description: '全部期间的合计。不包括燃油费。',
+      description: (energy: string) => `全部期间的合计。不包括${energy}费。`,
       empty: '还没有保养记录。',
       otherCurrencyOnly: (currency: string) => `没有货币为 ${currency} 的保养费用。用其他货币填写的保养不计入合计。`,
       noCost: '未填金额',

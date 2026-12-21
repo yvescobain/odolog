@@ -21,8 +21,8 @@ describe('일정의 남은 날', () => {
     expect(describeRemaining(5, korean)).toBe('5일 남음')
     expect(describeRemaining(20, korean)).toBe('3주 남음')
     expect(describeRemaining(200, korean)).toBe('7개월 남음')
-    // 날 수로만 세면 721일
-    expect(describeRemaining(721, korean)).toBe('24개월 남음')
+    // 날 수로만 세면 721일. 반올림이 24개월이면 2년
+    expect(describeRemaining(721, korean)).toBe('2년 남음')
     expect(describeRemaining(800, korean)).toBe('2년 남음')
     expect(describeRemaining(-10, korean)).toBe('10일 지남')
   })

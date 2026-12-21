@@ -15,6 +15,7 @@ import { serviceTypeName } from '@/features/maintenance/components/serviceTypeNa
 export function Dashboard({ data, nickname }: { data: HomeData; nickname: string }) {
   const i18n = useI18n()
   const { t, f } = i18n
+  const energy = energyWord(data.vehicles, i18n)
 
   return (
     <Page
@@ -22,7 +23,7 @@ export function Dashboard({ data, nickname }: { data: HomeData; nickname: string
       title={t.home.title(nickname)}
       // 내 차들의 색. 색을 고른 차만, 셋까지
       glow={data.vehicles.map((vehicle) => vehicle.color)}
-      description={t.home.description}
+      description={t.home.description(energy)}
       action={
         <div className="flex flex-wrap items-center gap-2">
           {/* 한 대면 아래 버튼이 상세로 가서 목록의 등록 버튼에 닿을 길이 없음. 홈에서 바로 */}
@@ -56,7 +57,7 @@ export function Dashboard({ data, nickname }: { data: HomeData; nickname: string
       )}
 
       {/* 히어로 숫자가 있는 차트라 전체 폭 */}
-      <MonthlyCostChart monthly={data.monthly} currency={data.currency} energy={energyWord(data.vehicles, i18n)} />
+      <MonthlyCostChart monthly={data.monthly} currency={data.currency} energy={energy} />
 
       {/* 두 카드 나란히. grid-cols-1: 열 최소 0, 긴 한 줄 글자가 좁은 화면 폭을 밀지 않게 */}
       {/* items-start: 짧은 카드가 옆 카드 높이로 늘어 아래가 비지 않게 */}
@@ -66,11 +67,12 @@ export function Dashboard({ data, nickname }: { data: HomeData; nickname: string
           <TypeCostChart
             byType={data.byType}
             currency={data.currency}
+            energy={energy}
             hasRecords={data.vehicles.some((line) => line.maintenanceCount > 0)}
           />
           {/* 지출을 적은 적이 없으면 카드째 숨김. 정비·주유만 쓰는 사람에게 빈 카드 */}
           {data.byExpenseCategory.length > 0 && (
-            <ExpenseCategoryChart byCategory={data.byExpenseCategory} currency={data.currency} />
+            <ExpenseCategoryChart byCategory={data.byExpenseCategory} currency={data.currency} energy={energy} />
           )}
         </div>
         <RecentActivities recent={data.recent} />

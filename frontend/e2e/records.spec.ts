@@ -136,7 +136,7 @@ test('내보낸 파일을 새 계정에 가져오면 차량과 기록이 그대�
   await signUp(other, uniqueEmail('import'))
   await other.goto('/me')
   await other.locator('input[type=file]').setInputFiles(file)
-  await expect(other.getByText('차량 1대와 기록 1건을 넣었습니다.')).toBeVisible()
+  await expect(other.getByText('차량 1대와 기록 1건(정비 1건)을 넣었습니다.')).toBeVisible()
   await other.goto('/vehicles')
   await expect(other.getByText('55가5555')).toBeVisible()
 })

@@ -354,8 +354,14 @@ export const en: Messages = {
       importing: 'Importing…',
       importFailed: 'Couldn’t import that file.',
       notOurFile: 'Please check that this is a JSON file downloaded from OdoLog.',
-      imported: (vehicles: Count, records: Count) =>
-        `Added ${vehicles.text} ${plural(vehicles.n, 'vehicle', 'vehicles')} and ${records.text} ${plural(records.n, 'record', 'records')}.`,
+      imported: (vehicles: Count, records: Count, detail: string) =>
+        `Added ${vehicles.text} ${plural(vehicles.n, 'vehicle', 'vehicles')} and ${records.text} ${plural(records.n, 'record', 'records')} (${detail}).`,
+      importedParts: {
+        maintenance: (c: Count) => `${c.text} service`,
+        fuel: (c: Count) => `${c.text} fuel & charging`,
+        expense: (c: Count) => `${c.text} ${plural(c.n, 'expense', 'expenses')}`,
+        renewal: (c: Count) => `${c.text} ${plural(c.n, 'deadline', 'deadlines')}`,
+      },
       nothingNew: 'Nothing new to add.',
       onlyIntervals: (c: Count) =>
         `No new records. Restored ${c.text} custom service ${plural(c.n, 'interval', 'intervals')}.`,
@@ -870,7 +876,7 @@ export const en: Messages = {
 
   home: {
     title: (nickname: string) => `${nickname}’s garage`,
-    description: 'Your vehicles, service and fuel records, and what you’ve spent — at a glance.',
+    description: (energy: string) => `Your vehicles, service and ${energy.toLowerCase()} records, and what you’ve spent — at a glance.`,
     loadFailed: 'Couldn’t load your garage.',
     goRecord: 'Add a record',
     myVehicles: 'My vehicles',
@@ -929,7 +935,7 @@ export const en: Messages = {
     energyWord: { COMBUSTION: 'Fuel', ELECTRIC: 'Charging', PLUG_IN_HYBRID: 'Fuel & charging' },
     monthly: {
       title: 'Last 12 months',
-      description: 'Service, fuel and other spending per month.',
+      description: (energy: string) => `Service, ${energy.toLowerCase()} and other spending per month.`,
       month: 'Month',
       count: 'Records',
       maintenance: 'Service',
@@ -941,11 +947,11 @@ export const en: Messages = {
     },
     byExpenseCategory: {
       title: 'Expenses by category',
-      description: 'All-time totals. Excludes service and fuel.',
+      description: (energy: string) => `All-time totals. Excludes service and ${energy.toLowerCase()}.`,
     },
     byType: {
       title: 'Cost by service type',
-      description: 'All-time totals. Fuel isn’t included.',
+      description: (energy: string) => `All-time totals. ${energy} isn’t included.`,
       empty: 'No service records yet.',
       otherCurrencyOnly: (currency: string) =>
         `No service costs in ${currency}. Services logged in other currencies aren’t added here.`,

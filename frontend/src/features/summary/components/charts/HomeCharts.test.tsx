@@ -50,6 +50,23 @@ describe('MonthlyCostChart', () => {
       '2026년 9월 · 4건, 62,000원, 정비 30,000원 · 주유 20,000원 · 기타 12,000원',
     )
   })
+
+  it('표의 기타 열은 지출이 있을 때만', () => {
+    const { unmount } = renderWithProviders(
+      <MonthlyCostChart monthly={[month('2026-09', 30000, 20000, 2)]} currency="KRW" energy="주유" />,
+    )
+    expect(screen.getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['월', '건수', '정비', '주유', '합계'])
+    unmount()
+
+    renderWithProviders(
+      <MonthlyCostChart
+        monthly={[{ ...month('2026-09', 30000, 20000, 3), cost: 62000, expenseCost: 12000 }]}
+        currency="KRW"
+        energy="주유"
+      />,
+    )
+    expect(screen.getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['월', '건수', '정비', '주유', '기타', '합계'])
+  })
 })
 
 describe('TypeCostChart', () => {
@@ -58,7 +75,7 @@ describe('TypeCostChart', () => {
   const entry = (type: TypeCost['type'], cost: number, count: number, pricedCount: number): TypeCost => ({ type, cost, count, pricedCount, customTypeName: null })
 
   it('금액을 안 적은 종류는 기호 대신 글자로 말하고, 전부 그렇다면 채우는 법을 알린다', () => {
-    renderWithProviders(<TypeCostChart byType={[entry('ENGINE_OIL', 0, 1, 0)]} currency="KRW" hasRecords />)
+    renderWithProviders(<TypeCostChart energy="주유" byType={[entry('ENGINE_OIL', 0, 1, 0)]} currency="KRW" hasRecords />)
 
     expect(screen.getByText('금액 미입력')).toBeTruthy()
     expect(screen.queryByText('—')).toBeNull()
@@ -66,7 +83,7 @@ describe('TypeCostChart', () => {
   })
 
   it('일부만 금액이 있으면 합계에서 뺀 건수를 밝히고 안내는 숨긴다', () => {
-    renderWithProviders(<TypeCostChart byType={[entry('ENGINE_OIL', 80000, 3, 1)]} currency="KRW" hasRecords />)
+    renderWithProviders(<TypeCostChart energy="주유" byType={[entry('ENGINE_OIL', 80000, 3, 1)]} currency="KRW" hasRecords />)
 
     expect(screen.getByText('80,000원')).toBeTruthy()
     expect(screen.getByText(/금액 미입력 2건 제외/)).toBeTruthy()
@@ -90,11 +107,11 @@ describe('HomeCharts 세부', () => {
   })
 
   it('종류별이 비었는데 기록은 있으면 다른 통화뿐이라고, 기록도 없으면 없다고', () => {
-    renderWithProviders(<TypeCostChart byType={[]} currency="USD" hasRecords />)
+    renderWithProviders(<TypeCostChart energy="주유" byType={[]} currency="USD" hasRecords />)
     expect(screen.getByText(/통화가 USD 인 정비 비용이 없습니다/)).toBeTruthy()
     cleanup()
 
-    renderWithProviders(<TypeCostChart byType={[]} currency="USD" hasRecords={false} />)
+    renderWithProviders(<TypeCostChart energy="주유" byType={[]} currency="USD" hasRecords={false} />)
     expect(screen.getByText('아직 등록된 정비 이력이 없습니다.')).toBeTruthy()
   })
 })

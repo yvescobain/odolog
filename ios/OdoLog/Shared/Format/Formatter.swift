@@ -59,8 +59,10 @@ struct Formatter {
     func duration(days: Int) -> String {
         if days < 14 { return String(localized: "\(count(days))일", bundle: .app) }
         if days < 60 { return String(localized: "\(count(Int((Double(days) / 7).rounded())))주", bundle: .app) }
-        if days < 730 { return String(localized: "\(count(Int((Double(days) / 30.44).rounded())))개월", bundle: .app) }
-        return String(localized: "\(count(days / 365))년", bundle: .app)
+        let months = Int((Double(days) / 30.44).rounded())
+        if months < 24 { return String(localized: "\(count(months))개월", bundle: .app) }
+        // 반올림이 24개월에 닿는 716~729일도 2년(웹과 같음)
+        return String(localized: "\(count(max(2, days / 365)))년", bundle: .app)
     }
 
     let language: AppLanguage

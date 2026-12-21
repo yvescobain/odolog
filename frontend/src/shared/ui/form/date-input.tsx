@@ -223,7 +223,7 @@ function WheelColumn({
       tabIndex={0}
       onKeyDown={handleKeyDown}
       // overscroll-contain 필수. 바깥 페이지로의 스크롤 연쇄 차단
-      className="flex-1 snap-y snap-mandatory overflow-y-scroll overscroll-contain outline-none [scrollbar-width:none] focus-visible:ring-[3px] focus-visible:ring-ring/15 [&::-webkit-scrollbar]:hidden"
+      className="flex-1 snap-y snap-mandatory overflow-y-scroll overscroll-contain rounded-lg outline-none [scrollbar-width:none] focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-scrollbar]:hidden"
       style={{ height: VISIBLE * ITEM_HEIGHT, paddingBlock: PAD }}
     >
       {values.map((entry) => (

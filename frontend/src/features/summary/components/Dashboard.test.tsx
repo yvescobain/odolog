@@ -78,6 +78,14 @@ describe('Dashboard', () => {
     expect(within(document.querySelector('dl') as HTMLElement).getByText(/ · 충전 /)).toBeTruthy()
   })
 
+  it('전기차만 있으면 화면 설명과 카드 설명도 주유가 아니라 충전', () => {
+    renderDashboard(home({ vehicles: [line({ powertrain: 'ELECTRIC', averageEfficiency: null, averageElectricEfficiency: 6.1 })] }))
+    expect(screen.getByText('차량과 정비·충전 기록, 들어간 유지비를 한눈에 봅니다.')).toBeTruthy()
+    expect(screen.getByText('달마다 들어간 정비비·충전비·기타 지출의 합입니다.')).toBeTruthy()
+    expect(screen.getByText('전체 기간 합계입니다. 충전비는 포함하지 않습니다.')).toBeTruthy()
+    expect(screen.queryByText(/유류비/)).toBeNull()
+  })
+
   it('다른 통화 기록은 합계에서 뺐다고 밝힌다', () => {
     renderDashboard(home({ otherCurrencyRecordCount: 3 }))
     expect(screen.getByText(/3건/)).toBeTruthy()
