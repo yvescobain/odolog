@@ -271,7 +271,7 @@
     - **`X-Forwarded-For` 는 코드에서 읽지 않는다** — 보내는 쪽이 적는 값이라 그대로 믿으면 헤더 한 줄로 제한을 빠져나간다.
       운영(`prod`)은 `server.forward-headers-strategy: native` 로 **톰캣이** 사설·루프백 주소(앞의 프록시)에서 온 요청만 그 헤더로 주소와 https 여부를 바꾼다 —
       없으면 프록시 뒤에서 모두가 프록시 IP 하나로 세이고 HSTS 가 안 나간다. 믿을 범위(`internal-proxies`)는 넓히지 않는다(`ConfigParityTest`).
-      프록시는 `X-Forwarded-For $proxy_add_x_forwarded_for`·`X-Forwarded-Proto $scheme` 를 넘기고, 화면과 API 를 **같은 호스트**로 낸다(CSRF 쿠키를 화면 JS 가 읽어야 한다).
+      프록시는 `X-Forwarded-For $remote_addr`(손님이 보낸 값에 덧붙이지 않고 덮어씀 — 덧붙이면 사설 대역 손님의 위조 주소를 톰캣이 믿는다)·`X-Forwarded-Proto $scheme` 를 넘기고, 화면과 API 를 **같은 호스트**로 낸다(CSRF 쿠키를 화면 JS 가 읽어야 한다).
       IPv6 는 **앞 64비트로 묶어** 센다(`ClientIp`).
     - **리미터 키에는 반드시 용도 접두사를 붙인다.** 접두사가 없던 로그인 키에 `password-check:1` 을 넣어
       남의 비밀번호 변경·탈퇴를 잠글 수 있었다. 지금은 `login:`·`login-ip:`·`password-reset:`·`password-reset-ip:`·
@@ -406,7 +406,8 @@
                    다가오는 정비(모든 차량, 급한 순 5건)는 차량 상세와 같은 NextService — 여유 있는 것만 남은 날 순(홈은 "언제"를 보는 자리)
     common/
       auth/        세션(LoginUser·SessionConst·리졸버) · CSRF(double submit) · 시도 제한 · 세션 끊기 · ClientIp
-      config/      WebConfig(리졸버 + CORS 필터) · JpaAuditingConfig · OpenApiConfig · PasswordEncoderConfig(BCrypt 빈 하나) · OdoLogMariaDBDialect(1020 → 409)
+      config/      WebConfig(리졸버 + CORS 필터) · JpaAuditingConfig · OpenApiConfig · PasswordEncoderConfig(BCrypt 빈 하나) · OdoLogMariaDBDialect(1020 → 409) ·
+                   ProdSettingsCheck(prod 필수 설정 여섯이 비었거나 못 푼 `${…}` 면 기동 실패 — 메일 칸은 자리표시자로는 안 막힌다)
       domain/      BaseTimeEntity · PublicId
       dto/         SortGuard · PageGuard(쪽 × 크기가 int 를 넘으면 400) · response/(ErrorResponse · PageResponse)
       exception/   ErrorCode · GlobalExceptionHandler · type/(상태 코드당 예외 하나)
@@ -462,7 +463,8 @@
     src/main/resources/application-dev.yml   SPRING_PROFILES_ACTIVE=dev(IntelliJ). SQL·bind 로깅(이메일·해시까지 찍는다)·문서·
                                              재설정 링크 로그 켬, 쿠키 secure 끔(http)
     src/main/resources/application-prod.yml  SPRING_PROFILES_ACTIVE=prod. 쿠키 secure 를 환경변수와 무관하게 켬.
-                                             DB_USERNAME·DB_PASSWORD·APP_BASE_URL·CORS_ALLOWED_ORIGINS 는 기본값이 없어 빠지면 기동 실패
+                                             DB_USERNAME·DB_PASSWORD·MAIL_USERNAME·MAIL_PASSWORD·APP_BASE_URL·CORS_ALLOWED_ORIGINS 가 비면 기동 실패(ProdSettingsCheck).
+                                             APP_BASE_URL 은 https:// 로 시작하고 / 로 끝나지 않아야 한다
     src/main/resources/db/migration/         V1 기준점 · V2 정비 종류 CHECK 삭제(표 단위 — 운영에선 효과 없음) · V3 세션 표 ·
                                              V4 정비 종류 CHECK 삭제(컬럼 단위, 실제로 지움) · V5 공개 id 대소문자 구분
                                              (utf8mb4_bin)·만료 토큰 인덱스 · V6 주유 가득 여부(full_tank) · V7 가입 토큰(signup_tokens) · V8 기타 지출(expenses) · V9 차체 색(vehicles.color) · V10 일정(renewals) · V11 만든 정비 종류(custom_service_types, maintenance_records.custom_type_id) · V12 전기차 충전(vehicles.powertrain, fuel_records.energy·kwh) · V13 영수증 사진(record_photos) · V14 주소 변경 토큰(email_change_tokens) · V15 차량 공유(vehicle_members·vehicle_invitations) · V16 알림 메일(users.reminder_email·reminder_token·reminder_sent_on). 다음은 V17
@@ -473,7 +475,7 @@
 테스트 쪽에서 DB 주소 한 줄만 빠져도 테스트(create-drop)가 운영 DB 에 붙는다.
 대가로 세션·쿠키·페이지 상한처럼 양쪽이 같아야 하는 키는 두 번 적고 **`ConfigParityTest` 가 같은지 본다.**
 
-테스트 종류 (`./gradlew test`, 902개):
+테스트 종류 (`./gradlew test`, 907개):
 
 - Mockito 단위 테스트 · `@WebMvcTest`(서비스는 `@MockitoBean`) · `@DataJpaTest`(`@Import(JpaAuditingConfig.class)`)
 - **`@SpringBootTest` 열넷** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는
@@ -581,7 +583,7 @@
   설치할 길이 있을 때만 보인다(크로미움은 설치 버튼, iOS 사파리는 공유 메뉴 안내). 워커 시험(`shared/lib/serviceWorker.test.ts`)은
   `public/` 에 두면 빌드 결과에 복사되어 `src/` 에 있다. 아이콘 PNG(`public/icons/`)는 iOS 앱 아이콘을 `sips` 로 줄인 것 — 아이콘을 다시 만들면 같이
 
-테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 705개(파일 85개) — 순수 함수, 사전 누락,
+테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 707개(파일 85개) — 순수 함수, 사전 누락,
 의존 방향, `cn` 토큰 인식, 그리고 `renderWithProviders` 로 그려 보는 `MaintenanceSection`·`MaintenanceForm`·`FuelSection`·`FuelForm`·`GettingStartedCard`·`DateInput`(드럼 휠)·`ResetPasswordPage`·`SignUpCompletePage`·`EmailChangeConfirmPage`·`OdometerForm`·`MonthlyCostChart`·`ScreenErrorBoundary`·`DialogProvider`, 화면 단위로 로그인·가입·재설정 요청·내 정보 폼·카드(언어/단위·알림 메일·내보내기·설치)·공유 셋·차량 목록·등록·정보 폼·차량 상세(주인/공유받은 사람)·보호 라우트·홈 갈림·홈 대시보드·헤더,
 카드 단위로 다음 정비·연비/전비·일정·지출·내 정비 종류, 그리고 `AuthProvider`(세션 복구·401·늦게 온 응답)·테마·사진 다시 그리기·차 색 빛·약관 화면, 사전 네 벌의 문장 함수를 전부 불러 보는 `messages.test.ts`(빈칸·undefined 가 섞이면 실패).
 API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E 가 본다.

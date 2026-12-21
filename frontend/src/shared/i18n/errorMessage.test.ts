@@ -25,10 +25,23 @@ describe('오류 문구', () => {
     expect(errorMessage(locked, en, 'x')).toBe('Too many login attempts. Try again in 1 minute.')
   })
 
+  it('프록시가 답한 502·503·504 는 잠시 뒤 다시 하라는 문구 — 배포·재시작 중', () => {
+    for (const status of [502, 503, 504]) {
+      expect(errorMessage(new ApiError(status, 'HTTP ' + status), ko, 'x')).toBe(ko.errors.unavailable)
+    }
+    expect(errorMessage(new ApiError(503, 'HTTP 503'), en, 'x')).toBe('The server isn’t responding right now. Please try again in a moment.')
+  })
+
+  it('우리 서버가 코드를 실어 보낸 503 은 그 코드의 문구', () => {
+    const coded = new ApiError(503, '…', { code: 'LOGIN_REQUIRED' })
+    expect(errorMessage(coded, ko, 'x')).toBe(ko.errors.codes.LOGIN_REQUIRED)
+  })
+
   it('서버에 닿지 못했으면 연결 문구, 코드가 없으면 기본 문구', () => {
     expect(errorMessage(new ApiError(NETWORK_ERROR_STATUS, 'network error'), en, 'x')).toBe(en.errors.network)
     // 서버 원문(한국어)을 영어 화면에 흘리지 않음
-    expect(errorMessage(new ApiError(502, 'Bad Gateway'), en, 'Couldn’t save.')).toBe('Couldn’t save.')
+    expect(errorMessage(new ApiError(500, '내부 오류'), en, 'Couldn’t save.')).toBe('Couldn’t save.')
+    expect(errorMessage(new ApiError(501, 'Not Implemented'), en, 'Couldn’t save.')).toBe('Couldn’t save.')
     expect(errorMessage(new TypeError('boom'), ko, '저장에 실패했습니다.')).toBe('저장에 실패했습니다.')
   })
 })

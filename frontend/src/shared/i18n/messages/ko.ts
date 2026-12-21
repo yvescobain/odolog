@@ -79,6 +79,7 @@ export const ko = {
 
   errors: {
     network: '서버에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.',
+    unavailable: '서버가 잠시 응답하지 않습니다. 잠시 뒤 다시 시도해 주세요.',
     /** code 별 문구. field·분이 필요한 것은 함수 */
     codes: {
       VALIDATION_FAILED: (field: string) => `${field} 값을 확인해 주세요.`,

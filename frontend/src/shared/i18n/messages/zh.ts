@@ -78,6 +78,7 @@ export const zh: Messages = {
 
   errors: {
     network: '无法连接到服务器。请检查网络连接后重试。',
+    unavailable: '服务器暂时没有响应。请稍后重试。',
     codes: {
       VALIDATION_FAILED: (field: string) => `请检查${field}的值。`,
       MALFORMED_BODY: (field: string) => `${field}的格式不正确。`,

@@ -3,6 +3,8 @@
 import { ApiError, NETWORK_ERROR_STATUS } from '@/shared/api/client'
 import type { Messages } from '@/shared/i18n/messages/ko'
 
+const GATEWAY_STATUSES = new Set([502, 503, 504])
+
 export function errorMessage(caught: unknown, t: Messages, fallback: string): string {
   if (!(caught instanceof ApiError)) {
     return fallback
@@ -10,6 +12,11 @@ export function errorMessage(caught: unknown, t: Messages, fallback: string): st
 
   if (caught.status === NETWORK_ERROR_STATUS) {
     return t.errors.network
+  }
+
+  // 앞의 프록시가 답한 502·503·504(본문이 우리 JSON 이 아님). 배포·재시작 중의 몇 초
+  if (caught.code === null && GATEWAY_STATUSES.has(caught.status)) {
+    return t.errors.unavailable
   }
 
   if (caught.code !== null) {

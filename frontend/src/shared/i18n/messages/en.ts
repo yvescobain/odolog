@@ -83,6 +83,7 @@ export const en: Messages = {
 
   errors: {
     network: 'Couldn’t reach the server. Check your connection and try again.',
+    unavailable: 'The server isn’t responding right now. Please try again in a moment.',
     codes: {
       VALIDATION_FAILED: (field: string) => `Please check ${field}.`,
       MALFORMED_BODY: (field: string) => `${capitalize(field)} isn’t in a valid format.`,

@@ -78,6 +78,7 @@ export const ja: Messages = {
 
   errors: {
     network: 'サーバーに接続できませんでした。インターネット接続を確認して、もう一度お試しください。',
+    unavailable: 'サーバーが一時的に応答していません。しばらくしてからもう一度お試しください。',
     codes: {
       VALIDATION_FAILED: (field: string) => `${field}の値を確認してください。`,
       MALFORMED_BODY: (field: string) => `${field}の形式が正しくありません。`,

@@ -6,7 +6,7 @@ spring:
   datasource:
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
-  # 메일도 기본값 없음. 없으면 가입·재설정·공유를 끝낼 수 없는데 앱은 멀쩡히 떠 보임
+  # 메일도 기본값 없음. 자리표시자를 못 풀어도 글자 그대로 들어가 뜨므로 ProdSettingsCheck 가 막음
   mail:
     username: ${MAIL_USERNAME}
     password: ${MAIL_PASSWORD}
