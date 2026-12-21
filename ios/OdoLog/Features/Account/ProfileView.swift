@@ -38,6 +38,8 @@ struct ProfileView: View {
 
                     DataTransferSection()
 
+                    LegalLinksSection()
+
                     Section {
                         Button("로그아웃") { Task { await auth.logout() } }
                         NavigationLink("회원 탈퇴") { WithdrawView() }

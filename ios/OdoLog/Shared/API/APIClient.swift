@@ -10,6 +10,14 @@ enum APIConfig {
     // 배포 주소가 정해지면 교체
     static let baseURL = URL(string: "https://odolog.invalid")!
     #endif
+
+    /// 웹 화면 주소(약관 등). 운영은 화면과 API 가 같은 호스트, 개발은 Vite 서버
+    #if DEBUG
+    static let webURL = ProcessInfo.processInfo.environment["ODOLOG_WEB_BASE_URL"].flatMap(URL.init(string:))
+        ?? URL(string: "http://localhost:5173")!
+    #else
+    static let webURL = baseURL
+    #endif
 }
 
 /// 서버 요청 래퍼. 웹의 shared/api/client.ts 대응

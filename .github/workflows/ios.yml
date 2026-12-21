@@ -1,0 +1,42 @@
+# iOS 앱 빌드 확인. ios/ 가 바뀐 푸시·PR 에만
+# macOS 실행기는 비공개 저장소에서 리눅스의 10배로 분이 줄어 ci.yml 과 나눔(잡마다 경로 조건을 걸 수 없음)
+name: iOS
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios.yml'
+  pull_request:
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios.yml'
+
+permissions:
+  contents: read
+
+# 같은 브랜치에 새 푸시가 오면 앞의 빌드는 그만둠(분 절약)
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: iOS 빌드
+    runs-on: macos-26
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # 실행기에 깔린 Xcode 중 가장 높은 판. 앱은 iOS 26 SDK·Swift 6 이상이 필요
+      - run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          xcodebuild -version
+
+      # 서명 없이 시뮬레이터용. 스킴은 저장소에 없어도 xcodebuild 가 만든다
+      - run: >-
+          xcodebuild -project ios/OdoLog.xcodeproj -scheme OdoLog
+          -destination 'generic/platform=iOS Simulator'
+          build CODE_SIGNING_ALLOWED=NO

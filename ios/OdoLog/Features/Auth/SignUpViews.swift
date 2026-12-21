@@ -31,6 +31,8 @@ struct SignUpView: View {
             Section {
                 Button(sentTo == email.trimmed ? "다시 보내기" : "가입 링크 받기", action: send)
                     .disabled(email.trimmed.isEmpty || sending)
+            } footer: {
+                SignUpAgreement()
             }
         }
         .navigationTitle("회원가입")

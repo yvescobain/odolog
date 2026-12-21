@@ -346,6 +346,8 @@
     ├── .github/workflows/ci.yml        main 푸시와 PR 마다 백엔드·프론트·E2E. 백엔드 잡은 MariaDB 컨테이너를 띄운다 —
     │                                   H2 로 바꾸면 스키마가 운영과 달라져 검증이 거짓말을 한다. 컨테이너 기본 정렬 규칙(uca1400_ai_ci)은
     │                                   운영과 달라 두 잡이 `odolog_test` 를 unicode_ci 로 바꾼다(VehicleRepositoryTest 가 지킨다)
+    ├── .github/workflows/ios.yml       `ios/` 가 바뀐 푸시·PR 에만 iOS 빌드(서명 없이 시뮬레이터용). macOS 실행기는 분이 10배로 줄어 따로 둔다.
+    │                                   스킴은 저장소에 없고 xcodebuild 가 만든다
     ├── CLAUDE.md · README.md · HISTORY.md · LICENSE(MIT)
     ├── docs/                           DESIGN.md(디자인 시스템) · QA.md(체크리스트·로드맵·백로그)
     ├── src/                            백엔드 (Spring Boot)
@@ -611,7 +613,9 @@ API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E �
   다른 스레드에서 불리면 앱이 멈춘다(`_dispatch_assert_queue_fail`). 색 토큰 `Odo.dynamic`·`WidgetColor.dynamic` 이 그렇다
 - 확인 창·알림의 `isPresented` 는 `Binding(presenting: $상태)`(`Shared/UI/PresentingBinding`) — `.constant(x != nil)` 은 창 밖을 눌러 닫혀도 상태가 남아 다음 창이 안 뜬다
 - 서버 enum(정비 종류·단위·언어)은 모델에 **문자열로** 두고 화면에서 enum 으로 바꾼다(모르는 값은 그대로 보임)
-- 서버 주소는 `APIConfig` — Debug 는 `http://localhost:8080`(`OdoLog-Info.plist` 의 `NSAllowsLocalNetworking`), 환경변수 `ODOLOG_API_BASE_URL` 로 바꾼다(실제 폰은 맥의 IP). Release 는 배포 뒤 채운다
+- 서버 주소는 `APIConfig` — Debug 는 `http://localhost:8080`(`OdoLog-Info.plist` 의 `NSAllowsLocalNetworking`), 환경변수 `ODOLOG_API_BASE_URL` 로 바꾼다(실제 폰은 맥의 IP). Release 는 배포 뒤 채운다.
+  웹 화면 주소 `APIConfig.webURL` 은 Release 면 같은 값(화면과 API 가 같은 호스트), Debug 는 `http://localhost:5173`(`ODOLOG_WEB_BASE_URL`).
+  **약관·개인정보처리방침은 앱에 본문을 두지 않고 웹 `/terms`·`/privacy` 를 연다**(`Shared/UI/LegalLinks` — 내 정보 맨 아래·가입 화면). 본문이 두 벌이면 한쪽만 고친다
 - 세션 만료 401 은 `APIClient.onUnauthorized` → `AuthStore` 가 로그인 화면으로(웹 `client.ts` 와 같은 제외 목록). 화면을 떠나 취소된 요청은 `APIError.cancelled` 라 오류로 안 보인다
 - **손대지 않은 칸은 저장값을 그대로 보낸다**(규칙 17) — 폼마다 처음 문자열을 들고 있다가 같으면 km·금액 원값
 - 주행거리 급증(3배 이상이면서 1만km 이상)은 저장 전에 묻는다 — `OdometerCheck`(웹 `odometer.ts` 의 사본)와 `.odometerJumpConfirm`. 주행거리 갱신·정비·주유·빠른 정비 넷이 쓴다
