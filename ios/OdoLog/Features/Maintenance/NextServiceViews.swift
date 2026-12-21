@@ -54,6 +54,14 @@ struct NextServiceRow: View {
                     .type(.caption)
                     .fontWeight(service.overdue ? .medium : .regular)
                     .foregroundStyle(service.overdue ? Odo.strong : Odo.foreground)
+                // 남은(지난) 양. 홈과 같은 문구
+                let remaining = f.remaining(overdue: service.overdue, km: service.remainingKm, days: service.remainingDays)
+                if !remaining.isEmpty {
+                    Text(remaining)
+                        .type(.caption)
+                        .fontWeight(service.overdue ? .medium : .regular)
+                        .foregroundStyle(service.overdue ? Odo.strong : Odo.muted)
+                }
                 // 예상은 판정이 아니라 보조 글자
                 if let estimated = service.estimatedServiceDate {
                     Text("예상 \(f.date(estimated))")

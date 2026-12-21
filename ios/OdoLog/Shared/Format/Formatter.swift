@@ -55,6 +55,21 @@ struct Formatter {
         value.formatted(.number.locale(locale))
     }
 
+    /// 남은(지난) 양. 지났으면 지난 기준만, 아니면 둘 다 "또는" 으로. 홈 다가오는 정비와 차량 상세가 같은 문구(웹 remainingText)
+    func remaining(overdue: Bool, km: Int?, days: Int?) -> String {
+        if overdue {
+            var parts: [String] = []
+            if let km, km < 0 { parts.append(distance(-km)) }
+            if let days, days < 0 { parts.append(duration(days: -days)) }
+            return parts.isEmpty ? String(localized: "오늘이 교환 시점", bundle: .app) : String(localized: "\(parts.joined(separator: " · ")) 지남", bundle: .app)
+        }
+        var parts: [String] = []
+        if let km { parts.append(distance(km)) }
+        if let days { parts.append(duration(days: days)) }
+        guard !parts.isEmpty else { return "" }
+        return String(localized: "\(parts.joined(separator: String(localized: " 또는 ", bundle: .app))) 남음", bundle: .app)
+    }
+
     /// 날 수를 읽기 쉬운 단위로. 2주 미만은 일, 두 달 미만은 주, 2년 미만은 개월(웹 readableDuration). 홈 정비·일정이 같은 규칙
     func duration(days: Int) -> String {
         if days < 14 { return String(localized: "\(count(days))일", bundle: .app) }

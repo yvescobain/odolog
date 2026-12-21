@@ -35,10 +35,14 @@ public record NextServiceResponse(
         LocalDate estimatedServiceDate,
         /** 만든 종류. 있으면 type 은 OTHER, 주기 조정은 종류 자체에서(차량별 아님) */
         String customTypeId,
-        String customTypeName
+        String customTypeName,
+        /** 다음 주행거리까지 남은 km. 지났으면 음수, 기준이 없으면 null. 홈의 다가오는 정비와 같은 값 */
+        Integer remainingKm,
+        /** 다음 날짜까지 남은 날(사용자의 오늘 기준). 지났으면 음수, 기준이 없으면 null */
+        Integer remainingDays
 ) {
 
-    public static NextServiceResponse from(NextService next) {
+    public static NextServiceResponse from(NextService next, int currentOdometer, LocalDate today) {
         return new NextServiceResponse(
                 next.type(),
                 next.lastOdometer(),
@@ -56,6 +60,8 @@ public record NextServiceResponse(
                 next.defaultIntervalMonths(),
                 next.estimatedDate(),
                 next.customType() == null ? null : next.customType().getPublicId(),
-                next.customType() == null ? null : next.customType().getName());
+                next.customType() == null ? null : next.customType().getName(),
+                next.remainingKm(currentOdometer),
+                next.remainingDays(today));
     }
 }

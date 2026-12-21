@@ -485,7 +485,7 @@ export const zh: Messages = {
       recordGroup: '我的记录',
       recordGroupHint: '保养记录和加油、支出记录需要自己填写。填得越多，上面的计算越准确。',
       scheduleGroup: '日程',
-      scheduleGroupHint: '有周期性截止日期的事项。截止前一个月标为即将到期，过期后标为已过期。',
+      scheduleGroupHint: '年检、保险到期、车船税等有周期性截止日期的事项。截止前一个月标为即将到期，过期后标为已过期，点“已完成”会进入下一个截止日期。',
     },
     odometer: {
       title: '更新里程',
@@ -625,7 +625,6 @@ export const zh: Messages = {
 
   renewals: {
     title: '按日期循环的事项',
-    description: '年检、保险到期、车船税等有截止日期的事项。完成后点“已完成”，会进入下一个截止日期。',
     add: '添加日程',
     loadFailed: '无法加载日程。',
     empty: '还没有日程。记下保险到期日，会在到期前一个月提示即将到期。',

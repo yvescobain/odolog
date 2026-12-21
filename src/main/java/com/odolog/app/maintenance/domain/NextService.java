@@ -183,6 +183,16 @@ public record NextService(
         return customType != null ? customType.getIntervalMonths() : type.getRecommendedIntervalMonths();
     }
 
+    /** 다음 주행거리까지 남은 km. 지났으면 음수, 주행거리 기준이 없으면 null. 홈과 차량 상세가 같은 값 */
+    public Integer remainingKm(int currentOdometer) {
+        return nextOdometer == null ? null : nextOdometer - currentOdometer;
+    }
+
+    /** 다음 날짜까지 남은 날. 지났으면 음수, 날짜 기준이 없으면 null */
+    public Integer remainingDays(LocalDate today) {
+        return nextDate == null ? null : (int) ChronoUnit.DAYS.between(today, nextDate);
+    }
+
     /** 주기 중 남은 몫. 지났으면 음수, 작을수록 급함. km·날짜 중 급한 쪽. 홈이 여러 차량을 섞어 줄 세울 때도 씀 */
     public double remainingShare(int currentOdometer, LocalDate today) {
         double share = Double.MAX_VALUE;

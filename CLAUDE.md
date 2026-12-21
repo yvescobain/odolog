@@ -318,7 +318,7 @@
     `createdAt` 같은 기록 시각에만 남는다. 바꾸면 저장된 시각의 뜻이 9시간 밀리므로 따로 떼어 결정한다.
 18. **계산 결과는 저장하지 않고 읽을 때 계산한다**(연비·단가·구간 거리·다음 정비·지남/곧). 앞 기록이 바뀌면
     뒤 기록의 값이 따라 바뀌기 때문이다. 같은 계산을 두 화면이 쓰면 **한 곳에 둔다** — `fuel/domain/FuelEfficiency`·
-    `FuelAnomaly`(둘 다 `FuelSegment` 의 구간 순회를 쓴다 — 구간은 **가득 주유 → 가득 주유**, 사이의 덜 채운 양과 같은 주행거리로 나눠 넣은 양을 합친다. 출발 주행거리의 기록 중 하나라도 가득이면 가득에서 출발하고, 그 주행거리에서 넣은 양은 출발 전의 양이라 구간에 안 넣는다. 목록 행도 같은 구간을 `byClosingRecord` 로 받고, 평균·추이도 이력 전체를 순회한 뒤 최근 기준점 뒤에서 닫힌 구간만 고르고(잘라서 돌면 기준점과 같은 주행거리의 가득 주유를 못 본다), 주유량이 어느 구간에 들어갔는지(`LitersUse`)·가득 주유인데 연비가 빠진 이유(`Gap`)도 같은 순회에서 받는다 — 행의 안내를 화면이 짐작하지 않게), `maintenance/domain/NextService` 를 차량 상세·목록·홈이 공유한다(주행거리 기준의 예상 날짜는 `vehicle/domain/DrivingPace` — 최근 1년 정비·주유의 하루 평균, 30일 미만이면 없음. 판정에는 안 쓴다).
+    `FuelAnomaly`(둘 다 `FuelSegment` 의 구간 순회를 쓴다 — 구간은 **가득 주유 → 가득 주유**, 사이의 덜 채운 양과 같은 주행거리로 나눠 넣은 양을 합친다. 출발 주행거리의 기록 중 하나라도 가득이면 가득에서 출발하고, 그 주행거리에서 넣은 양은 출발 전의 양이라 구간에 안 넣는다. 목록 행도 같은 구간을 `byClosingRecord` 로 받고, 평균·추이도 이력 전체를 순회한 뒤 최근 기준점 뒤에서 닫힌 구간만 고르고(잘라서 돌면 기준점과 같은 주행거리의 가득 주유를 못 본다), 주유량이 어느 구간에 들어갔는지(`LitersUse`)·가득 주유인데 연비가 빠진 이유(`Gap`)도 같은 순회에서 받는다 — 행의 안내를 화면이 짐작하지 않게), `maintenance/domain/NextService` 를 차량 상세·목록·홈이 공유한다(남은 km·날 `remainingKm`·`remainingDays` 도 — 화면 문구는 웹 `maintenance/components/remainingText`·iOS `Formatter.remaining` 하나. 주행거리 기준의 예상 날짜는 `vehicle/domain/DrivingPace` — 최근 1년 정비·주유의 하루 평균, 30일 미만이면 없음. 판정에는 안 쓴다).
     두 벌이면 한 화면은 지났다 하고 다른 화면은 아무 말도 안 한다. 판정을 화면이 아니라 서버가 하는 이유도 같다.
 19. **목록 정렬은 화이트리스트다**(`common/dto/SortGuard`). Spring Data 는 `?sort=owner.password` 처럼 연관을
     타고 들어가는 정렬을 그대로 받는다. 통과하면 같은 방향의 `id` 를 보조 키로 붙인다(동점 페이지 겹침 방지).
@@ -475,7 +475,7 @@
 테스트 쪽에서 DB 주소 한 줄만 빠져도 테스트(create-drop)가 운영 DB 에 붙는다.
 대가로 세션·쿠키·페이지 상한처럼 양쪽이 같아야 하는 키는 두 번 적고 **`ConfigParityTest` 가 같은지 본다.**
 
-테스트 종류 (`./gradlew test`, 907개):
+테스트 종류 (`./gradlew test`, 909개):
 
 - Mockito 단위 테스트 · `@WebMvcTest`(서비스는 `@MockitoBean`) · `@DataJpaTest`(`@Import(JpaAuditingConfig.class)`)
 - **`@SpringBootTest` 열넷** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는
@@ -583,7 +583,7 @@
   설치할 길이 있을 때만 보인다(크로미움은 설치 버튼, iOS 사파리는 공유 메뉴 안내). 워커 시험(`shared/lib/serviceWorker.test.ts`)은
   `public/` 에 두면 빌드 결과에 복사되어 `src/` 에 있다. 아이콘 PNG(`public/icons/`)는 iOS 앱 아이콘을 `sips` 로 줄인 것 — 아이콘을 다시 만들면 같이
 
-테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 711개(파일 85개) — 순수 함수, 사전 누락,
+테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 712개(파일 85개) — 순수 함수, 사전 누락,
 의존 방향, `cn` 토큰 인식, 그리고 `renderWithProviders` 로 그려 보는 `MaintenanceSection`·`MaintenanceForm`·`FuelSection`·`FuelForm`·`GettingStartedCard`·`DateInput`(드럼 휠)·`ResetPasswordPage`·`SignUpCompletePage`·`EmailChangeConfirmPage`·`OdometerForm`·`MonthlyCostChart`·`ScreenErrorBoundary`·`DialogProvider`, 화면 단위로 로그인·가입·재설정 요청·내 정보 폼·카드(언어/단위·알림 메일·내보내기·설치)·공유 셋·차량 목록·등록·정보 폼·차량 상세(주인/공유받은 사람)·보호 라우트·홈 갈림·홈 대시보드·헤더,
 카드 단위로 다음 정비·연비/전비·일정·지출·내 정비 종류, 그리고 `AuthProvider`(세션 복구·401·늦게 온 응답)·테마·사진 다시 그리기·차 색 빛·약관 화면, 사전 네 벌의 문장 함수를 전부 불러 보는 `messages.test.ts`(빈칸·undefined 가 섞이면 실패).
 API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E 가 본다.

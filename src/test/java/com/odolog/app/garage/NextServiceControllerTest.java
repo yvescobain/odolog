@@ -40,9 +40,9 @@ class NextServiceControllerTest {
     void calculateAllNextServices() throws Exception {
         when(nextServiceQueryService.calculateAll(1L, "10")).thenReturn(List.of(
                 new NextServiceResponse(ServiceType.ENGINE_OIL, 20000, 25000,
-                        LocalDate.of(2026, 9, 1), LocalDate.of(2027, 3, 1), true, false, 5000, 6, false, null, null, 5000, 6, null, null, null),
+                        LocalDate.of(2026, 9, 1), LocalDate.of(2027, 3, 1), true, false, 5000, 6, false, null, null, 5000, 6, null, null, null, -120, -3),
                 new NextServiceResponse(ServiceType.TRANSMISSION_FLUID, 15000, 75000,
-                        LocalDate.of(2026, 6, 1), LocalDate.of(2030, 6, 1), false, false, 60000, 48, false, null, null, 60000, 48, LocalDate.of(2029, 1, 1), null, null)));
+                        LocalDate.of(2026, 6, 1), LocalDate.of(2030, 6, 1), false, false, 60000, 48, false, null, null, 60000, 48, LocalDate.of(2029, 1, 1), null, null, 50000, null)));
 
         mockMvc.perform(get("/api/vehicles/10/maintenance-records/next-services")
                         .session(loginSessionOf(1L)))
@@ -54,6 +54,9 @@ class NextServiceControllerTest {
                 .andExpect(jsonPath("$[0].overdue").value(true))
                 .andExpect(jsonPath("$[1].overdue").value(false))
                 .andExpect(jsonPath("$[0].estimatedServiceDate").value(nullValue()))
-                .andExpect(jsonPath("$[1].estimatedServiceDate").value("2029-01-01"));
+                .andExpect(jsonPath("$[1].estimatedServiceDate").value("2029-01-01"))
+                .andExpect(jsonPath("$[0].remainingKm").value(-120))
+                .andExpect(jsonPath("$[0].remainingDays").value(-3))
+                .andExpect(jsonPath("$[1].remainingDays").value(nullValue()));
     }
 }

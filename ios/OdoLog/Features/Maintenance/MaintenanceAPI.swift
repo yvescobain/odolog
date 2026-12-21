@@ -172,6 +172,9 @@ nonisolated struct NextServiceResponse: Decodable, Identifiable, Hashable {
     /// 만든 종류. 주기는 종류 자체에서 바꿈(차량별 아님)
     let customTypeId: String?
     let customTypeName: String?
+    /// 다음 시점까지 남은 km·날(지났으면 음수). 옛 서버면 없음
+    let remainingKm: Int?
+    let remainingDays: Int?
 
     var id: String { customTypeId.map { "custom:\($0)" } ?? type }
 }

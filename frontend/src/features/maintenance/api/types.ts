@@ -124,6 +124,10 @@ export interface NextServiceResponse {
   /** 만든 종류. 주기는 종류 자체에서 바꿈(차량별 아님) */
   customTypeId: string | null
   customTypeName: string | null
+  /** 다음 주행거리까지 남은 km. 지났으면 음수, 기준이 없으면 null. 옛 서버면 없음 */
+  remainingKm?: number | null
+  /** 다음 날짜까지 남은 날(사용자의 오늘). 지났으면 음수, 기준이 없으면 null */
+  remainingDays?: number | null
 }
 
 /** 차량별 권장 주기. 전체 교체, 둘 다 null 이면 기본값 */

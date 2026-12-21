@@ -290,8 +290,8 @@ public class HomeSummaryService {
                 }
                 all.add(new Candidate(new UpcomingService(
                         vehicle.getPublicId(), name, next.type(), next.overdue(), next.dueSoon(),
-                        next.nextOdometer() == null ? null : next.nextOdometer() - vehicle.getOdometer(),
-                        next.nextDate() == null ? null : (int) ChronoUnit.DAYS.between(today, next.nextDate()),
+                        next.remainingKm(vehicle.getOdometer()),
+                        next.remainingDays(today),
                         next.nextOdometer(), next.nextDate(), next.estimatedDate(),
                         next.estimatedDate() == null ? null
                                 : (int) ChronoUnit.DAYS.between(today, next.estimatedDate()),

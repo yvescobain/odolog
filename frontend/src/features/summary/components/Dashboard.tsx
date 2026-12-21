@@ -90,15 +90,16 @@ function StatTiles({ data }: { data: HomeData }) {
 
   // 전부 서버 집계값
   const tiles = [
-    { label: t.home.tiles.labels.vehicles, value: f.number(data.vehicleCount), unit: t.home.tiles.vehicles, note: null },
+    { label: t.home.tiles.labels.vehicles, value: f.number(data.vehicleCount), unit: t.home.tiles.vehicles, note: null, phone: 'order-1' },
     // 차마다 계기판 값을 더한 수. 한 대의 주행거리로 읽히지 않게
     {
       label: t.home.tiles.labels.distance,
       value: f.distanceNumber(data.totalOdometer),
       unit: f.distanceUnit,
       note: t.home.tiles.distanceNote,
+      phone: 'order-3 col-span-2',
     },
-    { label: t.home.tiles.labels.records, value: f.number(data.recordCount), unit: t.home.tiles.records, note: null },
+    { label: t.home.tiles.labels.records, value: f.number(data.recordCount), unit: t.home.tiles.records, note: null, phone: 'order-2' },
     {
       label: t.home.tiles.labels.cost,
       value: cost.value,
@@ -111,15 +112,17 @@ function StatTiles({ data }: { data: HomeData }) {
         // 지출을 안 쓰는 사람에게 '기타 0' 을 늘 보이지 않게
         data.expenseCost > 0 ? f.moneyParts(data.expenseCost, data.currency).value : undefined,
       ),
+      phone: 'order-4 col-span-2',
     },
   ]
 
   return (
     // gap-px 격자. 1px 틈으로 선 색이 비침
     // 칸이 투명해지는 등장 연출 금지
-    <dl className="grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:rounded-2xl sm:grid-cols-2 lg:grid-cols-4">
-      {tiles.map(({ label, value, unit, note }) => (
-        <div key={label} className="flex flex-col gap-4 bg-background p-5 sm:gap-5 sm:p-8">
+    // 폰은 짧은 수(차량·기록)만 한 줄에 둘, 긴 수(주행거리·유지비)는 한 줄 전체. sm 부터 원래 순서
+    <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border sm:rounded-2xl lg:grid-cols-4">
+      {tiles.map(({ label, value, unit, note, phone }) => (
+        <div key={label} className={`flex min-w-0 flex-col gap-4 bg-background p-5 sm:order-none sm:col-span-1 sm:gap-5 sm:p-8 ${phone}`}>
           <dt className="text-eyebrow text-muted-foreground uppercase">{label}</dt>
           {/* 큰 숫자라 tabular-nums 미사용, 굵기 낮춤 */}
           <dd className="flex items-baseline gap-1.5 text-[clamp(2rem,1.2rem+3.2vw,2.75rem)] leading-[0.95] font-light tracking-[-0.045em] text-strong">

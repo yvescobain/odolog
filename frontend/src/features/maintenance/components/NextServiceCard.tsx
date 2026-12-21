@@ -20,6 +20,7 @@ import {
 } from '@/features/maintenance/api/endpoints'
 import type { NextServiceResponse, TypeChoice } from '@/features/maintenance/api/types'
 import { choiceOf, serviceTypeName } from '@/features/maintenance/components/serviceTypeName'
+import { describeRemaining } from '@/features/maintenance/components/remainingText'
 import { MAX_INTERVAL_KM, MAX_INTERVAL_MONTHS } from '@/shared/lib/limits'
 
 /**
@@ -289,7 +290,8 @@ function describeLast(result: NextServiceResponse, { t, f }: I18nValue) {
 }
 
 /** 다음 정비 시점. 주기 없음(OTHER) 또는 계산값. 거리·날짜는 각각 한 덩어리로 줄바꿈 */
-function describeNext(result: NextServiceResponse, { t, f }: I18nValue) {
+function describeNext(result: NextServiceResponse, i18n: I18nValue) {
+  const { t, f } = i18n
   const parts: string[] = []
   if (result.nextServiceOdometer !== null) {
     parts.push(f.distance(result.nextServiceOdometer))
@@ -301,6 +303,7 @@ function describeNext(result: NextServiceResponse, { t, f }: I18nValue) {
   if (parts.length === 0) {
     return t.maintenance.next.noInterval
   }
+  const remaining = describeRemaining(result, i18n)
 
   return (
     <>
@@ -310,6 +313,12 @@ function describeNext(result: NextServiceResponse, { t, f }: I18nValue) {
           <span className="whitespace-nowrap">{part}</span>
         </Fragment>
       ))}
+      {/* 남은(지난) 양. 홈과 같은 문구. 지났으면 위 글자처럼 진하게, 아니면 보조 글자 */}
+      {remaining !== null && (
+        <span className={`block [word-break:keep-all] ${result.overdue ? '' : 'font-normal text-muted-foreground'}`}>
+          {remaining}
+        </span>
+      )}
       {/* 예상은 판정이 아니라 보조 글자로 한 줄 아래 */}
       {result.estimatedServiceDate !== null && (
         <span className="block whitespace-nowrap text-muted-foreground" title={t.maintenance.next.estimatedHint}>

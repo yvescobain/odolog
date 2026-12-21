@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { RenewalForm } from '@/features/renewals/components/RenewalForm'
 import { Button } from '@/shared/ui/base/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/base/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/base/card'
 import { ErrorText, Skeleton, StableLabel } from '@/shared/ui/state'
 import { useDialog } from '@/shared/ui/dialog/dialog-context'
 import { useI18n } from '@/shared/i18n/I18nContext'
@@ -72,10 +72,8 @@ export function RenewalCard({ vehicleId }: { vehicleId: string }) {
   return (
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-y-3">
-        <div className="flex min-w-0 flex-col gap-1">
-          <CardTitle>{t.renewals.title}</CardTitle>
-          <CardDescription>{t.renewals.description}</CardDescription>
-        </div>
+        {/* 설명은 차량 상세의 일정 묶음 머리말이 함 */}
+        <CardTitle>{t.renewals.title}</CardTitle>
         {editing === 'closed' && (
           <Button
             ref={addButtonRef}

@@ -500,7 +500,7 @@ export const ko = {
       recordGroup: '내 기록',
       recordGroupHint: '정비 이력과 주유·지출 기록은 직접 적습니다. 적을수록 위의 계산이 정확해집니다.',
       scheduleGroup: '일정',
-      scheduleGroupHint: '마감이 돌아오는 일입니다. 마감 한 달 전부터 곧, 지나면 지남이 붙습니다.',
+      scheduleGroupHint: '정기검사·보험 만기·자동차세처럼 마감이 돌아오는 일입니다. 한 달 전부터 곧, 지나면 지남이 붙고, 했음을 누르면 다음 마감으로 넘어갑니다.',
     },
     odometer: {
       title: '주행거리 갱신',
@@ -645,7 +645,6 @@ export const ko = {
 
   renewals: {
     title: '날짜로 돌아오는 일',
-    description: '정기검사·보험 만기·자동차세처럼 마감이 있는 일입니다. 마치고 했음을 누르면 다음 마감으로 넘어갑니다.',
     add: '일정 추가',
     loadFailed: '일정을 불러오지 못했습니다.',
     empty: '아직 적은 일정이 없습니다. 보험 만기일을 적어 두면 한 달 전부터 곧으로 알려 드립니다.',

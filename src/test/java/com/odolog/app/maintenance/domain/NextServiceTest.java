@@ -224,12 +224,38 @@ class NextServiceTest {
     }
 
     @Test
+    @DisplayName("응답에 남은 km·남은 날을 싣는다 — 지났으면 음수, 홈의 다가오는 정비와 같은 계산")
+    void responseCarriesRemaining() {
+        int intervalKm = ServiceType.ENGINE_OIL.getRecommendedIntervalKm();
+        NextService next = NextService.of(List.of(oil(20000, TODAY.minusMonths(1))), List.of(), 21000, TODAY).get(0);
+
+        NextServiceResponse ahead = NextServiceResponse.from(next, 21000, TODAY);
+        assertThat(ahead.remainingKm()).isEqualTo(20000 + intervalKm - 21000);
+        assertThat(ahead.remainingDays()).isEqualTo((int) java.time.temporal.ChronoUnit.DAYS.between(TODAY, next.nextDate()));
+
+        // 주행거리를 넘기고 날짜도 지난 날
+        NextServiceResponse passed = NextServiceResponse.from(next, 20000 + intervalKm + 120, next.nextDate().plusDays(3));
+        assertThat(passed.remainingKm()).isEqualTo(-120);
+        assertThat(passed.remainingDays()).isEqualTo(-3);
+    }
+
+    @Test
+    @DisplayName("주행거리를 안 적은 정비는 남은 km 가 null, 남은 날만 있다")
+    void remainingKmNullWithoutOdometer() {
+        MaintenanceRecord noOdometer = new MaintenanceRecord(vehicle, ServiceType.ENGINE_OIL, null, null, "KRW", null, TODAY.minusMonths(1));
+        NextService next = compute(List.of(noOdometer), 21000).get(0);
+
+        assertThat(next.remainingKm(21000)).isNull();
+        assertThat(next.remainingDays(TODAY)).isEqualTo((int) java.time.temporal.ChronoUnit.DAYS.between(TODAY, TODAY.minusMonths(1).plusMonths(6)));
+    }
+
+    @Test
     @DisplayName("응답의 기본 주기는 직접 정한 값이 아니라 종류의 기본값이다 — 편집 폼의 회색 숫자(비우면 쓰일 값)")
     void responseCarriesTypeDefaultsBesideCustomInterval() {
         NextService next = NextService.of(List.of(oil(20000, TODAY.minusMonths(1))),
                 List.of(new ServiceInterval(vehicle, ServiceType.ENGINE_OIL, 10000, null)), 21000, TODAY).get(0);
 
-        NextServiceResponse response = NextServiceResponse.from(next);
+        NextServiceResponse response = NextServiceResponse.from(next, 21000, TODAY);
 
         // 적용 주기는 직접 정한 10,000km, 기본값은 종류의 값
         assertThat(response.intervalKm()).isEqualTo(10000);
@@ -447,7 +473,7 @@ class NextServiceTest {
         assertThat(all.get(3).nextDate()).isEqualTo(LocalDate.of(2027, 3, 1));
         assertThat(all.get(3).customized()).isFalse();
 
-        NextServiceResponse response = NextServiceResponse.from(all.get(3));
+        NextServiceResponse response = NextServiceResponse.from(all.get(3), 21000, TODAY);
         assertThat(response.customTypeName()).isEqualTo("블랙박스 점검");
         assertThat(response.defaultIntervalMonths()).isEqualTo(12);
         assertThat(response.defaultIntervalKm()).isNull();

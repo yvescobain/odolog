@@ -59,6 +59,19 @@ describe('NextServiceCard', () => {
     expect(await screen.findByText(/아직 계산할 이력이 없습니다/)).toBeTruthy()
   })
 
+  it('남은 양을 홈과 같은 문구로 보인다 — 지났으면 지난 기준만, 서버 값이 없으면(옛 서버) 줄 없음', async () => {
+    vi.mocked(fetchNextServices).mockResolvedValue([
+      next({ overdue: true, remainingKm: -120, remainingDays: 30 }),
+      next({ type: 'TIRE', remainingKm: 18380, remainingDays: 10 }),
+      next({ type: 'COOLANT' }),
+    ])
+    renderCard()
+
+    expect(await screen.findByText(`${f.distance(120)} 지남`)).toBeTruthy()
+    expect(screen.getByText(`${f.distance(18380)} 또는 10일 남음`)).toBeTruthy()
+    expect(screen.queryAllByText(/. (남음|지남)$/)).toHaveLength(2)
+  })
+
   it('다음 시점은 거리 또는 날짜, 마지막 정비와 예상 날짜도', async () => {
     vi.mocked(fetchNextServices).mockResolvedValue([next({ estimatedServiceDate: '2027-02-01', overdue: true })])
     renderCard()

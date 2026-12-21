@@ -502,7 +502,7 @@ export const en: Messages = {
       recordGroup: 'Your records',
       recordGroupHint: 'You enter service history, fill-ups and expenses yourself. The more you log, the more accurate the figures above.',
       scheduleGroup: 'Schedule',
-      scheduleGroupHint: 'Things with a deadline that comes back. They’re marked due soon a month ahead, and overdue once passed.',
+      scheduleGroupHint: 'Deadlines that come back, like inspections, insurance renewals and vehicle tax. They’re marked due soon a month ahead and overdue once passed. Tap Done to move on to the next one.',
     },
     odometer: {
       title: 'Update odometer',
@@ -645,7 +645,6 @@ export const en: Messages = {
 
   renewals: {
     title: 'Recurring deadlines',
-    description: 'Things like inspections, insurance renewals and vehicle tax. Tap Done when finished to move on to the next deadline.',
     add: 'Add deadline',
     loadFailed: 'Couldn’t load the schedule.',
     empty: 'Nothing scheduled yet. Add your insurance renewal date and it’ll be marked due soon a month ahead.',

@@ -259,21 +259,8 @@ private struct UpcomingRow: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// 남은(지난) 양. 지났으면 지난 기준만, 아니면 둘 다 "또는" 으로(웹 UpcomingServices 와 같은 규칙)
     private var remaining: String {
-        let km = item.remainingKm
-        let days = item.remainingDays
-        if item.overdue {
-            var parts: [String] = []
-            if let km, km < 0 { parts.append(f.distance(-km)) }
-            if let days, days < 0 { parts.append(f.duration(days: -days)) }
-            return parts.isEmpty ? String(localized: "오늘이 교환 시점", bundle: .app) : String(localized: "\(parts.joined(separator: " · ")) 지남", bundle: .app)
-        }
-        var parts: [String] = []
-        if let km { parts.append(f.distance(km)) }
-        if let days { parts.append(f.duration(days: days)) }
-        guard !parts.isEmpty else { return "" }
-        return String(localized: "\(parts.joined(separator: String(localized: " 또는 ", bundle: .app))) 남음", bundle: .app)
+        f.remaining(overdue: item.overdue, km: item.remainingKm, days: item.remainingDays)
     }
 }
 

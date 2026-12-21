@@ -495,7 +495,7 @@ export const ja: Messages = {
       recordGroup: 'マイ記録',
       recordGroupHint: '整備履歴と給油・支出記録は自分で入力します。入力するほど上の計算が正確になります。',
       scheduleGroup: '予定',
-      scheduleGroupHint: '期限が繰り返し来るものです。期限の1か月前から「まもなく」、過ぎると「期限切れ」が付きます。',
+      scheduleGroupHint: '車検・保険の満期・自動車税のように期限が繰り返し来るものです。期限の1か月前から「まもなく」、過ぎると「期限切れ」が付き、「完了」を押すと次の期限に進みます。',
     },
     odometer: {
       title: '走行距離の更新',
@@ -638,7 +638,6 @@ export const ja: Messages = {
 
   renewals: {
     title: '日付で巡ってくること',
-    description: '車検・保険の満期・自動車税のように期限があるものです。済んだら「完了」を押すと次の期限に進みます。',
     add: '予定を追加',
     loadFailed: '予定を読み込めませんでした。',
     empty: 'まだ予定がありません。保険の満期日を入れておくと1か月前から「まもなく」でお知らせします。',

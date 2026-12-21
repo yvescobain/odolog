@@ -57,7 +57,7 @@ public class NextServiceQueryService {
         return NextService.of(records, serviceIntervalRepository.findByVehicleId(vehicle.getId()),
                         vehicle.getOdometer(), today, pace)
                 .stream()
-                .map(NextServiceResponse::from)
+                .map(next -> NextServiceResponse.from(next, vehicle.getOdometer(), today))
                 .toList();
     }
 
