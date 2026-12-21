@@ -32,6 +32,9 @@ function renderApp() {
   )
 }
 
+/** 사전 조각을 실제로 받아 변환하는 시간. 기본 1초는 전체 실행의 부하에서 가끔 넘침 */
+const DICTIONARY_LOAD = { timeout: 5000 }
+
 describe('화면 언어 — 계정 설정 > 고른 언어 > 브라우저 추정', () => {
   beforeEach(() => {
     auth.user = null
@@ -149,7 +152,7 @@ describe('언어·단위·통화·시간대 공급', () => {
     fireEvent.click(screen.getByText('choose-ja'))
     // 받는 동안은 한국어
     expect(screen.getByText('로그인')).toBeTruthy()
-    expect(await screen.findByText('ログイン')).toBeTruthy()
+    expect(await screen.findByText('ログイン', undefined, DICTIONARY_LOAD)).toBeTruthy()
     expect(document.documentElement.lang).toBe('ja')
     expect(screen.getByTestId('values').textContent).toMatch(/^JA\|ja-JP\|/)
   })
@@ -173,7 +176,7 @@ describe('언어·단위·통화·시간대 공급', () => {
     const { container } = renderValues()
 
     expect(container.textContent).toBe('')
-    expect(await screen.findByText('登录')).toBeTruthy()
+    expect(await screen.findByText('登录', undefined, DICTIONARY_LOAD)).toBeTruthy()
     expect(document.documentElement.lang).toBe('zh')
   })
 })

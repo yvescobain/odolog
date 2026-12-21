@@ -244,14 +244,17 @@ describe('FuelSummaryCard 세부', () => {
     expect(screen.getAllByRole('img')).toHaveLength(2)
   })
 
-  it('칸이 여섯을 넘으면 날짜를 최근부터 한 칸 걸러 보인다', async () => {
+  it('칸이 여섯을 넘으면 날짜를 최근부터 한 칸 걸러, 360px 미만은 두 칸 걸러 보인다', async () => {
     vi.mocked(fetchFuelSummary).mockResolvedValue(summary({ trend: TREND(8) }))
     const { container } = renderWithProviders(<FuelSummaryCard vehicleId="V1" powertrain="COMBUSTION" />)
 
     await screen.findByText('최근 8회 구간 연비')
-    const ticks = Array.from(container.querySelectorAll('.text-axis.truncate'))
-    expect(ticks.map((tick) => tick.classList.contains('invisible'))).toEqual([
+    const ticks = Array.from(container.querySelectorAll('.text-axis.whitespace-nowrap'))
+    expect(ticks.map((tick) => tick.classList.contains('min-[360px]:invisible'))).toEqual([
       true, false, true, false, true, false, true, false,
+    ])
+    expect(ticks.map((tick) => tick.classList.contains('max-[359px]:invisible'))).toEqual([
+      true, false, true, true, false, true, true, false,
     ])
   })
 })

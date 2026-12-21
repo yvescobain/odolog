@@ -397,7 +397,7 @@ private struct EmailReminderSection: View {
                 .disabled(saving)
         } footer: {
             VStack(alignment: .leading) {
-                Text("정비가 지났거나 곧 할 때가 된 주에만 월요일 아침 9시쯤 한 통을\u{00A0}보냅니다.\n메일의 링크로도 끌 수\u{00A0}있습니다.")
+                Text("정비나 일정이 지났거나 곧 할 때가 된 주에만 월요일 아침 9시쯤 한 통을\u{00A0}보냅니다.\n메일의 링크로도 끌 수\u{00A0}있습니다.")
                 FormError(message: errorMessage)
             }
         }

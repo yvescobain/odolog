@@ -315,7 +315,7 @@ export const ja: Messages = {
     },
     reminder: {
       title: 'お知らせメール',
-      description: '整備の時期を過ぎた、またはまもなくの週だけ、月曜の朝9時ごろに1通送ります。',
+      description: '整備や予定の時期を過ぎた、またはまもなくの週だけ、月曜の朝9時ごろに1通送ります。',
       toggle: '整備・予定のお知らせメールを受け取る',
       on: (email: string) => `${email} に送ります。メールのリンクからも止められます。`,
       off: '今は送っていません。',
@@ -339,7 +339,7 @@ export const ja: Messages = {
     },
     data: {
       title: 'マイ記録',
-      description: '車両・整備履歴・給油記録をJSONファイル1つでダウンロードします。パスワードは含まれません。',
+      description: '車両とそのすべての記録（整備・給油・充電・支出・予定）、自分で作った整備の種類をJSONファイル1つでダウンロードします。パスワードは含まれません。',
       exportNote: '退会すると記録は復元できません。削除する前にダウンロードしておいてください。レシート写真はファイルに含まれません。',
       export: 'JSONをダウンロード',
       exporting: '準備中…',
@@ -365,7 +365,7 @@ export const ja: Messages = {
     },
     withdraw: {
       title: '退会',
-      description: 'アカウントと登録した車両、整備履歴、給油記録がすべて削除されます。元に戻せません。',
+      description: 'アカウントと登録した車両、その車両のすべての記録と写真が削除されます。元に戻せません。',
       note: '退会後も同じメールアドレスで再登録できますが、記録は復元されません。',
       open: '退会',
       passwordHint: '本人確認のため、現在のパスワードを入力してください。',
@@ -480,8 +480,8 @@ export const ja: Messages = {
     detail: {
       loadFailed: '車両を読み込めませんでした。',
       notFound: '車両が見つかりません。',
-      deleteConfirm: 'この車両と整備履歴、給油記録、支出記録がすべて削除されます。続けますか？',
-      deleteNote: '削除すると整備履歴と給油・支出記録も一緒に消えます。',
+      deleteConfirm: 'この車両とそのすべての記録（整備・給油・充電・支出・予定・写真）が削除されます。続けますか？',
+      deleteNote: '削除するとこの車のすべての記録と写真も一緒に消えます。',
       delete: '車両を削除',
       deleteFailed: '削除に失敗しました。',
       odometerAnnounce: (value: string) => `走行距離 ${value}`,

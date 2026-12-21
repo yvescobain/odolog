@@ -306,7 +306,7 @@ export const zh: Messages = {
     },
     reminder: {
       title: '提醒邮件',
-      description: '只在有保养已逾期或即将到期的那一周，于周一上午 9 点左右发送一封。',
+      description: '只在有保养或日程已逾期或即将到期的那一周，于周一上午 9 点左右发送一封。',
       toggle: '接收保养和日程提醒邮件',
       on: (email: string) => `将发送到 ${email}。也可以通过邮件中的链接关闭。`,
       off: '目前不发送。',
@@ -330,7 +330,7 @@ export const zh: Messages = {
     },
     data: {
       title: '我的记录',
-      description: '将车辆、保养记录、加油记录下载为一个 JSON 文件。不包含密码。',
+      description: '将车辆及其全部记录（保养、加油、充电、支出、日程）和自定义保养类型下载为一个 JSON 文件。不包含密码。',
       exportNote: '注销后记录无法恢复。删除前请先下载。收据照片不包含在文件中。',
       export: '下载 JSON',
       exporting: '准备中…',
@@ -356,7 +356,7 @@ export const zh: Messages = {
     },
     withdraw: {
       title: '注销账户',
-      description: '账户以及添加的车辆、保养记录和加油记录都会被删除。无法恢复。',
+      description: '账户以及添加的车辆、这些车辆的全部记录和照片都会被删除。无法恢复。',
       note: '注销后可以用同一邮箱重新注册，但记录无法恢复。',
       open: '注销账户',
       passwordHint: '为了确认身份，请输入当前密码。',
@@ -470,8 +470,8 @@ export const zh: Messages = {
     detail: {
       loadFailed: '无法加载车辆。',
       notFound: '找不到车辆。',
-      deleteConfirm: '这辆车及其保养记录、加油记录、支出记录都会被删除。要继续吗？',
-      deleteNote: '删除后，保养记录和加油、支出记录也会一起消失。',
+      deleteConfirm: '这辆车及其全部记录（保养、加油、充电、支出、日程、照片）都会被删除。要继续吗？',
+      deleteNote: '删除后，这辆车的全部记录和照片也会一起消失。',
       delete: '删除车辆',
       deleteFailed: '删除失败。',
       odometerAnnounce: (value: string) => `里程 ${value}`,

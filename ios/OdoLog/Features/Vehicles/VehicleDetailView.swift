@@ -153,7 +153,7 @@ struct VehicleDetailView: View {
         .confirmationDialog("이 차량을 삭제할까요?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("차량 삭제", role: .destructive, action: deleteVehicle)
         } message: {
-            Text("이 차량과 정비 이력, 주유·지출 기록이 모두\u{00A0}삭제됩니다.\n먼저 내 정보에서 내보내기를 해 두면 나중에 가져올 수\u{00A0}있습니다.")
+            Text("이 차량과 그 기록 전부, 사진까지 모두\u{00A0}삭제됩니다.\n먼저 내 정보에서 내보내기를 해 두면 나중에 가져올 수\u{00A0}있습니다.")
         }
         .confirmationDialog(deleteTitle, isPresented: Binding(presenting: $pendingDelete), titleVisibility: .visible, presenting: pendingDelete) { target in
             Button("삭제", role: .destructive) { deleteRecord(target) }

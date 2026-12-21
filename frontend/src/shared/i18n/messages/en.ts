@@ -320,7 +320,7 @@ export const en: Messages = {
     },
     reminder: {
       title: 'Reminder emails',
-      description: 'One email around 9 a.m. on Monday, only in weeks when a service is overdue or due soon.',
+      description: 'One email around 9 a.m. on Monday, only in weeks when a service or deadline is overdue or due soon.',
       toggle: 'Email me service and reminder alerts',
       on: (email: string) => `Sent to ${email}. You can also turn this off from the link in the email.`,
       off: 'Not sending right now.',
@@ -344,7 +344,7 @@ export const en: Messages = {
     },
     data: {
       title: 'My data',
-      description: 'Download your vehicles, service history, and fuel records as one JSON file. Passwords aren’t included.',
+      description: 'Download your vehicles with all their records (service, fuel, charging, expenses, deadlines) and your service types as one JSON file. Passwords aren’t included.',
       exportNote: 'Deleted accounts can’t be restored. Download a copy first. Receipt photos aren’t included in the file.',
       export: 'Download JSON',
       exporting: 'Preparing…',
@@ -371,7 +371,7 @@ export const en: Messages = {
     },
     withdraw: {
       title: 'Delete account',
-      description: 'Deletes your account, vehicles, service history, and fuel records. This can’t be undone.',
+      description: 'Deletes your account, your vehicles, and all their records and photos. This can’t be undone.',
       note: 'You can sign up again with the same email, but your records won’t come back.',
       open: 'Delete account',
       passwordHint: 'Enter your current password to confirm it’s you.',
@@ -487,8 +487,8 @@ export const en: Messages = {
     detail: {
       loadFailed: 'Couldn’t load this vehicle.',
       notFound: 'Vehicle not found.',
-      deleteConfirm: 'This deletes the vehicle along with its service history, fuel records and expenses. Continue?',
-      deleteNote: 'Deleting also removes its service history, fuel records and expenses.',
+      deleteConfirm: 'This deletes the vehicle and all its records (service, fuel, charging, expenses, deadlines, photos). Continue?',
+      deleteNote: 'Deleting also removes all of its records and photos.',
       delete: 'Delete vehicle',
       deleteFailed: 'Couldn’t delete.',
       odometerAnnounce: (value: string) => `Odometer ${value}`,

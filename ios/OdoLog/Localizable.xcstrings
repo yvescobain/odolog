@@ -9606,30 +9606,30 @@
         }
       }
     },
-    "이 차량과 정비 이력, 주유·지출 기록이 모두 삭제됩니다.\n먼저 내 정보에서 내보내기를 해 두면 나중에 가져올 수 있습니다." : {
+    "이 차량과 그 기록 전부, 사진까지 모두 삭제됩니다.\n먼저 내 정보에서 내보내기를 해 두면 나중에 가져올 수 있습니다." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This vehicle and all its service, fill-up and expense records will be deleted.\nExport from My account first if you may want them back."
+            "value" : "This vehicle and all its records and photos will be deleted.\nExport from My account first if you may want them back."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この車両と整備履歴・給油記録・支出記録がすべて削除されます。\nマイページで先にエクスポートしておけば、後でインポートできます。"
+            "value" : "この車両とそのすべての記録・写真が削除されます。\nマイページで先にエクスポートしておけば、後でインポートできます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 차량과 정비 이력, 주유·지출 기록이 모두 삭제됩니다.\n먼저 내 정보에서 내보내기를 해 두면 나중에 가져올 수 있습니다."
+            "value" : "이 차량과 그 기록 전부, 사진까지 모두 삭제됩니다.\n먼저 내 정보에서 내보내기를 해 두면 나중에 가져올 수 있습니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此车辆及其全部保养、加油和支出记录都将被删除。\n先在“我的信息”中导出，以后可以再导入。"
+            "value" : "此车辆及其全部记录和照片都将被删除。\n先在“我的信息”中导出，以后可以再导入。"
           }
         }
       }
@@ -12070,30 +12070,30 @@
         }
       }
     },
-    "정비가 지났거나 곧 할 때가 된 주에만 월요일 아침 9시쯤 한 통을 보냅니다.\n메일의 링크로도 끌 수 있습니다." : {
+    "정비나 일정이 지났거나 곧 할 때가 된 주에만 월요일 아침 9시쯤 한 통을 보냅니다.\n메일의 링크로도 끌 수 있습니다." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "One email around 9 a.m. on Monday, only in weeks when a service is overdue or due soon.\nYou can also turn it off from the link in the email."
+            "value" : "One email around 9 a.m. on Monday, only in weeks when a service or deadline is overdue or due soon.\nYou can also turn it off from the link in the email."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "整備の時期を過ぎた、またはまもなくの週だけ、月曜の朝9時ごろに1通送ります。\nメールのリンクからも止められます。"
+            "value" : "整備や予定の時期を過ぎた、またはまもなくの週だけ、月曜の朝9時ごろに1通送ります。\nメールのリンクからも止められます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "정비가 지났거나 곧 할 때가 된 주에만 월요일 아침 9시쯤 한 통을 보냅니다.\n메일의 링크로도 끌 수 있습니다."
+            "value" : "정비나 일정이 지났거나 곧 할 때가 된 주에만 월요일 아침 9시쯤 한 통을 보냅니다.\n메일의 링크로도 끌 수 있습니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "只在有保养已逾期或即将到期的那一周，于周一上午 9 点左右发送一封。\n也可以通过邮件中的链接关闭。"
+            "value" : "只在有保养或日程已逾期或即将到期的那一周，于周一上午 9 点左右发送一封。\n也可以通过邮件中的链接关闭。"
           }
         }
       }

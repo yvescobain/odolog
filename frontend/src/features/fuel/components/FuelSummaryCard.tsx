@@ -347,13 +347,14 @@ function EfficiencyTrend({
         </div>
       </div>
 
-      {/* 가로축 날짜. 칸이 좁으면 맨 끝(최근)부터 한 칸 걸러. 이름은 칸이 읽어 주므로 숨김 */}
+      {/* 가로축 날짜. 칸이 많으면 맨 끝(최근)부터 한 칸 걸러, 360px 미만은 두 칸 걸러. 이름은 칸이 읽어 주므로 숨김
+          글자는 자르지 않고 비워 둔 옆 칸으로 넘침 */}
       <div aria-hidden="true" className="flex gap-0.5 pr-14 sm:gap-1">
         {trend.map((point, index) => (
           <span
             key={`${point.fueledAt}-${index}-tick`}
-            className={`min-w-0 flex-1 truncate text-center text-axis tabular-nums text-muted-foreground ${
-              trend.length > 6 && (trend.length - 1 - index) % 2 === 1 ? 'invisible' : ''
+            className={`flex min-w-0 flex-1 justify-center whitespace-nowrap text-axis tabular-nums text-muted-foreground ${
+              trend.length > 6 ? tickVisibility(trend.length - 1 - index) : ''
             }`}
           >
             {f.shortDate(point.fueledAt)}
@@ -392,4 +393,11 @@ function Stat({ label, value }: { label: string; value: string }) {
       </dd>
     </div>
   )
+}
+
+/** 가로축 날짜 칸의 보임. 최근에서 센 순번 기준 - 넓으면 둘에 하나, 360px 미만은 셋에 하나 */
+function tickVisibility(fromLatest: number) {
+  return [fromLatest % 2 === 1 && 'min-[360px]:invisible', fromLatest % 3 !== 0 && 'max-[359px]:invisible']
+    .filter(Boolean)
+    .join(' ')
 }

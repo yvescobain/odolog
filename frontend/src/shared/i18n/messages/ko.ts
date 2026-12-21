@@ -320,7 +320,7 @@ export const ko = {
     },
     reminder: {
       title: '알림 메일',
-      description: '정비가 지났거나 곧 할 때가 된 주에만 월요일 아침 9시쯤 한 통을 보냅니다.',
+      description: '정비나 일정이 지났거나 곧 할 때가 된 주에만 월요일 아침 9시쯤 한 통을 보냅니다.',
       toggle: '정비·일정 알림 메일 받기',
       on: (email: string) => `${email} 로 보냅니다. 메일의 링크로도 끌 수 있습니다.`,
       off: '지금은 보내지 않습니다.',
@@ -344,7 +344,7 @@ export const ko = {
     },
     data: {
       title: '내 기록',
-      description: '차량·정비 이력·주유 기록을 JSON 파일 하나로 내려받습니다. 비밀번호는 담기지 않습니다.',
+      description: '차량과 그 기록 전부(정비·주유·충전·지출·일정), 내가 만든 정비 종류를 JSON 파일 하나로 내려받습니다. 비밀번호는 담기지 않습니다.',
       exportNote: '탈퇴하면 기록은 복구되지 않습니다. 지우기 전에 받아 두세요. 영수증 사진은 파일에 들어가지 않습니다.',
       export: 'JSON 내려받기',
       exporting: '준비 중…',
@@ -370,7 +370,7 @@ export const ko = {
     },
     withdraw: {
       title: '회원 탈퇴',
-      description: '계정과 등록한 차량, 정비 이력과 주유 기록이 모두 삭제됩니다. 되돌릴 수 없습니다.',
+      description: '계정과 등록한 차량, 그 차량의 모든 기록과 사진이 삭제됩니다. 되돌릴 수 없습니다.',
       note: '탈퇴하면 같은 이메일로 다시 가입할 수 있지만, 기록은 복구되지 않습니다.',
       open: '회원 탈퇴',
       passwordHint: '본인 확인을 위해 현재 비밀번호를 입력하세요.',
@@ -485,8 +485,8 @@ export const ko = {
     detail: {
       loadFailed: '차량을 불러오지 못했습니다.',
       notFound: '차량을 찾을 수 없습니다.',
-      deleteConfirm: '이 차량과 정비 이력, 주유 기록, 지출 기록이 모두 삭제됩니다. 계속할까요?',
-      deleteNote: '삭제하면 정비 이력과 주유·지출 기록도 함께 사라집니다.',
+      deleteConfirm: '이 차량과 그 기록 전부(정비·주유·충전·지출·일정·사진)가 삭제됩니다. 계속할까요?',
+      deleteNote: '삭제하면 이 차의 모든 기록과 사진도 함께 사라집니다.',
       delete: '차량 삭제',
       deleteFailed: '삭제에 실패했습니다.',
       odometerAnnounce: (value: string) => `주행거리 ${value}`,
