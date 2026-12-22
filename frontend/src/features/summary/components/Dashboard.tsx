@@ -11,6 +11,7 @@ import { Button } from '@/shared/ui/base/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/base/card'
 import { Page } from '@/shared/ui/layout/page'
 import { useI18n } from '@/shared/i18n/I18nContext'
+import { useCompanionLook } from '@/shared/ui/companion-look'
 import { serviceTypeName } from '@/features/maintenance/components/serviceTypeName'
 
 /** 홈 통계. 차량이 한 대 이상일 때의 얼굴 */
@@ -18,12 +19,14 @@ export function Dashboard({ data, nickname }: { data: HomeData; nickname: string
   const i18n = useI18n()
   const { t, f } = i18n
   const energy = energyWord(data.vehicles, i18n)
+  // 캐릭터의 한마디가 설명을 대신함
+  const spoken = useCompanionLook().shape !== 'NONE'
 
   return (
     <Page
       eyebrow={t.eyebrows.overview}
       title={t.home.title(nickname)}
-      description={t.home.description(energy)}
+      description={spoken ? undefined : t.home.description(energy)}
       action={
         <div className="flex flex-wrap items-center gap-2">
           {/* 한 대면 아래 버튼이 상세로 가서 목록의 등록 버튼에 닿을 길이 없음. 홈에서 바로 */}

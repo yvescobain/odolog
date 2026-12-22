@@ -4,16 +4,18 @@ import { useQueryClient } from '@tanstack/react-query'
 import type { HomeData } from '@/features/summary/api/types'
 import { queryKeys } from '@/shared/api/queryKeys'
 import { useI18n } from '@/shared/i18n/I18nContext'
+import { useMediaQuery } from '@/shared/lib/hooks/useMediaQuery'
 import { Companion } from '@/shared/ui/companion'
 import { useCompanionLook } from '@/shared/ui/companion-look'
 
 /** 기뻐하는 시간. 몇 번 뛰고 원래 상태로 */
 const HAPPY_MS = 4_000
 
-/** 홈 맨 위의 캐릭터와 한 줄. 급한 정비가 있는지를 표정과 글로 */
+/** 홈의 주인공. 급한 정비가 있는지를 큰 캐릭터의 표정과 한마디로 */
 export function GarageCompanion({ data }: { data: HomeData }) {
   const { t, f } = useI18n()
   const look = useCompanionLook()
+  const wide = useMediaQuery('(min-width: 640px)')
   const queryClient = useQueryClient()
   // 지난번 홈보다 기록이 늘었으면 방금 적고 온 것. 계정이 바뀌면 캐시째 비워져 섞이지 않음
   const [happy, setHappy] = useState(() => {
@@ -49,10 +51,10 @@ export function GarageCompanion({ data }: { data: HomeData }) {
         : words.calm
 
   return (
-    <div className="flex items-center gap-4 sm:gap-5">
-      <Companion mood={happy ? 'happy' : calm ? 'asleep' : 'awake'} />
-      <p className="min-w-0 text-body text-foreground">
-        {happy && <span className="block font-semibold text-strong">{words.saved}</span>}
+    <div className="flex flex-col items-center gap-6 text-center sm:gap-8">
+      <Companion mood={happy ? 'happy' : calm ? 'asleep' : 'awake'} size={wide ? 224 : 176} />
+      <p className="max-w-[22ch] text-headline text-balance text-strong">
+        {happy && <span className="mb-2 block text-lede text-muted-foreground">{words.saved}</span>}
         {status}
       </p>
     </div>

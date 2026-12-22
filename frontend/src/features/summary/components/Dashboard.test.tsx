@@ -7,6 +7,7 @@ import { Dashboard } from '@/features/summary/components/Dashboard'
 import { createFormatter } from '@/shared/lib/format'
 import { renderWithProviders } from '@/shared/lib/renderWithProviders'
 import { ko } from '@/shared/i18n/messages/ko'
+import { CompanionLookContext } from '@/shared/ui/companion-look'
 
 // 캔버스 그림이라 jsdom 에서 못 그림
 vi.mock('@/shared/ui/companion', () => ({ Companion: () => null }))
@@ -81,9 +82,24 @@ describe('Dashboard', () => {
     expect(within(document.querySelector('dl') as HTMLElement).getByText(/ · 충전 /)).toBeTruthy()
   })
 
-  it('전기차만 있으면 화면 설명과 카드 설명도 주유가 아니라 충전', () => {
+  it('화면 설명은 캐릭터를 숨겼을 때만. 보이면 캐릭터의 한마디가 대신하고, 전기차만 있으면 충전으로', () => {
+    const data = home({ vehicles: [line({ powertrain: 'ELECTRIC', averageEfficiency: null, averageElectricEfficiency: 6.1 })] })
+    const description = '차량과 정비·충전 기록, 들어간 유지비를 한눈에 봅니다.'
+    renderDashboard(data)
+    expect(screen.queryByText(description)).toBeNull()
+    cleanup()
+    renderWithProviders(
+      <CompanionLookContext value={{ shape: 'NONE', color: 'AUTO' }}>
+        <MemoryRouter>
+          <Dashboard data={data} nickname="오도" />
+        </MemoryRouter>
+      </CompanionLookContext>,
+    )
+    expect(screen.getByText(description)).toBeTruthy()
+  })
+
+  it('전기차만 있으면 카드 설명도 주유가 아니라 충전', () => {
     renderDashboard(home({ vehicles: [line({ powertrain: 'ELECTRIC', averageEfficiency: null, averageElectricEfficiency: 6.1 })] }))
-    expect(screen.getByText('차량과 정비·충전 기록, 들어간 유지비를 한눈에 봅니다.')).toBeTruthy()
     expect(screen.getByText('달마다 들어간 정비비·충전비·기타 지출의 합입니다.')).toBeTruthy()
     expect(screen.getByText('전체 기간 합계입니다. 충전비는 포함하지 않습니다.')).toBeTruthy()
     expect(screen.queryByText(/유류비/)).toBeNull()
