@@ -319,7 +319,7 @@ struct VehicleDetailView: View {
     private func quickRecord(_ vehicle: VehicleResponse) -> some View {
         Card(title: "새 기록 적기") {
             VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 10) {
+            AdaptiveStack(spacing: 10) {
                 Button { sheet = .newMaintenance } label: {
                     Label("정비 기록하기", systemImage: "wrench.and.screwdriver")
                 }

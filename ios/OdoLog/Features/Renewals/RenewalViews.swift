@@ -111,7 +111,7 @@ struct RenewalFormView: View {
                 }
 
                 Section {
-                    TextField(kind == .other ? "이름" : "이름 (선택)", text: $name, prompt: Text("예: 리스 만기"))
+                    NamedTextField(title: kind == .other ? "이름" : "이름 (선택)", text: $name, prompt: "예: 리스 만기")
                         .onChange(of: name) { _, next in
                             if next.count > Limits.maxRenewalNameLength { name = String(next.prefix(Limits.maxRenewalNameLength)) }
                         }

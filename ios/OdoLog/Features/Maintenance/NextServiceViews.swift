@@ -76,7 +76,7 @@ struct NextServiceRow: View {
             if service.customTypeId == nil {
                 Image(systemName: "slider.horizontal.3")
                     .font(.footnote)
-                    .foregroundStyle(Odo.faint)
+                    .foregroundStyle(Odo.foreground)
                     .accessibilityHidden(true)
             }
         }

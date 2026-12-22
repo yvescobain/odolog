@@ -76,13 +76,17 @@ struct ColumnChart<Overlay: View>: View {
 
             HStack(spacing: 0) {
                 ForEach(columns) { column in
-                    Text(column.tick ?? " ")
+                    // 칸보다 긴 날짜는 빈 옆 칸으로 넘침. 칸에 가두면 "10…" 으로 잘림
+                    Text(verbatim: " ")
                         .type(.axis)
-                        .monospacedDigit()
-                        .foregroundStyle(Odo.muted)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
                         .frame(maxWidth: .infinity)
+                        .overlay {
+                            Text(column.tick ?? " ")
+                                .type(.axis)
+                                .monospacedDigit()
+                                .foregroundStyle(Odo.muted)
+                                .fixedSize()
+                        }
                 }
             }
             .accessibilityHidden(true)

@@ -146,7 +146,7 @@ struct ExpenseRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline) {
+            AdaptiveStack(alignment: .firstTextBaseline) {
                 Text(ExpenseCategory.name(of: record.category))
                     .type(.body)
                     .foregroundStyle(Odo.strong)

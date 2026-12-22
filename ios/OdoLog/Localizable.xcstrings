@@ -5099,34 +5099,6 @@
         }
       }
     },
-    "모델명 (예: 아반떼)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Model (e.g. Corolla)"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "モデル名 (例: カローラ)"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "모델명 (예: 아반떼)"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "车型 (例: 卡罗拉)"
-          }
-        }
-      }
-    },
     "모든 차량과 기록을 JSON 파일로 받습니다.\n가져오기는 내 계정에 기록을 더할 뿐이고, 이미 있는 기록은 건너뜁니다.\n영수증 사진은 파일에 들어가지 않습니다." : {
       "localizations" : {
         "en" : {
@@ -12211,34 +12183,6 @@
         }
       }
     },
-    "제조사 (예: 현대)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Make (e.g. Toyota)"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "メーカー (例: トヨタ)"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "제조사 (예: 현대)"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "品牌 (例: 丰田)"
-          }
-        }
-      }
-    },
     "존재하지 않는 사진입니다." : {
       "localizations" : {
         "en" : {
@@ -14560,34 +14504,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "车牌号"
-          }
-        }
-      }
-    },
-    "차량 번호 (예: 12가 3456)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "License plate (e.g. ABC 1234)"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ナンバー (例: 品川 300 あ 12-34)"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "차량 번호 (예: 12가 3456)"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "车牌号 (例: 京A 12345)"
           }
         }
       }
@@ -18005,6 +17921,90 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "目前无法发送邮件。\n请明天再试。"
+          }
+        }
+      }
+    },
+    "예: 12가 3456" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. ABC 1234"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例: 品川 300 あ 12-34"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예: 12가 3456"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例: 京A 12345"
+          }
+        }
+      }
+    },
+    "예: 현대" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. Toyota"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例: トヨタ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예: 현대"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例: 丰田"
+          }
+        }
+      }
+    },
+    "예: 아반떼" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. Corolla"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例: カローラ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예: 아반떼"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例: 卡罗拉"
           }
         }
       }

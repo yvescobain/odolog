@@ -221,7 +221,7 @@ struct MaintenanceRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline) {
+            AdaptiveStack(alignment: .firstTextBaseline) {
                 Text(ServiceType.name(of: record.type, custom: record.customTypeName))
                     .type(.body)
                     .foregroundStyle(Odo.strong)

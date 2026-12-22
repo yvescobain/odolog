@@ -138,7 +138,7 @@ private struct CustomServiceTypeForm: View {
         NavigationStack {
             OdoForm {
                 Section {
-                    TextField("이름", text: $name, prompt: Text("예: 블랙박스 점검"))
+                    NamedTextField(title: "이름", text: $name, prompt: "예: 블랙박스 점검")
                         .onChange(of: name) { _, next in
                             if next.count > Limits.maxServiceTypeNameLength { name = String(next.prefix(Limits.maxServiceTypeNameLength)) }
                         }

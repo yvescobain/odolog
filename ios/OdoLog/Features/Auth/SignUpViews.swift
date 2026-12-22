@@ -31,6 +31,7 @@ struct SignUpView: View {
             Section {
                 Button(sentTo == email.trimmed ? "다시 보내기" : "가입 링크 받기", action: send)
                     .disabled(email.trimmed.isEmpty || sending)
+                    .submitRow()
             } footer: {
                 SignUpAgreement()
             }
@@ -90,6 +91,7 @@ struct SignUpCompleteView: View {
                 Section {
                     Button("가입 완료", action: submit)
                         .disabled(!PasswordHint.isValid(password) || confirm != password || nickname.trimmed.isEmpty || saving)
+                    .submitRow()
                 }
             }
             .navigationTitle("가입 마치기")

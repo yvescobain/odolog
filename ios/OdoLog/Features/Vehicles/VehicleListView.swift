@@ -135,47 +135,49 @@ struct VehicleRow: View {
     var body: some View {
         HStack(spacing: 12) {
             if showsPaint { paint }
-            VStack(alignment: .leading, spacing: 4) {
-                Text(vehicle.plateNumber)
-                    .type(.unit)
-                    .fontWeight(.medium)
-                    .foregroundStyle(Odo.muted)
-                Text(vehicle.displayName)
-                    .type(.section)
-                    .foregroundStyle(Odo.strong)
-                    .lineLimit(1)
-                // 공유받은 차는 주인을 같이. 지울 수 없는 차라는 것을 목록에서 먼저 말함
-                if let owner = vehicle.ownerNickname {
-                    Text("\(owner) 님이 공유함")
-                        .type(.caption)
+            AdaptiveStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(vehicle.plateNumber)
+                        .type(.unit)
+                        .fontWeight(.medium)
+                        .foregroundStyle(Odo.muted)
+                    Text(vehicle.displayName)
+                        .type(.section)
+                        .foregroundStyle(Odo.strong)
+                        .lineLimit(2)
+                    // 공유받은 차는 주인을 같이. 지울 수 없는 차라는 것을 목록에서 먼저 말함
+                    if let owner = vehicle.ownerNickname {
+                        Text("\(owner) 님이 공유함")
+                            .type(.caption)
+                            .foregroundStyle(Odo.muted)
+                    }
+                    // 지난 정비 표시. 빨강 대신 테두리
+                    let overdue = vehicle.overdueServiceCount ?? 0
+                    let soon = vehicle.dueSoonServiceCount ?? 0
+                    if overdue > 0 || soon > 0 {
+                        HStack(spacing: 6) {
+                            if overdue > 0 {
+                                Tag(text: String(localized: "정비 \(f.count(overdue))건 지남", bundle: .app), emphasized: true)
+                            }
+                            if soon > 0 {
+                                Tag(text: String(localized: "정비 \(f.count(soon))건 곧", bundle: .app))
+                            }
+                        }
+                        .padding(.top, 2)
+                    }
+                }
+                Spacer(minLength: 8)
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text(f.distanceNumber(vehicle.odometer))
+                        .font(.system(size: 22, weight: .light))
+                        .tracking(-0.66)
+                        .foregroundStyle(Odo.strong)
+                    Text(f.units.distanceUnit)
+                        .type(.unit)
                         .foregroundStyle(Odo.muted)
                 }
-                // 지난 정비 표시. 빨강 대신 테두리
-                let overdue = vehicle.overdueServiceCount ?? 0
-                let soon = vehicle.dueSoonServiceCount ?? 0
-                if overdue > 0 || soon > 0 {
-                    HStack(spacing: 6) {
-                        if overdue > 0 {
-                            Tag(text: String(localized: "정비 \(f.count(overdue))건 지남", bundle: .app), emphasized: true)
-                        }
-                        if soon > 0 {
-                            Tag(text: String(localized: "정비 \(f.count(soon))건 곧", bundle: .app))
-                        }
-                    }
-                    .padding(.top, 2)
-                }
+                .monospacedDigit()
             }
-            Spacer(minLength: 8)
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(f.distanceNumber(vehicle.odometer))
-                    .font(.system(size: 22, weight: .light))
-                    .tracking(-0.66)
-                    .foregroundStyle(Odo.strong)
-                Text(f.units.distanceUnit)
-                    .type(.unit)
-                    .foregroundStyle(Odo.muted)
-            }
-            .monospacedDigit()
             Image(systemName: "chevron.right")
                 .font(.footnote)
                 .foregroundStyle(Odo.faint)

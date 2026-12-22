@@ -27,7 +27,7 @@ struct LegalLinksSection: View {
         Link(destination: page.url) {
             HStack {
                 Text(title)
-                    .foregroundStyle(Odo.foreground)
+                    .foregroundStyle(Odo.strong)
                 Spacer()
                 Image(systemName: "arrow.up.right")
                     .font(.footnote)

@@ -331,18 +331,20 @@ enum ButtonSize {
 struct PrimaryButtonStyle: ButtonStyle {
     var size: ButtonSize = .regular
     var fullWidth = false
+    /// 되돌릴 수 없는 일(탈퇴)만 빨강
+    var role: ButtonRole?
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .type(size.font)
             .fontWeight(.medium)
-            .foregroundStyle(Odo.onPrimary)
+            // 못 누를 때는 통째로 흐리지 않고 면만 옅게. 흐리면 다크에서 회색 위 회색 글자
+            .foregroundStyle(!isEnabled ? Odo.muted : role == .destructive ? .white : Odo.onPrimary)
             .padding(.horizontal, size.padding)
             .frame(minHeight: size.height)
             .frame(maxWidth: fullWidth ? .infinity : nil)
-            .background(Odo.primary, in: Capsule())
-            .opacity(isEnabled ? 1 : 0.4)
+            .background(!isEnabled ? Odo.wash : role == .destructive ? Odo.destructiveFill : Odo.primary, in: Capsule())
             .modifier(PressEffect(pressed: configuration.isPressed))
             .contentShape(Capsule())
     }
@@ -387,6 +389,15 @@ struct GhostButtonStyle: ButtonStyle {
             .opacity(isEnabled ? 1 : 0.4)
             .modifier(PressEffect(pressed: configuration.isPressed))
             .contentShape(Capsule())
+    }
+}
+
+extension View {
+    /// 폼의 제출 버튼 한 줄. 시스템 줄로 두면 빈 입력칸과 똑같이 보임
+    func submitRow(role: ButtonRole? = nil) -> some View {
+        buttonStyle(PrimaryButtonStyle(fullWidth: true, role: role))
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets())
     }
 }
 
@@ -532,9 +543,11 @@ extension ButtonStyle where Self == RowButtonStyle {
 struct StatGrid<Content: View>: View {
     var columns = 2
     @ViewBuilder var content: Content
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 1), count: columns), spacing: 1) {
+        // 아주 큰 글자에서는 한 칸씩. 둘로 나누면 금액이 말줄임으로 잘림
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 1), count: typeSize.isAccessibilitySize ? 1 : columns), spacing: 1) {
             content
         }
         .background(Odo.border)
@@ -637,6 +650,22 @@ struct CardHeader<Trailing: View>: View {
     }
 }
 
+/// 평소엔 가로, 아주 큰 글자(손쉬운 사용)에서는 세로. 가로로 두면 숫자가 44, / 39 / 8 처럼 중간에서 갈림
+struct AdaptiveStack<Content: View>: View {
+    var alignment: VerticalAlignment = .center
+    var spacing: CGFloat?
+    @ViewBuilder var content: Content
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(alignment: alignment, spacing: spacing))
+        layout { content }
+            .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : nil, alignment: .leading)
+    }
+}
+
 /// 작은 표식. 강조(테두리 + strong) 또는 보통(괘선 + 보조). 색을 늘리지 않음
 struct Tag: View {
     let text: String
@@ -652,10 +681,10 @@ struct Tag: View {
         }
         .type(.unit)
         .fontWeight(emphasized ? .medium : .regular)
-        .foregroundStyle(emphasized ? Odo.strong : Odo.muted)
+        .foregroundStyle(emphasized ? Odo.strong : Odo.foreground)
         .padding(.horizontal, 8)
         .padding(.vertical, 2)
-        .overlay(Capsule().strokeBorder(emphasized ? Odo.strong.opacity(0.3) : Odo.border, lineWidth: 1))
+        .overlay(Capsule().strokeBorder(emphasized ? Odo.strong.opacity(0.3) : Odo.borderStrong, lineWidth: 1))
         .fixedSize()
     }
 }

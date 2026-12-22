@@ -417,6 +417,8 @@ private struct EfficiencyTrend: View {
                         .type(.unit)
                         .monospacedDigit()
                         .foregroundStyle(Odo.muted)
+                        // 자리가 정해진 이름표라 글자 크기를 따라 키우지 않음
+                        .dynamicTypeSize(...DynamicTypeSize.large)
                         .frame(width: 58, alignment: .leading)
                 }
                 .frame(height: 1)

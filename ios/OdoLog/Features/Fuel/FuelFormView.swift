@@ -242,7 +242,7 @@ struct FuelRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
+            AdaptiveStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(f.date(record.fueledAt))
                     .type(.body)
                     .foregroundStyle(Odo.strong)

@@ -52,6 +52,7 @@ struct AcceptInvitationView: View {
                         Section {
                             Button("수락하기", action: accept)
                                 .disabled(working)
+                    .submitRow()
                         }
                     }
                 } else {

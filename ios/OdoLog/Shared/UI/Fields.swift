@@ -34,6 +34,21 @@ struct NumberField: View {
     }
 }
 
+/// 이름표가 늘 보이는 글자 입력칸. 안내 글자만 두면 채운 뒤 무슨 칸인지 알 수 없음
+struct NamedTextField: View {
+    let title: LocalizedStringKey
+    @Binding var text: String
+    let prompt: LocalizedStringKey
+
+    var body: some View {
+        LabeledContent(title) {
+            TextField(title, text: $text, prompt: Text(prompt))
+                .multilineTextAlignment(.trailing)
+                .labelsHidden()
+        }
+    }
+}
+
 /// 기록 날짜. 1900-01-01 ~ 사용자의 오늘. 처음 받은 날짜가 더 늦으면 그날까지
 struct RecordDateField: View {
     let title: LocalizedStringKey

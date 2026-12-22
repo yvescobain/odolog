@@ -28,6 +28,7 @@ struct ForgotPasswordView: View {
             Section {
                 Button(sent ? "다시 보내기" : "재설정 링크 받기", action: send)
                     .disabled(email.trimmed.isEmpty || sending)
+                    .submitRow()
             }
         }
         .navigationTitle("비밀번호 재설정")
@@ -81,6 +82,7 @@ struct ResetPasswordView: View {
                 Section {
                     Button("비밀번호 바꾸기", action: submit)
                         .disabled(!PasswordHint.isValid(password) || confirm != password || saving)
+                    .submitRow()
                 }
             }
             .navigationTitle("새 비밀번호")

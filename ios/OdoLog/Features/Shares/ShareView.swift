@@ -94,10 +94,12 @@ struct ShareView: View {
                     Section {
                         Button("초대 보내기", action: invite)
                             .disabled(email.trimmed.isEmpty || sending)
+                    .submitRow()
                     }
                 }
             }
             .navigationTitle("함께 쓰기")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("닫기") { dismiss() }

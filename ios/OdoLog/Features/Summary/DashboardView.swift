@@ -513,6 +513,7 @@ private struct TypeCostCard: View {
                                     .type(.caption)
                                     .monospacedDigit()
                                     .foregroundStyle(entry.pricedCount == 0 ? Odo.muted : Odo.strong)
+                                    .fixedSize()
                             }
                             RatioBar(ratio: Double(entry.cost) / Double(largest))
                         }
@@ -565,6 +566,7 @@ private struct ExpenseCategoryCard: View {
                                 .type(.caption)
                                 .monospacedDigit()
                                 .foregroundStyle(Odo.strong)
+                                .fixedSize()
                         }
                         RatioBar(ratio: Double(entry.cost) / Double(largest))
                     }
@@ -614,47 +616,49 @@ private struct RecentCard: View {
         HStack(alignment: .top, spacing: 12) {
             // 정비는 종류 아이콘, 지출은 지출 종류 아이콘, 주유는 주유기
             SymbolCircle(symbol: symbol(item), size: 32)
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(alignment: .firstTextBaseline, spacing: 0) {
-                    Text(title(item))
-                        .type(.body)
-                        .foregroundStyle(Odo.strong)
-                    // 주유는 넣은 양
-                    if let liters = item.liters {
-                        Text(" · \(f.liters(liters))")
-                            .type(.caption)
-                            .monospacedDigit()
-                            .foregroundStyle(Odo.muted)
+            AdaptiveStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(alignment: .firstTextBaseline, spacing: 0) {
+                        Text(title(item))
+                            .type(.body)
+                            .foregroundStyle(Odo.strong)
+                        // 주유는 넣은 양
+                        if let liters = item.liters {
+                            Text(" · \(f.liters(liters))")
+                                .type(.caption)
+                                .monospacedDigit()
+                                .foregroundStyle(Odo.muted)
+                        }
+                        if let kwh = item.kwh {
+                            Text(" · \(f.kwh(kwh))")
+                                .type(.caption)
+                                .monospacedDigit()
+                                .foregroundStyle(Odo.muted)
+                        }
                     }
-                    if let kwh = item.kwh {
-                        Text(" · \(f.kwh(kwh))")
-                            .type(.caption)
-                            .monospacedDigit()
-                            .foregroundStyle(Odo.muted)
-                    }
+                    Text(item.vehicleName)
+                        .type(.caption)
+                        .foregroundStyle(Odo.muted)
+                        .lineLimit(1)
                 }
-                Text(item.vehicleName)
-                    .type(.caption)
-                    .foregroundStyle(Odo.muted)
-                    .lineLimit(1)
-            }
-            Spacer(minLength: 8)
-            VStack(alignment: .trailing, spacing: 3) {
-                // 금액 없음은 기호 대신 글자로. 기록마다 자기 통화
-                if let cost = item.cost {
-                    Text(f.money(cost, currency: item.currency))
-                        .type(.body)
-                        .foregroundStyle(Odo.strong)
-                } else {
-                    Text("금액 미입력")
+                Spacer(minLength: 8)
+                VStack(alignment: .trailing, spacing: 3) {
+                    // 금액 없음은 기호 대신 글자로. 기록마다 자기 통화
+                    if let cost = item.cost {
+                        Text(f.money(cost, currency: item.currency))
+                            .type(.body)
+                            .foregroundStyle(Odo.strong)
+                    } else {
+                        Text("금액 미입력")
+                            .type(.caption)
+                            .foregroundStyle(Odo.muted)
+                    }
+                    Text(f.date(item.date))
                         .type(.caption)
                         .foregroundStyle(Odo.muted)
                 }
-                Text(f.date(item.date))
-                    .type(.caption)
-                    .foregroundStyle(Odo.muted)
+                .monospacedDigit()
             }
-            .monospacedDigit()
         }
         .accessibilityElement(children: .combine)
     }
@@ -678,12 +682,12 @@ private struct VehicleBreakdownCard: View {
     }
 
     private func row(_ line: HomeSummary.VehicleLine) -> some View {
-        HStack(spacing: 12) {
+        AdaptiveStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Text("\(line.manufacturer) \(line.modelName)")
                     .type(.body)
                     .foregroundStyle(Odo.strong)
-                    .lineLimit(1)
+                    .lineLimit(2)
                 // 지난 정비 표시. 빨강 대신 테두리
                 if line.overdueServiceCount > 0 || line.dueSoonServiceCount > 0 {
                     HStack(spacing: 6) {

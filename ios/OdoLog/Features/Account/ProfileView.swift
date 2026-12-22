@@ -241,6 +241,7 @@ struct ChangeEmailView: View {
             Section {
                 Button("확인 링크 보내기", action: send)
                     .disabled(newEmail.trimmed.isEmpty || password.isEmpty || sending)
+                    .submitRow()
             }
         }
         .navigationTitle("이메일 주소 변경")
@@ -298,6 +299,7 @@ struct ChangePasswordView: View {
             Section {
                 Button("비밀번호 바꾸기", action: save)
                     .disabled(current.isEmpty || !PasswordHint.isValid(next) || confirm != next || saving)
+                    .submitRow()
             } footer: {
                 Text("바꾸면 이 기기를 뺀 다른 기기에서는\u{00A0}로그아웃됩니다.")
             }
@@ -346,6 +348,7 @@ struct WithdrawView: View {
             Section {
                 Button("탈퇴하기", role: .destructive) { confirming = true }
                     .disabled(password.isEmpty || working)
+                    .submitRow(role: .destructive)
             }
         }
         .navigationTitle("회원 탈퇴")
