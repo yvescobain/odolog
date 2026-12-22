@@ -54,11 +54,11 @@ export function CompanionPicker({
               onSelect={() => onChange({ ...look, color })}
             >
               {color === 'AUTO' ? (
-                // 화면 모드를 따른다는 뜻의 반반
-                <span
-                  aria-hidden="true"
-                  className="size-8 rounded-full border border-border-strong bg-linear-to-r from-primary from-50% to-background to-50%"
-                />
+                // 화면 모드를 따른다는 뜻의 반반. 배경 그라데이션이면 테두리 밑에서 되풀이되어 양 끝에 반대색 줄이 비침
+                <svg viewBox="0 0 32 32" className="size-8 text-strong" aria-hidden="true">
+                  {/* 원에서 오른쪽 반을 파낸 한 도형. 색이 반투명이라 둘을 겹치면 그 자리만 진함 */}
+                  <path fillRule="evenodd" fill="currentColor" d="M16 0a16 16 0 1 0 0 32a16 16 0 0 0 0-32zM16 1.5a14.5 14.5 0 0 1 0 29z" />
+                </svg>
               ) : (
                 <PaintChip color={color} className="size-8" />
               )}
