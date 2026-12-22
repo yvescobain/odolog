@@ -27,9 +27,9 @@ struct RecordAccessory: View {
             }
             .menuOrder(.fixed)
         } else if quickActions.vehicles != nil {
-            // 0대. 차량 탭의 등록으로
+            // 0대. 차량 탭의 등록 폼으로
             Button {
-                router.tab = .vehicles
+                router.registerVehicle()
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "plus")

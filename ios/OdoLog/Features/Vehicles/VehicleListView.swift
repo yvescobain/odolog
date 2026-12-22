@@ -23,9 +23,16 @@ struct VehicleListView: View {
                 .sheet(isPresented: $registering) {
                     VehicleFormView(mode: .register) { saved in
                         router.vehiclePath.append(VehicleRoute(id: saved.id))
+                        // 탭 바 위 버튼·아이콘 메뉴·위젯의 차 목록도. 홈을 다시 열기 전까지 옛 목록이 남지 않게
+                        if let user = auth.user { Task { await WidgetSync.refresh(for: user) } }
                     }
                 }
                 .task { await reload() }
+                .onChange(of: router.pendingRegister, initial: true) { _, wanted in
+                    guard wanted else { return }
+                    router.pendingRegister = false
+                    registering = true
+                }
                 .refreshable { await reload() }
         }
     }

@@ -5,7 +5,7 @@
 
 ## 지금 상태
 
-- 웹 공개, 누구나 가입 가능. iOS 앱은 아직 이 서버에 연결하지 않았다
+- 웹 공개, 누구나 가입 가능. iOS 앱의 배포용 빌드도 이 서버를 쓴다(앱 스토어에는 아직 없음, `docs/APPSTORE.md`)
 - 서버: AWS Lightsail 서울, Ubuntu 24.04, 2GB + 스왑 2GB. 월 12달러쯤, 후불
 - 도메인: Cloudflare 에서 산 `odolog.dev`. DNS 는 A 레코드 하나(프록시 끔, 회색 구름)와 Google Search Console 확인용 TXT 하나. **TXT 는 지우지 않는다** — 지우면 소유 확인이 풀린다
 - 소프트웨어: nginx, Java 17, MariaDB 12.3, certbot, Tailscale

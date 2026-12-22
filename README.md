@@ -10,7 +10,7 @@ Spring Boot 4.2 + MariaDB 백엔드에 React 19 SPA 를 붙인 구성이고, 인
 
 백엔드 API 58개 · 화면 16 라우트가 동작하고, 테스트 1,659개(백엔드 911 · 프론트 748)와 실제 브라우저 E2E 36개가 통과한다.
 웹이 중심이고, 같은 API·같은 세션 쿠키를 쓰는 iOS 앱(`ios/`)이 두 번째 클라이언트로 있다(2026-12-14 부터). 개인 학습 프로젝트다.
-2026-12-22 에 웹을 <https://odolog.dev> 로 공개했다. iOS 앱은 아직 로컬 백엔드로만 쓴다.
+2026-12-22 에 웹을 <https://odolog.dev> 로 공개했다. iOS 앱의 배포용 빌드도 이 서버를 쓰고, 앱 스토어에는 아직 없다(`docs/APPSTORE.md`).
 
 | 문서 | 내용 |
 |---|---|
@@ -19,6 +19,7 @@ Spring Boot 4.2 + MariaDB 백엔드에 React 19 SPA 를 붙인 구성이고, 인
 | `docs/DESIGN.md` | 프론트엔드 디자인 시스템 |
 | `docs/QA.md` | 로드맵, 눈 확인 체크리스트, 발견한 문제(6-F), 완료 판정 기준, 백로그 |
 | `docs/DEPLOY.md` | 운영 — 서버 구성, 새 버전 올리기, 백업 |
+| `docs/APPSTORE.md` | iOS 앱을 폰에 깔고 앱 스토어에 올리기 |
 | `docs/ESSENTIALS.md` | 짧은 요약 — 2분 설명, 요청 하나의 흐름, 핵심 설계 결정 다섯 |
 | `HISTORY.md` | 작업 일지 — 무엇을 왜 그렇게 정했는지(최신순) |
 
@@ -850,7 +851,7 @@ npm run dev     # http://localhost:5173
 ### 3-1. iOS 앱 (선택)
 
 `ios/OdoLog.xcodeproj` 를 Xcode 로 열고 시뮬레이터에서 실행한다. Debug 빌드는 `http://localhost:8080` 에 붙는다
-(시뮬레이터의 localhost 는 이 맥 — 백엔드를 **`dev` 프로파일로** 먼저 띄운다. 기본 설정의 `Secure` 쿠키는 앱이 http 로 못 보내 로그인이 403 이다). 실제 폰은 `ODOLOG_API_BASE_URL` 에 맥의 주소를 넣어 붙인다. Release 빌드의 서버 주소는 아직 비워 둔 자리표시자라(`APIConfig`) `odolog.dev` 에 연결되지 않는다.
+(시뮬레이터의 localhost 는 이 맥 — 백엔드를 **`dev` 프로파일로** 먼저 띄운다. 기본 설정의 `Secure` 쿠키는 앱이 http 로 못 보내 로그인이 403 이다). 실제 폰은 `ODOLOG_API_BASE_URL` 에 맥의 주소를 넣어 붙인다. Release 빌드는 `https://odolog.dev` 를 쓴다.
 
 ### 3-2. 한 번에 켜기
 
@@ -868,6 +869,7 @@ npm run dev     # http://localhost:5173
 cd frontend && npm run test     # 프론트 748개 (vitest)
 cd frontend && npm run e2e      # 실제 브라우저 36개 (Playwright). 처음엔 npx playwright install chromium
 cd frontend && npm run lint     # oxlint
+./scripts/ios-test.sh           # iOS 앱을 시뮬레이터에서 눌러 봄 6개 (약 5분)
 cd frontend && npm run build    # tsc -b + vite build (화면은 라우트 단위로 나눠 받는다)
 ```
 
@@ -1063,7 +1065,7 @@ Spring Security 를 안 쓰므로 아래가 전부 직접 만든 것이다. 근�
 **웹은 2026-12-22 에 <https://odolog.dev> 로 공개했다**(AWS 서버 한 대, nginx + systemd). 새 버전은 `./scripts/deploy.sh` 로 올린다. 서버 구성은 `docs/DEPLOY.md`, 설정 파일은 `deploy/`. 남은 것:
 
 - 약관·개인정보처리방침의 법률 검토(검토 전에 공개했다), 메일 발송 서비스(지금은 Gmail)
-- iOS 앱을 이 서버에 연결
+- iOS 앱을 실제 폰으로 써 보고 앱 스토어에 올리기(`docs/APPSTORE.md`)
 - 검색 노출(SEO) 나머지 — 공개 화면을 미리 그린 HTML 로, 언어별 주소, 없는 주소의 404(2027-01-01 이후)
 - 이 README 와 코드를 함께 읽으며 구조를 이해하는 단계
 

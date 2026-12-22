@@ -41,6 +41,7 @@
 - `docs/DESIGN.md` — 프론트엔드 디자인 시스템. 색·글자·모션·레이아웃 규칙.
 - `docs/QA.md` — 로드맵, 눈 확인 체크리스트(Phase 6·7), 완료 판정 기준, 백로그.
 - `docs/DEPLOY.md` — 운영 문서. `odolog.dev` 서버 구성·들어가기·새 버전 올리기·백업(2026-12-22). 서버 설정을 바꾸면 여기와 `deploy/` 를 같이 고친다. 비밀값·관리용 주소는 적지 않는다.
+- `docs/APPSTORE.md` — iOS 앱을 폰에 깔고 앱 스토어에 올리는 순서, 적을 내용, 심사 설문.
 - `docs/ESSENTIALS.md` — 주인(사용자)이 알아야 할 것만. 2분 설명·요청 흐름·표 열·설계 결정 다섯·면접 질문 (2026-12-10).
   사용자의 목표가 실사용 + 포트폴리오라 둔다. 설계 결정이나 구조가 바뀌면 여기 요약도 고친다.
 - `HISTORY.md` — 작업 일지. 이미 끝난 것: 무엇을 왜 그렇게 정했는지. 최신순으로 쌓는다.
@@ -352,13 +353,13 @@
     │                                   H2 로 바꾸면 스키마가 운영과 달라져 검증이 거짓말을 한다. 컨테이너 기본 정렬 규칙(uca1400_ai_ci)은
     │                                   운영과 달라 두 잡이 `odolog_test` 를 unicode_ci 로 바꾼다(VehicleRepositoryTest 가 지킨다)
     ├── .github/workflows/ios.yml       `ios/` 가 바뀐 푸시·PR 에만 iOS 빌드(서명 없이 시뮬레이터용). macOS 실행기는 분이 10배로 줄어 따로 둔다.
-    │                                   스킴은 저장소에 없고 xcodebuild 가 만든다
+    │                                   스킴은 저장소에 있다(`xcshareddata`, 화면 시험이 묶임)
     ├── .github/dependabot.yml          의존성 업데이트 PR(Gradle·npm 매주, Actions 매월). 합칠지는 사람이 정한다
     ├── CLAUDE.md · README.md · HISTORY.md · LICENSE(MIT)
-    ├── docs/                           DESIGN · QA · DEPLOY · ESSENTIALS · REVIEW-2026-10-14 (역할은 위 "문서 작성 규칙")
+    ├── docs/                           DESIGN · QA · DEPLOY · APPSTORE · ESSENTIALS · REVIEW-2026-10-14 (역할은 위 "문서 작성 규칙")
     ├── src/                            백엔드 (Spring Boot)
     ├── frontend/                       프론트엔드 (Vite + React)
-    ├── scripts/                        맥에서 돌리는 것 — deploy.sh(테스트·빌드·바뀐 것만 올림·확인·되돌림) · pull-backups.sh · run-local.sh(연습용 DB 로 켜기).
+    ├── scripts/                        맥에서 돌리는 것 — deploy.sh(테스트·빌드·바뀐 것만 올림·확인·되돌림) · pull-backups.sh · run-local.sh(연습용 DB 로 켜기) · ios-test.sh(시뮬레이터에서 앱을 눌러 봄).
     │                                   server/apply.sh 는 ssh 로 넘겨 서버에서 도는 부분. 서버 주소는 Tailscale 이 알려 주고 저장소에 적지 않는다
     ├── deploy/                         배포 설정 — nginx(사이트·보안 헤더·CSP), systemd, 환경변수 모양, 백업. CSP 의 인라인 스크립트 해시는
     │                                   `frontend/index.html` 과 짝(`frontend/src/csp.test.ts` 가 지킨다). 운영 백엔드는 127.0.0.1 에만 붙는다
@@ -634,7 +635,7 @@ API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E �
   다른 스레드에서 불리면 앱이 멈춘다(`_dispatch_assert_queue_fail`). 색 토큰 `Odo.dynamic`·`WidgetColor.dynamic` 이 그렇다
 - 확인 창·알림의 `isPresented` 는 `Binding(presenting: $상태)`(`Shared/UI/PresentingBinding`) — `.constant(x != nil)` 은 창 밖을 눌러 닫혀도 상태가 남아 다음 창이 안 뜬다
 - 서버 enum(정비 종류·단위·언어)은 모델에 **문자열로** 두고 화면에서 enum 으로 바꾼다(모르는 값은 그대로 보임)
-- 서버 주소는 `APIConfig` — Debug 는 `http://localhost:8080`(`OdoLog-Info.plist` 의 `NSAllowsLocalNetworking`), 환경변수 `ODOLOG_API_BASE_URL` 로 바꾼다(실제 폰은 맥의 IP). Release 는 아직 자리표시자(`https://odolog.invalid`)다 — 앱을 운영에 연결할 때 `https://odolog.dev` 로.
+- 서버 주소는 `APIConfig` — Debug 는 `http://localhost:8080`(`OdoLog-Info.plist` 의 `NSAllowsLocalNetworking`), 환경변수 `ODOLOG_API_BASE_URL` 로 바꾼다(실제 폰은 맥의 IP). Release 는 `https://odolog.dev`(운영). **진짜 기록이 있는 서버**라 시험은 Debug 로만 한다.
   웹 화면 주소 `APIConfig.webURL` 은 Release 면 같은 값(화면과 API 가 같은 호스트), Debug 는 `http://localhost:5173`(`ODOLOG_WEB_BASE_URL`).
   **약관·개인정보처리방침은 앱에 본문을 두지 않고 웹 `/terms`·`/privacy` 를 연다**(`Shared/UI/LegalLinks` — 내 정보 맨 아래·가입 화면). 본문이 두 벌이면 한쪽만 고친다
 - 세션 만료 401 은 `APIClient.onUnauthorized` → `AuthStore` 가 로그인 화면으로(웹 `client.ts` 와 같은 제외 목록). 화면을 떠나 취소된 요청은 `APIError.cancelled` 라 오류로 안 보인다
@@ -678,6 +679,9 @@ API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E �
   안 실어 보내고, 모든 쓰기가 403 `CSRF_REJECTED` 다. 웹은 브라우저가 `http://localhost` 를 안전한 곳으로 봐서 같은 설정에서도 돈다
 - 화면 문구는 `code` 로 고른다(규칙 16). 서버 enum 값(`language` 등)은 **문자열로 받는다** — 옛 앱이 새 값에 해독 실패하지 않게
 - **앱이 나가면 API 는 뒤로 호환되게만 바꾼다** — 옛 버전 앱이 남는다. 칸을 지우거나 이름을 바꾸지 않고 더한다
+- **화면 시험**: `./scripts/ios-test.sh`(XCUITest 6개, 약 5분) — 테스트 서버(18080)와 새 계정을 스스로 만들고, 로그인·등록·주유·정비·주기·삭제·언어·지출·일정·탈퇴를 누른다. 앞 시험의 기록을 뒤 시험이 쓰므로 순서대로 전부 돌린다. 화면 문구를 바꾸면 `OdoLogUITests` 도 본다. CI 에서는 빌드만 한다(서버가 필요해서)
+- 숫자 칸(`NumberField`)은 누르면 적힌 값을 통째로 고른다. 차를 더하거나 빼는 화면은 `WidgetSync.refresh` 를 불러야 탭 바 위 버튼·위젯·아이콘 메뉴의 차 목록이 바로 바뀐다
+- 모으는 정보나 `UserDefaults` 같은 사유 필요 API 가 늘면 `PrivacyInfo.xcprivacy`(앱·위젯)와 `docs/APPSTORE.md` 를 같이 고친다
 - 빌드 확인: `xcodebuild -project ios/OdoLog.xcodeproj -scheme OdoLog -destination 'platform=iOS Simulator,name=iPhone 17' build`
 
 ### 의존 방향

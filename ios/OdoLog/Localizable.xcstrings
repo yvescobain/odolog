@@ -4875,34 +4875,6 @@
         }
       }
     },
-    "마감이 돌아오는 일입니다.\n마감 한 달 전부터 곧, 지나면 지남이 붙습니다." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Things with a deadline that comes back.\nMarked due soon a month ahead, and overdue once passed."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "期限が繰り返し来るものです。\n期限の1か月前から「まもなく」、過ぎると「期限切れ」が付きます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "마감이 돌아오는 일입니다.\n마감 한 달 전부터 곧, 지나면 지남이 붙습니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "有周期性截止日期的事项。\n截止前一个月标为即将到期，过期后标为已过期。"
-          }
-        }
-      }
-    },
     "마감일" : {
       "localizations" : {
         "en" : {
@@ -7171,90 +7143,6 @@
         }
       }
     },
-    "세로축은 0 부터가 아니라 최솟값 근처에서 시작합니다.\n절대량이 아니라 변화를 보는 그림입니다." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The axis starts near the lowest value, not zero.\nIt shows change, not size."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "縦軸は0からではなく、最小値の近くから始まります。\n絶対量ではなく変化を見るグラフです。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "세로축은 0 부터가 아니라 최솟값 근처에서 시작합니다.\n절대량이 아니라 변화를 보는 그림입니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "纵轴不是从 0 开始，而是从最小值附近开始。\n这张图看的是变化，不是绝对量。"
-          }
-        }
-      }
-    },
-    "세로축은 0 부터가 아니라 최솟값 근처에서 시작합니다.\n절대량이 아니라 변화를 보는 그림입니다.\n이 단위는 숫자가 작을수록 연비가 좋습니다." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The vertical axis starts near the lowest value, not at 0 — it shows change, not absolute size.\nWith this unit, lower is better."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "縦軸は0からではなく最小値の近くから始まります。\n絶対量ではなく変化を見るグラフです。\nこの単位は数字が小さいほど燃費が良いです。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "세로축은 0 부터가 아니라 최솟값 근처에서 시작합니다.\n절대량이 아니라 변화를 보는 그림입니다.\n이 단위는 숫자가 작을수록 연비가 좋습니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "纵轴从最小值附近开始而不是从 0 开始，用于观察变化而不是绝对值。\n此单位数值越小油耗越好。"
-          }
-        }
-      }
-    },
-    "세로축은 0 부터가 아니라 최솟값 근처에서 시작합니다.\n절대량이 아니라 변화를 보는 그림입니다.\n이 단위는 숫자가 작을수록 전비가 좋습니다." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The vertical axis starts near the lowest value, not at 0 — it shows change, not absolute size.\nWith this unit, lower is better."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "縦軸は0からではなく最小値の近くから始まります。\n絶対量ではなく変化を見るグラフです。\nこの単位は数字が小さいほど電費が良いです。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "세로축은 0 부터가 아니라 최솟값 근처에서 시작합니다.\n절대량이 아니라 변화를 보는 그림입니다.\n이 단위는 숫자가 작을수록 전비가 좋습니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "纵轴从最小值附近开始而不是从 0 开始，用于观察变化而不是绝对值。\n此单位数值越小电耗越好。"
-          }
-        }
-      }
-    },
     "세차" : {
       "localizations" : {
         "en" : {
@@ -7475,34 +7363,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "开始使用"
-          }
-        }
-      }
-    },
-    "아래에 적은 정비·주유 기록으로 계산합니다.\n적을 칸은 없고, 정비 주기 조정과 연비 초기화만 할 수 있습니다." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Worked out from the service and fuel records below.\nNothing to type in here — you can only adjust service intervals or reset fuel economy."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "下に入力した整備・給油の記録から計算します。\n入力欄はなく、整備周期の調整と燃費のリセットだけができます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "아래에 적은 정비·주유 기록으로 계산합니다.\n적을 칸은 없고, 정비 주기 조정과 연비 초기화만 할 수 있습니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "根据下面填写的保养和加油记录计算。\n这里没有需要填写的内容，只能调整保养周期和重置油耗。"
           }
         }
       }
@@ -11959,34 +11819,6 @@
         }
       }
     },
-    "정비 이력과 주유·지출 기록은 직접 적습니다.\n적을수록 위의 계산이 정확해집니다." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You enter service history, fill-ups and expenses yourself.\nThe more you log, the more accurate the figures above."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "整備履歴と給油・支出記録は自分で入力します。\n入力するほど上の計算が正確になります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "정비 이력과 주유·지출 기록은 직접 적습니다.\n적을수록 위의 계산이 정확해집니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "保养记录和加油、支出记录需要自己填写。\n填得越多，上面的计算越准确。"
-          }
-        }
-      }
-    },
     "정비 이력을 불러오지 못했습니다." : {
       "localizations" : {
         "en" : {
@@ -12291,34 +12123,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "只在有保养或日程已逾期或即将到期的那一周，于周一上午 9 点左右发送一封。\n也可以通过邮件中的链接关闭。"
-          }
-        }
-      }
-    },
-    "정비를 받았거나 주유했거나 차에 돈을 썼다면 여기서 바로 적습니다." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Had a service, filled up or paid for the car? Log it right here."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "整備・給油をしたり車にお金を使ったりしたら、ここからすぐに記録します。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "정비를 받았거나 주유했거나 차에 돈을 썼다면 여기서 바로 적습니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "保养、加油或为车花了钱后，可以在这里马上记录。"
           }
         }
       }
@@ -12711,62 +12515,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "添加类型"
-          }
-        }
-      }
-    },
-    "종류별 권장 주기와 마지막 정비로 계산합니다." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Calculated from recommended intervals and your last service."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "種類ごとの推奨周期と前回の整備から計算します。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "종류별 권장 주기와 마지막 정비로 계산합니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "根据各类型的推荐周期和上次保养计算。"
-          }
-        }
-      }
-    },
-    "종류별 권장 주기와 마지막 정비로 계산합니다.\n줄을 누르면 이 차의 주기를 바꿉니다." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Worked out from recommended intervals and your last service.\nTap a row to change this car’s interval."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "種類ごとの推奨周期と前回の整備から計算します。\n行をタップするとこの車の周期を変更できます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "종류별 권장 주기와 마지막 정비로 계산합니다.\n줄을 누르면 이 차의 주기를 바꿉니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "根据各项目的建议周期和上次保养计算。\n点按一行可更改此车的周期。"
           }
         }
       }
@@ -16609,62 +16357,6 @@
         }
       }
     },
-    "평균 연비는 계산할 수 있는 구간만으로 냅니다.\n위 합계는 첫 기록과 주유량을 비운 기록까지 모두 더한 값입니다." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The average uses only stretches that can be calculated.\nThe totals above include every fill-up, even the first one and any without an amount."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "平均燃費は計算できる区間だけで出します。\n上の合計は、最初の記録や給油量が空欄の記録まですべて足した値です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "평균 연비는 계산할 수 있는 구간만으로 냅니다.\n위 합계는 첫 기록과 주유량을 비운 기록까지 모두 더한 값입니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "平均油耗只用可计算的区间得出。\n上面的合计包括第一条记录和加油量为空的记录在内的全部数值。"
-          }
-        }
-      }
-    },
-    "평균 전비는 계산할 수 있는 구간만으로 냅니다.\n위 합계는 첫 기록과 충전량을 비운 기록까지 모두 더한 값입니다." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Average efficiency uses only stretches it can calculate.\nThe totals above include the first record and records without energy."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "平均電費は計算できる区間だけで出します。\n上の合計は最初の記録と充電量が空欄の記録も含めた値です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "평균 전비는 계산할 수 있는 구간만으로 냅니다.\n위 합계는 첫 기록과 충전량을 비운 기록까지 모두 더한 값입니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "平均电耗只用可计算的区间。\n上面的合计包括第一条记录和未填写充电量的记录。"
-          }
-        }
-      }
-    },
     "표로 보기" : {
       "localizations" : {
         "en" : {
@@ -17949,6 +17641,286 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "开源许可"
+          }
+        }
+      }
+    },
+    "적어 둔 기록으로 계산한 값입니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Worked out from your records."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "入力した記録から計算した値です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "적어 둔 기록으로 계산한 값입니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根据已填写的记录计算得出。"
+          }
+        }
+      }
+    },
+    "했음을 누르면 다음 마감으로 넘어갑니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap Done to move on to the next deadline."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「完了」を押すと次の期限に進みます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "했음을 누르면 다음 마감으로 넘어갑니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点“已完成”会进入下一个截止日期。"
+          }
+        }
+      }
+    },
+    "직접 적은 기록입니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Records you’ve entered."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分で入力した記録です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "직접 적은 기록입니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自己填写的记录。"
+          }
+        }
+      }
+    },
+    "권장 주기와 마지막 정비로 계산합니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Based on recommended intervals and your last service."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "推奨周期と最後の整備から計算します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "권장 주기와 마지막 정비로 계산합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根据建议周期和上次保养计算。"
+          }
+        }
+      }
+    },
+    "줄을 누르면 이 차의 주기를 바꿉니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a row to change this car’s interval."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "行をタップするとこの車の周期を変更できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "줄을 누르면 이 차의 주기를 바꿉니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点按一行可更改此车的周期。"
+          }
+        }
+      }
+    },
+    "세로축은 0부터가 아니라 최솟값 근처에서 시작합니다.\n이 단위는 숫자가 작을수록 전비가 좋습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The axis starts near the lowest value, not zero.\nIn these units, lower is better."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "縦軸は0からではなく、最小値の近くから始まります。\nこの単位は数字が小さいほど電費が良いです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세로축은 0부터가 아니라 최솟값 근처에서 시작합니다.\n이 단위는 숫자가 작을수록 전비가 좋습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "纵轴不是从 0 开始，而是从最小值附近开始。\n这个单位数字越小，电耗越好。"
+          }
+        }
+      }
+    },
+    "세로축은 0부터가 아니라 최솟값 근처에서 시작합니다.\n이 단위는 숫자가 작을수록 연비가 좋습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The axis starts near the lowest value, not zero.\nIn these units, lower is better."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "縦軸は0からではなく、最小値の近くから始まります。\nこの単位は数字が小さいほど燃費が良いです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세로축은 0부터가 아니라 최솟값 근처에서 시작합니다.\n이 단위는 숫자가 작을수록 연비가 좋습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "纵轴不是从 0 开始，而是从最小值附近开始。\n这个单位数字越小，油耗越好。"
+          }
+        }
+      }
+    },
+    "세로축은 0부터가 아니라 최솟값 근처에서 시작합니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The axis starts near the lowest value, not zero."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "縦軸は0からではなく、最小値の近くから始まります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세로축은 0부터가 아니라 최솟값 근처에서 시작합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "纵轴不是从 0 开始，而是从最小值附近开始。"
+          }
+        }
+      }
+    },
+    "합계에는 연비를 낼 수 없는 기록도 들어 있습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Totals also include records that can’t be used for fuel economy."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "合計には、燃費を計算できない記録も含まれます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "합계에는 연비를 낼 수 없는 기록도 들어 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "合计中也包含无法计算油耗的记录。"
+          }
+        }
+      }
+    },
+    "합계에는 전비를 낼 수 없는 기록도 들어 있습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Totals also include records that can’t be used for efficiency."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "合計には、電費を計算できない記録も含まれます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "합계에는 전비를 낼 수 없는 기록도 들어 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "合计中也包含无法计算电耗的记录。"
           }
         }
       }

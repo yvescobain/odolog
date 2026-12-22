@@ -10,8 +10,8 @@ struct NextServiceCard: View {
         Card(
             title: "다음 정비 시점",
             description: editInterval == nil
-                ? "종류별 권장 주기와 마지막 정비로\u{00A0}계산합니다."
-                : "종류별 권장 주기와 마지막 정비로\u{00A0}계산합니다.\n줄을 누르면 이 차의 주기를\u{00A0}바꿉니다."
+                ? "권장 주기와 마지막 정비로\u{00A0}계산합니다."
+                : "줄을 누르면 이 차의 주기를\u{00A0}바꿉니다."
         ) {
             if services.isEmpty {
                 Text("아직 계산할 이력이\u{00A0}없습니다.\n정비 이력을 등록하면 그 종류의 권장 주기로 다음 시점을 알려\u{00A0}드립니다.")
@@ -50,18 +50,17 @@ struct NextServiceRow: View {
                         Tag(text: String(localized: "주기 변경됨", bundle: .app))
                     }
                 }
-                Text(next)
-                    .type(.caption)
-                    .fontWeight(service.overdue ? .medium : .regular)
-                    .foregroundStyle(service.overdue ? Odo.strong : Odo.foreground)
-                // 남은(지난) 양. 홈과 같은 문구
+                // 가장 궁금한 남은(지난) 양을 먼저, 근거는 아래 보조 글자(웹과 같은 순서). 홈과 같은 문구
                 let remaining = f.remaining(overdue: service.overdue, km: service.remainingKm, days: service.remainingDays)
                 if !remaining.isEmpty {
                     Text(remaining)
-                        .type(.caption)
-                        .fontWeight(service.overdue ? .medium : .regular)
-                        .foregroundStyle(service.overdue ? Odo.strong : Odo.muted)
+                        .type(.body)
+                        .fontWeight(service.overdue ? .semibold : .medium)
+                        .foregroundStyle(service.overdue ? Odo.strong : Odo.foreground)
                 }
+                Text(next)
+                    .type(.caption)
+                    .foregroundStyle(Odo.muted)
                 // 예상은 판정이 아니라 보조 글자
                 if let estimated = service.estimatedServiceDate {
                     Text("예상 \(f.date(estimated))")

@@ -90,6 +90,15 @@ final class AppRouter {
     var vehiclePath = NavigationPath()
     /// 차량 상세가 읽기를 마치면 가져가 비움
     var pendingForm: PendingForm?
+    /// 차량 목록이 등록 폼을 띄우고 비움
+    var pendingRegister = false
+
+    /// 차량 탭의 등록 폼까지. 탭만 옮기면 이미 그 탭일 때 눌러도 아무 일이 없음
+    func registerVehicle() {
+        tab = .vehicles
+        vehiclePath = NavigationPath()
+        pendingRegister = true
+    }
 
     func openVehicle(_ id: String, newRecord: NewRecord? = nil) {
         tab = .vehicles

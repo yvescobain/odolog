@@ -182,7 +182,7 @@ struct FuelSummaryCard: View {
                         }
                         SmallStat(label: plugIn ? String(localized: "총 주유·충전비", bundle: .app) : String(localized: "총 유류비", bundle: .app), value: summary.totalCost.map { f.money($0, currency: summary.currency) } ?? "—")
                     }
-                    note("평균 연비는 계산할 수 있는 구간만으로\u{00A0}냅니다.\n위 합계는 첫 기록과 주유량을 비운 기록까지 모두 더한\u{00A0}값입니다.")
+                    note("합계에는 연비를 낼 수 없는 기록도 들어\u{00A0}있습니다.")
                 }
 
                 if summary.trend.count >= 2 {
@@ -305,7 +305,7 @@ struct ElectricSummaryCard: View {
                         SmallStat(label: String(localized: "충전량", bundle: .app), value: electric.totalKwh.map(f.kwh) ?? "—")
                         SmallStat(label: String(localized: "총 충전비", bundle: .app), value: summary.totalCost.map { f.money($0, currency: summary.currency) } ?? "—")
                     }
-                    note("평균 전비는 계산할 수 있는 구간만으로\u{00A0}냅니다.\n위 합계는 첫 기록과 충전량을 비운 기록까지 모두 더한\u{00A0}값입니다.")
+                    note("합계에는 전비를 낼 수 없는 기록도 들어\u{00A0}있습니다.")
                 }
 
                 if electric.trend.count >= 2 {
@@ -427,9 +427,9 @@ private struct EfficiencyTrend: View {
 
             Text(f.units == .lPer100km
                  ? (electric
-                    ? String(localized: "세로축은 0 부터가 아니라 최솟값 근처에서\u{00A0}시작합니다.\n절대량이 아니라 변화를 보는\u{00A0}그림입니다.\n이 단위는 숫자가 작을수록 전비가\u{00A0}좋습니다.", bundle: .app)
-                    : String(localized: "세로축은 0 부터가 아니라 최솟값 근처에서\u{00A0}시작합니다.\n절대량이 아니라 변화를 보는\u{00A0}그림입니다.\n이 단위는 숫자가 작을수록 연비가\u{00A0}좋습니다.", bundle: .app))
-                 : String(localized: "세로축은 0 부터가 아니라 최솟값 근처에서\u{00A0}시작합니다.\n절대량이 아니라 변화를 보는\u{00A0}그림입니다.", bundle: .app))
+                    ? String(localized: "세로축은 0부터가 아니라 최솟값 근처에서\u{00A0}시작합니다.\n이 단위는 숫자가 작을수록 전비가\u{00A0}좋습니다.", bundle: .app)
+                    : String(localized: "세로축은 0부터가 아니라 최솟값 근처에서\u{00A0}시작합니다.\n이 단위는 숫자가 작을수록 연비가\u{00A0}좋습니다.", bundle: .app))
+                 : String(localized: "세로축은 0부터가 아니라 최솟값 근처에서\u{00A0}시작합니다.", bundle: .app))
                 .type(.unit)
                 .foregroundStyle(Odo.muted)
                 .fixedSize(horizontal: false, vertical: true)

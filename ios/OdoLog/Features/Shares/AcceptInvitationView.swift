@@ -98,6 +98,7 @@ struct AcceptInvitationView: View {
                 let vehicle = try await SharesAPI.accept(token: token)
                 dismiss()
                 router.openVehicle(vehicle.id)
+                if let user = auth.user { await WidgetSync.refresh(for: user) }
             } catch {
                 if error.code == "SHARE_LINK_INVALID" {
                     linkInvalid = true

@@ -1,0 +1,250 @@
+import XCTest
+
+/// 진짜 화면을 눌러 보는 시험. 서버·계정은 scripts/ios-test.sh 가 준비해 환경변수로 넘김
+@MainActor
+final class OdoLogUITests: XCTestCase {
+    private var app: XCUIApplication!
+    private let env = ProcessInfo.processInfo.environment
+
+    private var email: String { env["ODOLOG_TEST_EMAIL"] ?? "" }
+    private var password: String { env["ODOLOG_TEST_PASSWORD"] ?? "" }
+
+    override func setUp() async throws {
+        continueAfterFailure = false
+        try XCTSkipIf(email.isEmpty, "scripts/ios-test.sh 로 돌려야 함")
+        app = XCUIApplication()
+        app.launchEnvironment["ODOLOG_API_BASE_URL"] = env["ODOLOG_TEST_SERVER"]
+        app.launchArguments += ["-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR"]
+    }
+
+    /// 끝난 자리의 화면. 실패했을 때 무엇이 떠 있었는지 보려고
+    override func tearDown() async throws {
+        if app != nil { shot("end-\(name.contains("test1") ? 1 : name.contains("test2") ? 2 : name.contains("test3") ? 3 : name.contains("test4") ? 4 : name.contains("test5") ? 5 : 6)") }
+    }
+
+    // MARK: 도우미
+
+    /// 문구의 줄바꿈 금지 공백까지 적지 않으려고 일부로 찾음
+    private func text(_ part: String, in root: XCUIElement? = nil) -> XCUIElement {
+        (root ?? app).descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch
+    }
+
+    private func wait(_ element: XCUIElement, _ message: String, timeout: TimeInterval = 10, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(element.waitForExistence(timeout: timeout), message, file: file, line: line)
+    }
+
+    /// 누를 수 있는 자리까지 내려가서 누름
+    private func tap(_ element: XCUIElement, _ message: String, file: StaticString = #filePath, line: UInt = #line) {
+        for _ in 0..<14 where !(element.exists && element.isHittable) {
+            if !element.waitForExistence(timeout: 1) || !element.isHittable { app.swipeUp(velocity: .slow) }
+        }
+        XCTAssertTrue(element.exists && element.isHittable, message, file: file, line: line)
+        element.tap()
+    }
+
+    /// 이름(이름표나 안내 글자)이 이 말로 시작하는 입력칸
+    private func field(_ name: String) -> XCUIElement {
+        app.textFields.matching(NSPredicate(format: "label BEGINSWITH %@ OR placeholderValue BEGINSWITH %@", name, name)).firstMatch
+    }
+
+    /// 칸을 비우고 새로 적음
+    private func fill(_ field: XCUIElement, _ value: String) {
+        field.tap()
+        if let old = field.value as? String, !old.isEmpty, old != field.placeholderValue {
+            field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count + 2))
+        }
+        field.typeText(value)
+    }
+
+    private func launchLoggedIn() {
+        app.launchEnvironment["ODOLOG_DEBUG_EMAIL"] = email
+        app.launchEnvironment["ODOLOG_DEBUG_PASSWORD"] = password
+        app.launch()
+        wait(app.tabBars.buttons["홈"], "로그인 뒤 탭이 보여야 함", timeout: 20)
+    }
+
+    private func shot(_ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    // MARK: 시험
+
+    func test1_로그인은_틀리면_알리고_맞으면_들어간다() {
+        app.launch()
+        if app.tabBars.buttons["내 정보"].waitForExistence(timeout: 5) { logOut() }
+        let mail = app.textFields.firstMatch
+        wait(mail, "로그인 화면이 보여야 함")
+        mail.tap()
+        mail.typeText(email)
+        let secret = app.secureTextFields.firstMatch
+        secret.tap()
+        secret.typeText("wrong-password")
+        app.buttons["로그인"].firstMatch.tap()
+        wait(text("이메일 또는 비밀번호가"), "틀린 비밀번호를 알려야 함")
+        shot("login-error")
+
+        fill(secret, password)
+        app.buttons["로그인"].firstMatch.tap()
+        // 키체인 저장을 묻는 시스템 창
+        let later = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["나중에"]
+        if later.waitForExistence(timeout: 3) { later.tap() }
+        wait(app.tabBars.buttons["홈"], "맞으면 홈으로", timeout: 15)
+    }
+
+    func test2_차를_등록하고_주유와_정비를_적으면_계산이_나온다() {
+        launchLoggedIn()
+        app.tabBars.buttons["차량"].tap()
+        tap(app.buttons["첫 차량 등록하기"].firstMatch, "빈 목록의 등록 버튼")
+        wait(app.navigationBars["차량 등록"], "등록 폼이 열려야 함")
+        shot("vehicle-form")
+        fill(field("차량 번호"), "12가3456")
+        fill(field("제조사"), "기아")
+        fill(field("모델명"), "카니발")
+        fill(field("연식"), "2020")
+        let distance = field("지금 주행거리")
+        for _ in 0..<5 where !distance.isHittable { app.swipeUp(velocity: .slow) }
+        fill(distance, "30000")
+        app.navigationBars.buttons["저장"].tap()
+        wait(text("12가3456"), "등록한 차가 보여야 함")
+        if !app.buttons["주유 기록하기"].waitForExistence(timeout: 3) { text("12가3456").tap() }
+        // 첫 차를 등록하면 탭 바 위 버튼이 바로 기록하기로
+        wait(text("새 기록 적기, 카니발"), "등록한 차로 바뀌어야 함")
+
+        // 가득 두 번 → 첫 연비
+        for (odometer, liters) in [("30500", "40"), ("31000", "40")] {
+            tap(app.buttons["주유 기록하기"].firstMatch, "주유 기록하기")
+            // 지우지 않고 그대로 침. 적힌 값이 통째로 골라져 있어야 함
+            field("주행거리").tap()
+            app.typeText(odometer)
+            fill(field("주유량"), liters)
+            fill(field("결제 금액"), "60000")
+            app.navigationBars.buttons["저장"].tap()
+            XCTAssertTrue(app.navigationBars["주유 기록"].waitForNonExistence(timeout: 10), "저장하면 폼이 닫혀야 함")
+        }
+        wait(text("31,000"), "주행거리가 따라 올라야 함")
+        for _ in 0..<2 { app.swipeDown() }
+        shot("vehicle-top")
+
+        tap(app.buttons["정비 기록하기"].firstMatch, "정비 기록하기")
+        wait(app.navigationBars.buttons["저장"], "정비 폼")
+        shot("maintenance-form")
+        text("고르세요").tap()
+        tap(app.buttons["엔진오일"].firstMatch, "엔진오일")
+        app.navigationBars.buttons["저장"].tap()
+        let next = app.buttons.matching(NSPredicate(format: "label CONTAINS '엔진오일' AND label CONTAINS '남음'")).firstMatch
+        tap(next, "다음 정비 줄(남은 양)")
+        shot("interval")
+
+        // 주기를 바꾸면 다음 시점이 바뀜
+        fill(field("거리"), "8000")
+        app.navigationBars.buttons["저장"].tap()
+        wait(text("39,000"), "31,000 + 8,000")
+        shot("next-service")
+        app.swipeUp()
+        wait(text("12.5"), "500km ÷ 40L")
+        shot("fuel-summary")
+    }
+
+    func test3_주유를_길게_눌러_지운다() {
+        launchLoggedIn()
+        openVehicle()
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS '31,000' AND label CONTAINS '40'")).firstMatch
+        for _ in 0..<14 where !(row.exists && row.isHittable) { app.swipeUp(velocity: .slow) }
+        row.press(forDuration: 1.2)
+        wait(app.buttons["삭제"].firstMatch, "길게 누르면 메뉴")
+        app.buttons["삭제"].firstMatch.tap()
+        wait(text("이 주유 기록을"), "지우기 전에 물어야 함")
+        shot("delete-confirm")
+        app.buttons.matching(identifier: "삭제").allElementsBoundByIndex.last?.tap()
+        XCTAssertTrue(row.waitForNonExistence(timeout: 10), "지운 줄이 사라져야 함")
+    }
+
+    func test4_설정을_바꾸면_화면이_따라오고_로그아웃된다() {
+        launchLoggedIn()
+        wait(text("31,000"), "홈의 주행거리")
+        shot("home")
+        app.tabBars.buttons["내 정보"].tap()
+        shot("profile")
+        tap(app.buttons.matching(NSPredicate(format: "label CONTAINS '언어'")).firstMatch, "언어 고르기")
+        tap(app.buttons["English"].firstMatch, "English")
+        saveSettings("저장")
+        wait(app.tabBars.buttons["Home"], "탭 이름이 영어로")
+        app.tabBars.buttons["Home"].tap()
+        shot("home-english")
+        app.tabBars.buttons["Profile"].exists ? app.tabBars.buttons["Profile"].tap() : app.tabBars.buttons.element(boundBy: 2).tap()
+        tap(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Language'")).firstMatch, "Language")
+        tap(app.buttons["한국어"].firstMatch, "한국어")
+        saveSettings("Save")
+        wait(app.tabBars.buttons["홈"], "다시 한국어")
+        logOut()
+        wait(app.secureTextFields.firstMatch, "로그인 화면으로")
+    }
+
+    func test5_지출과_일정을_적고_했음을_누른다() {
+        launchLoggedIn()
+        openVehicle()
+        tap(app.buttons["지출 기록하기"].firstMatch, "지출 기록하기")
+        fill(field("금액"), "12000")
+        app.navigationBars.buttons["저장"].tap()
+        XCTAssertTrue(app.navigationBars["지출 기록"].waitForNonExistence(timeout: 10), "저장하면 닫혀야 함")
+
+        tap(app.buttons["일정 추가"].firstMatch, "일정 추가")
+        wait(app.navigationBars["일정 추가"], "일정 폼")
+        shot("renewal-form")
+        app.navigationBars.buttons["저장"].tap()
+        XCTAssertTrue(app.navigationBars["일정 추가"].waitForNonExistence(timeout: 10), "저장하면 닫혀야 함")
+        wait(text("보험 만기"), "일정이 생겨야 함")
+        tap(app.buttons["했음"].firstMatch, "했음")
+        // 기본 종류는 보험 만기, 12개월마다. 오늘 마감이 한 해 뒤로
+        let year = Calendar(identifier: .gregorian).component(.year, from: Date()) + 1
+        wait(text("마감 \(year)."), "다음 마감으로 넘어가야 함")
+        shot("renewal-done")
+        tap(text("12,000원"), "지출 줄")
+        wait(app.navigationBars["지출 기록 수정"], "누르면 수정 폼")
+        app.navigationBars.buttons["취소"].tap()
+    }
+
+    func test6_차량을_지우고_탈퇴한다() {
+        launchLoggedIn()
+        openVehicle()
+        app.navigationBars.buttons["더 보기"].tap()
+        app.buttons["차량 삭제"].firstMatch.tap()
+        wait(text("이 차량을 삭제할까요?"), "지우기 전에 물어야 함")
+        app.buttons.matching(identifier: "차량 삭제").allElementsBoundByIndex.last { $0.isHittable }?.tap()
+        wait(text("아직 등록된 차량이 없습니다"), "목록이 비어야 함")
+        wait(app.buttons["첫 차량 등록하기"].firstMatch, "탭 바 위 버튼도 등록으로")
+
+        app.tabBars.buttons["내 정보"].tap()
+        tap(app.buttons["회원 탈퇴"].firstMatch, "회원 탈퇴")
+        let secret = app.secureTextFields.firstMatch
+        wait(secret, "비밀번호 칸")
+        secret.tap()
+        secret.typeText(password)
+        app.buttons["탈퇴하기"].tap()
+        wait(app.buttons["탈퇴"].firstMatch, "한 번 더 물어야 함")
+        app.buttons["탈퇴"].firstMatch.tap()
+        wait(text("탈퇴했습니다"), "로그인 화면에서 알려야 함")
+    }
+
+    private func saveSettings(_ title: String) {
+        tap(app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND enabled == true", title)).firstMatch, "설정 저장")
+    }
+
+    private func openVehicle() {
+        app.tabBars.buttons["차량"].tap()
+        let vehicle = text("12가3456")
+        wait(vehicle, "차량 목록")
+        vehicle.tap()
+        wait(app.buttons["주유 기록하기"].firstMatch, "차량 상세")
+    }
+
+    private func logOut() {
+        app.tabBars.buttons["내 정보"].tap()
+        tap(app.buttons["로그아웃"].firstMatch, "로그아웃")
+        let confirm = app.buttons.matching(identifier: "로그아웃")
+        if confirm.count > 1 { confirm.allElementsBoundByIndex.last?.tap() }
+    }
+}

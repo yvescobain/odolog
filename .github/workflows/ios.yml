@@ -35,7 +35,7 @@ jobs:
           sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
           xcodebuild -version
 
-      # 서명 없이 시뮬레이터용. 스킴은 저장소에 없어도 xcodebuild 가 만든다
+      # 서명 없이 시뮬레이터용. 화면 시험(OdoLogUITests)은 서버가 필요해 맥에서만(scripts/ios-test.sh)
       - run: >-
           xcodebuild -project ios/OdoLog.xcodeproj -scheme OdoLog
           -destination 'generic/platform=iOS Simulator'

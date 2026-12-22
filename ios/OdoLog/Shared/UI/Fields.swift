@@ -1,6 +1,7 @@
 import SwiftUI
 
 /// 단위가 붙는 숫자 입력칸. 오른쪽 정렬, 단위는 흐리게
+/// 누르면 적힌 값을 통째로 고름. 커서만 놓이면 새로 친 숫자가 옛 값에 붙음(30500 + 30000)
 struct NumberField: View {
     let title: LocalizedStringKey
     @Binding var text: String
@@ -8,13 +9,22 @@ struct NumberField: View {
     var decimal = false
     var prompt: String = ""
 
+    @FocusState private var focused: Bool
+    @State private var selection: TextSelection?
+
     var body: some View {
         LabeledContent(title) {
             HStack(spacing: 6) {
-                TextField(title, text: $text, prompt: Text(prompt))
+                TextField(title, text: $text, selection: $selection, prompt: Text(prompt))
                     .multilineTextAlignment(.trailing)
                     .keyboardType(decimal ? .decimalPad : .numberPad)
                     .labelsHidden()
+                    .focused($focused)
+                    .onChange(of: focused) { _, now in
+                        guard now, !text.isEmpty else { return }
+                        // 누른 자리에 커서를 놓는 시스템 동작이 끝난 뒤에
+                        Task { selection = TextSelection(range: text.startIndex..<text.endIndex) }
+                    }
                 if !unit.isEmpty {
                     Text(unit)
                         .foregroundStyle(Odo.muted)

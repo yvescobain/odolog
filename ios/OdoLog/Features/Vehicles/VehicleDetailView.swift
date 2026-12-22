@@ -227,7 +227,7 @@ struct VehicleDetailView: View {
                     GroupHeading(
                         symbol: "sparkles",
                         title: "자동 계산",
-                        hint: "아래에 적은 정비·주유 기록으로\u{00A0}계산합니다.\n적을 칸은 없고, 정비 주기 조정과 연비 초기화만 할 수\u{00A0}있습니다."
+                        hint: "적어 둔 기록으로 계산한\u{00A0}값입니다."
                     )
                     // 주기는 차의 설정이라 주인만
                     NextServiceCard(services: detail.nextServices, editInterval: vehicle.isShared ? nil : { sheet = .interval($0) })
@@ -244,7 +244,7 @@ struct VehicleDetailView: View {
                     GroupHeading(
                         symbol: "calendar.badge.clock",
                         title: "일정",
-                        hint: "마감이 돌아오는 일입니다.\n마감 한 달 전부터 곧, 지나면 지남이\u{00A0}붙습니다."
+                        hint: "했음을 누르면 다음 마감으로\u{00A0}넘어갑니다."
                     )
                     RenewalCard(
                         renewals: detail.renewals,
@@ -262,7 +262,7 @@ struct VehicleDetailView: View {
                     GroupHeading(
                         symbol: "wrench.adjustable",
                         title: "내 기록",
-                        hint: "정비 이력과 주유·지출 기록은 직접\u{00A0}적습니다.\n적을수록 위의 계산이\u{00A0}정확해집니다."
+                        hint: "직접 적은\u{00A0}기록입니다."
                     )
                     maintenanceCard(detail, vehicle: vehicle)
                     fuelCard(detail, vehicle: vehicle)
@@ -317,7 +317,7 @@ struct VehicleDetailView: View {
 
     /// 맨 위 버튼 셋. 화면에서 채운 버튼은 정비 하나뿐, 지출은 덜 자주라 아래 줄 작은 버튼
     private func quickRecord(_ vehicle: VehicleResponse) -> some View {
-        Card(title: "새 기록 적기", description: "정비를 받았거나 주유했거나 차에 돈을 썼다면 여기서 바로\u{00A0}적습니다.") {
+        Card(title: "새 기록 적기") {
             VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
                 Button { sheet = .newMaintenance } label: {
@@ -554,11 +554,17 @@ struct VehicleDetailView: View {
         }
     }
 
+    /// 탭 바 위 버튼·아이콘 메뉴·위젯에서 없어진 차를 바로 뺌
+    private func refreshGarage() async {
+        if let user = auth.user { await WidgetSync.refresh(for: user) }
+    }
+
     private func leaveShare() {
         Task {
             do throws(APIError) {
                 try await SharesAPI.leave(vehicleId)
                 dismiss()
+                await refreshGarage()
             } catch {
                 actionError = error.displayMessage
             }
@@ -570,6 +576,7 @@ struct VehicleDetailView: View {
             do throws(APIError) {
                 try await VehiclesAPI.delete(vehicleId)
                 dismiss()
+                await refreshGarage()
             } catch {
                 actionError = error.displayMessage
             }
