@@ -689,6 +689,11 @@ H-9 는 2026-10-16 19:24(서울)에 `Pacific/Kiritimati`(오늘이 이미 10/17)
 서비스 워커는 앱 껍데기만 캐시(API 0)·오프라인 새로 고침에 화면, 재시작 2.7초·세션 유지, 사진 포함 덤프 → 다른 스키마 복원 → 체크섬 일치.
 진짜 서버에서는 아래 줄을 그대로 다시 본다(인증서·방화벽·실제 메일·다른 망은 리허설로 못 본다)
 
+**먼저 나만 쓰는 비공개 배포로 시작한다**(2026-12-22 사용자 결정). 서버를 인터넷에 열지 않고 Tailscale 사설망의 내 기기에서만 연다.
+그동안 필요 없는 것: 도메인·인증서 구입, 메일 도메인(지금 Gmail 앱 비밀번호 그대로), 법률 검토, 80·443 방화벽.
+nginx 는 `odolog.conf` 대신 `deploy/nginx/odolog-private.conf`, 앞에 `sudo tailscale serve --bg 8081`. `APP_BASE_URL`·`CORS_ALLOWED_ORIGINS` 는 `https://<서버>.<tailnet>.ts.net`.
+백업·SSH 키·DB 계정은 아래 그대로 한다. 아래의 나머지는 공개할 때
+
 **정할 것**
 - [ ] 서버(VPS 등)와 도메인. 화면과 `/api` 를 **같은 호스트**로
 - [ ] 메일 발송 서비스(Gmail 앱 비밀번호 / SES / Postmark). 가입·재설정·공유·알림이 전부 여기에 걸린다 — prod 는 `MAIL_USERNAME`·`MAIL_PASSWORD` 가 없으면 뜨지 않는다
