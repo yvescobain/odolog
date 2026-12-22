@@ -45,7 +45,7 @@ export interface VehicleResponse {
   /** 예전 데이터는 null 가능 */
   modelYear: number | null
   odometer: number
-  /** 차체 색 이름. 고르지 않았거나 이 화면이 모르는 값이면 빛 없음 */
+  /** 차체 색 이름. 고르지 않았거나 이 화면이 모르는 값이면 견본 없음 */
   color: string | null
   powertrain: Powertrain
   /** 권장 주기가 지난 정비 종류 수. 목록 조회에서만 채움, 그 밖에는 null */

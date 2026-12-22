@@ -43,13 +43,6 @@ extension View {
 
 private struct CardSurface: ViewModifier {
     let radius: CGFloat
-    @Environment(\.screenGlow) private var glow
-
-    /// 윗변이 받는 빛에 주광이 조금 섞임(웹 --rim). 같은 광원 아래 있다는 표시
-    private var rim: Color {
-        guard let key = glow.first else { return Odo.glassHighlight }
-        return Odo.glassHighlight.mix(with: CarPaint.light(key, .glint), by: 0.24)
-    }
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
@@ -61,7 +54,7 @@ private struct CardSurface: ViewModifier {
             .overlay {
                 // 위 테두리의 1px 빛(웹 shadow-glass). 아래로 금방 사라짐
                 shape.strokeBorder(
-                    LinearGradient(colors: [rim, .clear], startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.06)),
+                    LinearGradient(colors: [Odo.glassHighlight, .clear], startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.06)),
                     lineWidth: 1
                 )
                 .allowsHitTesting(false)
@@ -107,7 +100,6 @@ struct Screen<Content: View, Action: View>: View {
     @ViewBuilder var content: Content
 
     @State private var showsBarTitle = false
-    @Environment(\.screenGlow) private var glow
 
     var body: some View {
         ScrollView {
@@ -118,10 +110,6 @@ struct Screen<Content: View, Action: View>: View {
             .padding(.horizontal, 20)
             .padding(.top, 8)
             .padding(.bottom, 40)
-            // 내용과 함께 스크롤. 위로 끌어올려 헤더 유리 밑까지 번지게
-            .background(alignment: .top) {
-                PaintGlow(names: glow)
-            }
         }
         .background(Odo.background)
         .defaultScrollAnchor(DebugLaunch.startAnchor)
@@ -141,11 +129,6 @@ struct Screen<Content: View, Action: View>: View {
             }
         }
     }
-}
-
-extension EnvironmentValues {
-    /// Screen 위쪽에 번질 차 색 이름(CarPaint.shown). 비면 없음
-    @Entry var screenGlow: [String] = []
 }
 
 extension Screen where Action == EmptyView {

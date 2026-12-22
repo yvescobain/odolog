@@ -164,7 +164,7 @@ struct VehicleFormView: View {
     }
 }
 
-/// 차 색 고르기. 견본 원 열 개 + 선택 안 함, 아래는 저장하면 차량 화면이 어떻게 보일지
+/// 차 색 고르기. 견본 원 열 개 + 선택 안 함, 아래는 고른 색 이름
 struct PaintPicker: View {
     @Binding var selection: String?
 
@@ -180,27 +180,16 @@ struct PaintPicker: View {
     }
 
     private var preview: some View {
-        let shape = RoundedRectangle(cornerRadius: Radius.field, style: .continuous)
-        return VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 4) {
             Text(label(selection))
-                .type(.section)
+                .type(.body)
                 .foregroundStyle(Odo.strong)
-            Text("차량 화면 위쪽에 이 색이 은은하게\u{00A0}번집니다.")
+            Text("차량 목록에서 이름 앞에\u{00A0}표시됩니다.")
                 .type(.caption)
                 .foregroundStyle(Odo.muted)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(16)
-        .padding(.top, 52)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            ZStack {
-                Odo.background
-                PaintPreview(name: selection)
-            }
-        }
-        .clipShape(shape)
-        .overlay { shape.strokeBorder(Odo.border, lineWidth: 1) }
     }
 
     private func label(_ name: String?) -> String {

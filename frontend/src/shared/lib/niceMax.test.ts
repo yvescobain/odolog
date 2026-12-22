@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { niceMax } from './niceMax'
+import { niceMax } from '@/shared/lib/niceMax'
 
 describe('niceMax — 축 눈금 올림', () => {
   it('1·2·5 × 10ⁿ 으로 올린다', () => {

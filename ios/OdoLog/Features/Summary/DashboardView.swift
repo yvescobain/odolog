@@ -19,8 +19,6 @@ struct DashboardView: View {
                     empty
                 } else {
                     content(summary)
-                        // 내 차들의 색. 색을 고른 차만, 셋까지
-                        .environment(\.screenGlow, CarPaint.shown(summary.vehicles.map(\.color)))
                 }
             }
             .navigationDestination(for: VehicleRoute.self) { route in

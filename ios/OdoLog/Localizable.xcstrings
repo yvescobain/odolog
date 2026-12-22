@@ -14758,30 +14758,30 @@
         }
       }
     },
-    "차량 화면 위쪽에 이 색이 은은하게 번집니다." : {
+    "차량 목록에서 이름 앞에 표시됩니다." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This color glows softly at the top of the vehicle screen."
+            "value" : "Shown next to the name in your vehicle list."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "車両画面の上部にこの色がほのかに広がります。"
+            "value" : "車両一覧で名前の前に表示されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "차량 화면 위쪽에 이 색이 은은하게 번집니다."
+            "value" : "차량 목록에서 이름 앞에 표시됩니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "车辆页面顶部会泛起这种颜色的柔光。"
+            "value" : "在车辆列表中显示在名称前。"
           }
         }
       }

@@ -121,85 +121,16 @@ extension View {
     }
 }
 
-/// 차체 색(서버 VehicleColor). 유리 뒤의 빛으로만 씀. 글자·버튼·상태에는 쓰지 않음(DESIGN 3 의 예외)
-/// 색마다 세 톤: 본색 · glint(빛 받는 면) · deep(돌아선 면)
+/// 차체 색(서버 VehicleColor). 차를 구분하는 견본으로만. 화면 바탕·글자·버튼·상태에는 쓰지 않음(DESIGN 3)
 enum CarPaint {
     static let all = ["WHITE", "SILVER", "GRAY", "BLACK", "RED", "BLUE", "GREEN", "YELLOW", "ORANGE", "BROWN"]
 
-    enum Tone { case deep, core, glint }
-
-    private struct Tones {
-        let core, glint, deep: UInt32
-        /// 글자 자리에서 AA 를 넘는 최대 세기
-        let level: Double
+    /// 견본을 그릴 수 있는 색인지. 모르는 값(새 서버의 새 색)·null 은 견본 없음
+    static func known(_ name: String?) -> String? {
+        name.flatMap { all.contains($0) ? $0 : nil }
     }
 
-    /// (라이트, 다크). 웹 index.css 의 --paint-* 와 같은 값(paint.test.ts 가 대조)
-    private static let tones: [String: (Tones, Tones)] = [
-        "WHITE": (
-            .init(core: 0xC9D3DE, glint: 0xF2D9C4, deep: 0xB4C0EA, level: 0.99),
-            .init(core: 0xDFE5EE, glint: 0xFFF0E0, deep: 0x8F9FD0, level: 0.23)
-        ),
-        "SILVER": (
-            .init(core: 0xA9B2BD, glint: 0xD3DBE6, deep: 0x8A98BF, level: 0.7),
-            .init(core: 0xAEB7C4, glint: 0xE6EDF6, deep: 0x6D7BA6, level: 0.29)
-        ),
-        "GRAY": (
-            .init(core: 0x7A828C, glint: 0xB0B8C6, deep: 0x5F6A88, level: 0.41),
-            .init(core: 0x7D8590, glint: 0xBCC4D2, deep: 0x505C80, level: 0.41)
-        ),
-        "BLACK": (
-            .init(core: 0x3A4048, glint: 0x8D9AB4, deep: 0x3D4270, level: 0.27),
-            .init(core: 0x4A5260, glint: 0x93A2C0, deep: 0x353C66, level: 0.69)
-        ),
-        "RED": (
-            .init(core: 0xE0353C, glint: 0xFF8D5E, deep: 0xA81F5C, level: 0.31),
-            .init(core: 0xE03A42, glint: 0xFF8A5C, deep: 0x8C1D52, level: 0.49)
-        ),
-        "BLUE": (
-            .init(core: 0x2F6BDE, glint: 0x62C4F5, deep: 0x5A43CF, level: 0.34),
-            .init(core: 0x3570EA, glint: 0x63C8FF, deep: 0x4B37BD, level: 0.47)
-        ),
-        "GREEN": (
-            .init(core: 0x2E9E62, glint: 0xA9D65C, deep: 0x10808A, level: 0.42),
-            .init(core: 0x2EA566, glint: 0xB4E06A, deep: 0x0E6F7C, level: 0.38)
-        ),
-        "YELLOW": (
-            .init(core: 0xF0B915, glint: 0xFFE68A, deep: 0xF0862E, level: 0.82),
-            .init(core: 0xE8B41E, glint: 0xFFE99A, deep: 0xB8601C, level: 0.29)
-        ),
-        "ORANGE": (
-            .init(core: 0xF0782A, glint: 0xFFC45E, deep: 0xD9414A, level: 0.46),
-            .init(core: 0xEE7A2C, glint: 0xFFCB70, deep: 0xA8323E, level: 0.37)
-        ),
-        "BROWN": (
-            .init(core: 0x8F5B38, glint: 0xDBA56C, deep: 0x74394A, level: 0.33),
-            .init(core: 0xA0683F, glint: 0xE6B27C, deep: 0x6B3444, level: 0.48)
-        ),
-    ]
-
-    /// 그릴 색. 모르는 값·null 은 빼고 같은 색은 한 번만, 셋까지
-    static func shown(_ names: [String?]) -> [String] {
-        names.compactMap(\.self).reduce(into: []) { result, name in
-            if tones[name] != nil, !result.contains(name), result.count < 3 { result.append(name) }
-        }
-    }
-
-    static func light(_ name: String?, _ tone: Tone) -> Color {
-        guard let name, let (light, dark) = tones[name] else { return .clear }
-        switch tone {
-        case .deep: return dynamic(light.deep, dark.deep)
-        case .core: return dynamic(light.core, dark.core)
-        case .glint: return dynamic(light.glint, dark.glint)
-        }
-    }
-
-    static func level(_ name: String?, _ scheme: ColorScheme) -> Double {
-        guard let name, let (light, dark) = tones[name] else { return 0 }
-        return scheme == .dark ? dark.level : light.level
-    }
-
-    /// 고르는 칸의 견본. 실제 차 색(빛 값과 달리 테마로 옮기지 않고 불투명)
+    /// 견본 색. 실제 차 색이라 테마와 무관. 웹 index.css 의 --swatch-* 와 같은 값(paint.test.ts 가 대조)
     static func swatch(_ name: String) -> Color {
         switch name {
         case "WHITE": return Color(UIColor(rgb: 0xF7F7F5))
@@ -230,10 +161,5 @@ enum CarPaint {
         case "BROWN": return String(localized: "갈색", bundle: .app)
         default: return name
         }
-    }
-
-    nonisolated private static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
-        let l = UIColor(rgb: light), d = UIColor(rgb: dark)
-        return Color(UIColor { $0.userInterfaceStyle == .dark ? d : l })
     }
 }

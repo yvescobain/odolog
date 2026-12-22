@@ -428,7 +428,7 @@ export const en: Messages = {
       odometer: (unit: string) => `Current odometer (${unit})`,
       odometerHint: 'Exactly what the dashboard shows. A car you already drive doesn’t need to start at zero.',
       color: 'Car color',
-      colorHint: 'This color glows softly at the top of the vehicle screen.',
+      colorHint: 'Shown next to the name in your vehicle list.',
       colorNone: 'None',
       powertrain: 'Powertrain',
       powertrainHint: 'Electric cars log charging; plug-in hybrids log both fill-ups and charging. Regular hybrids count as fuel.',
@@ -593,6 +593,11 @@ export const en: Messages = {
       failed: 'Couldn’t save.',
       partlySaved: (saved: Count, reason: string) =>
         `Saved ${saved.text}, but couldn’t save the rest. ${reason}`,
+    },
+    road: {
+      title: (distance: string) => `The next ${distance}`,
+      rest: (count: Count) => `${count.text} more under Next service below`,
+      empty: 'Add a service record and the next one appears on this road.',
     },
     next: {
       title: 'Next service',

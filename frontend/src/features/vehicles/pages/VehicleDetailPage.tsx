@@ -7,6 +7,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { MaintenanceSection } from '@/features/maintenance/components/MaintenanceSection'
 import { ALL_MAINTENANCE } from '@/features/maintenance/components/maintenanceView'
 import type { MaintenanceView } from '@/features/maintenance/components/maintenanceView'
+import { DistanceRoad } from '@/features/maintenance/components/DistanceRoad'
 import { NextServiceCard } from '@/features/maintenance/components/NextServiceCard'
 import { VehicleInfoForm } from '@/features/vehicles/components/VehicleInfoForm'
 import { GettingStartedCard } from '@/features/vehicles/components/GettingStartedCard'
@@ -207,7 +208,6 @@ export function VehicleDetailPage() {
       // 차량 식별은 번호판
       eyebrow={vehicle.plateNumber}
       title={`${vehicle.manufacturer} ${vehicle.modelName}`}
-      glow={[vehicle.color]}
       description={
         [
           vehicle.modelYear === null ? t.vehicles.unknownYear : t.vehicles.modelYear(vehicle.modelYear),
@@ -218,6 +218,9 @@ export function VehicleDetailPage() {
       }
     >
       {error !== null && <ErrorText message={errorMessage(error, t, t.vehicles.detail.loadFailed)} />}
+
+      {/* 이 차의 지금과 앞길 한 장. 두 열보다 먼저, 화면 폭 전체로 */}
+      <DistanceRoad vehicleId={vehicle.id} odometer={vehicle.odometer} />
 
       {/*
         왼쪽 현재 상태, 오른쪽 이력·다음 정비

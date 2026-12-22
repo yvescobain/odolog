@@ -412,7 +412,7 @@ export const zh: Messages = {
       odometer: (unit: string) => `当前里程 (${unit})`,
       odometerHint: '按仪表盘上的数字填写。开了一段时间的车不必像新车一样从 0 开始。',
       color: '车身颜色',
-      colorHint: '车辆页面顶部会泛起这种颜色的柔光。',
+      colorHint: '在车辆列表中显示在名称前。',
       colorNone: '不选择',
       powertrain: '动力',
       powertrainHint: '纯电车记录充电，插电混动同时记录加油和充电。普通混动按燃油。',
@@ -573,6 +573,11 @@ export const zh: Messages = {
       nothingPicked: '没有选择任何项目。只选一个记得的也可以。',
       failed: '无法保存。',
       partlySaved: (saved: Count, reason: string) => `已保存 ${saved.text} 条，其余未能保存。${reason}`,
+    },
+    road: {
+      title: (distance: string) => `前方${distance}`,
+      rest: (count: Count) => `另有 ${count.text} 项见下方“下次保养时间”`,
+      empty: '添加保养记录后，下次保养会出现在这条路上。',
     },
     next: {
       title: '下次保养时间',

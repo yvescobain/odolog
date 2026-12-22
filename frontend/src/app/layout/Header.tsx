@@ -60,7 +60,7 @@ export function Header() {
     // 바깥은 투명한 여백. 캡슐 폭은 본문 폭(76rem)에서 본문 좌우 여백만큼 안쪽
     <header className="sticky top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4 lg:px-7">
       {/* 캡슐 위 틈을 배경색으로 덮고 캡슐 아래로 옅어지는 띠. 없으면 스크롤한 글자가 화면 맨 위 틈에 잘려 보임
-          맨 위에서는 덮을 글자가 없어 숨김 — 차 색 빛이 캡슐 뒤까지 보이게 */}
+          맨 위에서는 덮을 글자가 없어 숨김 */}
       <div
         aria-hidden="true"
         className={cn(

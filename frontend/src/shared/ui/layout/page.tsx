@@ -1,9 +1,6 @@
 import { ChevronLeft } from 'lucide-react'
-import type { CSSProperties, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-
-import { paintVar, paintsToShow } from '@/shared/lib/paint'
-import { PaintGlow } from '@/shared/ui/paint-glow'
 
 /**
  * 앱 화면 한 장의 껍데기. 머리말과 간격 담당
@@ -11,7 +8,6 @@ import { PaintGlow } from '@/shared/ui/paint-glow'
  * eyebrow  소속. 로그인·회원가입은 없음
  * back     목록에서 들어온 화면만
  * action   이 화면에서 새로 만드는 동작 하나
- * glow     위쪽에 번질 차 색 이름들(차량 상세는 하나, 홈은 셋까지)
  */
 export function Page({
   back,
@@ -19,7 +15,6 @@ export function Page({
   title,
   description,
   action,
-  glow,
   children,
 }: {
   back?: { to: string; label: string }
@@ -27,19 +22,10 @@ export function Page({
   title: string
   description?: string
   action?: ReactNode
-  glow?: (string | null)[]
   children?: ReactNode
 }) {
-  // 카드·유리 버튼의 윗변이 받는 빛(shadow-glass)에 주광이 조금 섞임. 색이 아니라 같은 광원 아래 있다는 표시
-  const key = paintsToShow(glow ?? [])[0]
-  const rim =
-    key === undefined
-      ? undefined
-      : ({ '--rim': `color-mix(in oklab, var(--glass-highlight), ${paintVar(key, 'glint')} 24%)` } as CSSProperties)
-
   return (
-    <div className="flex flex-col gap-10 sm:gap-14" style={rim}>
-      {glow !== undefined && <PaintGlow colors={glow} />}
+    <div className="flex flex-col gap-10 sm:gap-14">
       {/* data-page-head: 바로 뒤 Section 이 자기 괘선을 빼는 표시 */}
       <div data-page-head className="flex flex-col gap-6">
         {back !== undefined && (

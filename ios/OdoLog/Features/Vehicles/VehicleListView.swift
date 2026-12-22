@@ -61,7 +61,7 @@ struct VehicleListView: View {
                 // 괘선으로 나눈 행. 번호판은 번호판끼리, 주행거리는 주행거리끼리 세로로 맞음
                 Card(padding: 20) {
                     // 색을 고른 차가 하나라도 있을 때만 견본 열을 둠
-                    let showsPaint = !CarPaint.shown(vehicles.map(\.color)).isEmpty
+                    let showsPaint = vehicles.contains { CarPaint.known($0.color) != nil }
                     RowList(data: vehicles) { vehicle in
                         NavigationLink(value: VehicleRoute(id: vehicle.id)) {
                             VehicleRow(vehicle: vehicle, showsPaint: showsPaint)
@@ -111,7 +111,7 @@ struct VehicleRow: View {
 
     /// 색을 안 고른 차는 빈 고리. 이름의 왼쪽 줄이 행마다 어긋나지 않게
     @ViewBuilder private var paint: some View {
-        if let name = CarPaint.shown([vehicle.color]).first {
+        if let name = CarPaint.known(vehicle.color) {
             PaintChip(name: name, size: 24)
                 .accessibilityElement()
                 .accessibilityLabel(CarPaint.label(name))

@@ -422,7 +422,7 @@ export const ja: Messages = {
       odometer: (unit: string) => `現在の走行距離 (${unit})`,
       odometerHint: 'メーターの数字をそのまま。乗っていた車なら、新車のように0から始めなくて大丈夫です。',
       color: 'ボディカラー',
-      colorHint: '車両画面の上部にこの色がほのかに広がります。',
+      colorHint: '車両一覧で名前の前に表示されます。',
       colorNone: '選択しない',
       powertrain: '動力',
       powertrainHint: '電気自動車は充電、プラグインハイブリッドは給油と充電の両方を記録します。通常のハイブリッドは燃料です。',
@@ -585,6 +585,11 @@ export const ja: Messages = {
       failed: '保存できませんでした。',
       partlySaved: (saved: Count, reason: string) =>
         `${saved.text}件は保存し、残りは保存できませんでした。${reason}`,
+    },
+    road: {
+      title: (distance: string) => `この先${distance}`,
+      rest: (count: Count) => `ほか${count.text}件は下の「次の整備時期」に`,
+      empty: '整備を記録すると、次の整備がこの道の上に立ちます。',
     },
     next: {
       title: '次の整備時期',

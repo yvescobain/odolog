@@ -73,6 +73,8 @@ export default defineConfig(({ mode }) => ({
     contentSecurityPolicy(loadEnv(mode, process.cwd(), 'VITE_').VITE_API_BASE_URL ?? ''),
     serviceWorkerBuildStamp(),
   ],
+  // 시험만 저장소 루트까지. ios/·deploy/ 원문을 읽는 시험이 변환 캐시가 있을 때 거부되지 않게
+  server: process.env.VITEST ? { fs: { allow: [fileURLToPath(new URL('..', import.meta.url))] } } : {},
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

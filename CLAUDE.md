@@ -511,7 +511,7 @@
                     공유받은 차(`vehicle.role === 'MEMBER'`)에서는 차량 정보 카드·주기 버튼·삭제를 빼고, 세 기록 폼은 `vehicle.currency`(주인 통화)로 금액을 받는다
       photos/       영수증 사진(자기 라우트 없음). 기록 수정 폼에 얹는 `RecordPhotos`(고르면 바로 캔버스로 JPEG 로 다시 그려 올림)·행의 `PhotoBadge`.
                     차량의 사진 목록 하나(`queryKeys.photos`)를 세 카드가 나눠 쓰고, 기록을 지우면 `invalidateAfter*` 가 그 목록도 다시 읽는다. 크게 보기는 Blob URL 새 탭(data: 는 크롬이 막는다)
-      summary/      홈 대시보드(Dashboard)·차트(HomeCharts·niceMax). GET /api/summary 한 번 — 계산은 서버가 한다
+      summary/      홈 대시보드(Dashboard)·차트(HomeCharts). GET /api/summary 한 번 — 계산은 서버가 한다
     shared/
       api/          client(fetch 래퍼·ApiError·401 전역 처리) · types(PageResponse·ErrorResponse·ERROR_CODES) ·
                     queryClient · queryKeys
@@ -562,8 +562,10 @@
 - `renderWithProviders`(`shared/lib`)는 테스트 전용 도우미다. 화면 코드에서 import 하지 않는다
 - shadcn 설정: `components.json` 의 `aliases.ui` 가 `@/shared/ui/base`, `aliases.utils` 가 `@/shared/ui/cn` 을 가리킨다 —
   안 바꾸면 다음 `shadcn add` 가 base/ 밖에 파일을 만들거나 기본 `cn` 을 쓴다. `tsconfig.json` 의 `paths` 도 shadcn CLI 가 읽는다
-- vitest 설정은 `vite.config.ts` 안에 둔다(별도 파일이면 `@` 별칭이 두 곳으로 갈린다). `test.css.include` 가 `index.css` 를 원문으로 넘긴다 — 빼면 `paint.test.ts`(차 색 빛 위 글자 대비)가 빈 문자열을 읽는다
-- **차 색 빛**은 `Page` 의 `glow`(차량 상세 한 대·홈 셋까지) → `shared/ui/paint-glow`. 색마다 세 톤 + 세기(`index.css`), 배치는 `shared/lib/paint.ts`. `paint.test.ts` 가 글자 자리의 대비와 **iOS 파일과의 일치**를 본다 — 한쪽만 고치면 실패한다(docs/DESIGN.md 3번)
+- vitest 설정은 `vite.config.ts` 안에 둔다(별도 파일이면 `@` 별칭이 두 곳으로 갈린다). `test.css.include` 가 `index.css` 를 원문으로 넘긴다 — 빼면 `paint.test.ts`(차 색 견본의 iOS 일치)가 빈 문자열을 읽는다.
+  시험 때만 `server.fs.allow` 를 저장소 루트로 넓힌다 — 변환 캐시가 있으면 import 검사를 건너뛰어 `ios/`·`deploy/` 를 `?raw` 로 읽는 시험이 `Denied ID` 로 실패한다
+- **주행선**(`maintenance/components/DistanceRoad`)은 차량 상세 맨 위에서 다음 정비를 주행거리 자리에 세운다. `NextServiceCard` 와 같은 조회(`queryKeys.nextServices`)라 요청이 늘지 않는다. 배치는 `roadLayout.ts`, 규칙은 docs/DESIGN.md 8-1. **iOS 에는 아직 없다**
+- 차 색은 목록·고르는 칸의 견본(`PaintChip`)뿐이다. 값은 `index.css` 의 `--swatch-*`, iOS `Tokens.swift` 와 같은지 `paint.test.ts` 가 본다
 - 컴포넌트와 값을 한 파일에서 내보내면 핫 리로드가 깨진다 — 그래서 `AuthContext.ts`·`control.ts`·`field-context.ts`·`niceMax.ts` 가 따로 있다
 - **화면 언어는 계정 설정 > 로그인 전에 고른 언어(`'odolog-language'`) > 브라우저 추정** 순이다(`I18nProvider`). 헤더의 `LanguageMenu`(지구본)는
   로그인 전후 같은 자리다 — 전에는 브라우저에, 뒤에는 `PATCH /api/users/me` 로 계정에 저장(내 정보의 설정 저장과 같이 차량 캐시를 버린다).
@@ -585,9 +587,9 @@
   설치할 길이 있을 때만 보인다(크로미움은 설치 버튼, iOS 사파리는 공유 메뉴 안내). 워커 시험(`shared/lib/serviceWorker.test.ts`)은
   `public/` 에 두면 빌드 결과에 복사되어 `src/` 에 있다. 아이콘 PNG(`public/icons/`)는 iOS 앱 아이콘을 `sips` 로 줄인 것 — 아이콘을 다시 만들면 같이
 
-테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 721개(파일 85개) — 순수 함수, 사전 누락,
+테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 712개(파일 86개) — 순수 함수, 사전 누락,
 의존 방향, `cn` 토큰 인식, 그리고 `renderWithProviders` 로 그려 보는 `MaintenanceSection`·`MaintenanceForm`·`FuelSection`·`FuelForm`·`GettingStartedCard`·`DateInput`(드럼 휠)·`ResetPasswordPage`·`SignUpCompletePage`·`EmailChangeConfirmPage`·`OdometerForm`·`MonthlyCostChart`·`ScreenErrorBoundary`·`DialogProvider`, 화면 단위로 로그인·가입·재설정 요청·내 정보 폼·카드(언어/단위·알림 메일·내보내기·설치)·공유 셋·차량 목록·등록·정보 폼·차량 상세(주인/공유받은 사람)·보호 라우트·홈 갈림·홈 대시보드·헤더,
-카드 단위로 다음 정비·연비/전비·일정·지출·내 정비 종류, 그리고 `AuthProvider`(세션 복구·401·늦게 온 응답)·테마·사진 다시 그리기·차 색 빛·약관 화면, 사전 네 벌의 문장 함수를 전부 불러 보는 `messages.test.ts`(빈칸·undefined 가 섞이면 실패).
+카드 단위로 다음 정비·연비/전비·일정·지출·내 정비 종류, 그리고 `AuthProvider`(세션 복구·401·늦게 온 응답)·테마·사진 다시 그리기·차 색 견본·주행선·약관 화면, 사전 네 벌의 문장 함수를 전부 불러 보는 `messages.test.ts`(빈칸·undefined 가 섞이면 실패).
 API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E 가 본다.
 `beforeEach(() => mock.mockReset())` 처럼 값을 돌려주는 화살표를 쓰지 않는다 — vitest 가 돌려받은 함수를 뒷정리로 불러 모의 함수가 한 번 더 돈다(중괄호로 감싼다).
 확인 창이 뜨는 시험은 `answerDialog('삭제')` 로 버튼을 누른다(`renderWithProviders` 옆). E2E 는 `errorGuard` 가 확인 창의 맨 끝 버튼을 자동으로 누르고, 문구를 보는 시험만 `answerDialogsByHand` 로 끈다
@@ -603,7 +605,7 @@ API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E �
 - 폴더는 프론트를 따른다(앱 타깃 `OdoLog/` 안): `App/`(탭·링크·라우터) · `Features/<기능>/`(`XxxAPI.swift` = DTO + 엔드포인트, 나머지는 화면) · `Shared/`(`API` · `Format`(단위·통화·날짜 = 웹 `units.ts`·`money.ts`·`limits.ts` 의 사본) · `UI` · `Design`). `APIClient` 가 웹의 `client.ts` 자리
 - **디자인은 웹 `docs/DESIGN.md` 를 따른다**(`Shared/Design/`). 색은 `Odo.*` 역할 토큰만(웹 `index.css` 와 같은 값 — 웹 토큰을 바꾸면 `Tokens.swift` 도 같이),
   글자는 `.type(.body)` 같은 타입 스케일(iOS 글자 크기 단계에 얹어 큰 글자를 따른다), 화면 머리말은 `Screen`(웹 `Page`), 콘텐츠는 `Card`, 버튼은 `.primary`(화면당 하나)·`.glass`·`.ghost`.
-  **차체 색**(`CarPaint`)은 `Screen` 위쪽 빛(`screenGlow` 환경값에 색 이름 → `Shared/Design/PaintGlow`)과 카드 윗변의 빛으로만 — 내용보다 조금 느리게 스크롤해 헤더 유리 밑을 지나간다. 홈은 색을 고른 차 셋까지 나란히(홈 요약 `vehicles[].color`).
+  **차체 색**(`CarPaint`)은 차를 구분하는 견본(`PaintChip`)으로만 — 화면 바탕에 쓰지 않는다.
   **탭 바 위 `새 기록 적기`**(`App/RecordAccessory`, `tabViewBottomAccessory`)는 `QuickActions.shared.vehicles`(마지막 홈 요약의 차량, 받기 전은 nil)로 메뉴를 만들고 빠른 동작과 같은 `openVehicle(…, newRecord:)` 로 연다.
   유리 버튼(`.glass`)의 누름 반응은 시스템 유리(`interactive`)가 한다 — `PressEffect` 를 겹치지 않는다
   지남·곧은 색이 아니라 `Tag`(테두리 대비). 시스템 색(`.red`·`.orange`·`.blue`)을 화면에 쓰지 않는다 — 빨강은 `Odo.destructive`(실패)뿐.
@@ -711,7 +713,7 @@ H-9 와 6-G 는 2026-10-16 에 끝냈다.
 배포 준비(프록시·CI 정렬 규칙·시도 잠금 저장소)는 프로젝트를 완성한 뒤에 따로 한다(사용자 결정). **운영 메일(SMTP) 설정은 배포의 필수 항목이다** — 없으면 가입을 끝낼 수 없다(2026-12-13 가입 메일 확인).
 **배포 전에 "이해하기" 단계를 둔다**(2026-10-24). 사용자가 구성·코드를 아직 이해하지 못한 상태라, 새 기능 없이 README 의 지도와
 흐름을 따라 기존 코드를 함께 읽는다 — 진행 방식(파일 1~2개, 한 줄씩 설명, 대안 비교)을 이 단계에서 다시 지킨다.
-운영 DB 는 V1~V7 적용까지 확인을 마쳤다(V1~V4 는 2026-10-10, V5·V6 은 2026-10-17, V7 은 2026-12-13). **V8(기타 지출)·V9(차체 색)·V10(일정)·V11(만든 정비 종류)·V12(전기차 충전)·V13(영수증 사진)·V14(주소 변경)·V15(차량 공유)·V16(알림 메일)은 아직 운영에 적용하지 않았다** — 다음 운영 기동 때 Flyway 가 돈다.
+운영 DB 는 V1~V7 적용까지 확인을 마쳤다(V1~V4 는 2026-10-10, V5·V6 은 2026-10-17, V7 은 2026-12-13). V8~V12 는 2026-12-16, V13~V16 은 12-19 에 적용됐다(12-22 에 `flyway_schema_history` 로 확인, 실패 없음).
 완료한 작업과 그 근거는 `HISTORY.md` 에 있다. 새 작업을 마치면 `HISTORY.md` 맨 위에 항목을 더하고,
 `docs/QA.md` 의 체크리스트에서 그 줄을 지운다. 화면에 무언가를 더하면 6-B 에 확인 줄을 같이 넣는다.
 

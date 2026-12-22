@@ -21,8 +21,6 @@ export function Dashboard({ data, nickname }: { data: HomeData; nickname: string
     <Page
       eyebrow={t.eyebrows.overview}
       title={t.home.title(nickname)}
-      // 내 차들의 색. 색을 고른 차만, 셋까지
-      glow={data.vehicles.map((vehicle) => vehicle.color)}
       description={t.home.description(energy)}
       action={
         <div className="flex flex-wrap items-center gap-2">

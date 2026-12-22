@@ -427,7 +427,7 @@ export const ko = {
       odometer: (unit: string) => `현재 주행거리 (${unit})`,
       odometerHint: '지금 계기판 숫자 그대로. 타던 차라면 새 차처럼 0 부터 시작하지 않아도 됩니다.',
       color: '차 색',
-      colorHint: '차량 화면 위쪽에 이 색이 은은하게 번집니다.',
+      colorHint: '차량 목록에서 이름 앞에 표시됩니다.',
       colorNone: '선택 안 함',
       powertrain: '동력',
       powertrainHint: '전기차는 충전, 플러그인 하이브리드는 주유와 충전을 함께 적습니다. 일반 하이브리드는 연료입니다.',
@@ -591,6 +591,11 @@ export const ko = {
       /** 일부만 저장. 저장된 줄은 이미 '모름' 으로 돌아가 있음 */
       partlySaved: (saved: Count, reason: string) =>
         `${saved.text}건은 저장했고 나머지는 저장하지 못했습니다. ${reason}`,
+    },
+    road: {
+      title: (distance: string) => `앞으로 ${distance}`,
+      rest: (count: Count) => `그 밖에 ${count.text}건은 아래 다음 정비 시점에`,
+      empty: '정비를 적으면 다음 정비가 이 길 위에 섭니다.',
     },
     next: {
       title: '다음 정비 시점',

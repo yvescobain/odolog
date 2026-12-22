@@ -66,8 +66,6 @@ export function VehicleNewPage() {
       back={{ to: '/vehicles', label: t.vehicles.myVehicles }}
       eyebrow={t.eyebrows.garage}
       title={t.vehicles.form.title}
-      // 고르는 대로 화면에 번짐
-      glow={[color]}
     >
       {/* 왼쪽 설명 / 오른쪽 폼 2단 */}
       <Section title={t.vehicles.form.sectionTitle} description={t.vehicles.form.sectionDescription}>

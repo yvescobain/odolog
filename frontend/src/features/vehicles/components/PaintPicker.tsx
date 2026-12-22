@@ -4,7 +4,6 @@ import { useI18n } from '@/shared/i18n/I18nContext'
 import { PAINT_COLORS } from '@/shared/lib/paint'
 import type { PaintColor } from '@/shared/lib/paint'
 import { PaintChip } from '@/shared/ui/paint-chip'
-import { PaintPreview } from '@/shared/ui/paint-glow'
 
 /**
  * 차 색 고르기. 견본 원 열 개 + 선택 안 함
@@ -56,14 +55,13 @@ export function PaintPicker({
           )
         })}
       </div>
-      {/* 저장하면 차량 화면이 어떻게 보일지. 같은 빛을 줄여 그림 */}
-      <div className="relative isolate flex h-32 flex-col justify-end gap-1 overflow-hidden rounded-xl border border-border bg-background p-4">
-        <PaintPreview color={value} />
-        <p className="relative text-section text-strong">
+      <p className="text-caption text-muted-foreground">
+        <span className="text-strong">
           {value === null ? t.vehicles.form.colorNone : t.vehicles.form.colors[value]}
-        </p>
-        <p className="relative text-caption text-muted-foreground">{t.vehicles.form.colorHint}</p>
-      </div>
+        </span>
+        {' · '}
+        {t.vehicles.form.colorHint}
+      </p>
     </fieldset>
   )
 }

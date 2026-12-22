@@ -1,7 +1,7 @@
 import type { CategoryCost, MonthlyCost, TypeCost } from '@/features/summary/api/types'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/base/card'
 import { useI18n } from '@/shared/i18n/I18nContext'
-import { niceMax } from '@/features/summary/components/charts/niceMax'
+import { niceMax } from '@/shared/lib/niceMax'
 import { serviceTypeName } from '@/features/maintenance/components/serviceTypeName'
 
 // 홈 차트 둘. 라이브러리 없이 HTML·CSS
