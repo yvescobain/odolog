@@ -7,8 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		0D0000000000000000000902 /* BotAvatarsKit in Frameworks */ = {isa = PBXBuildFile; productRef = 0D0000000000000000000D01 /* BotAvatarsKit */; };
 		0D0000000000000000000901 /* OdoLogWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 0D0000000000000000000802 /* OdoLogWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		0D0000000000000000000902 /* BotAvatarsKit in Frameworks */ = {isa = PBXBuildFile; productRef = 0D0000000000000000000D01 /* BotAvatarsKit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */

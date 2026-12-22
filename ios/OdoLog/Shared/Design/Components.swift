@@ -671,6 +671,7 @@ struct OdoForm<Content: View>: View {
         }
         .scrollContentBackground(.hidden)
         .background(Odo.background)
+        .toggleStyle(OdoToggleStyle())
     }
 }
 

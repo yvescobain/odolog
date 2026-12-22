@@ -164,6 +164,14 @@ final class OdoLogUITests: XCTestCase {
         for _ in 0..<14 where !(row.exists && row.isHittable) { app.swipeUp(velocity: .slow) }
         row.tap()
         wait(app.navigationBars["주유 기록 수정"], "누르면 수정 폼")
+        let full = app.switches["가득 채움"].firstMatch
+        wait(full, "가득 채움 스위치")
+        XCTAssertEqual(full.value as? String, "1", "가득으로 적은 기록")
+        shot("toggle-on")
+        full.tap()
+        XCTAssertEqual(full.value as? String, "0", "누르면 꺼져야 함")
+        sleep(1)
+        shot("toggle-off")
         app.swipeUp()
         tap(app.buttons["삭제"].firstMatch, "폼 맨 아래 삭제")
         wait(text("이 주유 기록을"), "지우기 전에 물어야 함")
