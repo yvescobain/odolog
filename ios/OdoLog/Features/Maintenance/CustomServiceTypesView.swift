@@ -35,6 +35,7 @@ struct CustomServiceTypesView: View {
                                 .buttonStyle(.row)
                                 .swipeActions {
                                     Button("삭제", role: .destructive) { deleting = type }
+                                        .tint(Odo.destructiveFill)
                                 }
                         }
                     } footer: {

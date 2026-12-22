@@ -42,6 +42,7 @@ struct FuelListView: View {
                             .buttonStyle(.row)
                             .swipeActions {
                                 Button("삭제", role: .destructive) { deleting = record }
+                                    .tint(Odo.destructiveFill)
                             }
                     }
                     if hasNext {

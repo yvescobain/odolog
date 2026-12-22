@@ -53,6 +53,15 @@ struct ExpenseFormView: View {
                 if let errorMessage {
                     Section { FormError(message: errorMessage) }
                 }
+
+                if let record {
+                    DeleteSection(question: "이 지출 기록을\u{00A0}삭제할까요?", busy: $saving) { () async throws(APIError) in
+                        try await ExpensesAPI.delete(vehicle.id, record.id)
+                    } onDeleted: {
+                        dismiss()
+                        onSaved()
+                    }
+                }
             }
             .navigationTitle(record == nil ? "지출 기록" : "지출 기록 수정")
             .navigationBarTitleDisplayMode(.inline)

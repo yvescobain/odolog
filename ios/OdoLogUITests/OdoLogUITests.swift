@@ -148,17 +148,29 @@ final class OdoLogUITests: XCTestCase {
         shot("fuel-summary")
     }
 
-    func test3_주유를_길게_눌러_지운다() {
+    func test3_주유를_눌러_수정_화면에서_지운다() {
+        app.launchArguments += ["-odolog-theme", "dark"]
         launchLoggedIn()
         openVehicle()
         let row = app.buttons.matching(NSPredicate(format: "label CONTAINS '31,000' AND label CONTAINS '40'")).firstMatch
+        tap(app.buttons.matching(NSPredicate(format: "label CONTAINS '전체' AND label CONTAINS '보기'")).element(boundBy: 1), "전체 보기")
+        wait(row, "목록의 줄")
+        row.swipeLeft()
+        wait(app.buttons["삭제"].firstMatch, "밀면 삭제")
+        sleep(1)
+        shot("delete-swipe")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+
         for _ in 0..<14 where !(row.exists && row.isHittable) { app.swipeUp(velocity: .slow) }
-        row.press(forDuration: 1.2)
-        wait(app.buttons["삭제"].firstMatch, "길게 누르면 메뉴")
-        app.buttons["삭제"].firstMatch.tap()
+        row.tap()
+        wait(app.navigationBars["주유 기록 수정"], "누르면 수정 폼")
+        app.swipeUp()
+        tap(app.buttons["삭제"].firstMatch, "폼 맨 아래 삭제")
         wait(text("이 주유 기록을"), "지우기 전에 물어야 함")
+        sleep(1)
         shot("delete-confirm")
         app.buttons.matching(identifier: "삭제").allElementsBoundByIndex.last?.tap()
+        XCTAssertTrue(app.navigationBars["주유 기록 수정"].waitForNonExistence(timeout: 10), "지우면 폼이 닫혀야 함")
         XCTAssertTrue(row.waitForNonExistence(timeout: 10), "지운 줄이 사라져야 함")
     }
 

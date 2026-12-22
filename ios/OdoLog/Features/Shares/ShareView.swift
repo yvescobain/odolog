@@ -40,6 +40,7 @@ struct ShareView: View {
                             }
                             .swipeActions {
                                 Button("내보내기", role: .destructive) { pendingMember = member }
+                                    .tint(Odo.destructiveFill)
                             }
                         }
                     }
@@ -56,6 +57,7 @@ struct ShareView: View {
                             }
                             .swipeActions {
                                 Button("초대 취소", role: .destructive) { cancel(invitation) }
+                                    .tint(Odo.destructiveFill)
                             }
                         }
                     }

@@ -687,6 +687,7 @@ API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E �
 - 화면 문구는 `code` 로 고른다(규칙 16). 서버 enum 값(`language` 등)은 **문자열로 받는다** — 옛 앱이 새 값에 해독 실패하지 않게
 - **앱이 나가면 API 는 뒤로 호환되게만 바꾼다** — 옛 버전 앱이 남는다. 칸을 지우거나 이름을 바꾸지 않고 더한다
 - **화면 시험**: `./scripts/ios-test.sh`(XCUITest 6개, 약 5분) — 테스트 서버(18080)와 새 계정을 스스로 만들고, 로그인·등록·주유·정비·주기·삭제·언어·지출·일정·탈퇴를 누른다. 앞 시험의 기록을 뒤 시험이 쓰므로 순서대로 전부 돌린다. 화면 문구를 바꾸면 `OdoLogUITests` 도 본다. CI 에서는 빌드만 한다(서버가 필요해서)
+- 기록의 삭제는 수정 폼 맨 아래 `DeleteSection`. 밀기의 삭제 버튼에는 `.tint(Odo.destructiveFill)` 을 꼭 준다 — 안 주면 앱 tint 를 물려받아 다크 모드에서 흰 버튼에 흰 글자가 된다
 - 숫자 칸(`NumberField`)은 누르면 적힌 값을 통째로 고른다. 차를 더하거나 빼는 화면은 `WidgetSync.refresh` 를 불러야 탭 바 위 버튼·위젯·아이콘 메뉴의 차 목록이 바로 바뀐다
 - 모으는 정보나 `UserDefaults` 같은 사유 필요 API 가 늘면 `PrivacyInfo.xcprivacy`(앱·위젯)와 `docs/APPSTORE.md` 를 같이 고친다
 - 빌드 확인: `xcodebuild -project ios/OdoLog.xcodeproj -scheme OdoLog -destination 'platform=iOS Simulator,name=iPhone 17' build`

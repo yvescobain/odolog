@@ -126,6 +126,15 @@ struct RenewalFormView: View {
                 if let errorMessage {
                     Section { FormError(message: errorMessage) }
                 }
+
+                if let renewal {
+                    DeleteSection(question: "이 일정을\u{00A0}지울까요?", busy: $saving) { () async throws(APIError) in
+                        try await RenewalsAPI.delete(vehicle.id, renewal.id)
+                    } onDeleted: {
+                        dismiss()
+                        onSaved()
+                    }
+                }
             }
             .navigationTitle(renewal == nil ? "일정 추가" : "일정 수정")
             .navigationBarTitleDisplayMode(.inline)

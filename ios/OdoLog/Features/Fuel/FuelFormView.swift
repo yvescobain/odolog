@@ -81,6 +81,19 @@ struct FuelFormView: View {
                 if let errorMessage {
                     Section { FormError(message: errorMessage) }
                 }
+
+                if let record {
+                    DeleteSection(question: isCharge ? "이 충전 기록을\u{00A0}삭제할까요?" : "이 주유 기록을\u{00A0}삭제할까요?",
+                                  message: isCharge
+                                      ? "지운 기록의 충전량이 함께 사라져 다음 기록의 전비가 실제보다 높게\u{00A0}나옵니다."
+                                      : "지운 기록의 주유량이 함께 사라져 다음 기록의 연비가 실제보다 높게\u{00A0}나옵니다.",
+                                  busy: $saving) { () async throws(APIError) in
+                        try await FuelAPI.delete(vehicle.id, record.id)
+                    } onDeleted: {
+                        dismiss()
+                        onSaved()
+                    }
+                }
             }
             .navigationTitle(isCharge ? (record == nil ? "충전 기록" : "충전 기록 수정") : (record == nil ? "주유 기록" : "주유 기록 수정"))
             .navigationBarTitleDisplayMode(.inline)
