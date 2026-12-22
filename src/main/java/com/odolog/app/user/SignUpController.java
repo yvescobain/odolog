@@ -2,6 +2,7 @@ package com.odolog.app.user;
 
 import com.odolog.app.common.auth.ClientIp;
 import com.odolog.app.common.auth.LoginAttemptLimiter;
+import com.odolog.app.common.auth.MailRequestLimiter;
 import com.odolog.app.common.exception.ErrorCode;
 import com.odolog.app.common.exception.type.TooManyRequestsException;
 import com.odolog.app.user.domain.User;
@@ -28,24 +29,34 @@ public class SignUpController {
     private final SignUpService signUpService;
     private final LoginService loginService;
     private final LoginAttemptLimiter attemptLimiter;
+    private final MailRequestLimiter mailRequestLimiter;
 
     public SignUpController(SignUpService signUpService, LoginService loginService,
-                            LoginAttemptLimiter attemptLimiter) {
+                            LoginAttemptLimiter attemptLimiter,
+                            MailRequestLimiter mailRequestLimiter) {
         this.signUpService = signUpService;
         this.loginService = loginService;
         this.attemptLimiter = attemptLimiter;
+        this.mailRequestLimiter = mailRequestLimiter;
     }
 
     /** 가입 여부와 무관하게 204. 한도도 주소와 무관하게 같아 가입 여부를 알려주지 않음 */
     @PostMapping("/signup-verification")
     public ResponseEntity<Void> requestVerification(@Valid @RequestBody SignUpVerificationRequest request,
                                                     HttpServletRequest httpRequest) {
-        String ipKey = IP_KEY_PREFIX + ClientIp.of(httpRequest);
+        String clientIp = ClientIp.of(httpRequest);
+        String ipKey = IP_KEY_PREFIX + clientIp;
         attemptLimiter.acquire(ipKey, ErrorCode.TOO_MANY_SIGNUP_ATTEMPTS, "회원가입 요청이 너무 많습니다.");
         try {
-            signUpService.request(request.email(), request.language(), ClientIp.of(httpRequest));
+            mailRequestLimiter.acquire("signup", request.email(), clientIp);
+            try {
+                signUpService.request(request.email(), request.language(), clientIp);
+            } catch (TooManyRequestsException e) {
+                mailRequestLimiter.refund(clientIp);
+                throw e;
+            }
         } catch (TooManyRequestsException e) {
-            // 주소 쪽 잠금으로 거절된 시도는 IP 집계에서 되돌림. 남이 잠근 동안 다시 누른 횟수로 자기 IP 까지 잠기지 않게
+            // 메일이 나가지 않은 시도는 IP 집계에서 되돌림. 남이 잠근 동안 다시 누른 횟수로 자기 IP 까지 잠기지 않게
             attemptLimiter.refund(ipKey);
             throw e;
         }

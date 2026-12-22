@@ -45,6 +45,8 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
+import static org.mockito.Mockito.atMostOnce;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -93,7 +95,10 @@ class SignUpServiceTest {
 
         verify(rateLimiter).acquirePaired(eq("signup:new@odolog.com"), eq("10.0.0.1"),
                 eq(ErrorCode.TOO_MANY_SIGNUP_ATTEMPTS), any());
-        verifyNoInteractions(userRepository, tokenRepository, mailer);
+        verifyNoInteractions(userRepository, tokenRepository);
+        // 하루 한도만 물음. 메일은 없음
+        verify(mailer, atMostOnce()).requireCapacity();
+        verifyNoMoreInteractions(mailer);
         assertThat(scheduled).hasSize(1);
     }
 
@@ -301,7 +306,9 @@ class SignUpServiceTest {
 
         verify(tokenRepository, times(2)).deleteByEmail("new@odolog.com");
         verify(tokenRepository, never()).save(any());
-        verifyNoInteractions(mailer);
+        // 하루 한도만 물음. 메일은 없음
+        verify(mailer, atMostOnce()).requireCapacity();
+        verifyNoMoreInteractions(mailer);
     }
 
     @Test
@@ -313,7 +320,9 @@ class SignUpServiceTest {
         runScheduled();
 
         verify(userRepository, times(1)).findByEmail("new@odolog.com");
-        verifyNoInteractions(mailer);
+        // 하루 한도만 물음. 메일은 없음
+        verify(mailer, atMostOnce()).requireCapacity();
+        verifyNoMoreInteractions(mailer);
     }
 
     @Test
@@ -353,5 +362,17 @@ class SignUpServiceTest {
         List<Runnable> jobs = new ArrayList<>(scheduled);
         scheduled.clear();
         jobs.forEach(Runnable::run);
+    }
+
+    @Test
+    @DisplayName("오늘 보낼 메일이 찼으면 429 — 발급을 맡기지도 않는다")
+    void rejectsWhenMailIsFull() {
+        org.mockito.Mockito.doThrow(new com.odolog.app.common.exception.type.TooManyRequestsException(
+                com.odolog.app.common.exception.ErrorCode.MAIL_DAILY_LIMIT, "가득", 1440)).when(mailer).requireCapacity();
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> service.request("new@example.com", Language.KO, "1.1.1.1"))
+                .isInstanceOf(com.odolog.app.common.exception.type.TooManyRequestsException.class);
+
+        org.assertj.core.api.Assertions.assertThat(scheduled).isEmpty();
     }
 }

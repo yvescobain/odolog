@@ -27,6 +27,9 @@ public class TestOdoLogApplication {
                 "--logging.file.name=build/e2e-backend.log",
                 // 한 IP 에서 테스트마다 새 계정을 만듦. 운영 한도(10)면 열한 번째 가입부터 429
                 "--odolog.rate-limit.max-attempts=1000",
+                // 같은 이유로 하루 횟수도. 같은 주소로 곧바로 다시 요청하는 시험이 있어 1분 간격도 끔
+                "--odolog.rate-limit.mail-requests-per-ip-daily=1000",
+                "--odolog.rate-limit.resend-wait-seconds=0",
                 // 화면이 보내는 요청마다 SQL 이 찍히면 실패 로그를 읽기 어려움
                 "--logging.level.org.hibernate.SQL=info",
                 "--logging.level.org.hibernate.orm.jdbc.bind=info",

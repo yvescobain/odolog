@@ -146,6 +146,9 @@ export const en: Messages = {
       TOO_MANY_SHARE_INVITES: (minutes: number) =>
         `Too many invitations. Try again in ${minutes} ${plural(minutes, 'minute', 'minutes')}.`,
       SHARE_INVITE_DAILY_LIMIT: 'You can send up to 30 invites a day. Please try again tomorrow.',
+      MAIL_RESEND_WAIT: 'You just asked for an email. Try again in a minute, and check your spam folder too.',
+      MAIL_REQUEST_DAILY_LIMIT: 'Too many requests. Please try again tomorrow.',
+      MAIL_DAILY_LIMIT: 'We can’t send emails right now. Please try again tomorrow.',
       SAVE_FAILED: 'Couldn’t save. Please try again shortly.',
       SERVER_ERROR: 'Something went wrong on our end. Please try again shortly.',
     },

@@ -94,6 +94,13 @@ public class LoginAttemptLimiter {
         acquire(key, limit, DAY, code, reason);
     }
 
+    /** interval 에 한 번. 두 번째는 첫 번째부터 interval 이 지날 때까지 거절. 0 이면 세지 않음(E2E) */
+    public void acquireOnce(String key, Duration interval, ErrorCode code, String reason) {
+        if (!interval.isZero()) {
+            acquire(key, 1, interval, code, reason);
+        }
+    }
+
     /**
      * 짝 키(계정 IP, 구분자는 공백) 한도 → 계정 전체 한도(SHARED_FACTOR 배) 순서로 집계. 로그인·재설정 요청 공용
      * 계정 쪽이 잠겨 거절되면 짝 키의 이번 시도는 되돌림. 안 그러면 남이 잠근 동안 다시 누른 횟수로 자기 짝까지 잠김
@@ -134,7 +141,7 @@ public class LoginAttemptLimiter {
             attempt.lastAttempt = now;
 
             if (attempt.attempts > limit) {
-                // 10분 창은 넘은 때부터 10분, 하루 창은 창이 끝날 때까지
+                // 10분 창은 넘은 때부터 10분, 나머지(하루·재발송 간격)는 창이 끝날 때까지
                 attempt.lockedUntil = window.equals(WINDOW) ? now.plus(LOCK) : attempt.windowStart.plus(window);
                 lockedUntil[0] = attempt.lockedUntil;
             }

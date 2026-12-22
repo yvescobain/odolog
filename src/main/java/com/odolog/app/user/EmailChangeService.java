@@ -41,6 +41,8 @@ public class EmailChangeService {
 
     /** 한 계정이 보내는 메일 폭주 방지. 세션 사용자 id 기준 */
     static final String RATE_LIMIT_PREFIX = "email-change:";
+    static final String DAILY_LIMIT_PREFIX = "email-change-day:";
+    static final int DAILY_REQUESTS = 10;
 
     /** 처리 대기 중인 발급 작업 상한. 넘으면 조용히 버림(응답은 어차피 204) */
     static final int MAX_PENDING = 200;
@@ -108,6 +110,10 @@ public class EmailChangeService {
         }
 
         String verifiedHash = userService.verifyPassword(userId, request.currentPassword());
+        // 한 번에 두 통(새 주소·옛 주소)이고 예비분까지 쓰는 메일이라 계정마다 하루 횟수도
+        rateLimiter.acquireDaily(DAILY_LIMIT_PREFIX + userId, DAILY_REQUESTS,
+                ErrorCode.MAIL_REQUEST_DAILY_LIMIT, "이메일 변경 요청이 너무 많습니다.");
+        mailer.requireCapacity();
 
         if (!pending.tryAcquire()) {
             log.warn("주소 변경 메일 대기 작업이 상한({})에 닿아 요청을 버립니다.", MAX_PENDING);

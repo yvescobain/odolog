@@ -97,6 +97,7 @@ public class SignUpService {
         // 재설정과 같은 짝 키. 남의 주소로 열 번 요청해도 그 사람의 가입 메일은 막히지 않음
         rateLimiter.acquirePaired(RATE_LIMIT_PREFIX + email, clientIp,
                 ErrorCode.TOO_MANY_SIGNUP_ATTEMPTS, "회원가입 요청이 너무 많습니다.");
+        mailer.requireCapacity();
         Language mailLanguage = language == null ? Language.KO : language;
 
         if (!pending.tryAcquire()) {

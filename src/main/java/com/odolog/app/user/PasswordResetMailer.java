@@ -1,5 +1,7 @@
 package com.odolog.app.user;
 
+import com.odolog.app.common.mail.MailKind;
+import com.odolog.app.common.mail.MailOutbox;
 import com.odolog.app.user.domain.Language;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -8,7 +10,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.task.TaskExecutionAutoConfiguration;
 import org.springframework.core.task.TaskExecutor;
 import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -25,7 +26,7 @@ public class PasswordResetMailer {
 
     private static final Logger log = LoggerFactory.getLogger(PasswordResetMailer.class);
 
-    private final JavaMailSender mailSender;
+    private final MailOutbox outbox;
     private final TaskExecutor taskExecutor;
     private final String baseUrl;
     private final String from;
@@ -33,16 +34,21 @@ public class PasswordResetMailer {
     private final boolean logLinkOnFailure;
 
     // 실행기는 이름으로. TaskExecutor 타입 빈이 여럿이면 매개변수 이름이 우연히 맞아야 주입됨
-    public PasswordResetMailer(JavaMailSender mailSender,
+    public PasswordResetMailer(MailOutbox outbox,
                                @Qualifier(TaskExecutionAutoConfiguration.APPLICATION_TASK_EXECUTOR_BEAN_NAME) TaskExecutor taskExecutor,
                                @Value("${odolog.app.base-url}") String baseUrl,
                                @Value("${odolog.mail.from:${spring.mail.username:}}") String from,
                                @Value("${odolog.mail.log-link-on-failure:false}") boolean logLinkOnFailure) {
-        this.mailSender = mailSender;
+        this.outbox = outbox;
         this.taskExecutor = taskExecutor;
         this.baseUrl = baseUrl;
         this.from = from;
         this.logLinkOnFailure = logLinkOnFailure;
+    }
+
+    /** 서비스 전체의 하루 한도. 가득 찼으면 429. 요청을 받을 때 먼저 */
+    public void requireCapacity() {
+        outbox.requireCapacity(MailKind.PASSWORD_RESET);
     }
 
     /** 즉시 반환. 실패는 로그로만 */
@@ -131,7 +137,7 @@ public class PasswordResetMailer {
 
     private void deliver(SimpleMailMessage message, String link) {
         try {
-            mailSender.send(message);
+            outbox.send(MailKind.PASSWORD_RESET, message);
         } catch (RuntimeException e) {
             // 메일 설정 문제는 운영 쪽 확인 사항
             log.error("비밀번호 재설정 메일 발송 실패. 메일 설정을 확인하세요.", e);

@@ -281,7 +281,7 @@
       IPv6 는 **앞 64비트로 묶어** 센다(`ClientIp`).
     - **리미터 키에는 반드시 용도 접두사를 붙인다.** 접두사가 없던 로그인 키에 `password-check:1` 을 넣어
       남의 비밀번호 변경·탈퇴를 잠글 수 있었다. 지금은 `login:`·`login-ip:`·`password-reset:`·`password-reset-ip:`·
-      `signup:`·`signup-ip:`·`password-check:`·`email-change:`·`share-invite:`·`share-invite-day:`(둘 다 세션 사용자 id) 열이다. 로그인 IP 키는 여러 사람이 한 IP 를 쓰므로 한도가 다섯 배(`acquireShared`)이고,
+      `signup:`·`signup-ip:`·`password-check:`·`email-change:`·`share-invite:`·`share-invite-day:`(둘 다 세션 사용자 id)·`email-change-day:`(하루 10번)·`mail-ip-day:`·`mail-wait:` 열셋이다. 로그인 IP 키는 여러 사람이 한 IP 를 쓰므로 한도가 다섯 배(`acquireShared`)이고,
       **이메일 키는 IP 와의 짝(`login:이메일 IP`, 구분자는 이메일에 못 오는 공백)으로 10번, 계정 전체는 다섯 배**다 — 남의 주소로 한 곳에서 틀려도 잠기는 건
       그 짝뿐이고, 계정 전체를 잠그려면 다섯 곳 이상이 필요하다. **짝 구분자는 이메일에 올 수 없는 공백**이다 — `|` 였을 때는
       이메일 칸에 `주소|IP` 를 적어 남의 짝 키를 올릴 수 있었다. 재설정 요청·가입 링크 요청도 같다(셋 다 `acquirePaired`).
@@ -290,6 +290,11 @@
       **성공한 로그인은 IP 키(`login-ip:`)에서 그 한 번만 되돌린다**(`refund`). `recordSuccess` 로 통째로 지우면 계정 하나로 성공을 끼워 실패 집계를 비운다.
       창은 **첫 시도부터 10분**(고정 창)이다. 공유 초대만 하루 창이 하나 더 있다(`acquireDaily`, 계정당 하루 30통 — 10분 한도만이면 하루 1,400통이라 발송 평판이 걸린다). 초대 메일 제목에는 닉네임을 싣지 않는다(우리 주소로 나가는 피싱 문구가 된다)
       잠겼을 때의 문구는 부르는 쪽이 넘긴다(안 그러면 가입 화면에 "로그인 시도가 너무 많습니다"가 뜬다).
+    - **메일 발송 한도는 세 겹이다**(2026-12-23). 가입 링크·재설정 요청은 `MailRequestLimiter` 가 같은 주소 1분에 한 번(`mail-wait:`, 용도마다 따로)과
+      IP 하루 30번(`mail-ip-day:`, 둘을 합쳐)을 세고, 모든 메일은 `common/mail/MailOutbox` 를 지나며 최근 24시간 400통에서 멈춘다.
+      마지막 100통은 재설정·주소 변경만 쓴다. 전체 수만 DB(`mail_send_counts`)에 둔다 — 메모리면 배포마다 0 부터라 Gmail 한도를 넘긴다.
+      **메일러는 `JavaMailSender` 를 직접 쓰지 않는다.** 요청을 받는 서비스는 일을 맡기기 전에 `mailer.requireCapacity()` 로 먼저 거절한다(받는 주소와 무관하게 같은 답).
+      코드는 `MAIL_RESEND_WAIT`·`MAIL_REQUEST_DAILY_LIMIT`·`MAIL_DAILY_LIMIT` — `TOO_MANY_` 로 시작하면 화면이 분을 끼운 문구를 찾는다
     - **로그인은 세션을 저장한 뒤 비밀번호가 그대로인지 다시 본다**(`LoginService`, 규칙 13 의 예외). 맞춰 보는 60ms 사이에
       재설정·변경·탈퇴가 끝나면 그쪽의 세션 끊기를 이미 지나친 세션이 14일 남는다. 그래서 세션은 `flush-mode: immediate`.
     - 비밀번호 변경은 **지금 세션만 남기고**, 재설정·탈퇴는 **전부** 끊는다(`LoginSessionRegistry`). 변경하면 재설정 링크도 지운다.
@@ -422,6 +427,7 @@
       domain/      BaseTimeEntity · PublicId
       dto/         SortGuard · PageGuard(쪽 × 크기가 int 를 넘으면 400) · response/(ErrorResponse · PageResponse)
       exception/   ErrorCode · GlobalExceptionHandler · type/(상태 코드당 예외 하나)
+      mail/        MailOutbox(모든 메일이 나가는 문 — 하루 한도) · MailKind · MailSendCount(시간별 수)
       validation/  InputText · InputLimits · MaxBytes · CurrencyCode(ISO 4217 + 옛 기록의 KRW)
       web/         요청마다 도는 필터 — SecurityHeadersFilter · RequestSizeLimitFilter
 
@@ -478,7 +484,7 @@
                                              APP_BASE_URL 은 https:// 로 시작하고 / 로 끝나지 않아야 한다
     src/main/resources/db/migration/         V1 기준점 · V2 정비 종류 CHECK 삭제(표 단위 — 운영에선 효과 없음) · V3 세션 표 ·
                                              V4 정비 종류 CHECK 삭제(컬럼 단위, 실제로 지움) · V5 공개 id 대소문자 구분
-                                             (utf8mb4_bin)·만료 토큰 인덱스 · V6 주유 가득 여부(full_tank) · V7 가입 토큰(signup_tokens) · V8 기타 지출(expenses) · V9 차체 색(vehicles.color) · V10 일정(renewals) · V11 만든 정비 종류(custom_service_types, maintenance_records.custom_type_id) · V12 전기차 충전(vehicles.powertrain, fuel_records.energy·kwh) · V13 영수증 사진(record_photos) · V14 주소 변경 토큰(email_change_tokens) · V15 차량 공유(vehicle_members·vehicle_invitations) · V16 알림 메일(users.reminder_email·reminder_token·reminder_sent_on) · V17 캐릭터(users.companion_shape·companion_color). 다음은 V18
+                                             (utf8mb4_bin)·만료 토큰 인덱스 · V6 주유 가득 여부(full_tank) · V7 가입 토큰(signup_tokens) · V8 기타 지출(expenses) · V9 차체 색(vehicles.color) · V10 일정(renewals) · V11 만든 정비 종류(custom_service_types, maintenance_records.custom_type_id) · V12 전기차 충전(vehicles.powertrain, fuel_records.energy·kwh) · V13 영수증 사진(record_photos) · V14 주소 변경 토큰(email_change_tokens) · V15 차량 공유(vehicle_members·vehicle_invitations) · V16 알림 메일(users.reminder_email·reminder_token·reminder_sent_on) · V17 캐릭터(users.companion_shape·companion_color) · V18 시간별 메일 수(mail_send_counts). 다음은 V19
     src/test/resources/application.yml       odolog_test, create-drop, Flyway 끔(세션 표만 V3 를 sql.init 으로), CSRF 끔
 
 **테스트 설정은 운영 `application.yml` 을 통째로 가린다** — 테스트가 운영 DB 에 붙을 길을 아예 없애려고 일부러 그랬다.
@@ -486,10 +492,10 @@
 테스트 쪽에서 DB 주소 한 줄만 빠져도 테스트(create-drop)가 운영 DB 에 붙는다.
 대가로 세션·쿠키·페이지 상한처럼 양쪽이 같아야 하는 키는 두 번 적고 **`ConfigParityTest` 가 같은지 본다.**
 
-테스트 종류 (`./gradlew test`, 911개):
+테스트 종류 (`./gradlew test`, 922개):
 
 - Mockito 단위 테스트 · `@WebMvcTest`(서비스는 `@MockitoBean`) · `@DataJpaTest`(`@Import(JpaAuditingConfig.class)`)
-- **`@SpringBootTest` 열넷** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는
+- **`@SpringBootTest` 열다섯** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는
   진짜 서비스가 돌지 않는다. 트랜잭션·잠금·FK·데드락·마이그레이션은 이것들만 본다. 잠금 테스트들은 **잠금을 빼고 돌려
   실패하는 것까지 확인**하고 넣었다. **세션 쿠키를 보는 `LoginSessionFlowTest` 는 실제 포트로 띄운다**(`RANDOM_PORT`) —
   웹 서버 없이 뜨면 `server.servlet.session.cookie.*` 가 세션 쿠키에 안 붙어 이름이 `SESSION` 이 된다(운영은 붙는다)

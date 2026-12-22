@@ -1,5 +1,6 @@
 package com.odolog.app.reminder;
 
+import com.odolog.app.common.mail.MailOutboxes;
 import com.odolog.app.maintenance.domain.ServiceType;
 import com.odolog.app.renewal.domain.RenewalKind;
 import com.odolog.app.summary.dto.response.HomeSummaryResponse.UpcomingRenewal;
@@ -28,7 +29,7 @@ import static org.mockito.Mockito.mock;
 class ReminderMailerTest {
 
     private final JavaMailSender mailSender = mock(JavaMailSender.class);
-    private final ReminderMailer mailer = new ReminderMailer(mailSender, "http://localhost:5173", "");
+    private final ReminderMailer mailer = new ReminderMailer(MailOutboxes.unlimited(mailSender), "http://localhost:5173", "");
 
     @Test
     @DisplayName("한국어: 정비는 남은 날·거리, 일정은 마감일과 함께, 끝에 수신 거부 링크(토큰 인코딩)")
@@ -191,7 +192,7 @@ class ReminderMailerTest {
     @Test
     @DisplayName("보내는 주소가 있으면 From 으로 싣는다")
     void setsFrom() {
-        ReminderMailer withFrom = new ReminderMailer(mailSender, "http://localhost:5173", "no-reply@odolog.app");
+        ReminderMailer withFrom = new ReminderMailer(MailOutboxes.unlimited(mailSender), "http://localhost:5173", "no-reply@odolog.app");
 
         assertThat(withFrom.compose(user(Language.KO, UnitSystem.KM_PER_L, "t"), List.of(), List.of()).getFrom())
                 .isEqualTo("no-reply@odolog.app");

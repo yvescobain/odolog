@@ -122,6 +122,7 @@ public class VehicleShareService {
             rateLimiter.refund(RATE_LIMIT_PREFIX + requesterId);
             throw e;
         }
+        mailer.requireCapacity();
 
         // 첫 조회가 차량 행 잠금. 수락·내보내기·차량 삭제와 한 줄로 세움
         Vehicle vehicle = vehicleService.findOwnedVehicleForUpdate(requesterId, vehicleId);

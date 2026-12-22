@@ -1,5 +1,6 @@
 package com.odolog.app.share;
 
+import com.odolog.app.common.mail.MailOutboxes;
 import com.odolog.app.user.domain.Language;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
@@ -39,7 +40,7 @@ class VehicleInvitationMailerTest {
     }
 
     private VehicleInvitationMailer mailer(String from, boolean logLink) {
-        return new VehicleInvitationMailer(mailSender, queued::add, "http://localhost:5173", from, logLink);
+        return new VehicleInvitationMailer(MailOutboxes.unlimited(mailSender), queued::add, "http://localhost:5173", from, logLink);
     }
 
     @Test

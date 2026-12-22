@@ -1,5 +1,6 @@
 package com.odolog.app.user;
 
+import com.odolog.app.common.mail.MailOutboxes;
 import com.odolog.app.user.domain.Language;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
@@ -31,7 +32,7 @@ class EmailChangeMailerTest {
     private final JavaMailSender mailSender = mock(JavaMailSender.class);
     private final List<Runnable> queued = new ArrayList<>();
     private final EmailChangeMailer mailer =
-            new EmailChangeMailer(mailSender, queued::add, "http://localhost:5173", "", false);
+            new EmailChangeMailer(MailOutboxes.unlimited(mailSender), queued::add, "http://localhost:5173", "", false);
 
     @AfterEach
     void clearSynchronization() {
@@ -103,7 +104,7 @@ class EmailChangeMailerTest {
     @DisplayName("발송이 실패하면 개발 설정에서만 링크를 새 주소와 함께 로그에 남긴다")
     void logsLinkOnFailureOnlyWhenEnabled(CapturedOutput output) {
         doThrow(new MailSendException("SMTP 실패")).when(mailSender).send(any(SimpleMailMessage.class));
-        EmailChangeMailer local = new EmailChangeMailer(mailSender, queued::add, "http://localhost:5173", "", true);
+        EmailChangeMailer local = new EmailChangeMailer(MailOutboxes.unlimited(mailSender), queued::add, "http://localhost:5173", "", true);
 
         mailer.sendVerification("off@odolog.com", "secret-off", 24, Language.KO);
         local.sendVerification("on@odolog.com", "secret-on", 24, Language.KO);
@@ -117,7 +118,7 @@ class EmailChangeMailerTest {
     @Test
     @DisplayName("보내는 주소가 있으면 네 메일 모두 From 으로 싣는다")
     void fromAddress() {
-        EmailChangeMailer withFrom = new EmailChangeMailer(mailSender, queued::add, "http://localhost:5173", "noreply@odolog.app", false);
+        EmailChangeMailer withFrom = new EmailChangeMailer(MailOutboxes.unlimited(mailSender), queued::add, "http://localhost:5173", "noreply@odolog.app", false);
         assertThat(withFrom.composeVerification("n@odolog.com", "t", 24, Language.KO).getFrom()).isEqualTo("noreply@odolog.app");
         assertThat(withFrom.composeAddressInUse("n@odolog.com", Language.KO).getFrom()).isEqualTo("noreply@odolog.app");
         assertThat(withFrom.composeRequested("o@odolog.com", "n@odolog.com", Language.KO).getFrom()).isEqualTo("noreply@odolog.app");
@@ -144,7 +145,7 @@ class EmailChangeMailerTest {
     @DisplayName("링크 없는 알림이 실패하면 개발 설정이어도 링크 줄을 남기지 않는다")
     void noLinkLineForNotices(CapturedOutput output) {
         doThrow(new MailSendException("SMTP 실패")).when(mailSender).send(any(SimpleMailMessage.class));
-        EmailChangeMailer local = new EmailChangeMailer(mailSender, queued::add, "http://localhost:5173", "", true);
+        EmailChangeMailer local = new EmailChangeMailer(MailOutboxes.unlimited(mailSender), queued::add, "http://localhost:5173", "", true);
 
         local.sendAddressInUse("taken@odolog.com", Language.KO);
         local.sendRequested("old@odolog.com", "new@odolog.com", Language.KO);

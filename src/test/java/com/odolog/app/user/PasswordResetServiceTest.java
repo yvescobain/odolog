@@ -40,6 +40,8 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
+import static org.mockito.Mockito.atMostOnce;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -280,7 +282,10 @@ class PasswordResetServiceTest {
 
         // 가입 여부와 무관하게 같은 일만 하고 반환
         verify(rateLimiter).acquirePaired(eq("password-reset:me@odolog.com"), eq("127.0.0.1"), any(), anyString());
-        org.mockito.Mockito.verifyNoInteractions(userRepository, tokenRepository, mailer);
+        org.mockito.Mockito.verifyNoInteractions(userRepository, tokenRepository);
+        // 하루 한도만 물음. 메일은 없음
+        verify(mailer, atMostOnce()).requireCapacity();
+        verifyNoMoreInteractions(mailer);
         assertThat(scheduled).hasSize(1);
     }
 
@@ -343,7 +348,9 @@ class PasswordResetServiceTest {
 
         verify(tokenRepository, times(2)).deleteByUserId(1L);
         verify(tokenRepository, never()).save(any());
-        verifyNoInteractions(mailer);
+        // 하루 한도만 물음. 메일은 없음
+        verify(mailer, atMostOnce()).requireCapacity();
+        verifyNoMoreInteractions(mailer);
     }
 
     @Test
@@ -355,7 +362,9 @@ class PasswordResetServiceTest {
         runScheduled();
 
         verify(userRepository, times(1)).findLockedByEmail("me@odolog.com");
-        verifyNoInteractions(mailer);
+        // 하루 한도만 물음. 메일은 없음
+        verify(mailer, atMostOnce()).requireCapacity();
+        verifyNoMoreInteractions(mailer);
     }
 
     @Test

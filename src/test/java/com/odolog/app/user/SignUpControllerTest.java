@@ -2,6 +2,7 @@ package com.odolog.app.user;
 
 import tools.jackson.databind.ObjectMapper;
 import com.odolog.app.common.auth.LoginAttemptLimiter;
+import com.odolog.app.common.auth.MailRequestLimiter;
 import com.odolog.app.common.auth.LoginSessionRegistry;
 import com.odolog.app.common.auth.SessionConst;
 import com.odolog.app.common.exception.ErrorCode;
@@ -60,6 +61,9 @@ class SignUpControllerTest {
 
     @MockitoBean
     private LoginAttemptLimiter attemptLimiter;
+
+    @MockitoBean
+    private MailRequestLimiter mailRequestLimiter;
 
     @MockitoBean
     private LoginSessionRegistry sessionRegistry;
@@ -256,5 +260,22 @@ class SignUpControllerTest {
 
     private static SignUpRequest request(String password, String nickname) {
         return new SignUpRequest(TOKEN, password, nickname, null, null, null, null);
+    }
+
+    @Test
+    @DisplayName("1분 안에 다시 요청하면 429 와 코드. 메일도 안 나가고 IP 횟수도 되돌린다")
+    void resendWaitIs429() throws Exception {
+        org.mockito.Mockito.doThrow(new com.odolog.app.common.exception.type.TooManyRequestsException(
+                        com.odolog.app.common.exception.ErrorCode.MAIL_RESEND_WAIT, "방금 메일을 요청했습니다.", 1))
+                .when(mailRequestLimiter).acquire("signup", "a@example.com", "127.0.0.1");
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/users/signup-verification")
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"a@example.com\",\"language\":\"KO\"}"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isTooManyRequests())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.code").value("MAIL_RESEND_WAIT"));
+
+        org.mockito.Mockito.verifyNoInteractions(signUpService);
+        org.mockito.Mockito.verify(attemptLimiter).refund("signup-ip:127.0.0.1");
     }
 }

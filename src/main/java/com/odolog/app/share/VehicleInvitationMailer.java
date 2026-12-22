@@ -1,5 +1,7 @@
 package com.odolog.app.share;
 
+import com.odolog.app.common.mail.MailKind;
+import com.odolog.app.common.mail.MailOutbox;
 import com.odolog.app.user.domain.Language;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -8,7 +10,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.task.TaskExecutionAutoConfiguration;
 import org.springframework.core.task.TaskExecutor;
 import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -26,23 +27,28 @@ public class VehicleInvitationMailer {
 
     private static final Logger log = LoggerFactory.getLogger(VehicleInvitationMailer.class);
 
-    private final JavaMailSender mailSender;
+    private final MailOutbox outbox;
     private final TaskExecutor taskExecutor;
     private final String baseUrl;
     private final String from;
     /** 발송 실패 시 링크를 로그에. 메일 설정 없는 로컬·E2E 용. 운영은 꺼짐 */
     private final boolean logLinkOnFailure;
 
-    public VehicleInvitationMailer(JavaMailSender mailSender,
+    public VehicleInvitationMailer(MailOutbox outbox,
                                    @Qualifier(TaskExecutionAutoConfiguration.APPLICATION_TASK_EXECUTOR_BEAN_NAME) TaskExecutor taskExecutor,
                                    @Value("${odolog.app.base-url}") String baseUrl,
                                    @Value("${odolog.mail.from:${spring.mail.username:}}") String from,
                                    @Value("${odolog.mail.log-link-on-failure:false}") boolean logLinkOnFailure) {
-        this.mailSender = mailSender;
+        this.outbox = outbox;
         this.taskExecutor = taskExecutor;
         this.baseUrl = baseUrl;
         this.from = from;
         this.logLinkOnFailure = logLinkOnFailure;
+    }
+
+    /** 서비스 전체의 하루 한도. 가득 찼으면 429. 요청을 받을 때 먼저 */
+    public void requireCapacity() {
+        outbox.requireCapacity(MailKind.SHARE_INVITE);
     }
 
     public void sendInvitation(String email, String token, String ownerNickname, String vehicleName,
@@ -137,7 +143,7 @@ public class VehicleInvitationMailer {
 
     private void deliver(SimpleMailMessage message, String email, String link) {
         try {
-            mailSender.send(message);
+            outbox.send(MailKind.SHARE_INVITE, message);
         } catch (RuntimeException e) {
             log.error("공유 초대 메일 발송 실패. 메일 설정을 확인하세요.", e);
             // 받는 주소를 같이 남김. E2E 가 자기 링크를 이 줄에서 찾음

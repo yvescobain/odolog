@@ -32,7 +32,7 @@
 [서버]      Spring Boot (src/)
      │  JPA
      ▼
-[DB]        MariaDB — 표 열넷 + 로그인 세션 표
+[DB]        MariaDB — 표 열다섯 + 로그인 세션 표
 ```
 
 - 화면과 서버는 **완전히 다른 프로그램**이다. 각자 따로 실행한다.
@@ -67,7 +67,7 @@ DB     fuel_records 표에 한 줄 추가
 
 ---
 
-## 4. 데이터 — 표 열넷
+## 4. 데이터 — 표 열다섯
 
 ```
 users ─┬─ vehicles ─┬─ maintenance_records   정비 이력
@@ -82,6 +82,7 @@ users ─┬─ vehicles ─┬─ maintenance_records   정비 이력
        ├─ password_reset_tokens              비밀번호 재설정 링크
        └─ email_change_tokens                이메일 주소 변경 링크(새 주소로 보냄)
 signup_tokens                                가입 링크(계정이 생기기 전이라 users 와 안 이어짐)
+mail_send_counts                             시간마다 보낸 메일 수(하루 한도를 넘지 않게)
 ```
 
 users 에는 알림 메일 칸 셋도 있다(켬 여부·수신 거부 토큰·마지막으로 본 날). 매시 도는 예약 작업이 사용자 시간대의 월요일 9시 이후 한 번,

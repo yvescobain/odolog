@@ -8,7 +8,7 @@ Spring Boot 4.2 + MariaDB 백엔드에 React 19 SPA 를 붙인 구성이고, 인
 **이미 타던 차**를 등록하는 경우를 기본으로 본다 — 현재 주행거리와 기억나는 정비 몇 가지만 적으면
 다음 정비 시점이 바로 뜨고, 이후 주유·정비를 적을 때마다 기록이 쌓인다.
 
-백엔드 API 58개 · 화면 16 라우트가 동작하고, 테스트 1,659개(백엔드 911 · 프론트 748)와 실제 브라우저 E2E 36개가 통과한다.
+백엔드 API 58개 · 화면 16 라우트가 동작하고, 테스트 1,670개(백엔드 922 · 프론트 748)와 실제 브라우저 E2E 36개가 통과한다.
 웹이 중심이고, 같은 API·같은 세션 쿠키를 쓰는 iOS 앱(`ios/`)이 두 번째 클라이언트로 있다(2026-12-14 부터). 개인 학습 프로젝트다.
 2026-12-22 에 웹을 <https://odolog.dev> 로 공개했다. iOS 앱의 배포용 빌드도 이 서버를 쓰고, 앱 스토어에는 아직 없다(`docs/APPSTORE.md`).
 
@@ -78,7 +78,7 @@ flowchart LR
   둘은 HTTP 로 JSON 을 주고받을 뿐 서로의 빌드에 관여하지 않는다
 - **로그인 상태는 서버의 세션에 있다.** 브라우저는 `JSESSIONID` 쿠키만 들고 다니고, 서버는 그 쿠키로 DB 의 세션 표를 찾아
   "이 요청은 사용자 7번"을 안다. 그래서 서버를 재시작해도 로그인이 유지된다
-- **스키마는 Flyway 가 만든다.** `src/main/resources/db/migration/V1…V17` 을 순서대로 실행해 표를 만들고, Hibernate 는 엔티티와 표가 맞는지 확인만 한다
+- **스키마는 Flyway 가 만든다.** `src/main/resources/db/migration/V1…V18` 을 순서대로 실행해 표를 만들고, Hibernate 는 엔티티와 표가 맞는지 확인만 한다
 - 그림은 개발 환경이다. 운영(<https://odolog.dev>)은 앞에 nginx 가 서서 화면 파일과 `/api` 를 **같은 주소**로 내고, Spring Boot 는 서버 안(127.0.0.1)에서만 받는다 — `docs/DEPLOY.md`
 - 화면이 보여 주는 숫자(연비, 다음 정비, 홈 통계)는 **전부 서버가 계산**해서 준다. 화면은 단위·통화 표기만 바꾼다
 
@@ -119,7 +119,7 @@ sequenceDiagram
 3. **실패는 예외로 던지고 `GlobalExceptionHandler` 가 HTTP 응답으로 바꾼다.** 응답 본문은 늘 `{code, message, field?, retryAfterMinutes?}` 이고,
    화면은 `code` 로 자기 언어의 문구를 고른다
 
-### 3. 데이터 모델 — 표 열넷
+### 3. 데이터 모델 — 표 열다섯
 
 ```mermaid
 erDiagram
@@ -271,6 +271,11 @@ erDiagram
         varchar email "초대한 주소"
         varchar token_hash UK "SHA-256"
         datetime expires_at "7일"
+    }
+    mail_send_counts {
+        bigint id PK
+        datetime hour_start UK "한 시간마다 한 줄"
+        int sent "보낸 메일 수, 이틀 지나면 지움"
     }
 ```
 
@@ -716,6 +721,7 @@ URL 은 `/api/users/me/…` 인데 패키지는 `account` 다 — `user` 에 두
 | `domain/` | `BaseTimeEntity`(`created_at`·`updated_at`), `PublicId`(12자 무작위 id) |
 | `dto/` | `SortGuard`(정렬 화이트리스트), `PageGuard`(너무 큰 쪽 번호는 400), `ErrorResponse`, `PageResponse` |
 | `exception/` | `ErrorCode`(오류 코드 목록), `GlobalExceptionHandler`(예외 → HTTP 응답), `type/`(상태 코드당 예외 하나: 400·401·403·404·409·429) |
+| `mail/` | `MailOutbox`(모든 메일이 나가는 문. 최근 24시간 400통에서 멈추고, 마지막 100통은 재설정·주소 변경만) |
 | `validation/` | `InputText`(문자열 정리), `InputLimits`(상한), `MaxBytes`(바이트 길이 검증), `CurrencyCode`(ISO 4217, 금·시험용처럼 소수 자리가 없는 코드는 뺌) |
 | `web/` | `SecurityHeadersFilter`(보안 응답 헤더), `RequestSizeLimitFilter`(본문 10MB) |
 
@@ -865,7 +871,7 @@ npm run dev     # http://localhost:5173
 ### 4. 검사
 
 ```
-./gradlew test                  # 백엔드 911개
+./gradlew test                  # 백엔드 922개
 cd frontend && npm run test     # 프론트 748개 (vitest)
 cd frontend && npm run e2e      # 실제 브라우저 36개 (Playwright). 처음엔 npx playwright install chromium
 cd frontend && npm run lint     # oxlint
@@ -886,6 +892,7 @@ MAIL_USERNAME=<보내는 주소>
 MAIL_PASSWORD=<앱 비밀번호>      # Gmail 이면 2단계 인증 후 발급
 MAIL_FROM=<보내는 주소>          # 로그인 이름이 주소가 아닌 서비스(SES·Postmark 등)만. 없으면 MAIL_USERNAME
 MAIL_HOST=<SMTP 서버>            # 없으면 smtp.gmail.com
+MAIL_DAILY_LIMIT=400             # 최근 24시간에 보낼 수. 발송 서비스의 한도보다 작게
 ```
 
 **운영에는 필수다** — 가입은 메일 링크를 눌러야 끝나므로, 메일 설정이 없으면 아무도 가입할 수 없다.
@@ -1044,6 +1051,7 @@ Spring Security 를 안 쓰므로 아래가 전부 직접 만든 것이다. 근�
 | 세션 끊기 | 비밀번호 변경·이메일 주소 변경은 지금 세션만 남기고 나머지를, 재설정·탈퇴는 전부 끊는다. 로그인은 세션 저장 뒤 비밀번호가 그대로인지 다시 본다(그 사이 재설정이 끝난 경우) |
 | CSRF | double submit 쿠키 — `XSRF-TOKEN` 쿠키와 `X-XSRF-TOKEN` 헤더 비교. **경로와 무관하게** 모든 쓰기 요청. 세션 보관 방식을 안 쓴 이유: 비로그인 방문자에게도 세션이 생긴다. 한계: 하위 도메인이 장악되면 쿠키를 심을 수 있다 |
 | 시도 제한 | 10분 안 10회 초과 시 10분 잠금. 키는 용도 접두사 + 대상: `login:`이메일 + 공백 + IP 짝(10회, 구분자가 이메일에 올 수 없는 글자라 이메일로 남의 짝 키를 흉내 낼 수 없다)과 `login:`이메일 계정 전체(5배) · `login-ip:`IP(5배, 성공한 로그인은 빼고 셈) · `password-reset:` 도 로그인과 같은 짝·계정 전체 · `password-reset-ip:`IP · `signup:` 도 같은 짝·계정 전체 · `signup-ip:`IP · `password-check:`사용자 id · `email-change:`사용자 id(주소 변경 메일 폭주 방지) · `share-invite:`사용자 id 와 `share-invite-day:`사용자 id(하루 30통). 남의 주소로 틀려도 잠기는 건 그 IP 의 짝뿐이고, 계정 쪽 잠금으로 거절된 시도는 짝과 IP 키(`login-ip:`·`password-reset-ip:`·`signup-ip:`)에 세지 않는다. 시도는 비교 **전에** 센다. IPv6 는 앞 64비트. `X-Forwarded-For` 는 코드가 읽지 않고, 운영 프로파일에서 톰캣이 사설·루프백 프록시에서 온 요청에만 반영한다. nginx 는 손님이 보낸 값에 덧붙이지 않고 `$remote_addr` 로 덮어써 넘긴다(덧붙이면 사설 대역 손님이 위조 주소로 제한을 빠져나간다) |
+| 메일 발송 한도 | 가입·재설정 요청은 같은 주소 1분에 한 번, IP 하루 30번. 서비스 전체는 최근 24시간 400통(`mail_send_counts`, DB)에서 멈춘다 — Gmail 한도 전에. 마지막 100통은 재설정·주소 변경용이라 가입 요청이 쏟아져도 쓰던 사람은 비밀번호를 찾는다. 걸리면 429, 가입된 주소인지와 무관하게 같은 답 |
 | 사용자 열거 | 로그인 실패 문구 통일, 없는 계정도 BCrypt 한 번(응답 시간 맞춤)·횟수 집계. 재설정은 늘 204, 토큰·메일은 다른 스레드(대기 200개 상한). 남의 차량은 404(문구까지 같게). 회원가입도 늘 204 이고, 이미 가입된 주소에는 안내 메일만 간다. 이메일 주소 변경도 같다(새 주소가 남의 계정이면 그 주소에 안내 메일만). 이메일은 출력 가능한 ASCII 만 |
 | 재설정 토큰 | 256비트 난수를 메일로, DB 에는 SHA-256 해시. 30분·1회용, 재발급·비밀번호 변경·이메일 주소 변경 시 삭제. 쓴·만료된 토큰은 BCrypt 전에 거절. 성공해도 자동 로그인하지 않는다 |
 | 가입 토큰 | 재설정과 같은 256비트 난수·SHA-256(`LinkToken`). 24시간·1회용, 재요청 시 그 주소의 옛 링크 삭제. 비밀번호는 링크를 연 뒤에 받는다(남이 자기 비밀번호를 건 링크를 보내지 못하게). 만료된 토큰은 BCrypt 전에 거절. 성공하면 그대로 로그인 |

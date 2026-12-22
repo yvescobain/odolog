@@ -126,6 +126,14 @@
 - 서버가 통째로 없어질 때를 위해 맥에도 받는다. 일주일에 한 번쯤 맥 창에서 `./scripts/pull-backups.sh`.
   `~/odolog-backups` 에 쌓이고, 방침에 백업은 약 2주라고 적어 14일이 지난 것은 저절로 지운다
 
+## 메일 한도
+
+최근 24시간에 400통까지 보내고 멈춘다(Gmail 은 약 500통). 닿으면 로그에 `메일 …통을 보내 … 멈춥니다` 가 남는다. 지금 몇 통인지(서버 창):
+
+    sudo mariadb odolog -e "SELECT COALESCE(SUM(sent),0) AS sent_24h FROM mail_send_counts WHERE hour_start > NOW() + INTERVAL 9 HOUR - INTERVAL 25 HOUR"
+
+표의 시각은 한국 시간이고 서버 시계는 UTC 라 9시간을 더한다. 발송 서비스를 바꾸면 `/etc/odolog/odolog.env` 에 `MAIL_DAILY_LIMIT` 을 적는다.
+
 ## 비용과 계정
 
 - 예전 AWS 계정이 있어 무료 크레딧을 받지 못했다. 처음부터 유료

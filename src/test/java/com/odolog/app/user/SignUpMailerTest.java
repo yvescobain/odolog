@@ -1,5 +1,6 @@
 package com.odolog.app.user;
 
+import com.odolog.app.common.mail.MailOutboxes;
 import com.odolog.app.user.domain.Language;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
@@ -33,7 +34,7 @@ class SignUpMailerTest {
     private final JavaMailSender mailSender = mock(JavaMailSender.class);
     private final List<Runnable> queued = new ArrayList<>();
     private final SignUpMailer mailer =
-            new SignUpMailer(mailSender, queued::add, "http://localhost:5173", "", false);
+            new SignUpMailer(MailOutboxes.unlimited(mailSender), queued::add, "http://localhost:5173", "", false);
 
     @AfterEach
     void clearSynchronization() {
@@ -111,7 +112,7 @@ class SignUpMailerTest {
     @DisplayName("발송이 실패하면 개발 설정에서만 링크를 주소와 함께 로그에 남긴다")
     void logsLinkOnFailureOnlyWhenEnabled(CapturedOutput output) {
         doThrow(new MailSendException("SMTP 실패")).when(mailSender).send(any(SimpleMailMessage.class));
-        SignUpMailer local = new SignUpMailer(mailSender, queued::add, "http://localhost:5173", "", true);
+        SignUpMailer local = new SignUpMailer(MailOutboxes.unlimited(mailSender), queued::add, "http://localhost:5173", "", true);
 
         mailer.sendVerification("off@odolog.com", "secret-off", 24, Language.KO);
         local.sendVerification("on@odolog.com", "secret-on", 24, Language.KO);
@@ -124,7 +125,7 @@ class SignUpMailerTest {
     @Test
     @DisplayName("보내는 주소가 있으면 From 으로 싣고, 없으면 비워 메일 서버가 채운다")
     void fromAddress() {
-        SignUpMailer withFrom = new SignUpMailer(mailSender, queued::add, "http://localhost:5173", "noreply@odolog.app", false);
+        SignUpMailer withFrom = new SignUpMailer(MailOutboxes.unlimited(mailSender), queued::add, "http://localhost:5173", "noreply@odolog.app", false);
         assertThat(withFrom.composeVerification("a@odolog.com", "t", 24, Language.KO).getFrom()).isEqualTo("noreply@odolog.app");
         assertThat(withFrom.composeAlreadyRegistered("a@odolog.com", Language.EN).getFrom()).isEqualTo("noreply@odolog.app");
         assertThat(mailer.composeVerification("a@odolog.com", "t", 24, Language.KO).getFrom()).isNull();
@@ -147,7 +148,7 @@ class SignUpMailerTest {
     @DisplayName("링크 없는 안내 메일이 실패하면 개발 설정이어도 링크 줄을 남기지 않는다")
     void noLinkLineForNotice(CapturedOutput output) {
         doThrow(new MailSendException("SMTP 실패")).when(mailSender).send(any(SimpleMailMessage.class));
-        SignUpMailer local = new SignUpMailer(mailSender, queued::add, "http://localhost:5173", "", true);
+        SignUpMailer local = new SignUpMailer(MailOutboxes.unlimited(mailSender), queued::add, "http://localhost:5173", "", true);
 
         local.sendAlreadyRegistered("taken@odolog.com", Language.KO);
         queued.forEach(Runnable::run);

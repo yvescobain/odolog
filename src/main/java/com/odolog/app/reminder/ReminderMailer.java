@@ -1,5 +1,7 @@
 package com.odolog.app.reminder;
 
+import com.odolog.app.common.mail.MailKind;
+import com.odolog.app.common.mail.MailOutbox;
 import com.odolog.app.maintenance.domain.ServiceType;
 import com.odolog.app.renewal.domain.RenewalKind;
 import com.odolog.app.summary.dto.response.HomeSummaryResponse.UpcomingRenewal;
@@ -11,7 +13,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Component;
 
 import java.net.URLEncoder;
@@ -30,21 +31,21 @@ public class ReminderMailer {
     private static final Logger log = LoggerFactory.getLogger(ReminderMailer.class);
     private static final double MILES_PER_KM = 0.621371;
 
-    private final JavaMailSender mailSender;
+    private final MailOutbox outbox;
     private final String baseUrl;
     private final String from;
 
-    public ReminderMailer(JavaMailSender mailSender,
+    public ReminderMailer(MailOutbox outbox,
                           @Value("${odolog.app.base-url}") String baseUrl,
                           @Value("${odolog.mail.from:${spring.mail.username:}}") String from) {
-        this.mailSender = mailSender;
+        this.outbox = outbox;
         this.baseUrl = baseUrl;
         this.from = from;
     }
 
     public void send(User user, List<UpcomingService> services, List<UpcomingRenewal> renewals) {
         try {
-            mailSender.send(compose(user, services, renewals));
+            outbox.send(MailKind.REMINDER, compose(user, services, renewals));
         } catch (RuntimeException e) {
             log.error("정비 알림 메일 발송 실패. 메일 설정을 확인하세요.", e);
         }

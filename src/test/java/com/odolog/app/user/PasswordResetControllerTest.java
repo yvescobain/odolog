@@ -2,6 +2,7 @@ package com.odolog.app.user;
 
 import tools.jackson.databind.ObjectMapper;
 import com.odolog.app.common.auth.LoginAttemptLimiter;
+import com.odolog.app.common.auth.MailRequestLimiter;
 import com.odolog.app.common.exception.ErrorCode;
 import com.odolog.app.common.exception.type.AuthenticationFailedException;
 import com.odolog.app.common.exception.type.TooManyRequestsException;
@@ -39,6 +40,9 @@ class PasswordResetControllerTest {
 
     @MockitoBean
     private LoginAttemptLimiter attemptLimiter;
+
+    @MockitoBean
+    private MailRequestLimiter mailRequestLimiter;
 
     private org.springframework.test.web.servlet.ResultActions request(Object body, boolean isPatch) throws Exception {
         var builder = isPatch ? patch("/api/users/password-reset") : post("/api/users/password-reset");
@@ -125,5 +129,22 @@ class PasswordResetControllerTest {
         request(new PasswordResetRequest("someone@odolog.com"), false)
                 .andExpect(status().isTooManyRequests());
         verify(passwordResetService, never()).request(anyString(), anyString());
+    }
+
+    @Test
+    @DisplayName("1분 안에 다시 요청하면 429 와 코드. 메일도 안 나가고 IP 횟수도 되돌린다")
+    void resendWaitIs429() throws Exception {
+        org.mockito.Mockito.doThrow(new com.odolog.app.common.exception.type.TooManyRequestsException(
+                        com.odolog.app.common.exception.ErrorCode.MAIL_RESEND_WAIT, "방금 메일을 요청했습니다.", 1))
+                .when(mailRequestLimiter).acquire("password-reset", "a@example.com", "127.0.0.1");
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/users/password-reset")
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"a@example.com\"}"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isTooManyRequests())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.code").value("MAIL_RESEND_WAIT"));
+
+        org.mockito.Mockito.verifyNoInteractions(passwordResetService);
+        org.mockito.Mockito.verify(attemptLimiter).refund("password-reset-ip:127.0.0.1");
     }
 }

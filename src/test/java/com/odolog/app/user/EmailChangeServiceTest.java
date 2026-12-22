@@ -40,6 +40,8 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
+import static org.mockito.Mockito.atMostOnce;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -98,7 +100,10 @@ class EmailChangeServiceTest {
         service.request(1L, new EmailChangeRequest("new@odolog.com", "password1234"));
 
         verify(rateLimiter).acquire(eq("email-change:1"), eq(ErrorCode.TOO_MANY_EMAIL_CHANGE_REQUESTS), any());
-        verifyNoInteractions(tokenRepository, mailer);
+        verifyNoInteractions(tokenRepository);
+        // 하루 한도만 물음. 메일은 없음
+        verify(mailer, atMostOnce()).requireCapacity();
+        verifyNoMoreInteractions(mailer);
         assertThat(scheduled).hasSize(1);
     }
 
@@ -185,7 +190,10 @@ class EmailChangeServiceTest {
 
         service.issue(1L, "older-hash", "new@odolog.com");
 
-        verifyNoInteractions(mailer, tokenRepository);
+        verifyNoInteractions(tokenRepository);
+        // 하루 한도만 물음. 메일은 없음
+        verify(mailer, atMostOnce()).requireCapacity();
+        verifyNoMoreInteractions(mailer);
     }
 
     // 확정
@@ -307,7 +315,9 @@ class EmailChangeServiceTest {
 
         verify(tokenRepository, times(2)).deleteByUserId(1L);
         verify(tokenRepository, never()).save(any());
-        verifyNoInteractions(mailer);
+        // 하루 한도만 물음. 메일은 없음
+        verify(mailer, atMostOnce()).requireCapacity();
+        verifyNoMoreInteractions(mailer);
     }
 
     @Test
@@ -320,7 +330,9 @@ class EmailChangeServiceTest {
         runScheduled();
 
         verify(userRepository, times(1)).findLockedById(1L);
-        verifyNoInteractions(mailer);
+        // 하루 한도만 물음. 메일은 없음
+        verify(mailer, atMostOnce()).requireCapacity();
+        verifyNoMoreInteractions(mailer);
     }
 
     @Test
@@ -331,7 +343,9 @@ class EmailChangeServiceTest {
 
         service.issue(1L, "hash", "new@odolog.com");
 
-        verifyNoInteractions(mailer);
+        // 하루 한도만 물음. 메일은 없음
+        verify(mailer, atMostOnce()).requireCapacity();
+        verifyNoMoreInteractions(mailer);
         verify(tokenRepository, never()).save(any());
     }
 

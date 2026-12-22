@@ -74,6 +74,10 @@ public enum ErrorCode {
     TOO_MANY_EMAIL_CHANGE_REQUESTS,
     TOO_MANY_SHARE_INVITES,
     SHARE_INVITE_DAILY_LIMIT,
+    // 메일. 같은 주소로 1분 안에 다시 / 한 곳에서 하루 횟수 / 서비스 전체 하루 한도
+    MAIL_RESEND_WAIT,
+    MAIL_REQUEST_DAILY_LIMIT,
+    MAIL_DAILY_LIMIT,
 
     // 500
     SAVE_FAILED,

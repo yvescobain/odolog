@@ -1,5 +1,6 @@
 package com.odolog.app.user;
 
+import com.odolog.app.common.mail.MailOutboxes;
 import com.odolog.app.user.domain.Language;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
@@ -33,7 +34,7 @@ class PasswordResetMailerTest {
     // 실행 대기열만 수집. 요청 스레드 미발송 확인용
     private final List<Runnable> queued = new ArrayList<>();
     private final PasswordResetMailer mailer =
-            new PasswordResetMailer(mailSender, queued::add, "http://localhost:5173", "", false);
+            new PasswordResetMailer(MailOutboxes.unlimited(mailSender), queued::add, "http://localhost:5173", "", false);
 
     @AfterEach
     void clearSynchronization() {
@@ -108,7 +109,7 @@ class PasswordResetMailerTest {
     void logsLinkOnFailureOnlyWhenEnabled(CapturedOutput output) {
         doThrow(new MailSendException("SMTP 실패")).when(mailSender).send(any(SimpleMailMessage.class));
         PasswordResetMailer local =
-                new PasswordResetMailer(mailSender, queued::add, "http://localhost:5173", "", true);
+                new PasswordResetMailer(MailOutboxes.unlimited(mailSender), queued::add, "http://localhost:5173", "", true);
 
         mailer.send("me@odolog.com", "secret-off", 30, Language.KO);
         local.send("me@odolog.com", "secret-on", 30, Language.KO);
@@ -121,7 +122,7 @@ class PasswordResetMailerTest {
     @Test
     @DisplayName("보내는 주소가 있으면 From 으로 싣고, 실행기가 돌면 그 주소로 보낸다")
     void fromAddressAndDelivery() {
-        PasswordResetMailer withFrom = new PasswordResetMailer(mailSender, queued::add, "http://localhost:5173", "noreply@odolog.app", false);
+        PasswordResetMailer withFrom = new PasswordResetMailer(MailOutboxes.unlimited(mailSender), queued::add, "http://localhost:5173", "noreply@odolog.app", false);
         assertThat(withFrom.compose("a@odolog.com", "t", 30, Language.KO).getFrom()).isEqualTo("noreply@odolog.app");
         assertThat(mailer.compose("a@odolog.com", "t", 30, Language.KO).getFrom()).isNull();
 

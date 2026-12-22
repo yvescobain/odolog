@@ -17924,6 +17924,90 @@
           }
         }
       }
+    },
+    "방금 메일을 요청했습니다.\n1분 뒤 다시 시도해 주세요.\n스팸함도 확인해 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You just asked for an email.\nTry again in a minute.\nCheck your spam folder too."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "たった今メールをリクエストしました。\n1分後にもう一度お試しください。\n迷惑メールフォルダもご確認ください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "방금 메일을 요청했습니다.\n1분 뒤 다시 시도해 주세요.\n스팸함도 확인해 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刚刚已请求发送邮件。\n请 1 分钟后重试。\n也请查看垃圾邮件箱。"
+          }
+        }
+      }
+    },
+    "요청이 너무 많습니다.\n내일 다시 시도해 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too many requests.\nPlease try again tomorrow."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リクエストが多すぎます。\n明日もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "요청이 너무 많습니다.\n내일 다시 시도해 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请求过多。\n请明天再试。"
+          }
+        }
+      }
+    },
+    "지금은 메일을 보낼 수 없습니다.\n내일 다시 시도해 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We can’t send emails right now.\nPlease try again tomorrow."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在メールを送信できません。\n明日もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금은 메일을 보낼 수 없습니다.\n내일 다시 시도해 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前无法发送邮件。\n请明天再试。"
+          }
+        }
+      }
     }
   },
   "version" : "1.3"
