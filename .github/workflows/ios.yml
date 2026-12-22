@@ -1,5 +1,5 @@
 # iOS 앱 빌드 확인. ios/ 가 바뀐 푸시·PR 에만
-# macOS 실행기는 비공개 저장소에서 리눅스의 10배로 분이 줄어 ci.yml 과 나눔(잡마다 경로 조건을 걸 수 없음)
+# macOS 실행기는 오래 기다릴 때가 있어 ci.yml 과 나눔(잡마다 경로 조건을 걸 수 없음)
 name: iOS
 
 on:
@@ -24,13 +24,14 @@ concurrency:
 jobs:
   build:
     name: iOS 빌드
-    runs-on: macos-26
+    # 맥의 Xcode 와 같은 27. macos-26 의 Xcode 26.6 은 ProfileView 를 옮기다 컴파일러가 죽음(Swift 6.3.3)
+    runs-on: xcode-27
     timeout-minutes: 30
 
     steps:
       - uses: actions/checkout@v7
 
-      # 실행기에 깔린 Xcode 중 가장 높은 판. 앱은 iOS 26 SDK·Swift 6 이상이 필요
+      # 실행기에 깔린 Xcode 중 가장 높은 판. 앱은 iOS 26 이상에서 돎
       - run: |
           sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
           xcodebuild -version

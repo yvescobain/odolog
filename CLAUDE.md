@@ -357,7 +357,7 @@
     ├── .github/workflows/ci.yml        main 푸시와 PR 마다 백엔드·프론트·E2E. 백엔드 잡은 MariaDB 컨테이너를 띄운다 —
     │                                   H2 로 바꾸면 스키마가 운영과 달라져 검증이 거짓말을 한다. 컨테이너 기본 정렬 규칙(uca1400_ai_ci)은
     │                                   운영과 달라 두 잡이 `odolog_test` 를 unicode_ci 로 바꾼다(VehicleRepositoryTest 가 지킨다)
-    ├── .github/workflows/ios.yml       `ios/` 가 바뀐 푸시·PR 에만 iOS 빌드(서명 없이 시뮬레이터용). macOS 실행기는 분이 10배로 줄어 따로 둔다.
+    ├── .github/workflows/ios.yml       `ios/` 가 바뀐 푸시·PR 에만 iOS 빌드(서명 없이 시뮬레이터용). macOS 실행기는 오래 기다릴 때가 있어 따로 둔다. 실행기는 `xcode-27`(맥과 같은 Xcode — 26.6 은 컴파일러가 죽는다).
     │                                   스킴은 저장소에 있다(`xcshareddata`, 화면 시험이 묶임)
     ├── .github/dependabot.yml          의존성 업데이트 PR(Gradle·npm 매주, Actions 매월). 합칠지는 사람이 정한다
     ├── CLAUDE.md · README.md · HISTORY.md · LICENSE(MIT)
