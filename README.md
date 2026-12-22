@@ -852,6 +852,15 @@ npm run dev     # http://localhost:5173
 `ios/OdoLog.xcodeproj` 를 Xcode 로 열고 시뮬레이터에서 실행한다. Debug 빌드는 `http://localhost:8080` 에 붙는다
 (시뮬레이터의 localhost 는 이 맥 — 백엔드를 **`dev` 프로파일로** 먼저 띄운다. 기본 설정의 `Secure` 쿠키는 앱이 http 로 못 보내 로그인이 403 이다). 실제 폰은 `ODOLOG_API_BASE_URL` 에 맥의 주소를 넣어 붙인다. Release 빌드의 서버 주소는 아직 비워 둔 자리표시자라(`APIConfig`) `odolog.dev` 에 연결되지 않는다.
 
+### 3-2. 한 번에 켜기
+
+```
+./scripts/run-local.sh          # 서버(8080)와 화면(5173)을 함께. 끄기는 Ctrl+C
+./scripts/run-local.sh --fresh  # 기록을 비우고
+```
+
+테스트용 `odolog_test` 를 쓰므로 비밀번호가 필요 없고, 테스트를 돌리면 비워진다. IntelliJ 로 8080 을 이미 켜 두었으면 화면만 켠다.
+
 ### 4. 검사
 
 ```
@@ -1051,7 +1060,7 @@ Spring Security 를 안 쓰므로 아래가 전부 직접 만든 것이다. 근�
 그 사이 고친 화면(R-23~R-40)은 2026-12-10 에, 남은 줄 전부는 2026-12-21 에 Playwright·Mailpit·iOS 시뮬레이터로 한 바퀴 봤다.
 남은 눈 확인은 iOS 를 손으로 눌러 보는 줄(이 맥에 Simulator 앱이 없어 못 봄)과 실기기·사람이 있어야 하는 줄(실제 폰 Safari·Siri·VoiceOver·Windows 글꼴·스팸함)이다(`docs/QA.md` 6-B).
 
-**웹은 2026-12-22 에 <https://odolog.dev> 로 공개했다**(AWS 서버 한 대, nginx + systemd). 서버 구성과 새 버전 올리는 순서는 `docs/DEPLOY.md`, 설정 파일은 `deploy/`. 남은 것:
+**웹은 2026-12-22 에 <https://odolog.dev> 로 공개했다**(AWS 서버 한 대, nginx + systemd). 새 버전은 `./scripts/deploy.sh` 로 올린다. 서버 구성은 `docs/DEPLOY.md`, 설정 파일은 `deploy/`. 남은 것:
 
 - 약관·개인정보처리방침의 법률 검토(검토 전에 공개했다), 메일 발송 서비스(지금은 Gmail)
 - iOS 앱을 이 서버에 연결

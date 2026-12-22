@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { I18nProvider } from '@/app/I18nProvider'
@@ -153,7 +153,8 @@ describe('언어·단위·통화·시간대 공급', () => {
     // 받는 동안은 한국어
     expect(screen.getByText('로그인')).toBeTruthy()
     expect(await screen.findByText('ログイン', undefined, DICTIONARY_LOAD)).toBeTruthy()
-    expect(document.documentElement.lang).toBe('ja')
+    // 글자가 그려진 뒤 효과에서 바뀜. 바로 보면 가끔 앞섬
+    await waitFor(() => expect(document.documentElement.lang).toBe('ja'))
     expect(screen.getByTestId('values').textContent).toMatch(/^JA\|ja-JP\|/)
   })
 
@@ -177,7 +178,8 @@ describe('언어·단위·통화·시간대 공급', () => {
 
     expect(container.textContent).toBe('')
     expect(await screen.findByText('登录', undefined, DICTIONARY_LOAD)).toBeTruthy()
-    expect(document.documentElement.lang).toBe('zh')
+    // 글자가 그려진 뒤 효과에서 바뀜. 바로 보면 가끔 앞섬
+    await waitFor(() => expect(document.documentElement.lang).toBe('zh'))
   })
 })
 

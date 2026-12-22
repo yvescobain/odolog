@@ -18,7 +18,11 @@ application-local.yml
 *.local.yml
 .env
 
+### 배포 스크립트의 서버 주소 ###
+deploy.env
+
 ### Xcode ###
+.index-build/
 xcuserdata/
 *.xcuserstate
 DerivedData/

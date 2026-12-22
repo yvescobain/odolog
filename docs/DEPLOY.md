@@ -49,19 +49,35 @@
 
 ## 새 버전 올리기
 
-자동 배포는 없다. 푸시해도 사이트는 그대로고, 아래를 해야 바뀐다. 무엇을 고쳤는지에 따라 할 일이 다르다.
+맥 창에서 한 줄. Tailscale 이 켜져 있어야 한다.
 
-| 고친 것 | 할 일 | 끊김 |
+    cd ~/Desktop/Studio/Project/odolog
+    ./scripts/deploy.sh
+
+| 옵션 | 하는 일 |
+|---|---|
+| (없음) | 테스트 → 빌드 → 서버와 견줘 **바뀐 것만** 올림 → 확인. 올리기 전에 한 번 묻는다 |
+| `--check` | 무엇이 바뀌었는지만 본다. 아무것도 올리지 않는다 |
+| `-y` | 묻지 않는다. DB 구조가 바뀌는 버전이면 그래도 묻는다 |
+| `--skip-tests` | 테스트를 건너뛴다(급할 때만) |
+
+푸시해도 사이트는 그대로다. 이 스크립트를 돌려야 바뀐다. 커밋하지 않은 파일도 올라가므로 있으면 알려 준다.
+
+| 바뀐 것 | 올릴 때 | 확인에 실패하면 |
 |---|---|---|
-| 화면(`frontend/`) | 아래 "화면만 올리기" | 없음 |
-| 백엔드(`src/`) | 아래 1·2 전부 | 몇십 초 |
-| DB 구조(새 `V…sql`) | 백업을 먼저, 그다음 백엔드와 같음. 표는 앱이 켜질 때 Flyway 가 바꾼다 | 몇십 초 |
-| `deploy/nginx/` | 서버의 설정 파일을 바꾸고 `sudo nginx -t && sudo systemctl reload nginx` | 없음 |
-| 문서 | 없음 | 없음 |
+| 화면·보안 헤더 | 끊김 없음 | 이전 화면으로 되돌린다 |
+| 백엔드 | DB 를 백업하고 다시 켠다. 몇십 초 끊김 | 이전 jar 로 되돌린다 |
+| 새 DB 변경(`V…sql`) | `db` 를 적어야 진행한다 | **되돌리지 않고 멈춘다.** DB 가 이미 새 모양일 수 있어서. 백업과 이전 jar 의 자리를 알려 준다 |
+| `deploy/nginx/odolog.conf` | 올리지 않고 다르다고만 알린다. 손으로 바꾸고 `sudo nginx -t && sudo systemctl reload nginx` | — |
 
-올리기 전에 테스트(`./gradlew test`, `npm run test`)가 모두 통과했는지 본다.
+이전 것은 서버의 `/opt/odolog/` 에 한 벌 남는다(`odolog.jar.prev`·`web.prev`·`odolog-headers.conf.prev`).
+2026-12-22 에 맥의 가짜 서버로 성공·실패를 모두 돌려 봤다. **진짜 서버에서는 아직이다.**
 
-### 화면만 올리기 (전부 맥 창)
+### 스크립트 없이 손으로
+
+스크립트가 안 될 때만. 올리기 전에 테스트(`./gradlew test`, `npm run test`)가 모두 통과했는지 본다.
+
+#### 화면만
 
     cd ~/Desktop/Studio/Project/odolog
     (cd frontend && VITE_API_BASE_URL= npm run build)
@@ -77,7 +93,7 @@
 
 `ls` 의 크기가 `0B` 면 보내지 않는다(400K 안팎이 맞다). `적용됨` 이 나오면 끝이고 재시작은 필요 없다.
 
-### 백엔드까지 올리기
+#### 백엔드까지
 
 **1. 맥 창** — 만들고 보내기
 
@@ -107,10 +123,8 @@
 
 - 매일 한국 시간 03:30(서버 시계는 UTC 라 cron 에는 18:30). `deploy/backup.sh`
 - 2026-12-22 에 손으로 한 번 돌려 다른 스키마에 되살려 봤다. 저절로 도는지는 다음 날 목록에서 확인
-- 서버가 통째로 없어질 때를 위해 맥에도 받는다(맥 창). 방침에 백업은 약 2주라고 적었으니 **맥의 것도 2주가 지나면 지운다**
-
-      mkdir -p ~/odolog-backups
-      ssh -i ~/.ssh/odolog.pem ubuntu@<Tailscale 주소> 'sudo sh -c "cat \$(ls -t /var/backups/odolog/*.sql.gz | head -1)"' > ~/odolog-backups/odolog-$(date +%F).sql.gz
+- 서버가 통째로 없어질 때를 위해 맥에도 받는다. 일주일에 한 번쯤 맥 창에서 `./scripts/pull-backups.sh`.
+  `~/odolog-backups` 에 쌓이고, 방침에 백업은 약 2주라고 적어 14일이 지난 것은 저절로 지운다
 
 ## 비용과 계정
 
