@@ -32,7 +32,7 @@
 - 겪지 않은 문제, 겪을 법한 문제, 일반적인 팁은 적지 않는다. 실제로 막혔던 것만 남긴다.
 - 문제를 겪은 시점에 바로 후보로 올리고, 무엇을 적을지는 사용자와 함께 정한다.
 
-문서 역할 구분 (2026-10-05 에 다섯으로 나눴다):
+문서 역할 구분:
 
 - `README.md` — 남이 이 저장소를 봤을 때 필요한 것. 소개, **전체 지도(Mermaid 그림 넷)·사용자 흐름으로 본 전체 로직·기능별 설명**,
   기술 스택, 실행 방법, API 개요, 보안 요약, 트러블슈팅. 처음 보는 사람이 이것 하나로 전체를 잡을 수 있어야 한다 —
@@ -44,6 +44,8 @@
 - `docs/ESSENTIALS.md` — 주인(사용자)이 알아야 할 것만. 2분 설명·요청 흐름·표 열·설계 결정 다섯·면접 질문 (2026-12-10).
   사용자의 목표가 실사용 + 포트폴리오라 둔다. 설계 결정이나 구조가 바뀌면 여기 요약도 고친다.
 - `HISTORY.md` — 작업 일지. 이미 끝난 것: 무엇을 왜 그렇게 정했는지. 최신순으로 쌓는다.
+- `docs/REVIEW-2026-10-14.md` — 그날의 점검 기록. **고치지 않는다**(남은 항목은 QA 백로그로 옮겼다).
+- `frontend/README.md` — 프런트 실행 명령만. 테스트 수처럼 자주 바뀌는 숫자는 적지 않는다.
 
 **경위("전에는 ~였다")는 `HISTORY.md` 에만 둔다.** 규칙 문서에는 지금 지킬 것과 짧은 이유만 남긴다 —
 같은 설명이 두 곳에 있으면 한쪽만 고치게 되고, 그때 규칙 쪽이 먼저 낡는다.
@@ -114,7 +116,7 @@
   프로파일을 빠뜨려도 개발 설정으로 뜨지 않게. Swagger 가 404 면 이 값이 빠진 것이다.
   Gradle 래퍼(`./gradlew`)는 프로젝트에 있으므로 빌드 확인은 터미널에서도 가능하다.
 - API 문서: 앱 실행 후 `http://localhost:8080/swagger-ui.html` (스펙 JSON은 `/v3/api-docs`).
-- 터미널에서 앱을 띄워 확인해야 할 때는 테스트 계정을 쓴다 (운영 계정 비밀번호는 IntelliJ에만 있음):
+- 터미널에서 앱을 띄워 확인해야 할 때는 테스트 계정을 쓴다 (`odolog` 계정 비밀번호는 IntelliJ에만 있음):
 
       SPRING_PROFILES_ACTIVE=dev SPRING_DATASOURCE_URL='jdbc:mariadb://localhost:3306/odolog_test' \
       SPRING_DATASOURCE_USERNAME=odolog_test SPRING_DATASOURCE_PASSWORD=odolog_test ./gradlew bootRun
@@ -149,7 +151,7 @@
 
 ### 탐색 시 무시할 경로
 
-`.gradle/`, `.idea/`, `build/`, `frontend/node_modules/`, `frontend/dist/` 는 빌드·IDE 산출물이므로 읽지 않는다.
+`.gradle/`, `.idea/`, `build/`, `.index-build/`, `frontend/node_modules/`, `frontend/dist/` 는 빌드·IDE 산출물이므로 읽지 않는다.
 
 ## 코드 설계 원칙
 
@@ -351,8 +353,9 @@
     │                                   운영과 달라 두 잡이 `odolog_test` 를 unicode_ci 로 바꾼다(VehicleRepositoryTest 가 지킨다)
     ├── .github/workflows/ios.yml       `ios/` 가 바뀐 푸시·PR 에만 iOS 빌드(서명 없이 시뮬레이터용). macOS 실행기는 분이 10배로 줄어 따로 둔다.
     │                                   스킴은 저장소에 없고 xcodebuild 가 만든다
+    ├── .github/dependabot.yml          의존성 업데이트 PR(Gradle·npm 매주, Actions 매월). 합칠지는 사람이 정한다
     ├── CLAUDE.md · README.md · HISTORY.md · LICENSE(MIT)
-    ├── docs/                           DESIGN.md(디자인 시스템) · QA.md(체크리스트·로드맵·백로그)
+    ├── docs/                           DESIGN · QA · DEPLOY · ESSENTIALS · REVIEW-2026-10-14 (역할은 위 "문서 작성 규칙")
     ├── src/                            백엔드 (Spring Boot)
     ├── frontend/                       프론트엔드 (Vite + React)
     ├── deploy/                         배포 설정 — nginx(사이트·보안 헤더·CSP), systemd, 환경변수 모양, 백업. CSP 의 인라인 스크립트 해시는
@@ -501,12 +504,13 @@
     main.tsx        진입점. ThemeProvider > QueryClientProvider > BrowserRouter > AuthProvider > I18nProvider > App
     index.css       디자인 토큰 전부(docs/DESIGN.md). 테스트 파일은 @source not 으로 Tailwind 스캔에서 뺀다
     app/            조립층 — 라우트 16개(App), HomePage(비로그인 랜딩 / 0대 등록 권유 / 대시보드 갈림), LandingPage,
-                    LegalPage, ProtectedRoute, ScreenErrorBoundary(화면 조각을 못 받으면 본문만 안내), I18nProvider(사용자를 알아야 해서 여기), layout/(Header·Footer·AuthLayout·LanguageMenu)
+                    LegalPage, ProtectedRoute, ScreenErrorBoundary(화면 조각을 못 받으면 본문만 안내), I18nProvider·CompanionLookProvider(사용자를 알아야 해서 여기),
+                    usePageHead(문서 제목·canonical·noindex), layout/(Header·Footer·AuthLayout·LanguageMenu)
     features/
       auth/         로그인·가입(주소 → 메일 링크 → /signup/complete)·재설정·주소 변경 확정(/email-change/confirm, 로그인 무관)·알림 메일 끄기(/reminders/unsubscribe, 로그인 무관, 버튼을 눌러야) 화면, AuthContext(세션 복구·로그인·가입 완료·로그아웃·탈퇴·401)
-      account/      프로필 화면(/me)과 그 구역 — 계정·이메일 주소·비밀번호·홈 화면 설치(설치할 길이 있을 때만)·언어/단위·알림 메일(고르는 즉시 저장)·화면·내 정비 종류(maintenance 의 CustomServiceTypes)·내보내기/가져오기·탈퇴
-      vehicles/     목록·등록·상세. 상세가 정비·주유 카드를 얹는다. OdometerHero·OdometerForm·VehicleInfoForm·GettingStartedCard
-      maintenance/  정비 이력 목록·폼·빠른 정비·다음 정비 카드·내 정비 종류(자기 라우트 없음). 종류 선택값은 `ServiceType | 'custom:공개 id'`(`serviceTypeName.ts`)
+      account/      프로필 화면(/me)과 그 구역 — 계정·이메일 주소·비밀번호·홈 화면 설치(설치할 길이 있을 때만)·언어/단위·알림 메일(고르는 즉시 저장)·화면·캐릭터·내 정비 종류(maintenance 의 CustomServiceTypes)·내보내기/가져오기·탈퇴
+      vehicles/     목록·등록·상세. 상세가 정비·주유·지출·일정·공유 카드를 얹는다. OdometerHero·OdometerForm·VehicleInfoForm·GettingStartedCard
+      maintenance/  정비 이력 목록·폼·빠른 정비·다음 정비 카드·주행선·내 정비 종류(자기 라우트 없음). 종류 선택값은 `ServiceType | 'custom:공개 id'`(`serviceTypeName.ts`)
       fuel/         주유·충전 목록·폼·연비/전비 카드(자기 라우트 없음). sort 를 보내지 않는다. 동력은 vehicles 를 import 하지 않으려고 `VehiclePowertrain` 을 따로 둔다
       expenses/     기타 지출 목록·폼(자기 라우트 없음). 차량 상세의 내 기록 맨 아래
       renewals/     날짜로 돌아오는 일 카드·폼(자기 라우트 없음). 차량 상세의 `일정` 묶음. 마감일 칸만 앞날을 받는다(`DateInput yearsAhead`)
@@ -539,7 +543,7 @@
   주행거리가 옛 값에서 굴러 오른다
 - **`key` 는 "다른 것을 고치게 됐다"는 뜻일 때만 쓴다.** 수정 폼은 기록 id 로 key 를 준다 — 없으면 열린 폼의 입력이 다른 행에
   덮어써진다. `OdometerForm` 은 주행거리 값으로 key 를 준다 — 값이 바뀌면 입력칸을 새 값으로 되돌린다.
-- **차량 상세 본문은 `새 기록 적기` → `자동 계산`(다음 정비·연비) → `내 기록`(정비 이력·주유 기록)** 묶음이다. 맨 위 버튼은 두 기록 카드가
+- **차량 상세 본문은 `새 기록 적기` → `자동 계산`(다음 정비·연비) → `일정` → `내 기록`(정비 이력·주유 기록·기타 지출)** 묶음이다. 맨 위 버튼 셋은 세 기록 카드가
   `ref` 로 여는 `RecordListHandle.openNew` 를 부른다(다른 기록을 고치는 중이면 그 폼을 지키고 열지 않음) — 폼은 카드 안 하나뿐이다.
   주인만의 `차량 정보`·`함께 쓰기` 카드는 두 열(lg)이면 왼쪽 열, 한 열이면 기록 아래·삭제 바로 위다. CSS 로 숨기지 않고 `useMediaQuery` 로 한 곳에만 그린다(두 번 그리면 입력칸 id 가 겹친다)
 - **정비 목록의 쪽·종류 필터는 `VehicleDetailPage` 가 들고 있다.** 빠른 정비로 목록 밖에서 기록이 생기면 1쪽·전체 종류로
@@ -603,7 +607,7 @@
 API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E 가 본다.
 `beforeEach(() => mock.mockReset())` 처럼 값을 돌려주는 화살표를 쓰지 않는다 — vitest 가 돌려받은 함수를 뒷정리로 불러 모의 함수가 한 번 더 돈다(중괄호로 감싼다).
 확인 창이 뜨는 시험은 `answerDialog('삭제')` 로 버튼을 누른다(`renderWithProviders` 옆). E2E 는 `errorGuard` 가 확인 창의 맨 끝 버튼을 자동으로 누르고, 문구를 보는 시험만 `answerDialogsByHand` 로 끈다
-실제 브라우저 E2E 는 `frontend/e2e`(`npm run e2e`, 34개, Playwright) — 이미 떠 있는 서버를 재사용하지 않는다(평소 서버가 운영 DB 라서).
+실제 브라우저 E2E 는 `frontend/e2e`(`npm run e2e`, 34개, Playwright) — 이미 떠 있는 서버를 재사용하지 않는다(평소 서버는 개발 DB 라서).
 콘솔 오류가 하나라도 나면 실패한다.
 
 ### iOS 앱 (`ios/`)
@@ -625,7 +629,7 @@ API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E �
   다른 스레드에서 불리면 앱이 멈춘다(`_dispatch_assert_queue_fail`). 색 토큰 `Odo.dynamic`·`WidgetColor.dynamic` 이 그렇다
 - 확인 창·알림의 `isPresented` 는 `Binding(presenting: $상태)`(`Shared/UI/PresentingBinding`) — `.constant(x != nil)` 은 창 밖을 눌러 닫혀도 상태가 남아 다음 창이 안 뜬다
 - 서버 enum(정비 종류·단위·언어)은 모델에 **문자열로** 두고 화면에서 enum 으로 바꾼다(모르는 값은 그대로 보임)
-- 서버 주소는 `APIConfig` — Debug 는 `http://localhost:8080`(`OdoLog-Info.plist` 의 `NSAllowsLocalNetworking`), 환경변수 `ODOLOG_API_BASE_URL` 로 바꾼다(실제 폰은 맥의 IP). Release 는 배포 뒤 채운다.
+- 서버 주소는 `APIConfig` — Debug 는 `http://localhost:8080`(`OdoLog-Info.plist` 의 `NSAllowsLocalNetworking`), 환경변수 `ODOLOG_API_BASE_URL` 로 바꾼다(실제 폰은 맥의 IP). Release 는 아직 자리표시자(`https://odolog.invalid`)다 — 앱을 운영에 연결할 때 `https://odolog.dev` 로.
   웹 화면 주소 `APIConfig.webURL` 은 Release 면 같은 값(화면과 API 가 같은 호스트), Debug 는 `http://localhost:5173`(`ODOLOG_WEB_BASE_URL`).
   **약관·개인정보처리방침은 앱에 본문을 두지 않고 웹 `/terms`·`/privacy` 를 연다**(`Shared/UI/LegalLinks` — 내 정보 맨 아래·가입 화면). 본문이 두 벌이면 한쪽만 고친다
 - 세션 만료 401 은 `APIClient.onUnauthorized` → `AuthStore` 가 로그인 화면으로(웹 `client.ts` 와 같은 제외 목록). 화면을 떠나 취소된 요청은 `APIError.cancelled` 라 오류로 안 보인다
@@ -711,8 +715,8 @@ API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E �
 
 ## 진행 상황
 
-코드는 끝났고 브라우저 확인(6-B~6-E·7-H)도 2026-10-10 에 한 바퀴 돌았다. **R-23~R-40 은 2026-12-10 에 Playwright 로 봤고, 남은 눈 확인은 VoiceOver 셋(R-32·R-34·R-38, 선택)과
-Windows 글꼴(H-14)이다**(`docs/QA.md` 6-B).
+코드는 끝났고 브라우저 확인(6-B~6-E·7-H)도 2026-10-10 에 한 바퀴 돌았다. **남은 눈 확인은 iOS 를 손으로 눌러 보는 줄,
+실제 폰·메일로만 볼 수 있는 줄, VoiceOver 셋(선택), Windows 글꼴이다**(`docs/QA.md` 6-B).
 2026-10-28 전체 점검(모든 파일)에서 찾은 열여섯 건 중 열다섯은 10-28·29 에 고쳤고, 고치지 않은 하나와 감수한 대가는
 `docs/QA.md` 백로그의 "2026-10-28 전체 점검에서 남은 것" 에 있다.
 2026-10-31 전체 점검(높음 없음, 중간 1·낮음 18묶음)은 1번(중간)~8번을 그날, 9~19번을 11-01 에 모두 고쳤다(`docs/QA.md` 백로그 "2026-10-31 전체 점검").
@@ -720,11 +724,12 @@ Windows 글꼴(H-14)이다**(`docs/QA.md` 6-B).
 폰 넷(C-17·C-19·C-21·D-4)은 2026-10-22 에 휴대폰 흉내로 봤다(iOS Safari 는 못 봄). 맥 브라우저로 보는 R-1~R-22 는 2026-10-20 에 끝났고, 그때 찾은 6-F 56 은 2026-10-21 에 고쳤다.
 H-9 와 6-G 는 2026-10-16 에 끝냈다.
 2026-10-17 두 번째 점검에서 찾은 것(그날 고친 것의 회귀 둘 포함)은 `docs/QA.md` 백로그의 "2026-10-17 점검에서 남은 것" 에 있다.
-배포 준비(프록시·CI 정렬 규칙·시도 잠금 저장소)는 프로젝트를 완성한 뒤에 따로 한다(사용자 결정). **운영 메일(SMTP) 설정은 배포의 필수 항목이다** — 없으면 가입을 끝낼 수 없다(2026-12-13 가입 메일 확인).
-**배포 전에 "이해하기" 단계를 둔다**(2026-10-24). 사용자가 구성·코드를 아직 이해하지 못한 상태라, 새 기능 없이 README 의 지도와
+시도 잠금 저장소를 메모리 밖으로 옮기는 일은 서버가 두 대가 될 때 한다. **운영 메일(SMTP) 설정은 필수다** — 없으면 앱이 뜨지 않고 가입도 끝낼 수 없다.
+**"이해하기" 단계가 남아 있다**(2026-10-24 에 배포 전으로 정했으나 공개가 먼저 됐다). 사용자가 구성·코드를 아직 이해하지 못한 상태라, 새 기능 없이 README 의 지도와
 흐름을 따라 기존 코드를 함께 읽는다 — 진행 방식(파일 1~2개, 한 줄씩 설명, 대안 비교)을 이 단계에서 다시 지킨다.
-운영 DB 는 V1~V7 적용까지 확인을 마쳤다(V1~V4 는 2026-10-10, V5·V6 은 2026-10-17, V7 은 2026-12-13). V8~V12 는 2026-12-16, V13~V16 은 12-19 에 적용됐다(12-22 에 `flyway_schema_history` 로 확인, 실패 없음). V17(캐릭터)도 12-22 에 적용됐다.
-**2026-12-22 부터 운영은 `https://odolog.dev`(AWS 서버)다.** 맥의 `odolog` 스키마는 옮기던 때의 사본이라 이제 개발용이다. 서버에는 접속하지 않는다 — 명령은 사용자가 친다(`docs/DEPLOY.md`).
+맥의 `odolog` DB(공개 전까지의 운영 DB)는 V1~V17 적용까지 확인을 마쳤다(V1~V4 는 2026-10-10, V5·V6 은 2026-10-17, V7 은 2026-12-13). V8~V12 는 2026-12-16, V13~V16 은 12-19 에 적용됐다(12-22 에 `flyway_schema_history` 로 확인, 실패 없음). V17(캐릭터)도 12-22 에 적용됐다.
+**2026-12-22 부터 운영은 `https://odolog.dev`(AWS 서버)다.** 맥의 `odolog` 스키마는 옮기던 때의 사본이라 이제 개발용이다. 서버에는 접속하지 않는다 — 명령은 사용자가 친다(`docs/DEPLOY.md`). **자동 배포는 없다** — 푸시해도 사이트는 그대로고, 빌드해서 올려야 바뀐다.
+검색 노출(SEO)은 1단계(제목·`noindex`·사이트맵·공유 그림)를 2026-12-22 에 올렸고, 미리 그린 HTML·언어별 주소·404 는 2027-01-01 뒤에 한다(`docs/QA.md` 백로그).
 완료한 작업과 그 근거는 `HISTORY.md` 에 있다. 새 작업을 마치면 `HISTORY.md` 맨 위에 항목을 더하고,
 `docs/QA.md` 의 체크리스트에서 그 줄을 지운다. 화면에 무언가를 더하면 6-B 에 확인 줄을 같이 넣는다.
 

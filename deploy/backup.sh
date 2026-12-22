@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # OdoLog DB 백업 — 매일 cron 으로. 영수증 사진도 DB 안에 있어 이 덤프 하나가 전부
-#   /etc/cron.d/odolog-backup:  30 3 * * * root /opt/odolog/backup.sh
+# 한국 시간 03:30. 서버 시계가 UTC 라 18:30 으로 적음
+#   /etc/cron.d/odolog-backup:  30 18 * * * root /opt/odolog/backup.sh
 # 접속 정보는 /etc/odolog/backup.cnf(권한 600)
 #   [client]
 #   user=odolog_backup

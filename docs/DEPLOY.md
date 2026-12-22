@@ -7,7 +7,7 @@
 
 - 웹 공개, 누구나 가입 가능. iOS 앱은 아직 이 서버에 연결하지 않았다
 - 서버: AWS Lightsail 서울, Ubuntu 24.04, 2GB + 스왑 2GB. 월 12달러쯤, 후불
-- 도메인: Cloudflare 에서 산 `odolog.dev`. DNS 는 A 레코드 하나, 프록시 끔(회색 구름)
+- 도메인: Cloudflare 에서 산 `odolog.dev`. DNS 는 A 레코드 하나(프록시 끔, 회색 구름)와 Google Search Console 확인용 TXT 하나. **TXT 는 지우지 않는다** — 지우면 소유 확인이 풀린다
 - 소프트웨어: nginx, Java 17, MariaDB 12.3, certbot, Tailscale
 
     손님 ──https──▶ nginx(80·443) ──┬─ 화면 파일  /var/www/odolog
@@ -49,6 +49,31 @@
 
 ## 새 버전 올리기
 
+자동 배포는 없다. 푸시해도 사이트는 그대로고, 아래를 해야 바뀐다. 무엇을 고쳤는지에 따라 할 일이 다르다.
+
+| 고친 것 | 할 일 | 끊김 |
+|---|---|---|
+| 화면(`frontend/`) | 아래 "화면만 올리기" | 없음 |
+| 백엔드(`src/`) | 아래 1·2 전부 | 몇십 초 |
+| DB 구조(새 `V…sql`) | 백업을 먼저, 그다음 백엔드와 같음. 표는 앱이 켜질 때 Flyway 가 바꾼다 | 몇십 초 |
+| `deploy/nginx/` | 서버의 설정 파일을 바꾸고 `sudo nginx -t && sudo systemctl reload nginx` | 없음 |
+| 문서 | 없음 | 없음 |
+
+올리기 전에 테스트(`./gradlew test`, `npm run test`)가 모두 통과했는지 본다.
+
+### 화면만 올리기 (전부 맥 창)
+
+    cd ~/Desktop/Studio/Project/odolog
+    (cd frontend && VITE_API_BASE_URL= npm run build)
+    COPYFILE_DISABLE=1 tar --no-xattrs -czf ~/odolog-deploy/web.tar.gz -C frontend/dist .
+    ls -lh ~/odolog-deploy/web.tar.gz
+    scp -i ~/.ssh/odolog.pem ~/odolog-deploy/web.tar.gz ubuntu@<Tailscale 주소>:~/odolog-deploy/
+    ssh -i ~/.ssh/odolog.pem ubuntu@<Tailscale 주소> 'sudo tar xzf ~/odolog-deploy/web.tar.gz -C /var/www/odolog --no-same-owner && echo 적용됨'
+
+`ls` 의 크기가 `0B` 면 보내지 않는다(400K 안팎이 맞다). `적용됨` 이 나오면 끝이고 재시작은 필요 없다.
+
+### 백엔드까지 올리기
+
 **1. 맥 창** — 만들고 보내기
 
     cd ~/Desktop/Studio/Project/odolog
@@ -70,6 +95,7 @@
 
 켜지는 동안 몇십 초는 "서버가 잠시 응답하지 않습니다" 가 뜬다. 문제가 있으면 `odolog.jar.prev` 를 되돌려 다시 켠다.
 **DB 구조가 바뀐 버전(새 `V…sql`)은 jar 만 되돌려서는 안 된다** — 올리기 직전 백업이 필요하다.
+올린 뒤에는 로그인해서 차량 하나를 열어 본다.
 화면만 올리는 것은 2026-12-22 에 해 봤고, jar 교체는 아직 이 순서로 해 보지 않았다.
 
 ## 백업
@@ -93,6 +119,7 @@
 - 우분투 기본 MariaDB 는 필요한 11.8 보다 낮다 → MariaDB 공식 저장소에서 12.3
 - `tailscale serve` 가 443 을 쓰므로 nginx 를 공개하기 전에 `sudo tailscale serve reset`
 - 가입을 막아 둔 채 공개했더니 화면에는 "실패" 로만 보였다. 고장이 아니라 설정이었다
+- 화면을 올렸는데 그대로였다 → 맥의 `web.tar.gz` 가 0바이트였다. 프로젝트 폴더로 옮기지 않고 명령을 친 것으로 보인다. 크기를 보고 보낸다
 - 맥 명령을 서버 창에 친 적이 있다. 줄 앞이 `ubuntu@` 면 서버 창이다
 
 나만 쓰는 비공개로 되돌리려면 `deploy/nginx/odolog-private.conf` 를 쓴다.

@@ -1,6 +1,6 @@
 # 오도로그 (OdoLog)
 
-차량 정비 이력과 주유 기록을 관리하는 웹 앱. 기록이 쌓이면 **연비(km/L)** 와
+차량 정비 이력과 주유·충전·지출 기록을 관리하는 웹 앱. 기록이 쌓이면 **연비(km/L)** 와
 **다음 정비 시점**(주행거리 기준·날짜 기준)이 계산된다.
 
 Spring Boot 4.2 + MariaDB 백엔드에 React 19 SPA 를 붙인 구성이고, 인증은 **세션 쿠키**다.
@@ -65,7 +65,7 @@ flowchart LR
     end
 
     DB[("MariaDB<br/>odolog")]
-    MAIL["SMTP 서버<br/>재설정 메일"]
+    MAIL["SMTP 서버<br/>가입·재설정·주소 변경·공유·알림"]
 
     CL -- "HTTP + JSON<br/>JSESSIONID 쿠키" --> F
     R --> DB
@@ -77,7 +77,8 @@ flowchart LR
   둘은 HTTP 로 JSON 을 주고받을 뿐 서로의 빌드에 관여하지 않는다
 - **로그인 상태는 서버의 세션에 있다.** 브라우저는 `JSESSIONID` 쿠키만 들고 다니고, 서버는 그 쿠키로 DB 의 세션 표를 찾아
   "이 요청은 사용자 7번"을 안다. 그래서 서버를 재시작해도 로그인이 유지된다
-- **스키마는 Flyway 가 만든다.** `src/main/resources/db/migration/V1…V6` 을 순서대로 실행해 표를 만들고, Hibernate 는 엔티티와 표가 맞는지 확인만 한다
+- **스키마는 Flyway 가 만든다.** `src/main/resources/db/migration/V1…V17` 을 순서대로 실행해 표를 만들고, Hibernate 는 엔티티와 표가 맞는지 확인만 한다
+- 그림은 개발 환경이다. 운영(<https://odolog.dev>)은 앞에 nginx 가 서서 화면 파일과 `/api` 를 **같은 주소**로 내고, Spring Boot 는 서버 안(127.0.0.1)에서만 받는다 — `docs/DEPLOY.md`
 - 화면이 보여 주는 숫자(연비, 다음 정비, 홈 통계)는 **전부 서버가 계산**해서 준다. 화면은 단위·통화 표기만 바꾼다
 
 ### 2. 요청 하나가 지나가는 길 — "주유 기록 저장"
@@ -151,6 +152,7 @@ erDiagram
         varchar companion_shape "캐릭터 모양(NONE 은 숨김)"
         varchar companion_color "캐릭터 색"
         varchar reminder_token UK "메일의 수신 거부 링크"
+        date reminder_sent_on "알림을 마지막으로 본 날"
     }
     vehicles {
         bigint id PK
@@ -162,6 +164,7 @@ erDiagram
         int model_year "모르면 null"
         int odometer "현재 주행거리 km"
         varchar powertrain "COMBUSTION·ELECTRIC·PLUG_IN_HYBRID"
+        varchar color "차 색, 안 고르면 null"
         bigint version "동시 수정 감지"
     }
     maintenance_records {
@@ -254,12 +257,26 @@ erDiagram
         varchar token_hash UK "SHA-256"
         datetime expires_at "24시간, 쓰면 행을 지움"
     }
+    vehicle_members {
+        bigint id PK
+        varchar public_id UK
+        bigint vehicle_id FK "차량+사용자로 유일"
+        bigint user_id FK "공유받은 계정"
+    }
+    vehicle_invitations {
+        bigint id PK
+        varchar public_id UK
+        bigint vehicle_id FK "차량+주소로 유일"
+        varchar email "초대한 주소"
+        varchar token_hash UK "SHA-256"
+        datetime expires_at "7일"
+    }
 ```
 
 - **저장 단위는 하나다** — 거리는 km, 부피는 L, 금액은 통화의 최소 단위 정수(원화는 원, 달러는 센트). 마일·갤런·달러 표기는 화면이 바꾼다
 - **계산값은 표에 없다** — 연비, 구간 거리, 단가, 다음 정비 시점, 지남/곧은 읽을 때마다 계산한다. 앞 기록이 바뀌면 뒤의 값이 따라 바뀌기 때문이다
 - **모르는 값은 `0` 이 아니라 `null`** — `0원` 은 "공짜로 했다"는 다른 사실이고, 주유량 0 은 연비를 0 으로 나누게 만든다
-- 모든 표에 `created_at`·`updated_at` 이 있다(`BaseTimeEntity` 를 상속하면 저절로 채워진다). 세션은 Spring Session 이 만드는 `SPRING_SESSION`·`SPRING_SESSION_ATTRIBUTES` 두 표에 따로 있다
+- 모든 표에 `created_at`·`updated_at` 이 있다(`BaseTimeEntity` 를 상속하면 저절로 채워진다). 세션은 Spring Session 이 쓰는(표는 Flyway V3) `SPRING_SESSION`·`SPRING_SESSION_ATTRIBUTES` 두 표에 따로 있다
 
 ### 4. 코드 의존 방향 — 누가 누구를 아는가
 
@@ -286,7 +303,7 @@ flowchart TB
 
     subgraph Frontend["프론트엔드 frontend/src"]
         direction TB
-        APP["app<br/>라우트·레이아웃·홈 갈림"] --> FEAT["features<br/>auth · account · vehicles · maintenance · fuel · expenses · renewals · photos · summary"]
+        APP["app<br/>라우트·레이아웃·홈 갈림"] --> FEAT["features<br/>auth · account · vehicles · maintenance · fuel · expenses · renewals · shares · photos · summary"]
         FEAT --> SHR["shared<br/>api · i18n · lib · theme · ui"]
     end
 ```
@@ -306,7 +323,7 @@ flowchart TB
 | `share` | `common` · `user` · `vehicle` |
 | `reminder` | `common` · `user` · `maintenance` · `renewal` · `summary` |
 
-프론트 기능 사이에서는 `vehicles → maintenance·fuel·expenses·renewals`(상세 화면이 네 카드를 얹음), `maintenance·fuel·expenses → photos`(기록 수정 폼의 사진 구역), `account → auth·maintenance`(내 정보의 내 정비 종류), `summary → maintenance·expenses·renewals`(종류 타입·일정 문구만)가 허용된다.
+프론트 기능 사이에서는 `vehicles → maintenance·fuel·expenses·renewals·shares`(상세 화면이 그 카드들을 얹음), `maintenance·fuel·expenses → photos`(기록 수정 폼의 사진 구역), `account → auth·maintenance`(내 정보의 내 정비 종류), `summary → maintenance·expenses·renewals`(종류 타입·일정 문구만)가 허용된다.
 "회원 탈퇴"처럼 차·정비·주유를 모두 지워야 하는 일을 `UserService` 에 넣으면 거꾸로 가는 화살표가 생긴다 — 그래서 그런 일은
 **조율 층**(`account`·`garage`·`summary`)이 맡는다. 이 방향은 **테스트가 지킨다**: 백엔드 `DependencyDirectionTest`, 프론트
 `src/dependency-direction.test.ts` 가 import 를 훑어 허용 목록 밖이면 실패한다.
@@ -361,8 +378,10 @@ flowchart TB
 
 | 카드 | 하는 일 | 서버 |
 |---|---|---|
+| 새 기록 적기 | 본문 맨 위의 버튼 셋(정비·주유·지출). 아래 목록 카드의 새 기록 폼을 연다. 전기차는 주유 대신 충전 | — |
 | 주행거리(큰 숫자)·갱신 폼 | 계기판 숫자를 적는다. 줄이면 409 — 자릿수 오타만 확인 창을 거쳐 낮출 수 있다 | `vehicle` |
-| 차량 정보 | 번호판·모델 등 수정 | `vehicle` |
+| 차량 정보 | 번호판·모델·동력·차 색 등 수정. 주인만 | `vehicle` |
+| 함께 쓰기 | 이메일로 초대, 함께 쓰는 사람 내보내기. 주인만 — 공유받은 차에는 `공유 그만두기` | `share` |
 | 시작하기 | 4단계 안내(주행거리 → 기억나는 정비 → 첫 주유 → 첫 연비). 빠른 정비 폼이 여기 있다 | 여러 조회를 합침 |
 | 주행선 | 맨 위의 길. 지나온 쪽과 앞길, 지금 주행거리, 다음 정비가 그 거리 자리에 선다 | 다음 정비와 같은 조회 |
 | 다음 정비 시점 | 종류마다 "언제·몇 km 에" 와 `지남`/`곧`. 차량별 주기를 바꾼다 | `maintenance` |
@@ -402,7 +421,7 @@ flowchart TB
 
 ### 8. 홈 대시보드
 
-맨 위는 **다가오는 정비** — 모든 차량의 다음 정비를 섞어 급한 순 5건(지남 → 곧 → 남은 날이 짧은 순)과 남은 km·기간(`500km 또는 10일 남음`, `6주 지남`).
+맨 위는 캐릭터의 한 줄(급한 정비가 있는지)과 **주행선**(차마다 한 줄, 급한 차부터 셋)이고, 이어서 **다가오는 정비** — 모든 차량의 다음 정비를 섞어 급한 순 5건(지남 → 곧 → 남은 날이 짧은 순)과 남은 km·기간(`500km 또는 10일 남음`, `6주 지남`).
 처음 들어온 사람이 어떤 정비를 언제 해야 하는지부터 보게 통계보다 위에 둔다. 판정은 차량 상세와 같은 `NextService` 이고 남은 양도 서버의 "오늘"로 센다.
 
 `GET /api/summary` 한 번으로 다 받는다(`HomeSummaryService`) — 다가오는 정비, 차량 수·총 주행거리·기록 수·유지비(정비 + 주유 + 기타 지출), 지난 12개월 월별 유지비,
@@ -457,7 +476,7 @@ flowchart TB
 ### 12. 로그아웃·탈퇴
 
 - **로그아웃**: 서버 세션을 지운다. 서버에 닿지 못하면 화면도 로그인 상태를 유지하고 알린다 — 공용 PC 에서 로그아웃된 줄 알고 떠나지 않게
-- **탈퇴**: 비밀번호를 한 번 더 확인하고, 정비·주유·주기 → 차량 → 재설정·주소 변경 토큰 → 사용자 순서로 지운 뒤 모든 세션을 끊는다(`AccountWithdrawalService`).
+- **탈퇴**: 비밀번호를 한 번 더 확인하고, 정비·주유·지출·일정·주기 → 차량 → 만든 정비 종류 → 재설정·주소 변경 토큰 → 사용자 순서로 지운 뒤 모든 세션을 끊는다(`AccountWithdrawalService`).
   순서가 중요한 이유는 외래키다 — 차를 먼저 지우면 그 차를 가리키는 기록 때문에 DB 가 거절한다
 
 ## 기능별 설명
@@ -480,10 +499,10 @@ flowchart TB
 
 | | |
 |---|---|
-| 하는 일 | 가입(메일 링크 확인), 로그인, 내 정보·설정 넷(언어·시간대·통화·단위) 조회·수정, 비밀번호 변경, 비밀번호 재설정, 이메일 주소 변경(새 주소의 링크 확인) |
-| 엔티티 | `User`, `PasswordResetToken`, `SignUpToken`, `EmailChangeToken`. enum `Language`·`UnitSystem` 은 `@Convert` 로 문자열 저장 |
+| 하는 일 | 가입(메일 링크 확인), 로그인, 내 정보·설정(언어·시간대·통화·단위, 알림 메일, 캐릭터) 조회·수정, 비밀번호 변경, 비밀번호 재설정, 이메일 주소 변경(새 주소의 링크 확인) |
+| 엔티티 | `User`, `PasswordResetToken`, `SignUpToken`, `EmailChangeToken`. enum `Language`·`UnitSystem`·`CompanionShape`·`CompanionColor` 는 `@Convert` 로 문자열 저장 |
 | 주요 파일 | `SignUpService`·`SignUpMailer`(가입 링크 → 계정 생성), `UserService`(로그인 검증·변경), `LoginService`(세션 만들기), `PasswordResetService`·`PasswordResetMailer`(재설정), `EmailChangeService`·`EmailChangeMailer`(주소 변경), `UserToday`(사용자 시간대의 오늘) |
-| API | `POST /api/users`, `POST /api/users/login`·`logout`, `GET·PATCH /api/users/me`, `PATCH /api/users/me/password`, `POST·PATCH /api/users/password-reset`, `POST /api/users/me/email-change`, `POST /api/users/email-change/confirm` |
+| API | `POST /api/users/signup-verification`, `POST /api/users`, `POST /api/users/login`·`logout`, `GET·PATCH /api/users/me`, `PATCH /api/users/me/password`, `POST·PATCH /api/users/password-reset`, `POST /api/users/me/email-change`, `POST /api/users/email-change/confirm` |
 
 지키는 규칙:
 - **BCrypt 는 트랜잭션 밖에서 돌린다.** 한 번에 수십 ms 걸리는데 그동안 DB 커넥션(풀 10개)을 쥐고 있으면 틀린 로그인 몇 개로 다른 API 가 멈춘다
@@ -644,7 +663,7 @@ flowchart TB
 - **초대는 받는 주소의 가입 여부를 말하지 않는다** — 늘 204, 가입 전 주소에도 같은 메일. 자기 주소만 400(`SHARE_SELF`)
 - 수락은 **차량 행 → 초대 행** 순서로 잠근다(보내기와 같은 순서). 같은 링크를 두 번 눌러도 한 번만 들어간다
 - 링크 실패는 404 `SHARE_LINK_INVALID` — 로그인한 채로 여는 링크라, 401 이면 화면이 세션 만료로 읽는다
-- 차 한 대에 10명(보낸 초대 포함), 초대 시도는 계정마다 `share-invite:` 키로 센다
+- 차 한 대에 10명(보낸 초대 포함), 초대는 계정마다 10분에 10번(`share-invite:`), 하루 30통(`share-invite-day:`)까지
 - 만든 정비 종류·사진 총량은 **주인의 계정** 기준이다 — 공유받은 사람의 폼은 `…/maintenance-records/service-types` 로 주인의 종류를 받는다
 
 ### `reminder` — 주 1회 정비 알림 메일
@@ -692,9 +711,9 @@ URL 은 `/api/users/me/…` 인데 패키지는 `account` 다 — `user` 에 두
 | 폴더 | 들어 있는 것 |
 |---|---|
 | `auth/` | `@LoginUser`(세션의 사용자 id 를 컨트롤러 매개변수로), `CsrfTokenFilter`(double submit), `LoginAttemptLimiter`(시도 제한), `LoginSessionRegistry`(다른 기기 세션 끊기), `ClientIp` |
-| `config/` | `WebConfig`(CORS 필터·리졸버), `JpaAuditingConfig`(생성·수정 시각 자동 기록), `OpenApiConfig`(Swagger), `PasswordEncoderConfig`(BCrypt 빈 하나) |
+| `config/` | `WebConfig`(CORS 필터·리졸버), `JpaAuditingConfig`(생성·수정 시각 자동 기록), `OpenApiConfig`(Swagger), `PasswordEncoderConfig`(BCrypt 빈 하나), `OdoLogMariaDBDialect`(동시 수정 오류를 409 로), `ProdSettingsCheck`(운영 필수 설정이 비면 기동 실패) |
 | `domain/` | `BaseTimeEntity`(`created_at`·`updated_at`), `PublicId`(12자 무작위 id) |
-| `dto/` | `SortGuard`(정렬 화이트리스트), `ErrorResponse`, `PageResponse` |
+| `dto/` | `SortGuard`(정렬 화이트리스트), `PageGuard`(너무 큰 쪽 번호는 400), `ErrorResponse`, `PageResponse` |
 | `exception/` | `ErrorCode`(오류 코드 목록), `GlobalExceptionHandler`(예외 → HTTP 응답), `type/`(상태 코드당 예외 하나: 400·401·403·404·409·429) |
 | `validation/` | `InputText`(문자열 정리), `InputLimits`(상한), `MaxBytes`(바이트 길이 검증), `CurrencyCode`(ISO 4217, 금·시험용처럼 소수 자리가 없는 코드는 뺌) |
 | `web/` | `SecurityHeadersFilter`(보안 응답 헤더), `RequestSizeLimitFilter`(본문 10MB) |
@@ -710,12 +729,12 @@ URL 은 `/api/users/me/…` 인데 패키지는 `account` 다 — `user` 에 두
 | 폴더 | 하는 일 |
 |---|---|
 | `main.tsx` | 진입점. 테마 → 조회 캐시 → 라우터 → 로그인 상태 → 언어 순으로 감싼다 |
-| `app/` | 라우트 16개(`App.tsx`), 홈 갈림(`HomePage`), 랜딩·약관, `ProtectedRoute`, 헤더·푸터, 화면 조각을 못 받았을 때의 안내(`ScreenErrorBoundary`). 여러 기능을 아는 유일한 층 |
-| `features/auth/` | 로그인·가입·재설정 화면, `AuthContext`(세션 복구·로그인·로그아웃·탈퇴·401 처리) |
-| `features/account/` | 프로필(`/me`) — 계정·이메일 주소·비밀번호·홈 화면 설치·언어/단위/통화/시간대·화면 테마·내보내기/가져오기·탈퇴 |
-| `features/vehicles/` | 차량 목록·등록·상세. 상세가 정비·주유 카드를 얹는다. 주행거리·차량 정보 폼, 시작하기 카드 |
-| `features/maintenance/` | 정비 이력 목록·폼, 빠른 정비, 다음 정비 카드, 주기 폼(자기 라우트 없음) |
-| `features/fuel/` | 주유 목록·폼, 연비 카드(자기 라우트 없음) |
+| `app/` | 라우트 16개(`App.tsx`), 홈 갈림(`HomePage`), 랜딩·약관, 화면별 제목·검색 노출 설정(`usePageHead`), `ProtectedRoute`, 헤더·푸터, 화면 조각을 못 받았을 때의 안내(`ScreenErrorBoundary`). 여러 기능을 아는 유일한 층 |
+| `features/auth/` | 로그인·가입·재설정·주소 변경 확정·알림 메일 끄기 화면, `AuthContext`(세션 복구·로그인·로그아웃·탈퇴·401 처리) |
+| `features/account/` | 프로필(`/me`) — 계정·이메일 주소·비밀번호·언어/단위/통화/시간대·알림 메일·화면 테마·캐릭터·홈 화면 설치·내 정비 종류·내보내기/가져오기·탈퇴 |
+| `features/vehicles/` | 차량 목록·등록·상세. 상세가 정비·주유·지출·일정·공유 카드를 얹는다. 주행거리·차량 정보 폼, 시작하기 카드 |
+| `features/maintenance/` | 정비 이력 목록·폼, 빠른 정비, 다음 정비 카드, 주기 폼, 주행선(`DistanceRoad`), 내 정비 종류(자기 라우트 없음) |
+| `features/fuel/` | 주유·충전 목록·폼, 연비·전비 카드(자기 라우트 없음) |
 | `features/expenses/` | 기타 지출 목록·폼(자기 라우트 없음) |
 | `features/renewals/` | 날짜로 돌아오는 일 카드·폼(자기 라우트 없음). 마감일 칸만 앞날을 받는다 |
 | `features/shares/` | 차량 공유 — 주인의 공유 카드, 공유받은 차의 그만두기, 수락 화면(`/vehicle-invitations/accept`) |
@@ -725,7 +744,8 @@ URL 은 `/api/users/me/…` 인데 패키지는 `account` 다 — `user` 에 두
 | `shared/i18n/` | 사전 네 벌(`messages/ko.ts`·`en.ts`·`ja.ts`·`zh.ts` — 일본어·중국어는 고를 때 받음), 언어 표(`languages.ts`), `useI18n`(`t` 문구, `f` 숫자·날짜·거리·연비·금액 표기), `errorMessage`(오류 코드 → 문구) |
 | `shared/lib/` | 단위 변환(`units`), 통화 소수 자리(`money`), 표기(`format`), 상한(`limits` — 서버와 같은 숫자), 홈 화면 설치 상태(`install`), 훅(`useRecordList`·`useShownPage` 등) |
 | `public/` | 아이콘, 검색 로봇용 `robots.txt`·`sitemap.xml`, 공유 미리보기 그림(`og.png`), PWA 매니페스트(`manifest.webmanifest`), 서비스 워커(`sw.js` — 앱 껍데기만 캐시하고 API 는 건드리지 않는다. 연결이 없어도 화면은 열리고 기록은 못 읽는다) |
-| `shared/theme/`·`shared/ui/` | 라이트/다크/시스템 테마, 버튼·입력칸·카드 같은 공용 부품(shadcn 기반) |
+| `shared/theme/`·`shared/ui/` | 라이트/다크/시스템 테마, 버튼·입력칸·카드 같은 공용 부품(shadcn 기반), 확인·알림 창(`dialog/`), 캐릭터(`companion`) |
+| `tools/`(`src` 밖) | 공유 미리보기 그림을 만드는 스크립트(`og-image.mjs`) |
 
 화면 코드에서 자주 보게 될 것 셋:
 - **문구를 직접 적지 않는다** — `t.fuel.partial` 처럼 사전에서 읽는다. 숫자·날짜·거리는 `f.distance(…)` 처럼 표기 함수로 — 그래야 영어·마일로 바꿀 때 한 곳도 안 남는다
@@ -736,20 +756,20 @@ URL 은 `/api/users/me/…` 인데 패키지는 `account` 다 — `user` 에 두
 
 **백엔드** — Spring Boot 4.2 / Java 17 / Gradle · Spring Data JPA (Hibernate 7.4) · Jackson 3 ·
 MariaDB 12.3 (`mariadb-java-client`) · **Flyway** · **Spring Session JDBC** · springdoc-openapi 3.2 ·
-`spring-boot-starter-mail`(비밀번호 재설정)
+`spring-boot-starter-mail`(가입·재설정·주소 변경·공유 초대·알림)
 
-**프론트엔드** — React 19 / TypeScript 7 / Vite 8 · Tailwind CSS v4 + shadcn/ui · **TanStack Query** ·
+**프론트엔드** — React 19 / TypeScript 7 / Vite 8 · Tailwind CSS v4 + shadcn/ui · **TanStack Query** · `bot-avatars`(캐릭터, 버전 고정) ·
 vitest + Testing Library · **Playwright**(E2E) · 린터는 ESLint 가 아니라 **oxlint**
 
-**iOS 앱**(`ios/`) — Swift 6 / SwiftUI · Swift Charts · iOS 26 이상 · 외부 라이브러리 없음. 웹의 기능 전부(가입·재설정·홈·차량·시작하기와 빠른 정비·정비·주유·연비·설정·내보내기/가져오기·탈퇴)에 더해 위젯·정비 알림·앱 아이콘 빠른 동작·탭 바 위 `새 기록 적기`·Siri/단축어·제어 센터 버튼(모두 같은 `odolog://` 링크로 폼을 연다), 연결 없이 적은 새 기록을 기기에 두었다 연결되면 보내는 오프라인 저장, 차량 공유(초대·수락 링크·그만두기). 웹과 같은 `/api` 를 부른다 —
+**iOS 앱**(`ios/`) — Swift 6 / SwiftUI · Swift Charts · iOS 26 이상 · 외부 라이브러리는 캐릭터(`BotAvatarsKit`, 소스째 저장소에) 하나. 웹의 기능 전부(가입·재설정·홈·차량·시작하기와 빠른 정비·정비·주유/충전·지출·일정·영수증 사진·설정·내보내기/가져오기·탈퇴)에 더해 위젯·정비 알림·앱 아이콘 빠른 동작·탭 바 위 `새 기록 적기`·Siri/단축어·제어 센터 버튼(모두 같은 `odolog://` 링크로 폼을 연다), 연결 없이 적은 새 기록을 기기에 두었다 연결되면 보내는 오프라인 저장, 차량 공유(초대·수락 링크·그만두기). 웹과 같은 `/api` 를 부른다 —
 로그인 유지도 웹과 같은 세션 쿠키(`JSESSIONID`), 쓰기 요청엔 `XSRF-TOKEN` 쿠키 값을 헤더로 되돌린다
 
 **일부러 안 쓴 것 넷**이 이 저장소의 성격을 말해 준다.
 
 - **Lombok 없음** — 생성자·getter 를 직접 적는다. 무엇이 생성되는지 눈으로 보는 것이 목적이다
 - **Spring Security 없음** — `spring-security-crypto`(BCrypt)만 쓰고 세션·CSRF·시도 제한·보안 헤더는 직접 만들었다 → **보안** 참고
-- **차트 라이브러리 없음** — 홈의 차트 2종은 HTML/CSS 로 그린다
-- **번역 라이브러리 없음** — 문구는 `shared/i18n/messages` 의 객체 두 벌이다. 영어판 모양이 다르면 컴파일이 실패하고,
+- **차트 라이브러리 없음** — 홈의 차트와 연비 추이는 HTML/CSS 로 그린다
+- **번역 라이브러리 없음** — 문구는 `shared/i18n/messages` 의 객체 네 벌이다. 한국어판과 모양이 다르면 컴파일이 실패하고,
   숫자·날짜·통화 표기는 브라우저 `Intl` 이 한다
 
 ## 실행 방법
@@ -760,7 +780,7 @@ Java 17+ · Node 26(`frontend/.nvmrc`) · MariaDB 12 · IntelliJ IDEA(백엔드�
 
 ### 1. 스키마와 계정
 
-운영용 `odolog` 와 테스트용 `odolog_test`·`odolog_migration_test` **셋 다** 필요하다. 테스트는 매 실행마다 표를 지우고 다시 만든다.
+개발용 `odolog` 와 테스트용 `odolog_test`·`odolog_migration_test` **셋 다** 필요하다. 테스트는 매 실행마다 표를 지우고 다시 만든다.
 `odolog_migration_test` 는 마이그레이션 테스트(`FlywayMigrationTest`) 전용이다 — 스키마를 통째로 비우므로 다른 테스트와 나눴다.
 
 ```sql
@@ -796,7 +816,7 @@ DB_PASSWORD=<1단계에서 정한 비밀번호>
 `dev` 는 SQL 로그·Swagger·재설정·가입 링크 로그를 켜고 쿠키 `secure` 를 끈다(http). 빠뜨리면 Swagger 가 404 다.
 `Started OdoLogApplication` 이 찍히면 <http://localhost:8080/swagger-ui.html> 에서 API 를 쏴 볼 수 있다(CSRF 토큰도 알아서 싣는다).
 
-터미널에서 띄워야 한다면 테스트 계정을 쓴다(운영 계정 비밀번호는 IntelliJ 안에만 있다):
+터미널에서 띄워야 한다면 테스트 계정을 쓴다(`odolog` 계정 비밀번호는 IntelliJ 안에만 있다):
 
 ```
 SPRING_PROFILES_ACTIVE=dev SPRING_DATASOURCE_URL='jdbc:mariadb://localhost:3306/odolog_test' \
@@ -830,12 +850,12 @@ npm run dev     # http://localhost:5173
 ### 3-1. iOS 앱 (선택)
 
 `ios/OdoLog.xcodeproj` 를 Xcode 로 열고 시뮬레이터에서 실행한다. Debug 빌드는 `http://localhost:8080` 에 붙는다
-(시뮬레이터의 localhost 는 이 맥 — 백엔드를 **`dev` 프로파일로** 먼저 띄운다. 기본 설정의 `Secure` 쿠키는 앱이 http 로 못 보내 로그인이 403 이다). 실제 폰은 https 배포 뒤에 붙는다.
+(시뮬레이터의 localhost 는 이 맥 — 백엔드를 **`dev` 프로파일로** 먼저 띄운다. 기본 설정의 `Secure` 쿠키는 앱이 http 로 못 보내 로그인이 403 이다). 실제 폰은 `ODOLOG_API_BASE_URL` 에 맥의 주소를 넣어 붙인다. Release 빌드의 서버 주소는 아직 비워 둔 자리표시자라(`APIConfig`) `odolog.dev` 에 연결되지 않는다.
 
 ### 4. 검사
 
 ```
-./gradlew test                  # 백엔드 765개
+./gradlew test                  # 백엔드 911개
 cd frontend && npm run test     # 프론트 741개 (vitest)
 cd frontend && npm run e2e      # 실제 브라우저 34개 (Playwright). 처음엔 npx playwright install chromium
 cd frontend && npm run lint     # oxlint
@@ -846,7 +866,7 @@ cd frontend && npm run build    # tsc -b + vite build (화면은 라우트 단�
 **CI 도 H2 가 아니라 MariaDB 컨테이너를 띄운다** — 다른 DB 로 검증하면 "테스트는 통과하는데 운영만 안 바뀌는" 상황이 생긴다.
 
 `npm run e2e` 는 백엔드(`./gradlew bootTestRun`, 테스트 설정, 18080)와 화면(Vite, 5174)을 **따로 띄운다.**
-평소 서버(8080·5173)는 운영 DB 를 쓰므로 재사용하지 않는다. 콘솔 오류가 하나라도 나면 실패한다.
+평소 서버(8080·5173)는 개발 DB 를 쓰므로 재사용하지 않는다. 콘솔 오류가 하나라도 나면 실패한다.
 
 ### 메일 — 가입 링크·비밀번호 재설정·주소 변경·공유 초대·알림
 
@@ -859,7 +879,7 @@ MAIL_HOST=<SMTP 서버>            # 없으면 smtp.gmail.com
 
 **운영에는 필수다** — 가입은 메일 링크를 눌러야 끝나므로, 메일 설정이 없으면 아무도 가입할 수 없다.
 주 1회 정비 알림도 `MAIL_USERNAME` 이 있어야 돈다 — 없으면 예약 작업이 아예 뜨지 않는다(`odolog.reminder.enabled=false` 로도 끈다).
-안 넣어도 앱은 뜬다. 발송만 실패하고 로그에 `ERROR` 로 남는다 — 실패를 올려보내면 가입된 주소에서만 500 이 나서
+개발(`dev`)에서는 안 넣어도 앱이 뜬다. 발송만 실패하고 로그에 `ERROR` 로 남는다 — 실패를 올려보내면 가입된 주소에서만 500 이 나서
 가입 여부를 알려 주게 된다. 로컬에서는 보내지 못한 링크가 `WARN [개발용] 보내지 못한 재설정 링크: …`·`보내지 못한 가입 링크 (주소): …`·`보내지 못한 주소 변경 링크 (새 주소): …` 로 찍혀
 메일 없이도 흐름을 끝까지 볼 수 있다(`dev` 프로파일에서만). E2E 는 그 줄을 `build/e2e-backend.log` 에서 읽어 가입·주소 변경을 마친다. SMTP 연결·읽기·쓰기에는 5초 제한이 있다.
 
@@ -875,7 +895,8 @@ MAIL_HOST=<SMTP 서버>            # 없으면 smtp.gmail.com
 | (반대로 켜진 것) 쿠키 `secure` | 세션 쿠키와 CSRF 쿠키가 같은 스위치를 읽는다 | `dev` 가 끈다(http) |
 
 `SPRING_PROFILES_ACTIVE=prod` 는 그 위에 쿠키 `secure` 를 환경변수와 무관하게 켜고,
-`DB_USERNAME`·`DB_PASSWORD`·`APP_BASE_URL`·`CORS_ALLOWED_ORIGINS` 의 기본값을 없앤다 — 빠뜨리면 조용히 뜨지 않고 기동이 실패한다.
+`DB_USERNAME`·`DB_PASSWORD`·`MAIL_USERNAME`·`MAIL_PASSWORD`·`APP_BASE_URL`·`CORS_ALLOWED_ORIGINS` 의 기본값을 없앤다 — 빠뜨리거나 비우면 조용히 뜨지 않고 기동이 실패한다(`ProdSettingsCheck`).
+`APP_BASE_URL` 은 `https://` 로 시작하고 `/` 로 끝나지 않아야 한다. 앱은 127.0.0.1 에서만 받는다.
 
 주석으로 "배포할 때 끄세요"라고 적는 것과의 차이는 — 주석은 사람이 기억해야 하고, 프로파일은 환경변수가 대신 기억한다.
 
@@ -971,7 +992,7 @@ DB 는 V1 과 다를 수 있고, 다르면 Hibernate 검증이 기동을 막는�
 |---|---|
 | 인증 | 세션 쿠키(`JSESSIONID`). 로그인 없이 부르면 **401** |
 | CSRF | 쓰기 요청에 `X-XSRF-TOKEN` 헤더 필요. 없으면 **403** `CSRF_REJECTED` |
-| 시도 제한 | 로그인 · 재설정 요청 · 회원가입 · 비밀번호 확인(변경·탈퇴). 걸리면 **429** |
+| 시도 제한 | 로그인 · 재설정 요청 · 회원가입 · 비밀번호 확인(변경·탈퇴) · 이메일 주소 변경 · 공유 초대. 걸리면 **429** |
 | 동시 수정 | 늦게 온 쪽, 데드락에 진 쪽은 **409** `CONCURRENT_UPDATE` — 다시 보내면 된다 |
 | 본문 크기 | 10MB 까지. 넘으면 **413** `PAYLOAD_TOO_LARGE` |
 | 남의 자원 | **404**. 403 을 주지 않는다(존재 자체를 숨긴다) |
@@ -1011,17 +1032,17 @@ Spring Security 를 안 쓰므로 아래가 전부 직접 만든 것이다. 근�
 | 세션 | 사용자 id 만 담고 로그인 때 `changeSessionId()`(고정 공격 방어). `HttpOnly`·`SameSite=Lax`·운영에서 `secure`, 14일. **DB 에 보관**(Spring Session JDBC) — 재시작해도 유지 |
 | 세션 끊기 | 비밀번호 변경·이메일 주소 변경은 지금 세션만 남기고 나머지를, 재설정·탈퇴는 전부 끊는다. 로그인은 세션 저장 뒤 비밀번호가 그대로인지 다시 본다(그 사이 재설정이 끝난 경우) |
 | CSRF | double submit 쿠키 — `XSRF-TOKEN` 쿠키와 `X-XSRF-TOKEN` 헤더 비교. **경로와 무관하게** 모든 쓰기 요청. 세션 보관 방식을 안 쓴 이유: 비로그인 방문자에게도 세션이 생긴다. 한계: 하위 도메인이 장악되면 쿠키를 심을 수 있다 |
-| 시도 제한 | 10분 안 10회 초과 시 10분 잠금. 키는 용도 접두사 + 대상: `login:`이메일 + 공백 + IP 짝(10회, 구분자가 이메일에 올 수 없는 글자라 이메일로 남의 짝 키를 흉내 낼 수 없다)과 `login:`이메일 계정 전체(5배) · `login-ip:`IP(5배, 성공한 로그인은 빼고 셈) · `password-reset:` 도 로그인과 같은 짝·계정 전체 · `password-reset-ip:`IP · `signup:` 도 같은 짝·계정 전체 · `signup-ip:`IP · `password-check:`사용자 id · `email-change:`사용자 id(주소 변경 메일 폭주 방지). 남의 주소로 틀려도 잠기는 건 그 IP 의 짝뿐이고, 계정 쪽 잠금으로 거절된 시도는 짝과 IP 키(`login-ip:`·`password-reset-ip:`·`signup-ip:`)에 세지 않는다. 시도는 비교 **전에** 센다. IPv6 는 앞 64비트. `X-Forwarded-For` 는 코드가 읽지 않고, 운영 프로파일에서 톰캣이 사설·루프백 프록시에서 온 요청에만 반영한다. nginx 는 손님이 보낸 값에 덧붙이지 않고 `$remote_addr` 로 덮어써 넘긴다(덧붙이면 사설 대역 손님이 위조 주소로 제한을 빠져나간다) |
+| 시도 제한 | 10분 안 10회 초과 시 10분 잠금. 키는 용도 접두사 + 대상: `login:`이메일 + 공백 + IP 짝(10회, 구분자가 이메일에 올 수 없는 글자라 이메일로 남의 짝 키를 흉내 낼 수 없다)과 `login:`이메일 계정 전체(5배) · `login-ip:`IP(5배, 성공한 로그인은 빼고 셈) · `password-reset:` 도 로그인과 같은 짝·계정 전체 · `password-reset-ip:`IP · `signup:` 도 같은 짝·계정 전체 · `signup-ip:`IP · `password-check:`사용자 id · `email-change:`사용자 id(주소 변경 메일 폭주 방지) · `share-invite:`사용자 id 와 `share-invite-day:`사용자 id(하루 30통). 남의 주소로 틀려도 잠기는 건 그 IP 의 짝뿐이고, 계정 쪽 잠금으로 거절된 시도는 짝과 IP 키(`login-ip:`·`password-reset-ip:`·`signup-ip:`)에 세지 않는다. 시도는 비교 **전에** 센다. IPv6 는 앞 64비트. `X-Forwarded-For` 는 코드가 읽지 않고, 운영 프로파일에서 톰캣이 사설·루프백 프록시에서 온 요청에만 반영한다. nginx 는 손님이 보낸 값에 덧붙이지 않고 `$remote_addr` 로 덮어써 넘긴다(덧붙이면 사설 대역 손님이 위조 주소로 제한을 빠져나간다) |
 | 사용자 열거 | 로그인 실패 문구 통일, 없는 계정도 BCrypt 한 번(응답 시간 맞춤)·횟수 집계. 재설정은 늘 204, 토큰·메일은 다른 스레드(대기 200개 상한). 남의 차량은 404(문구까지 같게). 회원가입도 늘 204 이고, 이미 가입된 주소에는 안내 메일만 간다. 이메일 주소 변경도 같다(새 주소가 남의 계정이면 그 주소에 안내 메일만). 이메일은 출력 가능한 ASCII 만 |
 | 재설정 토큰 | 256비트 난수를 메일로, DB 에는 SHA-256 해시. 30분·1회용, 재발급·비밀번호 변경·이메일 주소 변경 시 삭제. 쓴·만료된 토큰은 BCrypt 전에 거절. 성공해도 자동 로그인하지 않는다 |
 | 가입 토큰 | 재설정과 같은 256비트 난수·SHA-256(`LinkToken`). 24시간·1회용, 재요청 시 그 주소의 옛 링크 삭제. 비밀번호는 링크를 연 뒤에 받는다(남이 자기 비밀번호를 건 링크를 보내지 못하게). 만료된 토큰은 BCrypt 전에 거절. 성공하면 그대로 로그인 |
 | 주소 변경 토큰 | 같은 `LinkToken`. 현재 비밀번호를 확인한 뒤에만 발급, 새 주소로만 보낸다. 24시간·1회용·사용자당 하나. 비밀번호 변경·재설정·탈퇴 때 삭제 — 훔친 비밀번호로 건 변경을 비밀번호를 바꿔 막을 수 있게. 옛 주소에 요청·완료 알림 |
 | 본문 크기 | 10MB(`RequestSizeLimitFilter`) — 검증 애노테이션은 Jackson 이 다 읽은 뒤에야 돌아서 그 앞에서 끊는다 |
-| 응답 헤더 | `nosniff` · `X-Frame-Options: DENY` · `Referrer-Policy: no-referrer` · HSTS(`request.isSecure()` 일 때만 — 운영은 프록시의 `X-Forwarded-Proto` 를 톰캣이 반영). CORS 바로 뒤에서 붙여 앞에서 끝나는 413·CSRF 403 에도 나간다. 프런트 `index.html` 에도 `no-referrer` 메타. 빌드한 `index.html` 에는 CSP 메타(`vite.config.ts` — 인라인 테마 스크립트는 해시로만, API 출처는 `VITE_API_BASE_URL`) |
+| 응답 헤더 | `nosniff` · `X-Frame-Options: DENY` · `Referrer-Policy: no-referrer` · HSTS(`request.isSecure()` 일 때만 — 운영은 프록시의 `X-Forwarded-Proto` 를 톰캣이 반영). CORS 바로 뒤에서 붙여 앞에서 끝나는 413·CSRF 403 에도 나간다. 프런트 `index.html` 에도 `no-referrer` 메타. 빌드한 `index.html` 에는 CSP 메타(`vite.config.ts` — 인라인 테마 스크립트는 해시로만, API 출처는 `VITE_API_BASE_URL`). 운영의 화면 파일에는 nginx 가 CSP·`X-Frame-Options` 등을 붙인다(`deploy/nginx/odolog-headers.conf`) |
 | 숫자 id | URL·API 에는 12자 무작위 공개 id 만 나간다 — 연속 id 는 서비스 규모와 등록 순서를 말한다 |
 
 **아직 안 한 것** — 시도 잠금 기록은 메모리에 있어 재시작하면 풀리고 서버를 두 대 띄우면 따로 센다.
-계정 전체 키는 다섯 곳 이상에서 틀리면 잠길 수 있다(한 곳에서는 그 짝만 잠긴다). 프런트의 클릭재킹 방어는 정적 호스팅의 헤더 설정이 할 일이다.
+계정 전체 키는 다섯 곳 이상에서 틀리면 잠길 수 있다(한 곳에서는 그 짝만 잠긴다). 흔한 비밀번호(`password` 등)는 막지 않는다.
 
 ## 진행 상황
 
@@ -1034,6 +1055,7 @@ Spring Security 를 안 쓰므로 아래가 전부 직접 만든 것이다. 근�
 
 - 약관·개인정보처리방침의 법률 검토(검토 전에 공개했다), 메일 발송 서비스(지금은 Gmail)
 - iOS 앱을 이 서버에 연결
+- 검색 노출(SEO) 나머지 — 공개 화면을 미리 그린 HTML 로, 언어별 주소, 없는 주소의 404(2027-01-01 이후)
 - 이 README 와 코드를 함께 읽으며 구조를 이해하는 단계
 
 체크리스트와 백로그는 `docs/QA.md`, 완료한 작업과 그 근거는 `HISTORY.md`.
