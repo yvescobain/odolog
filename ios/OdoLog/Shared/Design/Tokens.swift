@@ -85,12 +85,13 @@ enum Motion {
 /// 타입 스케일(DESIGN 6). Dynamic Type 을 따르도록 iOS 글자 크기 단계에 얹음
 /// 웹 px 과 iOS 기본 크기가 같은 단계를 고름: body 15 = subheadline, caption 13 = footnote …
 enum TypeStyle {
-    case eyebrow, title, figure, section, lede, body, caption, unit, axis
+    case eyebrow, title, headline, figure, section, lede, body, caption, unit, axis
 
     var font: Font {
         switch self {
         case .eyebrow: return .caption2.weight(.medium)
         case .title: return .largeTitle.weight(.semibold)
+        case .headline: return .title.weight(.semibold)
         case .figure: return .title2
         case .section: return .headline
         case .lede: return .callout
@@ -106,6 +107,7 @@ enum TypeStyle {
         switch self {
         case .eyebrow: return 0.66
         case .title: return -1.36
+        case .headline: return -0.98
         case .figure: return -0.66
         case .section: return -0.37
         case .lede: return -0.18

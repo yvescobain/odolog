@@ -65,7 +65,8 @@ struct DashboardView: View {
         Screen(
             eyebrow: String(localized: "개요", bundle: .app),
             title: String(localized: "\(nickname)님의 차고", bundle: .app),
-            description: GarageEnergy(s.vehicles).pageDescription
+            // 캐릭터의 한마디가 설명을 대신함. 숨겼을 때만
+            description: CompanionLook(auth.user).isHidden ? GarageEnergy(s.vehicles).pageDescription : nil
         ) {
             // 한 대면 그 차로, 여러 대면 목록으로
             Button(s.vehicles.count == 1 ? "기록하러 가기" : "내 차량") {

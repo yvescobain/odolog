@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 홈 맨 위의 캐릭터와 한 줄. 급한 정비가 있는지를 표정과 글로(웹 GarageCompanion)
+/// 홈의 주인공. 급한 정비가 있는지를 큰 캐릭터의 표정과 한마디로(웹 GarageCompanion)
 struct GarageCompanion: View {
     let summary: HomeSummary
     @Environment(AuthStore.self) private var auth
@@ -26,21 +26,22 @@ struct GarageCompanion: View {
         let look = CompanionLook(auth.user)
         // 숨기면 줄째. 같은 내용을 아래 길과 카드가 말함
         if !look.isHidden {
-            HStack(spacing: 16) {
-                Companion(mood: happy ? .happy : calm ? .asleep : .awake, look: look)
-                VStack(alignment: .leading, spacing: 2) {
+            VStack(spacing: 24) {
+                Companion(mood: happy ? .happy : calm ? .asleep : .awake, look: look, size: 176)
+                VStack(spacing: 8) {
                     if happy {
                         Text("기록했습니다.")
-                            .fontWeight(.semibold)
-                            .foregroundStyle(Odo.strong)
+                            .type(.lede)
+                            .foregroundStyle(Odo.muted)
                     }
                     Text(status)
-                        .foregroundStyle(Odo.foreground)
+                        .type(.headline)
+                        .foregroundStyle(Odo.strong)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .type(.body)
-                Spacer(minLength: 0)
+                .multilineTextAlignment(.center)
             }
+            .frame(maxWidth: .infinity)
             .accessibilityElement(children: .combine)
             // 다른 화면에서 적고 돌아와 다시 읽은 합계가 늘었을 때
             .onChange(of: summary.recordCount) { old, new in
