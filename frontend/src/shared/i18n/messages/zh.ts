@@ -387,6 +387,7 @@ export const zh: Messages = {
       open: '注销账户',
       passwordHint: '为了确认身份，请输入当前密码。',
       submit: '注销',
+      confirm: '确定要注销吗？\n\n账户以及所有车辆、记录和照片会立即删除，无法恢复。如需保留，请先导出。',
       submitting: '注销中…',
       failed: '注销失败。',
     },

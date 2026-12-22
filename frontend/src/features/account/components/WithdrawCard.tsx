@@ -9,6 +9,7 @@ import { Input } from '@/shared/ui/base/input'
 import { Field } from '@/shared/ui/form/field'
 import { FormActions } from '@/shared/ui/layout/page'
 import { ErrorText } from '@/shared/ui/state'
+import { useDialog } from '@/shared/ui/dialog/dialog-context'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import { errorMessage } from '@/shared/i18n/errorMessage'
 import { useFocusReturn } from '@/shared/lib/hooks/useFocusReturn'
@@ -17,6 +18,7 @@ import { useFocusReturn } from '@/shared/lib/hooks/useFocusReturn'
 export function WithdrawCard() {
   const { withdraw } = useAuth()
   const { t } = useI18n()
+  const dialog = useDialog()
   const navigate = useNavigate()
 
   const [open, setOpen] = useState(false)
@@ -30,6 +32,8 @@ export function WithdrawCard() {
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
     setError(null)
+    // 되돌릴 수 없어 비밀번호를 넣은 뒤에도 한 번 더
+    if (!(await dialog.confirm(t.profile.withdraw.confirm, { confirmLabel: t.profile.withdraw.submit, destructive: true }))) return
     setPending(true)
 
     try {

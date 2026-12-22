@@ -402,6 +402,7 @@ export const en: Messages = {
       open: 'Delete account',
       passwordHint: 'Enter your current password to confirm it’s you.',
       submit: 'Delete my account',
+      confirm: 'Delete your account?\n\nYour account and all vehicles, records and photos are deleted right away. This can’t be undone. Export first if you want to keep them.',
       submitting: 'Deleting…',
       failed: 'Couldn’t delete your account.',
     },

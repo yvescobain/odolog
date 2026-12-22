@@ -352,8 +352,12 @@ struct WithdrawView: View {
             }
         }
         .navigationTitle("회원 탈퇴")
-        .confirmationDialog("정말 탈퇴할까요?", isPresented: $confirming, titleVisibility: .visible) {
+        // 되돌릴 수 없는 일이라 버튼 옆 말풍선이 아니라 화면 가운데 알림으로
+        .alert("정말 탈퇴할까요?", isPresented: $confirming) {
             Button("탈퇴", role: .destructive, action: withdraw)
+            Button("취소", role: .cancel) {}
+        } message: {
+            Text("계정과 모든 차량·정비·주유 기록이 지워지고 되돌릴 수\u{00A0}없습니다.\n남겨 두려면 먼저 내보내기를\u{00A0}하세요.")
         }
     }
 

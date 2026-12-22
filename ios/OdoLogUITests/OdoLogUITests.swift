@@ -244,8 +244,14 @@ final class OdoLogUITests: XCTestCase {
         secret.tap()
         secret.typeText(password)
         app.buttons["탈퇴하기"].tap()
-        wait(app.buttons["탈퇴"].firstMatch, "한 번 더 물어야 함")
-        app.buttons["탈퇴"].firstMatch.tap()
+        let ask = app.alerts.firstMatch
+        wait(ask, "한 번 더 물어야 함")
+        shot("withdraw-confirm")
+        ask.buttons["취소"].tap()
+        wait(app.buttons["탈퇴하기"].firstMatch, "취소하면 그대로")
+        app.buttons["탈퇴하기"].tap()
+        wait(ask, "다시 물어야 함")
+        ask.buttons["탈퇴"].tap()
         wait(text("탈퇴했습니다"), "로그인 화면에서 알려야 함")
     }
 

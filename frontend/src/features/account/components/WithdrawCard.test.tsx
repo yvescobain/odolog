@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { WithdrawCard } from '@/features/account/components/WithdrawCard'
 import { ApiError } from '@/shared/api/client'
-import { renderWithProviders } from '@/shared/lib/renderWithProviders'
+import { answerDialog, renderWithProviders } from '@/shared/lib/renderWithProviders'
 
 const auth = { withdraw: vi.fn() }
 vi.mock('@/features/auth/context/AuthContext', () => ({ useAuth: () => auth }))
@@ -47,15 +47,27 @@ describe('WithdrawCard', () => {
     auth.withdraw.mockImplementation(async (_request: unknown, leave: () => void) => leave())
     renderCard()
     openAndSubmit('password1')
+    await answerDialog('탈퇴하기')
 
     expect(await screen.findByText('첫 화면')).toBeTruthy()
     expect(auth.withdraw.mock.calls[0][0]).toEqual({ password: 'password1' })
+  })
+
+  it('한 번 더 묻고, 취소하면 탈퇴하지 않고 적은 비밀번호도 그대로', async () => {
+    renderCard()
+    openAndSubmit('password1')
+    expect((await screen.findByRole('alertdialog')).textContent).toContain('정말 탈퇴할까요?')
+    await answerDialog('취소')
+
+    expect(auth.withdraw).not.toHaveBeenCalled()
+    expect((screen.getByLabelText('비밀번호') as HTMLInputElement).value).toBe('password1')
   })
 
   it('비밀번호가 틀리면 그 문구, 버튼이 다시 눌린다', async () => {
     auth.withdraw.mockRejectedValue(new ApiError(401, '틀림', { code: 'WRONG_PASSWORD' }))
     renderCard()
     openAndSubmit('wrong')
+    await answerDialog('탈퇴하기')
 
     expect((await screen.findByRole('alert')).textContent).toBe('현재 비밀번호가 올바르지 않습니다.')
     expect((screen.getByRole('button', { name: '탈퇴하기' }) as HTMLButtonElement).disabled).toBe(false)
@@ -65,6 +77,7 @@ describe('WithdrawCard', () => {
     auth.withdraw.mockRejectedValue(new ApiError(401, '틀림', { code: 'WRONG_PASSWORD' }))
     renderCard()
     openAndSubmit('wrong')
+    await answerDialog('탈퇴하기')
     await screen.findByRole('alert')
 
     fireEvent.click(screen.getByRole('button', { name: '취소' }))
