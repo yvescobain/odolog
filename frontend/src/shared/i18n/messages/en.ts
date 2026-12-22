@@ -1036,8 +1036,7 @@ export const en: Messages = {
   legal: {
     eyebrow: 'Legal',
     updated: (date: string) => `Last updated ${date}`,
-    draftNotice:
-      'This is a pre-launch draft. Fill in the operator details and contact, and have it reviewed before publishing.',
+    draftNotice: 'This is a pre-launch draft. It must be legally reviewed before publishing. The Korean version is the original.',
     privacy: {
       title: 'Privacy Policy',
       sections: [
@@ -1045,44 +1044,68 @@ export const en: Messages = {
           heading: 'What we collect',
           body: [
             'Account: email, name, and password (stored only as a one-way hash).',
-            'Settings: language, time zone, currency, and units.',
-            'Records: vehicle details you enter (plate, make, model, year, odometer), service history, and fill-ups.',
-            'We don’t collect phone numbers, addresses, or payment details.',
+            'Settings: language, time zone, currency, units, and whether you want reminder emails.',
+            'Vehicles: plate, make, model, year, odometer, powertrain, and color.',
+            'Records: service, fill-ups and charging, other expenses, deadlines, service types you create, and any notes you add.',
+            'Photos: receipt photos you attach to records. Extra data in the file, such as where it was taken, is removed before upload.',
+            'Sharing: the email address of anyone you invite to share a vehicle.',
+            'Access logs: IP address, browser type, and the time and address of each request.',
+            'We don’t collect phone numbers, home addresses, payment details, or your current location.',
           ],
         },
         {
           heading: 'Why we use it',
           body: [
-            'Only to log you in, keep your records, calculate next services and fuel economy, and send password reset emails.',
-            'We don’t use it for ads or profiling, and we don’t sell it.',
+            'To log you in, keep your records, calculate next services, fuel economy, and running costs, and share vehicles.',
+            'We send email to confirm sign-ups, reset passwords, change email addresses, and deliver sharing invitations. Service and deadline reminders are sent only if you turn them on, and you can turn them off from a link in the email.',
+            'Access logs are used only to block unauthorized login attempts and investigate problems.',
+            'We don’t use your data for ads or profiling, and we don’t sell it.',
           ],
         },
         {
-          heading: 'Cookies',
+          heading: 'When you share a vehicle',
+          body: [
+            'People who accept can see that vehicle’s details, all of its records and receipt photos, and the owner’s name.',
+            'The owner can see the name and email of each person sharing the vehicle.',
+            'Anyone who opens the invitation link and logs in can see the vehicle’s name, plate, and owner’s name even before accepting.',
+            'The owner can cancel an invitation or remove someone at any time, and people sharing a vehicle can leave on their own.',
+          ],
+        },
+        {
+          heading: 'Cookies and data on your device',
           body: [
             'We use two cookies: a session cookie to keep you logged in and one to block forged requests. Both are strictly necessary. No tracking or advertising cookies.',
+            'Your browser remembers your appearance setting, language, and any tips you’ve closed.',
+            'The iPhone app keeps some account and vehicle details on the device for widgets and offline use, along with records that haven’t been sent yet.',
           ],
         },
         {
           heading: 'Who processes it for us',
-          body: ['Password reset emails go out through an email delivery service, which receives the recipient’s address.'],
+          body: [
+            'The emails above go out through an email delivery service, which receives the recipient’s address and the message.',
+          ],
         },
         {
           heading: 'Retention and deletion',
           body: [
-            'Deleting your account removes your account and all records immediately. This can’t be undone.',
-            'Before deleting, you can download everything as a JSON file under “My account → My data”.',
+            'Deleting your account immediately removes your account, your vehicles, and all of their records and photos. This can’t be undone.',
+            'Records you added to a vehicle shared with you belong to that vehicle, so they stay after you leave or delete your account. We don’t store who added them.',
+            'An invited person’s email is removed when they accept, when you cancel the invitation, or when you delete the vehicle.',
+            'Backups kept in case of failure may hold deleted data for about two weeks before they are erased in turn.',
+            'Before deleting, you can download your vehicles’ records as a JSON file under “My account → My data”. Receipt photos aren’t included.',
           ],
         },
         {
           heading: 'Your rights',
           body: [
-            'You can view, correct, download, and delete your data at any time. Most of this works right from “My account”; for anything else, contact us below.',
+            'You can view, correct, download, and delete your data at any time. Most of this works right from “My account” and your vehicle pages; for anything else, contact us below.',
           ],
         },
         {
           heading: 'Contact',
-          body: ['Sooin Kim · sooinwithsound@gmail.com'],
+          body: [
+            'Sooin Kim · sooinwithsound@gmail.com',
+          ],
         },
       ],
     },
@@ -1091,29 +1114,45 @@ export const en: Messages = {
       sections: [
         {
           heading: 'The service',
-          body: ['OdoLog lets you record your vehicle’s service history and fill-ups, and shows the next service and fuel economy.'],
+          body: [
+            'OdoLog lets you record your vehicle’s service, fill-ups and charging, expenses, and deadlines, and calculates the next service, fuel or electric economy, and running costs.',
+          ],
         },
         {
-          heading: 'Calculated results',
+          heading: 'Calculated results and reminders',
           body: [
-            'Next-service dates use general recommended intervals and are for reference only. Follow your vehicle’s manual and your mechanic.',
-            'Fuel economy and totals come only from what you enter, so wrong inputs give wrong results.',
+            'Next-service dates are calculated from recommended intervals and your records, and are for reference only. Follow your vehicle’s manual and your mechanic.',
+            'Fuel and electric economy and totals come only from what you enter, so wrong inputs give wrong results.',
+            'Reminders may arrive late or not at all because of email or device issues. For anything with a legal or contractual deadline, such as inspections, insurance, or taxes, check the official notice too.',
           ],
         },
         {
           heading: 'Your account',
           body: [
-            'One account is for one person. Keep your password safe.',
+            'One account is for one person. To use a vehicle together, share the vehicle rather than the account. Keep your password safe.',
             'We may limit access for use that interferes with other accounts or the service.',
           ],
         },
         {
+          heading: 'Sharing a vehicle',
+          body: [
+            'People you share a vehicle with can read, add, edit, and delete its records. Invite only people you trust.',
+            'Only the owner can change vehicle details and service intervals, delete the vehicle, or manage sharing. If the owner deletes the vehicle or their account, records added by others are deleted too.',
+          ],
+        },
+        {
           heading: 'Your records',
-          body: ['What you enter belongs to you. You can download it or delete it by closing your account at any time.'],
+          body: [
+            'The records and photos you enter belong to you. You can download your records or delete them at any time.',
+            'Records you add to a vehicle shared with you stay with that vehicle and are managed by its owner.',
+            'Keep receipt photos to what you need. Cover other people’s personal details and card numbers before uploading.',
+          ],
         },
         {
           heading: 'Changes',
-          body: ['If these terms change, we’ll note it on this page first.'],
+          body: [
+            'If these terms change, we’ll note it on this page first.',
+          ],
         },
       ],
     },

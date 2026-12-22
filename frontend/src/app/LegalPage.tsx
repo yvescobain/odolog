@@ -5,8 +5,8 @@ import { NoticeText } from '@/shared/ui/state'
 import { Page } from '@/shared/ui/layout/page'
 import { Section } from '@/shared/ui/layout/section'
 
-/** 공개 전 초안. 운영자 정보가 채워지면 날짜와 안내를 함께 갱신 */
-const UPDATED = '2026-09-29'
+/** 문서 내용을 고치면 함께 갱신. 초안 안내는 법률 검토 뒤에 뺌 */
+const UPDATED = '2026-12-22'
 
 /**
  * 개인정보처리방침·이용약관. 문구는 사전(t.legal)에서

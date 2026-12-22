@@ -35,14 +35,15 @@ describe('LegalPage', () => {
     expect(href('개인정보처리방침')).toBe('/privacy')
   })
 
-  it('네 언어 모두 두 문서에 같은 수의 절이 있고 빈 절이 없다 — 한 언어만 내용이 빠지지 않게', () => {
+  it('네 언어 모두 두 문서에 같은 수의 절·문단이 있고 빈 절이 없다 — 한 언어만 내용이 빠지지 않게', () => {
     for (const messages of [en, ja, zh]) {
       for (const kind of ['privacy', 'terms'] as const) {
         expect(messages.legal[kind].sections).toHaveLength(ko.legal[kind].sections.length)
-        for (const section of messages.legal[kind].sections) {
+        messages.legal[kind].sections.forEach((section, index) => {
           expect(section.heading.trim()).not.toBe('')
-          expect(section.body.length).toBeGreaterThan(0)
-        }
+          expect(section.body.length, section.heading).toBeGreaterThan(0)
+          expect(section.body.length, section.heading).toBe(ko.legal[kind].sections[index].body.length)
+        })
       }
     }
   })
