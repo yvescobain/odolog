@@ -1,7 +1,9 @@
 {
   "sourceLanguage" : "ko",
   "strings" : {
-    "" : {},
+    "" : {
+
+    },
     " · %@" : {
       "localizations" : {
         "en" : {
@@ -58,33 +60,8 @@
         }
       }
     },
-    "%@ %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ %@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ %@"
-          }
-        }
-      }
+    "%@" : {
+
     },
     "%@ · %@" : {
       "localizations" : {
@@ -138,6 +115,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ · %@条"
+          }
+        }
+      }
+    },
+    "%@ %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@"
           }
         }
       }
@@ -898,34 +903,6 @@
         }
       }
     },
-    "L/100km (킬로미터·리터)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L/100km (kilometers · liters)"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L/100km (キロメートル・リットル)"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L/100km (킬로미터·리터)"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L/100km (公里·升)"
-          }
-        }
-      }
-    },
     "km/L (킬로미터·리터)" : {
       "localizations" : {
         "en" : {
@@ -950,6 +927,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "km/L (公里·升)"
+          }
+        }
+      }
+    },
+    "L/100km (킬로미터·리터)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L/100km (kilometers · liters)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L/100km (キロメートル・リットル)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L/100km (킬로미터·리터)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L/100km (公里·升)"
           }
         }
       }
@@ -1906,6 +1911,34 @@
         }
       }
     },
+    "곧" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Due soon"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まもなく"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곧"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "即将到期"
+          }
+        }
+      }
+    },
     "고르세요" : {
       "localizations" : {
         "en" : {
@@ -1958,34 +1991,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "没有选择任何项目。\n只选一个记得的也可以。"
-          }
-        }
-      }
-    },
-    "곧" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Due soon"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "まもなく"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "곧"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "即将到期"
           }
         }
       }
@@ -2266,6 +2271,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "没有权限。"
+          }
+        }
+      }
+    },
+    "그 밖에 %@건" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ more"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほか%@件"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그 밖에 %@건"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另有 %@ 项"
+          }
+        }
+      }
+    },
+    "그 밖에 %@건은 아래 다음 정비 시점에 있습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ more under Next service below."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほか%@件は下の「次の整備時期」にあります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그 밖에 %@건은 아래 다음 정비 시점에 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另有 %@ 项见下方“下次保养时间”。"
           }
         }
       }
@@ -3726,6 +3787,34 @@
         }
       }
     },
+    "다른 차 %@대의 길은 각 차량 화면에 있습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roads for %@ more are on their own pages."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほか%@台の道は各車両の画面にあります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 차 %@대의 길은 각 차량 화면에 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另外 %@ 辆车的路线在各自的车辆页面。"
+          }
+        }
+      }
+    },
     "다시 보내기" : {
       "localizations" : {
         "en" : {
@@ -5154,34 +5243,6 @@
         }
       }
     },
-    "모르면 비워 두세요.\n주행거리가 없으면 다음 정비는 날짜로만 계산합니다." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leave it blank if you don’t know.\nWithout it, the next service is worked out by date only."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "分からなければ空欄のままで。\n走行距離がなければ次回整備は日付だけで計算します。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "모르면 비워 두세요.\n주행거리가 없으면 다음 정비는 날짜로만 계산합니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "不知道可以留空。\n没有里程时，下次保养只按日期计算。"
-          }
-        }
-      }
-    },
     "모름" : {
       "localizations" : {
         "en" : {
@@ -5210,30 +5271,30 @@
         }
       }
     },
-    "목록에 없는 정비를 이름과 주기로 만들어 둡니다.\n모든 차에서 함께 쓰고, 다음 정비 시점에도 들어갑니다." : {
+    "모르면 비워 두세요.\n주행거리가 없으면 다음 정비는 날짜로만 계산합니다." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add services that aren’t on the list, with a name and interval.\nThey’re shared by all your vehicles and count toward next service."
+            "value" : "Leave it blank if you don’t know.\nWithout it, the next service is worked out by date only."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一覧にない整備を名前と周期で作っておけます。\nすべての車で共有し、次回整備にも反映されます。"
+            "value" : "分からなければ空欄のままで。\n走行距離がなければ次回整備は日付だけで計算します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "목록에 없는 정비를 이름과 주기로 만들어 둡니다.\n모든 차에서 함께 쓰고, 다음 정비 시점에도 들어갑니다."
+            "value" : "모르면 비워 두세요.\n주행거리가 없으면 다음 정비는 날짜로만 계산합니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "为列表中没有的保养设定名称和周期。\n所有车辆共用，并计入下次保养。"
+            "value" : "不知道可以留空。\n没有里程时，下次保养只按日期计算。"
           }
         }
       }
@@ -5262,6 +5323,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "为列表中没有的保养设定名称和周期。"
+          }
+        }
+      }
+    },
+    "목록에 없는 정비를 이름과 주기로 만들어 둡니다.\n모든 차에서 함께 쓰고, 다음 정비 시점에도 들어갑니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add services that aren’t on the list, with a name and interval.\nThey’re shared by all your vehicles and count toward next service."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一覧にない整備を名前と周期で作っておけます。\nすべての車で共有し、次回整備にも反映されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "목록에 없는 정비를 이름과 주기로 만들어 둡니다.\n모든 차에서 함께 쓰고, 다음 정비 시점에도 들어갑니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为列表中没有的保养设定名称和周期。\n所有车辆共用，并计入下次保养。"
           }
         }
       }
@@ -7926,6 +8015,34 @@
         }
       }
     },
+    "앞으로 %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The next %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この先%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앞으로 %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前方%@"
+          }
+        }
+      }
+    },
     "언어" : {
       "localizations" : {
         "en" : {
@@ -10306,34 +10423,6 @@
         }
       }
     },
-    "일주일 뒤가 정비 예정일입니다." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Service is due in one week."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1週間後が整備予定日です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "일주일 뒤가 정비 예정일입니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "距离保养到期还有一周。"
-          }
-        }
-      }
-    },
     "일주일 뒤가 마감입니다." : {
       "localizations" : {
         "en" : {
@@ -10358,6 +10447,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "距离截止还有一周。"
+          }
+        }
+      }
+    },
+    "일주일 뒤가 정비 예정일입니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Service is due in one week."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1週間後が整備予定日です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일주일 뒤가 정비 예정일입니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "距离保养到期还有一周。"
           }
         }
       }
@@ -12210,6 +12327,34 @@
         }
       }
     },
+    "정비를 적으면 다음 정비가 이 길 위에 섭니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a service record and the next one appears on this road."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "整備を記録すると、次の整備がこの道の上に立ちます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정비를 적으면 다음 정비가 이 길 위에 섭니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加保养记录后，下次保养会出现在这条路上。"
+          }
+        }
+      }
+    },
     "정비한 날" : {
       "localizations" : {
         "en" : {
@@ -12318,6 +12463,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "照片不存在。"
+          }
+        }
+      }
+    },
+    "존재하지 않는 일정입니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schedule item not found."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存在しない予定です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "존재하지 않는 일정입니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日程不存在。"
           }
         }
       }
@@ -12458,34 +12631,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "车辆不存在。"
-          }
-        }
-      }
-    },
-    "존재하지 않는 일정입니다." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schedule item not found."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "存在しない予定です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "존재하지 않는 일정입니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "日程不存在。"
           }
         }
       }
@@ -12911,6 +13056,7 @@
       }
     },
     "주유 기록을 불러오지 못했습니다." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -14590,6 +14736,34 @@
         }
       }
     },
+    "차량 목록에서 이름 앞에 표시됩니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shown next to the name in your vehicle list."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "車両一覧で名前の前に表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "차량 목록에서 이름 앞에 표시됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在车辆列表中显示在名称前。"
+          }
+        }
+      }
+    },
     "차량 목록을 불러오지 못했습니다." : {
       "localizations" : {
         "en" : {
@@ -14754,34 +14928,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "编辑车辆信息"
-          }
-        }
-      }
-    },
-    "차량 목록에서 이름 앞에 표시됩니다." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shown next to the name in your vehicle list."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "車両一覧で名前の前に表示されます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "차량 목록에서 이름 앞에 표시됩니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在车辆列表中显示在名称前。"
           }
         }
       }
@@ -14955,6 +15101,7 @@
       }
     },
     "차를 골라 두면 누를 때 그 차의 기록 폼이 바로 열립니다." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -17218,146 +17365,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "白色"
-          }
-        }
-      }
-    },
-    "앞으로 %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The next %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "この先%@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "앞으로 %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "前方%@"
-          }
-        }
-      }
-    },
-    "정비를 적으면 다음 정비가 이 길 위에 섭니다." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add a service record and the next one appears on this road."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "整備を記録すると、次の整備がこの道の上に立ちます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "정비를 적으면 다음 정비가 이 길 위에 섭니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "添加保养记录后，下次保养会出现在这条路上。"
-          }
-        }
-      }
-    },
-    "그 밖에 %@건은 아래 다음 정비 시점에 있습니다." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ more under Next service below."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ほか%@件は下の「次の整備時期」にあります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "그 밖에 %@건은 아래 다음 정비 시점에 있습니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "另有 %@ 项见下方“下次保养时间”。"
-          }
-        }
-      }
-    },
-    "그 밖에 %@건" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ more"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ほか%@件"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "그 밖에 %@건"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "另有 %@ 项"
-          }
-        }
-      }
-    },
-    "다른 차 %@대의 길은 각 차량 화면에 있습니다." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Roads for %@ more are on their own pages."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ほか%@台の道は各車両の画面にあります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다른 차 %@대의 길은 각 차량 화면에 있습니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "另外 %@ 辆车的路线在各自的车辆页面。"
           }
         }
       }
