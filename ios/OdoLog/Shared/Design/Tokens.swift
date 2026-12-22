@@ -151,21 +151,6 @@ enum CarPaint {
         }
     }
 
-    /// 도장 마감. 웹 paint.ts 의 PAINT_FINISH 와 같은 값(paint.test.ts 가 대조)
-    enum Finish { case pearl, metallic, gloss }
-
-    static func finish(_ name: String) -> Finish {
-        switch name {
-        case "WHITE": return .pearl
-        case "SILVER": return .metallic
-        case "GRAY": return .metallic
-        case "BLUE": return .metallic
-        case "GREEN": return .metallic
-        case "BROWN": return .metallic
-        default: return .gloss
-        }
-    }
-
     /// 견본 색의 #RRGGBB. 캐릭터처럼 색을 문자열로 받는 그림에
     static func hex(_ name: String) -> String {
         var (r, g, b, a): (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0)

@@ -23,19 +23,3 @@ export function isPaintColor(value: string | null | undefined): value is PaintCo
 export function swatchVar(color: PaintColor): string {
   return `var(--swatch-${color.toLowerCase()})`
 }
-
-/** 도장 마감. 펄은 옅은 무지갯빛, 메탈릭은 결이 있는 광, 유광은 또렷한 반사 */
-export type PaintFinish = 'pearl' | 'metallic' | 'gloss'
-
-export const PAINT_FINISH: Record<PaintColor, PaintFinish> = {
-  WHITE: 'pearl',
-  SILVER: 'metallic',
-  GRAY: 'metallic',
-  BLACK: 'gloss',
-  RED: 'gloss',
-  BLUE: 'metallic',
-  GREEN: 'metallic',
-  YELLOW: 'gloss',
-  ORANGE: 'gloss',
-  BROWN: 'metallic',
-}
