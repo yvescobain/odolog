@@ -227,8 +227,8 @@ export function VehicleDetailPage() {
         minmax(0,1fr)·grid-cols-1: 긴 메모·모델명의 격자 넘침 방지
       */}
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[21rem_minmax(0,1fr)] lg:gap-16">
-        {/* self-start: sticky 동작 조건 */}
-        <div className="flex flex-col gap-8 lg:sticky lg:top-28 lg:self-start lg:gap-10">
+        {/* 화면에 고정(sticky)하지 않음. 열이 화면보다 길어 아래 카드가 잘린 채 멈춰 있게 됨 */}
+        <div className="flex flex-col gap-8 lg:gap-10">
           <OdometerHero odometer={vehicle.odometer} />
 
           <div className="lg:hidden">{quickRecord}</div>
