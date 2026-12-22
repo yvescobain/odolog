@@ -1,16 +1,46 @@
 # 오도로그 (OdoLog)
 
-차량 정비 이력과 주유·충전·지출 기록을 관리하는 웹 앱. 기록이 쌓이면 **연비(km/L)** 와
-**다음 정비 시점**(주행거리 기준·날짜 기준)이 계산된다.
+[![CI](https://github.com/yvescobain/odolog/actions/workflows/ci.yml/badge.svg)](https://github.com/yvescobain/odolog/actions/workflows/ci.yml)
+[![iOS](https://github.com/yvescobain/odolog/actions/workflows/ios.yml/badge.svg)](https://github.com/yvescobain/odolog/actions/workflows/ios.yml)
 
-Spring Boot 4.2 + MariaDB 백엔드에 React 19 SPA 를 붙인 구성이고, 인증은 **세션 쿠키**다.
-화면은 한국어·영어·일본어·중국어(간체)이고, 계정마다 언어·시간대·통화·단위(km/L · L/100km · mpg)를 따로 가진다.
-**이미 타던 차**를 등록하는 경우를 기본으로 본다 — 현재 주행거리와 기억나는 정비 몇 가지만 적으면
-다음 정비 시점이 바로 뜨고, 이후 주유·정비를 적을 때마다 기록이 쌓인다.
+**마지막 정비가 언제였는지, 다음은 언제인지.**
 
-백엔드 API 58개 · 화면 16 라우트가 동작하고, 테스트 1,670개(백엔드 922 · 프론트 748)와 실제 브라우저 E2E 36개가 통과한다.
-웹이 중심이고, 같은 API·같은 세션 쿠키를 쓰는 iOS 앱(`ios/`)이 두 번째 클라이언트로 있다(2026-12-14 부터). 개인 학습 프로젝트다.
-2026-12-22 에 웹을 <https://odolog.dev> 로 공개했다. iOS 앱의 배포용 빌드도 이 서버를 쓰고, 앱 스토어에는 아직 없다(`docs/APPSTORE.md`).
+정비와 주유를 적으면 다음 정비 시점과 연비를 대신 계산해 주는 차량 관리 앱입니다.
+
+**써 보기 → <https://odolog.dev>** · 2026-12-22 부터 운영 중 · 한국어·영어·일본어·중국어
+
+![홈 화면. 지금 주행거리와 다음 정비들을 주행거리 눈금 위에 보여 준다](docs/images/home.png)
+
+| 차량 화면 | 다음 정비 | 연비 |
+|---|---|---|
+| ![지금 주행거리와 앞으로의 정비](docs/images/vehicle.png) | ![종류마다 남은 거리와 날짜](docs/images/next-service.png) | ![평균 연비와 최근 구간](docs/images/fuel.png) |
+
+## 신경 쓴 것 세 가지
+
+1. **남의 기록을 볼 수 없게.** 누구의 요청인지는 서버의 세션에서만 확인합니다. 주소에는 1, 2, 3 대신 무작위 id 를 쓰고,
+   남의 차를 열면 "권한 없음"이 아니라 "없음"으로 답해 그 차가 있는지도 알려 주지 않습니다.
+2. **계산한 값은 저장하지 않게.** 주유 기록 하나를 고치면 그 뒤의 연비가 바뀝니다. 저장해 두면 틀린 값이 남으므로 읽을 때마다 서버가 계산하고,
+   모든 화면이 같은 계산을 씁니다.
+3. **동시에 고쳐도 깨지지 않게.** 차를 지우는 중에 기록이 들어오는 경우 등을 DB 잠금으로 막았습니다. 진짜 MariaDB 에 두 요청을 동시에 보내는 테스트로 지키고,
+   잠금을 빼면 그 테스트가 실패하는 것까지 확인했습니다.
+
+왜 그렇게 정했는지는 [보안](#보안), [기능별 설명](#기능별-설명), [`docs/ESSENTIALS.md`](docs/ESSENTIALS.md)에 있습니다.
+
+## 한눈에
+
+| | |
+|---|---|
+| 백엔드 | Java 17 · Spring Boot 4.2 · JPA · MariaDB · Flyway — API 58개 |
+| 프론트엔드 | React 19 · TypeScript · Tailwind CSS · TanStack Query |
+| iOS 앱 | SwiftUI · 위젯 · Siri — 웹과 같은 API. 앱 스토어에는 아직 없음 |
+| 테스트 | 백엔드 922 · 프론트 748 · 실제 브라우저 36 · iOS 화면 6 |
+| 운영 | AWS 서버 한 대 · nginx · systemd · 매일 DB 백업 · 실패하면 되돌리는 배포 스크립트 |
+
+이미 타던 차를 등록하는 경우를 기본으로 봅니다. 현재 주행거리와 기억나는 정비 몇 가지만 적으면 다음 정비 시점이 바로 뜹니다.
+언어·시간대·통화·단위(km/L · L/100km · mpg)는 계정마다 고를 수 있습니다. 개인 프로젝트입니다.
+
+<details>
+<summary><b>문서 목록</b></summary>
 
 | 문서 | 내용 |
 |---|---|
@@ -22,6 +52,8 @@ Spring Boot 4.2 + MariaDB 백엔드에 React 19 SPA 를 붙인 구성이고, 인
 | `docs/APPSTORE.md` | iOS 앱을 폰에 깔고 앱 스토어에 올리기 |
 | `docs/ESSENTIALS.md` | 짧은 요약 — 2분 설명, 요청 하나의 흐름, 핵심 설계 결정 다섯 |
 | `HISTORY.md` | 작업 일지 — 무엇을 왜 그렇게 정했는지(최신순) |
+
+</details>
 
 ## 처음 읽는다면
 
