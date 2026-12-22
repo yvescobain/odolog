@@ -1,0 +1,46 @@
+import { createContext, useContext } from 'react'
+
+import { PAINT_COLORS } from '@/shared/lib/paint'
+import type { PaintColor } from '@/shared/lib/paint'
+
+/** 고를 수 있는 모양(서버 CompanionShape). 순서가 고르는 칸의 순서. NONE 은 숨김 */
+export const COMPANION_SHAPES = ['DROP', 'CIRCLE', 'PEBBLE', 'CLOUD', 'GHOST', 'CAT', 'DROID', 'STAR'] as const
+export type CompanionShape = (typeof COMPANION_SHAPES)[number]
+
+/** 색(서버 CompanionColor). AUTO 는 화면 모드를 따르는 무채색 */
+export const COMPANION_COLORS = ['AUTO', ...PAINT_COLORS] as const
+export type CompanionColor = (typeof COMPANION_COLORS)[number]
+
+// 캔버스 그림이라 CSS 변수를 못 받음. 차 색 견본(--swatch-*)과 같은 값. companion-look.test.ts 가 index.css·iOS 와 대조
+export const COMPANION_PAINT: Record<PaintColor, string> = {
+  WHITE: '#f7f7f5',
+  SILVER: '#c0c5cc',
+  GRAY: '#6e747c',
+  BLACK: '#18191c',
+  RED: '#e0353c',
+  BLUE: '#2f6bde',
+  GREEN: '#2e9e62',
+  YELLOW: '#f0b915',
+  ORANGE: '#f0782a',
+  BROWN: '#8f5b38',
+}
+
+export interface CompanionLook {
+  shape: CompanionShape | 'NONE'
+  color: CompanionColor
+}
+
+/** 서버 값 → 모양. 없거나 이 화면이 모르는 값이면 기본 */
+export function companionLook(shape: string | undefined, color: string | undefined): CompanionLook {
+  return {
+    shape: shape === 'NONE' ? 'NONE' : (COMPANION_SHAPES.find((known) => known === shape) ?? 'DROP'),
+    color: COMPANION_COLORS.find((known) => known === color) ?? 'AUTO',
+  }
+}
+
+/** 계정에 저장된 모양. 기능들이 로그인 사용자를 몰라도 되게 app 이 넣어 줌 */
+export const CompanionLookContext = createContext<CompanionLook>({ shape: 'DROP', color: 'AUTO' })
+
+export function useCompanionLook() {
+  return useContext(CompanionLookContext)
+}

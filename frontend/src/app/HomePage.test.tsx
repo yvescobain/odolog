@@ -9,6 +9,9 @@ import type { HomeData } from '@/features/summary/api/types'
 import { ApiError } from '@/shared/api/client'
 import { renderWithProviders } from '@/shared/lib/renderWithProviders'
 
+// 캔버스 그림이라 jsdom 에서 못 그림
+vi.mock('@/shared/ui/companion', () => ({ Companion: () => null }))
+
 let auth: Partial<AuthContextValue> = {}
 vi.mock('@/features/auth/context/AuthContext', () => ({ useAuth: () => auth }))
 vi.mock('@/app/LandingPage', () => ({ LandingPage: () => <p>소개 화면</p> }))

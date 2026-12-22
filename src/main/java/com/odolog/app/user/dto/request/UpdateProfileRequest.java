@@ -1,5 +1,7 @@
 package com.odolog.app.user.dto.request;
 
+import com.odolog.app.user.domain.CompanionColor;
+import com.odolog.app.user.domain.CompanionShape;
 import com.odolog.app.user.domain.Language;
 import com.odolog.app.user.domain.UnitSystem;
 import com.odolog.app.common.validation.InputLimits;
@@ -26,11 +28,22 @@ public record UpdateProfileRequest(
         UnitSystem unitSystem,
 
         /** 주 1회 정비 알림 메일 */
-        Boolean reminderEmail
+        Boolean reminderEmail,
+
+        /** 캐릭터 모양(NONE 은 숨김)·색 */
+        CompanionShape companionShape,
+
+        CompanionColor companionColor
 ) {
 
     /** 알림 설정을 건드리지 않는 수정 */
     public UpdateProfileRequest(String nickname, Language language, String timeZone, String currency, UnitSystem unitSystem) {
-        this(nickname, language, timeZone, currency, unitSystem, null);
+        this(nickname, language, timeZone, currency, unitSystem, null, null, null);
+    }
+
+    /** 캐릭터를 건드리지 않는 수정 */
+    public UpdateProfileRequest(String nickname, Language language, String timeZone, String currency, UnitSystem unitSystem,
+                                Boolean reminderEmail) {
+        this(nickname, language, timeZone, currency, unitSystem, reminderEmail, null, null);
     }
 }

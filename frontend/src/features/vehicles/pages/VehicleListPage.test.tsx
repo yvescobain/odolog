@@ -7,6 +7,9 @@ import { VehicleListPage } from '@/features/vehicles/pages/VehicleListPage'
 import type { PageResponse } from '@/shared/api/types'
 import { renderWithProviders } from '@/shared/lib/renderWithProviders'
 
+// 캔버스 그림이라 jsdom 에서 못 그림
+vi.mock('@/shared/ui/companion', () => ({ Companion: () => null }))
+
 vi.mock('@/features/vehicles/api/endpoints', () => ({ fetchVehicles: vi.fn() }))
 const { fetchVehicles } = await import('@/features/vehicles/api/endpoints')
 

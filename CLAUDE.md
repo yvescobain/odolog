@@ -469,7 +469,7 @@
                                              APP_BASE_URL 은 https:// 로 시작하고 / 로 끝나지 않아야 한다
     src/main/resources/db/migration/         V1 기준점 · V2 정비 종류 CHECK 삭제(표 단위 — 운영에선 효과 없음) · V3 세션 표 ·
                                              V4 정비 종류 CHECK 삭제(컬럼 단위, 실제로 지움) · V5 공개 id 대소문자 구분
-                                             (utf8mb4_bin)·만료 토큰 인덱스 · V6 주유 가득 여부(full_tank) · V7 가입 토큰(signup_tokens) · V8 기타 지출(expenses) · V9 차체 색(vehicles.color) · V10 일정(renewals) · V11 만든 정비 종류(custom_service_types, maintenance_records.custom_type_id) · V12 전기차 충전(vehicles.powertrain, fuel_records.energy·kwh) · V13 영수증 사진(record_photos) · V14 주소 변경 토큰(email_change_tokens) · V15 차량 공유(vehicle_members·vehicle_invitations) · V16 알림 메일(users.reminder_email·reminder_token·reminder_sent_on). 다음은 V17
+                                             (utf8mb4_bin)·만료 토큰 인덱스 · V6 주유 가득 여부(full_tank) · V7 가입 토큰(signup_tokens) · V8 기타 지출(expenses) · V9 차체 색(vehicles.color) · V10 일정(renewals) · V11 만든 정비 종류(custom_service_types, maintenance_records.custom_type_id) · V12 전기차 충전(vehicles.powertrain, fuel_records.energy·kwh) · V13 영수증 사진(record_photos) · V14 주소 변경 토큰(email_change_tokens) · V15 차량 공유(vehicle_members·vehicle_invitations) · V16 알림 메일(users.reminder_email·reminder_token·reminder_sent_on) · V17 캐릭터(users.companion_shape·companion_color). 다음은 V18
     src/test/resources/application.yml       odolog_test, create-drop, Flyway 끔(세션 표만 V3 를 sql.init 으로), CSRF 끔
 
 **테스트 설정은 운영 `application.yml` 을 통째로 가린다** — 테스트가 운영 DB 에 붙을 길을 아예 없애려고 일부러 그랬다.
@@ -477,7 +477,7 @@
 테스트 쪽에서 DB 주소 한 줄만 빠져도 테스트(create-drop)가 운영 DB 에 붙는다.
 대가로 세션·쿠키·페이지 상한처럼 양쪽이 같아야 하는 키는 두 번 적고 **`ConfigParityTest` 가 같은지 본다.**
 
-테스트 종류 (`./gradlew test`, 910개):
+테스트 종류 (`./gradlew test`, 911개):
 
 - Mockito 단위 테스트 · `@WebMvcTest`(서비스는 `@MockitoBean`) · `@DataJpaTest`(`@Import(JpaAuditingConfig.class)`)
 - **`@SpringBootTest` 열넷** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는
@@ -565,6 +565,10 @@
 - vitest 설정은 `vite.config.ts` 안에 둔다(별도 파일이면 `@` 별칭이 두 곳으로 갈린다). `test.css.include` 가 `index.css` 를 원문으로 넘긴다 — 빼면 `paint.test.ts`(차 색 견본의 iOS 일치)가 빈 문자열을 읽는다.
   시험 때만 `server.fs.allow` 를 저장소 루트로 넓힌다 — 변환 캐시가 있으면 import 검사를 건너뛰어 `ios/`·`deploy/` 를 `?raw` 로 읽는 시험이 `Denied ID` 로 실패한다
 - **주행선**(`maintenance/components/DistanceRoad`)은 차량 상세 맨 위에서 다음 정비를 주행거리 자리에 세운다. `NextServiceCard` 와 같은 조회(`queryKeys.nextServices`)라 요청이 늘지 않는다. 배치는 `roadLayout.ts`, 규칙은 docs/DESIGN.md 8-1. 홈(`summary/components/GarageRoads`)은 홈 요약의 `vehicles[].nextServices` 로 같은 `Road` 를 그린다. iOS 는 `Features/Maintenance/DistanceRoad`·`RoadLayout`(웹의 사본) — 배치를 바꾸면 둘 다
+- **캐릭터**(`shared/ui/companion`)는 `bot-avatars`(MIT, 0.x 라 **버전 고정**)를 지연 조각으로 받는다(gzip 54kB, 첫 번들에 넣지 않음). 못 받으면 캐릭터만 빠진다.
+  라이선스 문구는 `public/third-party-licenses.txt` — 버전을 올리면 같이. jsdom 은 캔버스를 못 그려 화면 시험은 `Companion` 을 대역으로 바꾼다. iOS 는 같은 원본의 키트를 **소스째**(`ios/Packages/BotAvatarsKit`, 로컬 패키지, 고치지 않음) 둔다 — 원격이면 저장소 280MB 를 받고 `main` 을 따라간다.
+  모양·색은 계정에 저장(`CompanionShape`·`CompanionColor`, `PATCH /api/users/me`). 값을 더하면 백엔드 enum·웹 `shared/ui/companion-look.ts`·iOS `Shared/Design/Companion`·사전 네 벌을 같이. 기능은 사용자를 모르므로 `app/CompanionLookProvider` 가 context 로 넣어 준다. 모자·안경은 iOS 키트에 없어 넣지 않는다
+  홈의 "방금 적고 왔다" 는 `queryKeys.seenRecordCount`(지난번 홈의 기록 수)와 비교해 안다. 규칙은 docs/DESIGN.md 8-2
 - 차 색은 목록·고르는 칸의 견본(`PaintChip`)뿐이다. 값은 `index.css` 의 `--swatch-*`, iOS `Tokens.swift` 와 같은지 `paint.test.ts` 가 본다
 - 컴포넌트와 값을 한 파일에서 내보내면 핫 리로드가 깨진다 — 그래서 `AuthContext.ts`·`control.ts`·`field-context.ts`·`niceMax.ts` 가 따로 있다
 - **화면 언어는 계정 설정 > 로그인 전에 고른 언어(`'odolog-language'`) > 브라우저 추정** 순이다(`I18nProvider`). 헤더의 `LanguageMenu`(지구본)는
@@ -587,7 +591,7 @@
   설치할 길이 있을 때만 보인다(크로미움은 설치 버튼, iOS 사파리는 공유 메뉴 안내). 워커 시험(`shared/lib/serviceWorker.test.ts`)은
   `public/` 에 두면 빌드 결과에 복사되어 `src/` 에 있다. 아이콘 PNG(`public/icons/`)는 iOS 앱 아이콘을 `sips` 로 줄인 것 — 아이콘을 다시 만들면 같이
 
-테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 715개(파일 87개) — 순수 함수, 사전 누락,
+테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 734개(파일 90개) — 순수 함수, 사전 누락,
 의존 방향, `cn` 토큰 인식, 그리고 `renderWithProviders` 로 그려 보는 `MaintenanceSection`·`MaintenanceForm`·`FuelSection`·`FuelForm`·`GettingStartedCard`·`DateInput`(드럼 휠)·`ResetPasswordPage`·`SignUpCompletePage`·`EmailChangeConfirmPage`·`OdometerForm`·`MonthlyCostChart`·`ScreenErrorBoundary`·`DialogProvider`, 화면 단위로 로그인·가입·재설정 요청·내 정보 폼·카드(언어/단위·알림 메일·내보내기·설치)·공유 셋·차량 목록·등록·정보 폼·차량 상세(주인/공유받은 사람)·보호 라우트·홈 갈림·홈 대시보드·헤더,
 카드 단위로 다음 정비·연비/전비·일정·지출·내 정비 종류, 그리고 `AuthProvider`(세션 복구·401·늦게 온 응답)·테마·사진 다시 그리기·차 색 견본·주행선·약관 화면, 사전 네 벌의 문장 함수를 전부 불러 보는 `messages.test.ts`(빈칸·undefined 가 섞이면 실패).
 API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E 가 본다.
@@ -601,7 +605,7 @@ API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E �
 웹과 **같은 API·같은 세션 쿠키**를 쓰는 두 번째 클라이언트다(2026-12-14 시작). 앱 전용 인증(JWT 등)을 따로 두지 않는다 —
 로그인 경로가 둘이면 시도 제한·세션 끊기 규칙을 두 벌로 맞춰야 한다.
 
-- Swift 6 / SwiftUI, **iOS 26+**(시스템 Liquid Glass 를 조건 없이 — 2026-12-15 사용자 결정), 기본 격리 `MainActor`, 외부 라이브러리 없음(차트는 Swift Charts). 프로젝트는 폴더 동기화 그룹이라 `OdoLog/` 에 파일을 두면 저절로 빌드에 들어간다
+- Swift 6 / SwiftUI, **iOS 26+**(시스템 Liquid Glass 를 조건 없이 — 2026-12-15 사용자 결정), 기본 격리 `MainActor`, 외부 라이브러리는 캐릭터(`Packages/BotAvatarsKit`) 하나뿐(차트는 Swift Charts). 프로젝트는 폴더 동기화 그룹이라 `OdoLog/` 에 파일을 두면 저절로 빌드에 들어간다
 - 폴더는 프론트를 따른다(앱 타깃 `OdoLog/` 안): `App/`(탭·링크·라우터) · `Features/<기능>/`(`XxxAPI.swift` = DTO + 엔드포인트, 나머지는 화면) · `Shared/`(`API` · `Format`(단위·통화·날짜 = 웹 `units.ts`·`money.ts`·`limits.ts` 의 사본) · `UI` · `Design`). `APIClient` 가 웹의 `client.ts` 자리
 - **디자인은 웹 `docs/DESIGN.md` 를 따른다**(`Shared/Design/`). 색은 `Odo.*` 역할 토큰만(웹 `index.css` 와 같은 값 — 웹 토큰을 바꾸면 `Tokens.swift` 도 같이),
   글자는 `.type(.body)` 같은 타입 스케일(iOS 글자 크기 단계에 얹어 큰 글자를 따른다), 화면 머리말은 `Screen`(웹 `Page`), 콘텐츠는 `Card`, 버튼은 `.primary`(화면당 하나)·`.glass`·`.ghost`.
@@ -713,7 +717,7 @@ H-9 와 6-G 는 2026-10-16 에 끝냈다.
 배포 준비(프록시·CI 정렬 규칙·시도 잠금 저장소)는 프로젝트를 완성한 뒤에 따로 한다(사용자 결정). **운영 메일(SMTP) 설정은 배포의 필수 항목이다** — 없으면 가입을 끝낼 수 없다(2026-12-13 가입 메일 확인).
 **배포 전에 "이해하기" 단계를 둔다**(2026-10-24). 사용자가 구성·코드를 아직 이해하지 못한 상태라, 새 기능 없이 README 의 지도와
 흐름을 따라 기존 코드를 함께 읽는다 — 진행 방식(파일 1~2개, 한 줄씩 설명, 대안 비교)을 이 단계에서 다시 지킨다.
-운영 DB 는 V1~V7 적용까지 확인을 마쳤다(V1~V4 는 2026-10-10, V5·V6 은 2026-10-17, V7 은 2026-12-13). V8~V12 는 2026-12-16, V13~V16 은 12-19 에 적용됐다(12-22 에 `flyway_schema_history` 로 확인, 실패 없음).
+운영 DB 는 V1~V7 적용까지 확인을 마쳤다(V1~V4 는 2026-10-10, V5·V6 은 2026-10-17, V7 은 2026-12-13). V8~V12 는 2026-12-16, V13~V16 은 12-19 에 적용됐다(12-22 에 `flyway_schema_history` 로 확인, 실패 없음). **V17(캐릭터)은 아직** — 다음 운영 기동 때 Flyway 가 돈다.
 완료한 작업과 그 근거는 `HISTORY.md` 에 있다. 새 작업을 마치면 `HISTORY.md` 맨 위에 항목을 더하고,
 `docs/QA.md` 의 체크리스트에서 그 줄을 지운다. 화면에 무언가를 더하면 6-B 에 확인 줄을 같이 넣는다.
 

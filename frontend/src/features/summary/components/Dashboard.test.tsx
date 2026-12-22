@@ -1,12 +1,15 @@
 import { cleanup, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { HomeData, RecentActivity, VehicleLine } from '@/features/summary/api/types'
 import { Dashboard } from '@/features/summary/components/Dashboard'
 import { createFormatter } from '@/shared/lib/format'
 import { renderWithProviders } from '@/shared/lib/renderWithProviders'
 import { ko } from '@/shared/i18n/messages/ko'
+
+// 캔버스 그림이라 jsdom 에서 못 그림
+vi.mock('@/shared/ui/companion', () => ({ Companion: () => null }))
 
 const f = createFormatter({ locale: 'ko-KR', language: 'KO', unitSystem: 'KM_PER_L', currency: 'KRW' })
 

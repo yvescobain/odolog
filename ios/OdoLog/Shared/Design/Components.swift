@@ -425,14 +425,21 @@ struct EmptyState<Actions: View>: View {
     let symbol: String
     let title: String
     var message: String?
+    /// 화면 전체가 빈 자리만. 숨김으로 했으면 그림 기호
+    var companion: CompanionLook? = nil
     @ViewBuilder var actions: Actions
 
     var body: some View {
         VStack(spacing: 12) {
-            Image(systemName: symbol)
-                .font(.system(size: 22, weight: .light))
-                .foregroundStyle(Odo.faint)
-                .accessibilityHidden(true)
+            if let companion, !companion.isHidden {
+                Companion(mood: .awake, look: companion, size: 96)
+                    .padding(.bottom, 6)
+            } else {
+                Image(systemName: symbol)
+                    .font(.system(size: 22, weight: .light))
+                    .foregroundStyle(Odo.faint)
+                    .accessibilityHidden(true)
+            }
             Text(title)
                 .type(.section)
                 .foregroundStyle(Odo.strong)
@@ -453,8 +460,8 @@ struct EmptyState<Actions: View>: View {
 }
 
 extension EmptyState where Actions == EmptyView {
-    init(symbol: String, title: String, message: String? = nil) {
-        self.init(symbol: symbol, title: title, message: message, actions: { EmptyView() })
+    init(symbol: String, title: String, message: String? = nil, companion: CompanionLook? = nil) {
+        self.init(symbol: symbol, title: title, message: message, companion: companion, actions: { EmptyView() })
     }
 }
 

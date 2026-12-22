@@ -5,6 +5,7 @@ import { ProfileForm } from '@/features/account/components/ProfileForm'
 import { RegionForm } from '@/features/account/components/RegionForm'
 import { ReminderCard } from '@/features/account/components/ReminderCard'
 import { AppearanceCard } from '@/features/account/components/AppearanceCard'
+import { CompanionForm } from '@/features/account/components/CompanionForm'
 import { InstallCard } from '@/features/account/components/InstallCard'
 import { ExportCard } from '@/features/account/components/ExportCard'
 import { WithdrawCard } from '@/features/account/components/WithdrawCard'
@@ -53,6 +54,11 @@ export function ProfilePage() {
       {/* 헤더 토글과 같은 상태 공유. 여기서는 현재 설정 확인용 */}
       <Section title={t.profile.appearance.title} description={t.profile.appearance.description}>
         <AppearanceCard />
+      </Section>
+
+      {/* 계정에 저장. 앱에서도 같은 캐릭터 */}
+      <Section title={t.profile.companion.title} description={t.profile.companion.description}>
+        <CompanionForm user={user} />
       </Section>
 
       {/* 설치할 길이 있을 때만. 이미 홈 화면 앱이거나 설치할 수 없는 브라우저면 구역째 없음 */}

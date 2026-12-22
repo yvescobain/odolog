@@ -8,6 +8,8 @@ nonisolated struct UpdateProfileRequest: Encodable {
     var currency: String?
     var unitSystem: String?
     var reminderEmail: Bool?
+    var companionShape: String?
+    var companionColor: String?
 }
 
 nonisolated struct ChangePasswordRequest: Encodable {

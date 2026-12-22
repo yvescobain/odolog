@@ -7,6 +7,8 @@ import { LandingPage } from '@/app/LandingPage'
 import { DashboardSkeleton } from '@/features/summary/components/DashboardSkeleton'
 import { fetchSummary } from '@/features/summary/api/endpoints'
 import { Button } from '@/shared/ui/base/button'
+import { Companion } from '@/shared/ui/companion'
+import { useCompanionLook } from '@/shared/ui/companion-look'
 import { GaugeMark } from '@/shared/ui/mark'
 import { Page } from '@/shared/ui/layout/page'
 import { ErrorText, LoadingText } from '@/shared/ui/state'
@@ -75,12 +77,14 @@ function SignedInHome({ nickname }: { nickname: string }) {
 /** 로그인 + 차량 0대. 앱을 시작하는 자리의 문구 */
 function EmptyGarage() {
   const { t } = useI18n()
+  // 캐릭터를 숨긴 사람에게는 마크
+  const hidden = useCompanionLook().shape === 'NONE'
 
   return (
     <Page eyebrow={t.eyebrows.garage} title={t.home.empty.title} description={t.home.empty.description}>
       {/* 위 괘선은 머리말 기준선이 대신. 둘이면 두 줄로 겹쳐 보임 */}
       <div className="flex flex-col items-center gap-7 border-b border-border px-5 py-20 text-center sm:gap-8 sm:px-8 sm:py-32">
-        <GaugeMark className="size-10 text-muted-foreground" />
+        {hidden ? <GaugeMark className="size-10 text-muted-foreground" /> : <Companion mood="awake" size={96} />}
 
         <div className="flex max-w-sm flex-col gap-2">
           <p className="text-section text-strong">{t.home.empty.heading}</p>

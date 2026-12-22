@@ -1,5 +1,7 @@
 package com.odolog.app.user.dto.response;
 
+import com.odolog.app.user.domain.CompanionColor;
+import com.odolog.app.user.domain.CompanionShape;
 import com.odolog.app.user.domain.Language;
 import com.odolog.app.user.domain.UnitSystem;
 import com.odolog.app.user.domain.User;
@@ -13,7 +15,9 @@ public record UserResponse(
         String currency,
         UnitSystem unitSystem,
         /** 주 1회 정비 알림 메일 */
-        boolean reminderEmail
+        boolean reminderEmail,
+        CompanionShape companionShape,
+        CompanionColor companionColor
 ) {
 
     public static UserResponse from(User user) {
@@ -24,7 +28,9 @@ public record UserResponse(
                 user.getTimeZone(),
                 user.getCurrency(),
                 user.getUnitSystem(),
-                user.isReminderEmail()
+                user.isReminderEmail(),
+                user.getCompanionShape(),
+                user.getCompanionColor()
         );
     }
 }

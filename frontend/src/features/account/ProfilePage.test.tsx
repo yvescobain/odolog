@@ -17,6 +17,7 @@ vi.mock('@/features/account/components/PasswordForm', () => ({ PasswordForm: () 
 vi.mock('@/features/account/components/RegionForm', () => ({ RegionForm: () => <p>RegionForm</p> }))
 vi.mock('@/features/account/components/ReminderCard', () => ({ ReminderCard: () => <p>ReminderCard</p> }))
 vi.mock('@/features/account/components/AppearanceCard', () => ({ AppearanceCard: () => <p>AppearanceCard</p> }))
+vi.mock('@/features/account/components/CompanionForm', () => ({ CompanionForm: () => <p>CompanionForm</p> }))
 vi.mock('@/features/account/components/ExportCard', () => ({ ExportCard: () => <p>ExportCard</p> }))
 vi.mock('@/features/account/components/WithdrawCard', () => ({ WithdrawCard: () => <p>WithdrawCard</p> }))
 vi.mock('@/features/maintenance/components/CustomServiceTypes', () => ({ CustomServiceTypes: () => <p>CustomServiceTypes</p> }))
@@ -44,6 +45,7 @@ describe('ProfilePage', () => {
     const order = [...document.querySelectorAll('p')].map((p) => p.textContent).filter((text) => /^[A-Z]\w+$/.test(text ?? ''))
     expect(order).toEqual([
       'ProfileForm', 'EmailForm', 'PasswordForm', 'RegionForm', 'ReminderCard', 'AppearanceCard',
+      'CompanionForm',
       'CustomServiceTypes', 'ExportCard', 'WithdrawCard',
     ])
   })

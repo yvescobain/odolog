@@ -34,6 +34,9 @@ export interface UserResponse {
   unitSystem: UnitSystem
   /** 주 1회 정비 알림 메일 */
   reminderEmail: boolean
+  /** 캐릭터 모양(NONE 은 숨김)·색. 모르는 값은 기본으로(companionLook) */
+  companionShape?: string
+  companionColor?: string
 }
 
 /** 재설정 링크 요청. 가입 여부와 무관하게 같은 응답 */

@@ -51,7 +51,8 @@ struct DashboardView: View {
                 EmptyState(
                     symbol: "car",
                     title: String(localized: "아직 등록된 차량이 없습니다", bundle: .app),
-                    message: String(localized: "새 차가 아니어도\u{00A0}됩니다.\n지금 타는 차와 현재 주행거리만 적으면 시작할 수 있고, 주유·정비를 적을 때마다 이 화면에\u{00A0}쌓입니다.", bundle: .app)
+                    message: String(localized: "새 차가 아니어도\u{00A0}됩니다.\n지금 타는 차와 현재 주행거리만 적으면 시작할 수 있고, 주유·정비를 적을 때마다 이 화면에\u{00A0}쌓입니다.", bundle: .app),
+                    companion: CompanionLook(auth.user)
                 ) {
                     Button("첫 차량 등록하기") { registering = true }
                         .buttonStyle(.primary)
@@ -78,6 +79,7 @@ struct DashboardView: View {
         } content: {
             // 연결이 없을 때 적어 둔 새 기록. 모든 차의 것
             OutboxCard()
+            GarageCompanion(summary: s)
             GarageRoads(vehicles: s.vehicles)
             UpcomingCard(summary: s)
             // 일정을 적은 적이 없으면 카드째 숨김

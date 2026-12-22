@@ -2,6 +2,7 @@ import SwiftUI
 
 /// 차량 탭. 등록 순 최신부터, 지남·곧 수 표시(서버 계산)
 struct VehicleListView: View {
+    @Environment(AuthStore.self) private var auth
     @Environment(\.formatter) private var f
     @Environment(AppRouter.self) private var router
 
@@ -54,7 +55,8 @@ struct VehicleListView: View {
                     EmptyState(
                         symbol: "car",
                         title: String(localized: "아직 등록된 차량이 없습니다", bundle: .app),
-                        message: String(localized: "지금 타는 차를 그대로\u{00A0}등록하세요.\n현재 주행거리와 기억나는 정비 몇 가지만 적으면 다음 정비 시점부터 바로\u{00A0}보입니다.", bundle: .app)
+                        message: String(localized: "지금 타는 차를 그대로\u{00A0}등록하세요.\n현재 주행거리와 기억나는 정비 몇 가지만 적으면 다음 정비 시점부터 바로\u{00A0}보입니다.", bundle: .app),
+                        companion: CompanionLook(auth.user)
                     )
                 }
             } else {

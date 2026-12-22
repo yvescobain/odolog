@@ -75,6 +75,16 @@ public class User extends BaseTimeEntity {
     @Column(name = "reminder_sent_on")
     private LocalDate reminderSentOn;
 
+    @Convert(converter = CompanionShape.Converter.class)
+    @ColumnDefault("'DROP'")
+    @Column(name = "companion_shape", nullable = false, length = 20)
+    private CompanionShape companionShape = CompanionShape.DROP;
+
+    @Convert(converter = CompanionColor.Converter.class)
+    @ColumnDefault("'AUTO'")
+    @Column(name = "companion_color", nullable = false, length = 20)
+    private CompanionColor companionColor = CompanionColor.AUTO;
+
     protected User() {
     }
 
@@ -126,6 +136,22 @@ public class User extends BaseTimeEntity {
 
     public LocalDate getReminderSentOn() {
         return reminderSentOn;
+    }
+
+    public CompanionShape getCompanionShape() {
+        return companionShape;
+    }
+
+    public CompanionColor getCompanionColor() {
+        return companionColor;
+    }
+
+    public void changeCompanionShape(CompanionShape shape) {
+        this.companionShape = shape;
+    }
+
+    public void changeCompanionColor(CompanionColor color) {
+        this.companionColor = color;
     }
 
     /** 켜기. 수신 거부 토큰은 처음 켤 때만 받음(이미 보낸 메일의 링크가 계속 듣게) */

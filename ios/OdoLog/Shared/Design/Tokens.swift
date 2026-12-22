@@ -147,6 +147,13 @@ enum CarPaint {
         }
     }
 
+    /// 견본 색의 #RRGGBB. 캐릭터처럼 색을 문자열로 받는 그림에
+    static func hex(_ name: String) -> String {
+        var (r, g, b, a): (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0)
+        UIColor(swatch(name)).getRed(&r, green: &g, blue: &b, alpha: &a)
+        return String(format: "#%02X%02X%02X", Int((r * 255).rounded()), Int((g * 255).rounded()), Int((b * 255).rounded()))
+    }
+
     static func label(_ name: String) -> String {
         switch name {
         case "WHITE": return String(localized: "흰색", bundle: .app)

@@ -5,6 +5,8 @@ import com.odolog.app.common.exception.ErrorCode;
 import com.odolog.app.common.exception.type.AuthenticationFailedException;
 import com.odolog.app.common.exception.type.InvalidRequestException;
 import com.odolog.app.common.exception.type.TooManyRequestsException;
+import com.odolog.app.user.domain.CompanionColor;
+import com.odolog.app.user.domain.CompanionShape;
 import com.odolog.app.user.domain.Language;
 import com.odolog.app.user.domain.UnitSystem;
 import com.odolog.app.user.domain.User;
@@ -145,6 +147,24 @@ class UserServiceTest {
         assertThat(result.getCurrency()).isEqualTo("USD");
         assertThat(result.getUnitSystem()).isEqualTo(UnitSystem.MPG_US);
         assertThat(result.getNickname()).isEqualTo("닉네임");
+    }
+
+    @Test
+    @DisplayName("캐릭터는 보낸 칸만 바뀌고, 숨겨도 고른 색은 남는다")
+    void companionPartialUpdate() {
+        User user = new User("test@odolog.com", "encoded", "닉네임");
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+        assertThat(user.getCompanionShape()).isEqualTo(CompanionShape.DROP);
+        assertThat(user.getCompanionColor()).isEqualTo(CompanionColor.AUTO);
+
+        userService.updateProfile(1L,
+                new UpdateProfileRequest(null, null, null, null, null, null, CompanionShape.CAT, CompanionColor.RED));
+        userService.updateProfile(1L,
+                new UpdateProfileRequest(null, null, null, null, null, null, CompanionShape.NONE, null));
+
+        assertThat(user.getCompanionShape()).isEqualTo(CompanionShape.NONE);
+        assertThat(user.getCompanionColor()).isEqualTo(CompanionColor.RED);
+        assertThat(user.getNickname()).isEqualTo("닉네임");
     }
 
     @Test

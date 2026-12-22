@@ -199,6 +199,12 @@ public class UserService {
         } else if (Boolean.FALSE.equals(request.reminderEmail())) {
             user.turnOffReminderEmail();
         }
+        if (request.companionShape() != null) {
+            user.changeCompanionShape(request.companionShape());
+        }
+        if (request.companionColor() != null) {
+            user.changeCompanionColor(request.companionColor());
+        }
 
         return user;
     }

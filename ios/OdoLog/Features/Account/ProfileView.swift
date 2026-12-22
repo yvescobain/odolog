@@ -21,6 +21,11 @@ struct ProfileView: View {
                     AccountSection(user: user)
                     PreferencesSection(user: user)
                     AppearanceSection()
+                    Section {
+                        NavigationLink("캐릭터") { CompanionView() }
+                    } footer: {
+                        Text("홈에서 정비 상태를 알려 주는 캐릭터의 모양과 색을\u{00A0}고릅니다.")
+                    }
                     ReminderSection(user: user)
                     EmailReminderSection(user: user)
 

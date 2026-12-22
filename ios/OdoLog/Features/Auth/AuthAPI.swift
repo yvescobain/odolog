@@ -11,6 +11,9 @@ nonisolated struct UserResponse: Codable, Equatable {
     let unitSystem: String
     /// 주 1회 정비 알림 메일. 옛 서버면 없음
     var reminderEmail: Bool? = nil
+    /// 캐릭터 모양(NONE 은 숨김)·색. 옛 서버면 없음
+    var companionShape: String? = nil
+    var companionColor: String? = nil
 }
 
 nonisolated struct LoginRequest: Encodable {

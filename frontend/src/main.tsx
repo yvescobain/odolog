@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router'
 import { QueryClientProvider } from '@tanstack/react-query'
 
 import App from '@/app/App'
+import { CompanionLookProvider } from '@/app/CompanionLookProvider'
 import { I18nProvider } from '@/app/I18nProvider'
 import { AuthProvider } from '@/features/auth/context/AuthProvider'
 import { ThemeProvider } from '@/shared/theme/ThemeProvider'
@@ -30,7 +31,9 @@ createRoot(document.getElementById('root')!).render(
             <I18nProvider>
               {/* 확인·알림 창. 버튼 글자가 화면 언어를 따라야 해서 I18nProvider 안쪽 */}
               <DialogProvider>
-                <App />
+                <CompanionLookProvider>
+                  <App />
+                </CompanionLookProvider>
               </DialogProvider>
             </I18nProvider>
           </AuthProvider>

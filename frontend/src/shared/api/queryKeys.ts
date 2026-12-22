@@ -34,6 +34,8 @@ export const queryKeys = {
    * 남겨 두면 다시 열 때 옛 숫자가 먼저 보임
    */
   summary: () => ['overview', 'summary'] as const,
+  /** 지난번 홈에서 본 기록 수. 서버 조회가 아니라 방금 적고 왔는지를 아는 표시 */
+  seenRecordCount: () => ['seen-record-count'] as const,
   vehicleList: (page: number) => ['overview', 'vehicles', page] as const,
 }
 

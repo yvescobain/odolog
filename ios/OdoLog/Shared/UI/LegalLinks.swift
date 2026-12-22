@@ -19,6 +19,7 @@ struct LegalLinksSection: View {
         Section {
             row("이용약관", page: .terms)
             row("개인정보처리방침", page: .privacy)
+            NavigationLink("오픈소스 라이선스") { LicensesView() }
         }
     }
 

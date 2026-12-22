@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 
 import { ExpenseCategoryChart, MonthlyCostChart, TypeCostChart } from '@/features/summary/components/charts/HomeCharts'
 import type { HomeData } from '@/features/summary/api/types'
+import { GarageCompanion } from '@/features/summary/components/GarageCompanion'
 import { GarageRoads } from '@/features/summary/components/GarageRoads'
 import { UpcomingServices } from '@/features/summary/components/UpcomingServices'
 import { UpcomingRenewals } from '@/features/summary/components/UpcomingRenewals'
@@ -43,6 +44,7 @@ export function Dashboard({ data, nickname }: { data: HomeData; nickname: string
       }
     >
       {/* 첫눈에 할 일. 통계보다 위 */}
+      <GarageCompanion data={data} />
       <GarageRoads vehicles={data.vehicles} />
       <UpcomingServices data={data} />
       <UpcomingRenewals data={data} />

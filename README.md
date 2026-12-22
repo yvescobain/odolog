@@ -8,7 +8,7 @@ Spring Boot 4.2 + MariaDB 백엔드에 React 19 SPA 를 붙인 구성이고, 인
 **이미 타던 차**를 등록하는 경우를 기본으로 본다 — 현재 주행거리와 기억나는 정비 몇 가지만 적으면
 다음 정비 시점이 바로 뜨고, 이후 주유·정비를 적을 때마다 기록이 쌓인다.
 
-백엔드 API 58개 · 화면 16 라우트가 동작하고, 테스트 1,625개(백엔드 910 · 프론트 715)와 실제 브라우저 E2E 33개가 통과한다.
+백엔드 API 58개 · 화면 16 라우트가 동작하고, 테스트 1,645개(백엔드 911 · 프론트 734)와 실제 브라우저 E2E 33개가 통과한다.
 웹이 중심이고, 같은 API·같은 세션 쿠키를 쓰는 iOS 앱(`ios/`)이 두 번째 클라이언트로 있다(2026-12-14 부터). 개인 학습 프로젝트라
 **로컬에서 완전히 동작하는 것**까지가 범위이고 배포는 아직 하지 않았다 — "올린다면"은 운영 프로파일로 준비해 뒀다.
 
@@ -147,6 +147,8 @@ erDiagram
         varchar currency "새 기록에 붙는 통화"
         varchar unit_system "KM_PER_L 등 넷"
         bit reminder_email "주 1회 알림 메일"
+        varchar companion_shape "캐릭터 모양(NONE 은 숨김)"
+        varchar companion_color "캐릭터 색"
         varchar reminder_token UK "메일의 수신 거부 링크"
     }
     vehicles {
@@ -932,7 +934,7 @@ DB 는 V1 과 다를 수 있고, 다르면 Hibernate 검증이 기동을 막는�
 |---|---|
 | 회원가입 링크 요청 / 가입 완료 | `POST /api/users/signup-verification`(늘 204) · `POST /api/users`(링크의 토큰 + 비밀번호·닉네임, 201 + 세션) |
 | 로그인 / 로그아웃 | `POST /api/users/login` · `POST /api/users/logout` |
-| 내 정보 조회/수정 | `GET`, `PATCH /api/users/me` — 알림 메일 켜기·끄기(`reminderEmail`)도 여기 |
+| 내 정보 조회/수정 | `GET`, `PATCH /api/users/me` — 알림 메일 켜기·끄기(`reminderEmail`)와 캐릭터(`companionShape`·`companionColor`)도 여기 |
 | 알림 메일 수신 거부 | `POST /api/reminders/unsubscribe`(메일 링크의 토큰, 로그인 불필요, 늘 204) |
 | 비밀번호 변경 | `PATCH /api/users/me/password` |
 | 비밀번호 재설정 요청/확정 | `POST`, `PATCH /api/users/password-reset` |

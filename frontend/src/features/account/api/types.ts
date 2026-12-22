@@ -7,6 +7,8 @@ export interface UpdateProfileRequest extends Preferences {
   nickname?: string
   /** 주 1회 정비 알림 메일 */
   reminderEmail?: boolean
+  companionShape?: string
+  companionColor?: string
 }
 
 /** 둘 다 필수 */
