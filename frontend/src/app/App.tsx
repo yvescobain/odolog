@@ -9,6 +9,7 @@ import { ScreenErrorBoundary } from '@/app/ScreenErrorBoundary'
 import { usePageHead } from '@/app/usePageHead'
 import { Header } from '@/app/layout/Header'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
+import { useKeyboardCentering } from '@/shared/lib/hooks/useKeyboardCentering'
 import { LoadingText } from '@/shared/ui/state'
 
 // 첫 화면(소개·홈·로그인)만 처음 번들에. 나머지 화면은 들어갈 때 받음. 한 덩어리면 500kB 를 넘음
@@ -57,6 +58,7 @@ function App() {
   const location = useLocation()
   const navigationType = useNavigationType()
   usePageHead()
+  useKeyboardCentering()
 
   // 새 화면은 맨 위에서. 뒤로·앞으로(POP)는 브라우저가 기억한 위치 그대로
   useEffect(() => {

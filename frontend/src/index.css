@@ -459,6 +459,8 @@
     word-break: keep-all;
     overflow-wrap: break-word;
     margin: 0;
+    /* 폰 키보드 높이만큼. 맨 아래 칸도 가운데까지 올라오게(useKeyboardCentering) */
+    padding-bottom: var(--keyboard-inset, 0px);
   }
 
   /* 일본어·중국어는 띄어쓰기가 없어 keep-all 이면 문장 전체가 한 덩어리. 글자 사이에서 끊음
