@@ -42,8 +42,8 @@ function load() {
 }
 
 /** fetch 가 돌려주는 같은 출처 응답 */
-function basic(body: string) {
-  const response = new Response(body)
+function basic(body: string, contentType = 'text/html') {
+  const response = new Response(body, { headers: { 'content-type': contentType } })
   Object.defineProperty(response, 'type', { value: 'basic' })
   return response
 }
@@ -71,6 +71,14 @@ describe('sw.js — 앱 껍데기만 캐시', () => {
 
     expect(await response!.text()).toBe('<html>new</html>')
     expect(worker.store.has('/')).toBe(true)
+  })
+
+  it('주소창으로 연 텍스트 파일은 껍데기 자리에 저장하지 않는다', async () => {
+    worker.fetchMock.mockResolvedValue(basic('User-agent: *', 'text/plain'))
+
+    await worker.request(`${ORIGIN}/robots.txt`, { navigate: true })
+
+    expect(worker.store.has('/')).toBe(false)
   })
 
   it('연결이 없으면 저장된 껍데기로 연다', async () => {

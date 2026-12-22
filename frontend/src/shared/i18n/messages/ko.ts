@@ -6,7 +6,9 @@ type Count = { n: number; text: string }
 export const ko = {
   app: {
     name: '오도로그',
-    description: '차량 정비 이력을 기록하고 다음 정비 시점을 확인하는 앱',
+    // 검색 결과와 탭의 제목. index.html 과 중복(usePageHead.test 가 확인)
+    title: '오도로그 - 차량 정비 기록·주유·연비 차계부',
+    description: '차량 정비 이력과 주유 기록을 남기면 다음 정비 시점과 연비를 계산해 주는 차계부',
   },
 
   common: {

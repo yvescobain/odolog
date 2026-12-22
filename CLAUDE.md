@@ -574,6 +574,8 @@
   고르는 칸은 내 정보와 소개 화면이 `shared/ui/companion-picker` 를 함께 쓴다. 로그인 전에 고른 것은 `localStorage` 의 `odolog-companion` 에 두었다가 가입 완료 요청(`SignUpRequest`)에 싣고 지운다
   홈의 "방금 적고 왔다" 는 `queryKeys.seenRecordCount`(지난번 홈의 기록 수)와 비교해 안다. 규칙은 docs/DESIGN.md 8-2
 - 차 색은 목록·고르는 칸의 견본(`PaintChip`)뿐이다. 값은 `index.css` 의 `--swatch-*`, iOS `Tokens.swift` 와 같은지 `paint.test.ts` 가 본다
+- **검색 노출**: 문서 제목·설명·`canonical`·`noindex` 는 `app/usePageHead` 하나가 정한다. 검색에 올릴 화면을 더하면 `INDEXED_PATHS` 와 `public/sitemap.xml` 을 같이. `index.html` 의 제목·설명·`og:` 는
+  스크립트를 안 돌리는 로봇용이라 한국어이고 사전의 `app` 과 같아야 한다(`usePageHead.test` 가 둘 다 본다). 공유 그림 `public/og.png` 는 `node tools/og-image.mjs` 로 만든다
 - 컴포넌트와 값을 한 파일에서 내보내면 핫 리로드가 깨진다 — 그래서 `AuthContext.ts`·`control.ts`·`field-context.ts`·`niceMax.ts` 가 따로 있다
 - **화면 언어는 계정 설정 > 로그인 전에 고른 언어(`'odolog-language'`) > 브라우저 추정** 순이다(`I18nProvider`). 헤더의 `LanguageMenu`(지구본)는
   로그인 전후 같은 자리다 — 전에는 브라우저에, 뒤에는 `PATCH /api/users/me` 로 계정에 저장(내 정보의 설정 저장과 같이 차량 캐시를 버린다).
@@ -595,7 +597,7 @@
   설치할 길이 있을 때만 보인다(크로미움은 설치 버튼, iOS 사파리는 공유 메뉴 안내). 워커 시험(`shared/lib/serviceWorker.test.ts`)은
   `public/` 에 두면 빌드 결과에 복사되어 `src/` 에 있다. 아이콘 PNG(`public/icons/`)는 iOS 앱 아이콘을 `sips` 로 줄인 것 — 아이콘을 다시 만들면 같이
 
-테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 735개(파일 90개) — 순수 함수, 사전 누락,
+테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 741개(파일 91개) — 순수 함수, 사전 누락,
 의존 방향, `cn` 토큰 인식, 그리고 `renderWithProviders` 로 그려 보는 `MaintenanceSection`·`MaintenanceForm`·`FuelSection`·`FuelForm`·`GettingStartedCard`·`DateInput`(드럼 휠)·`ResetPasswordPage`·`SignUpCompletePage`·`EmailChangeConfirmPage`·`OdometerForm`·`MonthlyCostChart`·`ScreenErrorBoundary`·`DialogProvider`, 화면 단위로 로그인·가입·재설정 요청·내 정보 폼·카드(언어/단위·알림 메일·내보내기·설치)·공유 셋·차량 목록·등록·정보 폼·차량 상세(주인/공유받은 사람)·보호 라우트·홈 갈림·홈 대시보드·헤더,
 카드 단위로 다음 정비·연비/전비·일정·지출·내 정비 종류, 그리고 `AuthProvider`(세션 복구·401·늦게 온 응답)·테마·사진 다시 그리기·차 색 견본·주행선·약관 화면, 사전 네 벌의 문장 함수를 전부 불러 보는 `messages.test.ts`(빈칸·undefined 가 섞이면 실패).
 API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E 가 본다.

@@ -20,6 +20,12 @@
 
 ---
 
+- [x] 검색 노출(SEO) 첫 단계 (2026-12-22, 사용자 요청)
+      → `robots.txt`·`sitemap.xml`, 화면별 제목·정식 주소·`noindex`(`app/usePageHead`), 공유 미리보기(`og.png`). 화면 구조가 바뀌는 미리 그린 HTML 과 언어별 주소는 새 기능 금지 기간이라 2027-01-01 뒤로 미뤘다.
+      → `index.html` 의 기본 언어·제목·설명을 영어에서 한국어로 바꿨다. 스크립트를 안 돌리는 네이버·카카오톡은 이 글자만 읽는다. 대신 영어 사용자가 공유해도 미리보기는 한국어다.
+      → `noindex` 화면을 `robots.txt` 로 막지 않았다. 막으면 로봇이 화면을 열지 못해 `noindex` 도 못 읽는다.
+      → 서비스 워커가 주소창으로 연 `robots.txt` 를 앱 껍데기 자리에 저장할 수 있어, HTML 응답만 저장하게 고쳤다.
+
 - [x] odolog.dev 공개 (2026-12-22, 사용자 결정)
       → AWS Lightsail 서울 한 대에 올렸다. 처음에는 Tailscale 안에서만 열다가 같은 날 밤 도메인과 인증서를 붙여 공개했다. SSH 는 계속 Tailscale 로만.
       → Ubuntu 24.04 의 nginx 1.24 는 `http2 on` 을 몰라 `listen 443 ssl http2` 로 바꿨다.

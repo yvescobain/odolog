@@ -8,7 +8,7 @@ Spring Boot 4.2 + MariaDB 백엔드에 React 19 SPA 를 붙인 구성이고, 인
 **이미 타던 차**를 등록하는 경우를 기본으로 본다 — 현재 주행거리와 기억나는 정비 몇 가지만 적으면
 다음 정비 시점이 바로 뜨고, 이후 주유·정비를 적을 때마다 기록이 쌓인다.
 
-백엔드 API 58개 · 화면 16 라우트가 동작하고, 테스트 1,646개(백엔드 911 · 프론트 735)와 실제 브라우저 E2E 34개가 통과한다.
+백엔드 API 58개 · 화면 16 라우트가 동작하고, 테스트 1,652개(백엔드 911 · 프론트 741)와 실제 브라우저 E2E 34개가 통과한다.
 웹이 중심이고, 같은 API·같은 세션 쿠키를 쓰는 iOS 앱(`ios/`)이 두 번째 클라이언트로 있다(2026-12-14 부터). 개인 학습 프로젝트다.
 2026-12-22 에 웹을 <https://odolog.dev> 로 공개했다. iOS 앱은 아직 로컬 백엔드로만 쓴다.
 
@@ -724,7 +724,7 @@ URL 은 `/api/users/me/…` 인데 패키지는 `account` 다 — `user` 에 두
 | `shared/api/` | `client.ts`(fetch 래퍼 — 쿠키 포함, CSRF 헤더, 오류를 `ApiError` 로, 401 전역 처리), `queryKeys.ts`(캐시 키와 "저장 뒤 다시 읽을 것") |
 | `shared/i18n/` | 사전 네 벌(`messages/ko.ts`·`en.ts`·`ja.ts`·`zh.ts` — 일본어·중국어는 고를 때 받음), 언어 표(`languages.ts`), `useI18n`(`t` 문구, `f` 숫자·날짜·거리·연비·금액 표기), `errorMessage`(오류 코드 → 문구) |
 | `shared/lib/` | 단위 변환(`units`), 통화 소수 자리(`money`), 표기(`format`), 상한(`limits` — 서버와 같은 숫자), 홈 화면 설치 상태(`install`), 훅(`useRecordList`·`useShownPage` 등) |
-| `public/` | 아이콘, PWA 매니페스트(`manifest.webmanifest`), 서비스 워커(`sw.js` — 앱 껍데기만 캐시하고 API 는 건드리지 않는다. 연결이 없어도 화면은 열리고 기록은 못 읽는다) |
+| `public/` | 아이콘, 검색 로봇용 `robots.txt`·`sitemap.xml`, 공유 미리보기 그림(`og.png`), PWA 매니페스트(`manifest.webmanifest`), 서비스 워커(`sw.js` — 앱 껍데기만 캐시하고 API 는 건드리지 않는다. 연결이 없어도 화면은 열리고 기록은 못 읽는다) |
 | `shared/theme/`·`shared/ui/` | 라이트/다크/시스템 테마, 버튼·입력칸·카드 같은 공용 부품(shadcn 기반) |
 
 화면 코드에서 자주 보게 될 것 셋:
@@ -836,7 +836,7 @@ npm run dev     # http://localhost:5173
 
 ```
 ./gradlew test                  # 백엔드 765개
-cd frontend && npm run test     # 프론트 735개 (vitest)
+cd frontend && npm run test     # 프론트 741개 (vitest)
 cd frontend && npm run e2e      # 실제 브라우저 34개 (Playwright). 처음엔 npx playwright install chromium
 cd frontend && npm run lint     # oxlint
 cd frontend && npm run build    # tsc -b + vite build (화면은 라우트 단위로 나눠 받는다)

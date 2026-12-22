@@ -8,7 +8,8 @@ type Count = { n: number; text: string }
 export const ja: Messages = {
   app: {
     name: 'OdoLog',
-    description: '車の整備履歴を記録し、次の整備時期を確認するアプリ',
+    title: 'OdoLog - 車の整備記録・給油・燃費管理',
+    description: '車の整備履歴と給油記録を残すと、次の整備時期と燃費を計算するアプリ',
   },
 
   common: {

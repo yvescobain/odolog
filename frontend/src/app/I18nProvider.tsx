@@ -86,12 +86,10 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     }
   }, [shownLanguage, shownT, timeZone, currency, unitSystem, chooseLanguage])
 
-  // 문서 언어·제목. 스크린리더 발음과 번역 제안, 한자 글꼴의 기준
+  // 문서 언어(제목은 usePageHead). 스크린리더 발음과 번역 제안, 한자 글꼴의 기준
   useEffect(() => {
     if (value === undefined) return
     document.documentElement.lang = LANGUAGE_INFO[value.language].tag
-    document.title = value.t.app.name
-    document.querySelector('meta[name="description"]')?.setAttribute('content', value.t.app.description)
   }, [value])
 
   // 첫 화면이 아직 받지 못한 언어일 때만. 아주 잠깐

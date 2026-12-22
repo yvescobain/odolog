@@ -6,6 +6,7 @@ import { Footer } from '@/app/layout/Footer'
 import { HomePage } from '@/app/HomePage'
 import { ProtectedRoute } from '@/app/ProtectedRoute'
 import { ScreenErrorBoundary } from '@/app/ScreenErrorBoundary'
+import { usePageHead } from '@/app/usePageHead'
 import { Header } from '@/app/layout/Header'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { LoadingText } from '@/shared/ui/state'
@@ -55,6 +56,7 @@ function VehicleDetailByKey() {
 function App() {
   const location = useLocation()
   const navigationType = useNavigationType()
+  usePageHead()
 
   // 새 화면은 맨 위에서. 뒤로·앞으로(POP)는 브라우저가 기억한 위치 그대로
   useEffect(() => {

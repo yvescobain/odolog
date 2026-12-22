@@ -40,7 +40,9 @@ async function networkFirst(request) {
   const cache = await caches.open(CACHE)
   try {
     const response = await fetch(request)
-    if (response.ok && response.type === 'basic') await cache.put('/', response.clone())
+    // HTML 만. 주소창으로 연 robots.txt 가 껍데기 자리에 저장되면 오프라인에서 그 글자가 뜸
+    const isHtml = response.headers.get('content-type')?.includes('text/html') ?? false
+    if (response.ok && response.type === 'basic' && isHtml) await cache.put('/', response.clone())
     return response
   } catch (error) {
     const cached = await cache.match('/')

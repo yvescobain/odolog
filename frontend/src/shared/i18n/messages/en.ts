@@ -12,7 +12,8 @@ const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1
 export const en: Messages = {
   app: {
     name: 'OdoLog',
-    description: 'Keep your car’s service history and see when the next service is due.',
+    title: 'OdoLog - Car maintenance log and fuel tracker',
+    description: 'Log your car’s services and fill-ups, and see when the next service is due and what mileage you’re getting.',
   },
 
   common: {

@@ -8,7 +8,8 @@ type Count = { n: number; text: string }
 export const zh: Messages = {
   app: {
     name: 'OdoLog',
-    description: '记录车辆保养历史、查看下次保养时间的应用',
+    title: 'OdoLog - 汽车保养记录与油耗管理',
+    description: '留下车辆保养记录和加油记录，自动计算下次保养时间和油耗的应用',
   },
 
   common: {
