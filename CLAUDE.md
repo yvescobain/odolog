@@ -567,7 +567,8 @@
 - **주행선**(`maintenance/components/DistanceRoad`)은 차량 상세 맨 위에서 다음 정비를 주행거리 자리에 세운다. `NextServiceCard` 와 같은 조회(`queryKeys.nextServices`)라 요청이 늘지 않는다. 배치는 `roadLayout.ts`, 규칙은 docs/DESIGN.md 8-1. 홈(`summary/components/GarageRoads`)은 홈 요약의 `vehicles[].nextServices` 로 같은 `Road` 를 그린다. iOS 는 `Features/Maintenance/DistanceRoad`·`RoadLayout`(웹의 사본) — 배치를 바꾸면 둘 다
 - **캐릭터**(`shared/ui/companion`)는 `bot-avatars`(MIT, 0.x 라 **버전 고정**)를 지연 조각으로 받는다(gzip 54kB, 첫 번들에 넣지 않음). 못 받으면 캐릭터만 빠진다.
   라이선스 문구는 `public/third-party-licenses.txt` — 버전을 올리면 같이. jsdom 은 캔버스를 못 그려 화면 시험은 `Companion` 을 대역으로 바꾼다. iOS 는 같은 원본의 키트를 **소스째**(`ios/Packages/BotAvatarsKit`, 로컬 패키지, 고치지 않음) 둔다 — 원격이면 저장소 280MB 를 받고 `main` 을 따라간다.
-  모양·색은 계정에 저장(`CompanionShape`·`CompanionColor`, `PATCH /api/users/me`). 값을 더하면 백엔드 enum·웹 `shared/ui/companion-look.ts`·iOS `Shared/Design/Companion`·사전 네 벌을 같이. 기능은 사용자를 모르므로 `app/CompanionLookProvider` 가 context 로 넣어 준다. 모자·안경은 iOS 키트에 없어 넣지 않는다
+  모양·색은 계정에 저장(`CompanionShape`·`CompanionColor`, `PATCH /api/users/me`). 값을 더하면 백엔드 enum·웹 `shared/ui/companion-look.ts`·iOS `Shared/Design/Companion`·사전 네 벌을 같이. 기능은 사용자를 모르므로 `app/CompanionLookProvider` 가 context 로 넣어 준다. 모자·안경은 iOS 키트에 없어 넣지 않는다.
+  고르는 칸은 내 정보와 소개 화면이 `shared/ui/companion-picker` 를 함께 쓴다. 로그인 전에 고른 것은 `localStorage` 의 `odolog-companion` 에 두었다가 가입 완료 요청(`SignUpRequest`)에 싣고 지운다
   홈의 "방금 적고 왔다" 는 `queryKeys.seenRecordCount`(지난번 홈의 기록 수)와 비교해 안다. 규칙은 docs/DESIGN.md 8-2
 - 차 색은 목록·고르는 칸의 견본(`PaintChip`)뿐이다. 값은 `index.css` 의 `--swatch-*`, iOS `Tokens.swift` 와 같은지 `paint.test.ts` 가 본다
 - 컴포넌트와 값을 한 파일에서 내보내면 핫 리로드가 깨진다 — 그래서 `AuthContext.ts`·`control.ts`·`field-context.ts`·`niceMax.ts` 가 따로 있다
@@ -591,13 +592,13 @@
   설치할 길이 있을 때만 보인다(크로미움은 설치 버튼, iOS 사파리는 공유 메뉴 안내). 워커 시험(`shared/lib/serviceWorker.test.ts`)은
   `public/` 에 두면 빌드 결과에 복사되어 `src/` 에 있다. 아이콘 PNG(`public/icons/`)는 iOS 앱 아이콘을 `sips` 로 줄인 것 — 아이콘을 다시 만들면 같이
 
-테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 734개(파일 90개) — 순수 함수, 사전 누락,
+테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 735개(파일 90개) — 순수 함수, 사전 누락,
 의존 방향, `cn` 토큰 인식, 그리고 `renderWithProviders` 로 그려 보는 `MaintenanceSection`·`MaintenanceForm`·`FuelSection`·`FuelForm`·`GettingStartedCard`·`DateInput`(드럼 휠)·`ResetPasswordPage`·`SignUpCompletePage`·`EmailChangeConfirmPage`·`OdometerForm`·`MonthlyCostChart`·`ScreenErrorBoundary`·`DialogProvider`, 화면 단위로 로그인·가입·재설정 요청·내 정보 폼·카드(언어/단위·알림 메일·내보내기·설치)·공유 셋·차량 목록·등록·정보 폼·차량 상세(주인/공유받은 사람)·보호 라우트·홈 갈림·홈 대시보드·헤더,
 카드 단위로 다음 정비·연비/전비·일정·지출·내 정비 종류, 그리고 `AuthProvider`(세션 복구·401·늦게 온 응답)·테마·사진 다시 그리기·차 색 견본·주행선·약관 화면, 사전 네 벌의 문장 함수를 전부 불러 보는 `messages.test.ts`(빈칸·undefined 가 섞이면 실패).
 API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E 가 본다.
 `beforeEach(() => mock.mockReset())` 처럼 값을 돌려주는 화살표를 쓰지 않는다 — vitest 가 돌려받은 함수를 뒷정리로 불러 모의 함수가 한 번 더 돈다(중괄호로 감싼다).
 확인 창이 뜨는 시험은 `answerDialog('삭제')` 로 버튼을 누른다(`renderWithProviders` 옆). E2E 는 `errorGuard` 가 확인 창의 맨 끝 버튼을 자동으로 누르고, 문구를 보는 시험만 `answerDialogsByHand` 로 끈다
-실제 브라우저 E2E 는 `frontend/e2e`(`npm run e2e`, 33개, Playwright) — 이미 떠 있는 서버를 재사용하지 않는다(평소 서버가 운영 DB 라서).
+실제 브라우저 E2E 는 `frontend/e2e`(`npm run e2e`, 34개, Playwright) — 이미 떠 있는 서버를 재사용하지 않는다(평소 서버가 운영 DB 라서).
 콘솔 오류가 하나라도 나면 실패한다.
 
 ### iOS 앱 (`ios/`)

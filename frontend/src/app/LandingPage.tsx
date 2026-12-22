@@ -1,16 +1,30 @@
+import { useState } from 'react'
 import { CalendarClock, Fuel, Gauge, Wrench } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { Button } from '@/shared/ui/base/button'
-import { GaugeMark } from '@/shared/ui/mark'
+import { Companion } from '@/shared/ui/companion'
+import type { CompanionMood } from '@/shared/ui/companion'
+import { keepDraftLook, readDraftLook } from '@/shared/ui/companion-look'
+import type { CompanionLook } from '@/shared/ui/companion-look'
+import { CompanionPicker } from '@/shared/ui/companion-picker'
 import { useI18n } from '@/shared/i18n/I18nContext'
 
 // 소개 화면. 비로그인 전용(갈림은 HomePage)
-// API·상태 없는 조립 화면이라 app/ 소속
+// API 없는 조립 화면이라 app/ 소속
 export function LandingPage() {
+  // 맨 위와 꾸미기 무대가 같은 캐릭터. 다시 와도 만지던 그대로
+  const [look, setLook] = useState<CompanionLook>(() => readDraftLook() ?? { shape: 'DROP', color: 'AUTO' })
+
+  function change(next: CompanionLook) {
+    setLook(next)
+    keepDraftLook(next)
+  }
+
   return (
     <div className="flex flex-col gap-20 sm:gap-36">
-      <Hero />
+      <Hero look={look} />
+      <CompanionStudio look={look} onChange={change} />
       <Highlights />
       <Preview />
       <Closing />
@@ -18,13 +32,13 @@ export function LandingPage() {
   )
 }
 
-function Hero() {
+function Hero({ look }: { look: CompanionLook }) {
   const { t } = useI18n()
 
   return (
     // 가운데 정렬은 랜딩 전용. 앱 바깥이라는 신호
     <section className="flex flex-col items-center gap-8 pt-2 text-center sm:gap-10 sm:pt-20">
-      <GaugeMark className="size-11 text-strong" />
+      <Companion mood="awake" size={136} look={look} />
 
       {/*
         줄바꿈 직접 지정, 좁은 화면에서는 br 숨김
@@ -46,6 +60,57 @@ function Hero() {
         <Button size="lg" variant="ghost" render={<Link to="/login" />}>
           {t.landing.login}
         </Button>
+      </div>
+    </section>
+  )
+}
+
+// 표정이 뜻하는 상태. 문구는 t.landing.companion.moods 의 같은 키
+const MOODS = ['asleep', 'awake', 'happy'] as const satisfies readonly CompanionMood[]
+
+/** 가입 전에 바로 만져 보는 꾸미기. 고른 것은 가입할 때 계정으로 */
+function CompanionStudio({ look, onChange }: { look: CompanionLook; onChange: (look: CompanionLook) => void }) {
+  const { t } = useI18n()
+  const [mood, setMood] = useState<CompanionMood>('awake')
+  const words = t.landing.companion
+
+  return (
+    <section aria-labelledby="companion-studio" className="flex flex-col gap-10">
+      <div className="flex flex-col items-center gap-3 text-center">
+        <h2 id="companion-studio" className="text-headline text-balance text-strong">
+          {words.title}
+        </h2>
+        <p className="max-w-lg text-body leading-relaxed text-muted-foreground">{words.body}</p>
+      </div>
+
+      <div className="grid overflow-hidden rounded-2xl border border-border bg-card shadow-glass sm:rounded-3xl lg:grid-cols-2">
+        {/* 무대. 상태를 누르면 그 표정으로 */}
+        <div className="flex flex-col items-center justify-center gap-8 border-b border-border bg-background px-5 py-12 sm:py-16 lg:border-r lg:border-b-0">
+          <Companion mood={mood} size={208} look={look} />
+          <div role="group" aria-label={words.moodLabel} className="flex flex-wrap justify-center gap-2">
+            {MOODS.map((option) => (
+              <Button
+                key={option}
+                size="sm"
+                variant={mood === option ? 'secondary' : 'ghost'}
+                aria-pressed={mood === option}
+                onClick={() => setMood(option)}
+              >
+                {words.moods[option]}
+              </Button>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex flex-col justify-center gap-8 p-6 sm:p-10">
+          <CompanionPicker look={look} onChange={onChange} />
+          <div className="flex flex-col items-start gap-3">
+            <Button size="lg" variant="secondary" render={<Link to="/signup" />}>
+              {words.start}
+            </Button>
+            <p className="text-caption text-muted-foreground">{words.keep}</p>
+          </div>
+        </div>
       </div>
     </section>
   )

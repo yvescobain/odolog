@@ -13,6 +13,9 @@ export interface SignUpRequest extends Preferences {
   token: string
   password: string
   nickname: string
+  /** 소개 화면에서 꾸며 본 캐릭터. 안 만졌으면 없음 */
+  companionShape?: string
+  companionColor?: string
 }
 
 export interface LoginRequest {

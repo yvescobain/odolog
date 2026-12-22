@@ -11,6 +11,7 @@ import { Card, CardContent } from '@/shared/ui/base/card'
 import { Input } from '@/shared/ui/base/input'
 import { ErrorText } from '@/shared/ui/state'
 import { Field } from '@/shared/ui/form/field'
+import { clearDraftLook, readDraftLook } from '@/shared/ui/companion-look'
 import { FormActions, Page } from '@/shared/ui/layout/page'
 import { MAX_NICKNAME_LENGTH, MAX_PASSWORD_BYTES, passwordHint } from '@/shared/lib/limits'
 
@@ -55,7 +56,13 @@ export function SignUpCompletePage() {
 
     try {
       // 설정은 입력칸 없이 지금 화면의 값
-      await completeSignUp({ token: token ?? '', password, nickname, language, timeZone, currency, unitSystem })
+      // 캐릭터는 소개 화면에서 만졌을 때만. 다른 기기에서 링크를 열었으면 없음
+      const draft = readDraftLook()
+      await completeSignUp({
+        token: token ?? '', password, nickname, language, timeZone, currency, unitSystem,
+        ...(draft !== null && { companionShape: draft.shape, companionColor: draft.color }),
+      })
+      clearDraftLook()
       navigate('/vehicles', { replace: true })
     } catch (caught) {
       if (caught instanceof ApiError && caught.code === 'SIGNUP_LINK_INVALID') {

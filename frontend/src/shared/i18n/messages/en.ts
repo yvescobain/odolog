@@ -1003,6 +1003,14 @@ export const en: Messages = {
     start: 'Get started',
     login: 'Log in',
     whatItDoes: 'What OdoLog does',
+    companion: {
+      title: 'Make the character your own',
+      body: 'Mix 8 shapes and 11 colors any way you like. Your character lives on the home screen and shows how your car’s services are doing.',
+      moodLabel: 'Character state',
+      moods: { asleep: 'Nothing urgent', awake: 'Service due', happy: 'Just recorded' },
+      start: 'Start with this character',
+      keep: 'Sign up in this browser and it comes with you. You can change it any time.',
+    },
     highlights: {
       maintenance: {
         title: 'Service history',

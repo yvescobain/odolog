@@ -1003,6 +1003,14 @@ export const ko = {
     start: '시작하기',
     login: '로그인',
     whatItDoes: '오도로그가 하는 일',
+    companion: {
+      title: '나만의 캐릭터로 꾸미세요',
+      body: '모양 8가지와 색 11가지를 마음대로 섞어 보세요. 꾸민 캐릭터가 홈에서 내 차의 정비 상태를 표정으로 알려 줍니다.',
+      moodLabel: '캐릭터의 상태',
+      moods: { asleep: '급한 정비 없음', awake: '정비할 때', happy: '기록했을 때' },
+      start: '이 캐릭터로 시작하기',
+      keep: '이 브라우저에서 가입하면 지금 꾸민 그대로 이어집니다. 나중에도 언제든 바꿀 수 있습니다.',
+    },
     highlights: {
       maintenance: {
         title: '정비 이력',

@@ -994,6 +994,14 @@ export const ja: Messages = {
     start: 'はじめる',
     login: 'ログイン',
     whatItDoes: 'OdoLogができること',
+    companion: {
+      title: '自分だけのキャラクターに',
+      body: '8つの形と11の色を自由に組み合わせられます。作ったキャラクターが、ホームで愛車の整備の状態を表情で伝えます。',
+      moodLabel: 'キャラクターの状態',
+      moods: { asleep: '急ぎの整備なし', awake: '整備の時期', happy: '記録したとき' },
+      start: 'このキャラクターで始める',
+      keep: 'このブラウザで登録すると、今の姿のまま引き継がれます。あとからいつでも変えられます。',
+    },
     highlights: {
       maintenance: {
         title: '整備履歴',

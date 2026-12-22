@@ -9,6 +9,8 @@ import com.odolog.app.common.exception.type.AuthenticationFailedException;
 import com.odolog.app.common.exception.type.ConflictException;
 import com.odolog.app.common.exception.type.InvalidRequestException;
 import com.odolog.app.common.exception.type.TooManyRequestsException;
+import com.odolog.app.user.domain.CompanionColor;
+import com.odolog.app.user.domain.CompanionShape;
 import com.odolog.app.user.domain.Language;
 import com.odolog.app.user.domain.SignUpToken;
 import com.odolog.app.user.domain.UnitSystem;
@@ -159,8 +161,10 @@ class SignUpServiceTest {
         when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         User saved = service.complete(new SignUpRequest(TOKEN, "password1234", "  닉네임 ",
-                Language.EN, "America/Chicago", "USD", UnitSystem.MPG_US));
+                Language.EN, "America/Chicago", "USD", UnitSystem.MPG_US, CompanionShape.CAT, CompanionColor.ORANGE));
 
+        assertThat(saved.getCompanionShape()).isEqualTo(CompanionShape.CAT);
+        assertThat(saved.getCompanionColor()).isEqualTo(CompanionColor.ORANGE);
         assertThat(saved.getEmail()).isEqualTo("new@odolog.com");
         assertThat(saved.getNickname()).isEqualTo("닉네임");
         assertThat(new BCryptPasswordEncoder().matches("password1234", saved.getPassword())).isTrue();

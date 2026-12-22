@@ -5,6 +5,8 @@ import com.odolog.app.common.exception.ErrorCode;
 import com.odolog.app.common.exception.type.AuthenticationFailedException;
 import com.odolog.app.common.exception.type.InvalidRequestException;
 import com.odolog.app.common.validation.InputText;
+import com.odolog.app.user.domain.CompanionColor;
+import com.odolog.app.user.domain.CompanionShape;
 import com.odolog.app.user.domain.Language;
 import com.odolog.app.user.domain.UnitSystem;
 import com.odolog.app.user.domain.User;
@@ -67,6 +69,16 @@ public class UserService {
         }
         if (unitSystem != null) {
             user.changeUnitSystem(unitSystem);
+        }
+    }
+
+    /** null 이 아닌 것만 반영. 가입 완료·프로필 수정 공용 */
+    static void applyCompanion(User user, CompanionShape shape, CompanionColor color) {
+        if (shape != null) {
+            user.changeCompanionShape(shape);
+        }
+        if (color != null) {
+            user.changeCompanionColor(color);
         }
     }
 
@@ -199,12 +211,7 @@ public class UserService {
         } else if (Boolean.FALSE.equals(request.reminderEmail())) {
             user.turnOffReminderEmail();
         }
-        if (request.companionShape() != null) {
-            user.changeCompanionShape(request.companionShape());
-        }
-        if (request.companionColor() != null) {
-            user.changeCompanionColor(request.companionColor());
-        }
+        applyCompanion(user, request.companionShape(), request.companionColor());
 
         return user;
     }

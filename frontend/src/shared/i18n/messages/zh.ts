@@ -975,6 +975,14 @@ export const zh: Messages = {
     start: '开始使用',
     login: '登录',
     whatItDoes: 'OdoLog 能做什么',
+    companion: {
+      title: '打造专属于你的角色',
+      body: '8 种形状和 11 种颜色随意搭配。你的角色会在首页用表情告诉你爱车的保养状态。',
+      moodLabel: '角色状态',
+      moods: { asleep: '没有紧急保养', awake: '该保养了', happy: '刚刚记录' },
+      start: '用这个角色开始',
+      keep: '在此浏览器注册，角色会原样保留。以后也可以随时更改。',
+    },
     highlights: {
       maintenance: {
         title: '保养记录',

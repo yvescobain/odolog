@@ -2,6 +2,8 @@ package com.odolog.app.user.dto.request;
 
 import com.odolog.app.common.validation.InputLimits;
 import com.odolog.app.common.validation.MaxBytes;
+import com.odolog.app.user.domain.CompanionColor;
+import com.odolog.app.user.domain.CompanionShape;
 import com.odolog.app.user.domain.Language;
 import com.odolog.app.user.domain.UnitSystem;
 import jakarta.validation.constraints.NotBlank;
@@ -37,6 +39,17 @@ public record SignUpRequest(
         @Size(max = 3)
         String currency,
 
-        UnitSystem unitSystem
+        UnitSystem unitSystem,
+
+        // 소개 화면에서 꾸며 본 캐릭터. 안 만졌으면 null
+        CompanionShape companionShape,
+
+        CompanionColor companionColor
 ) {
+
+    /** 캐릭터를 고르지 않은 가입 */
+    public SignUpRequest(String token, String password, String nickname, Language language, String timeZone,
+                         String currency, UnitSystem unitSystem) {
+        this(token, password, nickname, language, timeZone, currency, unitSystem, null, null);
+    }
 }

@@ -38,6 +38,35 @@ export function companionLook(shape: string | undefined, color: string | undefin
   }
 }
 
+/** 로그인 전에 꾸며 본 캐릭터. 가입할 때 계정으로 옮기고 지움 */
+const DRAFT_KEY = 'odolog-companion'
+
+/** 저장소를 못 쓰는 환경이면 이 화면에서만 */
+export function keepDraftLook(look: CompanionLook) {
+  try {
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(look))
+  } catch {
+    // 꾸미기는 계속됨. 가입으로 이어지지 않을 뿐
+  }
+}
+
+export function readDraftLook(): CompanionLook | null {
+  try {
+    const stored = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? 'null') as Partial<CompanionLook> | null
+    return stored === null ? null : companionLook(stored.shape, stored.color)
+  } catch {
+    return null
+  }
+}
+
+export function clearDraftLook() {
+  try {
+    localStorage.removeItem(DRAFT_KEY)
+  } catch {
+    // 못 쓰는 환경이면 남은 것도 없음
+  }
+}
+
 /** 계정에 저장된 모양. 기능들이 로그인 사용자를 몰라도 되게 app 이 넣어 줌 */
 export const CompanionLookContext = createContext<CompanionLook>({ shape: 'DROP', color: 'AUTO' })
 
