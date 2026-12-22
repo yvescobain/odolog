@@ -5,7 +5,7 @@ import { fileURLToPath, URL } from 'node:url'
 
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { loadEnv } from 'vite'
+import { loadEnv, minifySync } from 'vite'
 import type { Plugin } from 'vite'
 // vitest 설정도 여기에. '@' 별칭 중복 방지
 import { defineConfig } from 'vitest/config'
@@ -65,6 +65,37 @@ function serviceWorkerBuildStamp(): Plugin {
   }
 }
 
+/**
+ * 배포본에서 주석 제거. JS·CSS 는 빌드가 이미 압축하지만 index.html 과 public/ 은 원본 그대로 복사됨
+ * 인라인 스크립트는 건드리지 않음. nginx 의 CSP 해시가 원본 기준이라(csp.test.ts)
+ */
+function stripShippedComments(): Plugin {
+  let outDir = 'dist'
+  const HTML_COMMENT = /\s*<!--[\s\S]*?-->/g
+  return {
+    name: 'odolog-strip-comments',
+    apply: 'build',
+    configResolved(config) {
+      outDir = config.build.outDir
+    },
+    transformIndexHtml: { order: 'post', handler: (html) => html.replace(HTML_COMMENT, '') },
+    writeBundle() {
+      const rewrite = (name: string, change: (text: string) => string) => {
+        const file = resolve(outDir, name)
+        writeFileSync(file, change(readFileSync(file, 'utf8')))
+      }
+      rewrite('favicon.svg', (text) => text.replace(HTML_COMMENT, ''))
+      rewrite('robots.txt', (text) => text.replace(/^#.*\n/gm, ''))
+      rewrite('sw.js', (text) => {
+        const { code, errors } = minifySync('sw.js', text)
+        // 빈 워커가 조용히 배포되지 않게
+        if (errors.length > 0 || code === '') throw new Error('sw.js 압축 실패')
+        return code
+      })
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => ({
   plugins: [
@@ -72,6 +103,7 @@ export default defineConfig(({ mode }) => ({
     tailwindcss(),
     contentSecurityPolicy(loadEnv(mode, process.cwd(), 'VITE_').VITE_API_BASE_URL ?? ''),
     serviceWorkerBuildStamp(),
+    stripShippedComments(),
   ],
   // 시험만 저장소 루트까지. ios/·deploy/ 원문을 읽는 시험이 변환 캐시가 있을 때 거부되지 않게
   server: process.env.VITEST ? { fs: { allow: [fileURLToPath(new URL('..', import.meta.url))] } } : {},

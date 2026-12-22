@@ -25,11 +25,15 @@
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <title>오도로그 - 차량 정비 기록·주유·연비 차계부</title>
+    <!--
+      첫 화면 그리기 전 테마 클래스 적용. React 로는 막을 수 없는 깜빡임(FOUC) 방지
+      'odolog-theme' 은 ThemeContext.ts, '#17171a' 는 index.css·ThemeProvider.tsx 와 중복(함께 수정)
+      lang·title: 번들 전 문서 언어. 스크린리더가 첫 문장부터 맞는 발음으로 읽게
+      저장소 차단 환경은 저장값 없이 기기 설정으로. React 쪽도 그때 'system' 이라 둘이 같아짐
+      설명은 script 밖에만. 안에 적으면 배포본에 그대로 나가고, 고칠 때마다 nginx 의 CSP 해시가 바뀜
+    -->
     <script>
-      // 첫 화면 그리기 전 테마 클래스 적용. React 로는 막을 수 없는 깜빡임(FOUC) 방지
-      // 'odolog-theme' 은 ThemeContext.ts, '#17171a' 는 index.css·ThemeProvider.tsx 와 중복(함께 수정)
       ;(function () {
-        // 번들 전 문서 언어. 스크린리더가 첫 문장부터 맞는 발음으로 읽게
         if ((navigator.language || '').toLowerCase().indexOf('ko') === 0) {
           document.documentElement.lang = 'ko'
           document.title = '오도로그'
@@ -37,9 +41,7 @@
         var stored = null
         try {
           stored = localStorage.getItem('odolog-theme')
-        } catch (error) {
-          // 저장소 차단 환경은 저장값 없이 기기 설정으로. React 쪽도 그때 'system' 이라 둘이 같아짐
-        }
+        } catch (error) {}
         var dark =
           stored === 'dark' ||
           (stored !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)

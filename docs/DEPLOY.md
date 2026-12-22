@@ -70,6 +70,11 @@
     scp -i ~/.ssh/odolog.pem ~/odolog-deploy/web.tar.gz ubuntu@<Tailscale 주소>:~/odolog-deploy/
     ssh -i ~/.ssh/odolog.pem ubuntu@<Tailscale 주소> 'sudo tar xzf ~/odolog-deploy/web.tar.gz -C /var/www/odolog --no-same-owner && echo 적용됨'
 
+`frontend/index.html` 의 인라인 스크립트를 고쳤으면 보안 헤더 파일(`deploy/nginx/odolog-headers.conf`)도 같이 올린다. 안 올리면 그 스크립트가 막혀 다크 모드에서 화면이 밝게 번쩍인다.
+
+    scp -i ~/.ssh/odolog.pem deploy/nginx/odolog-headers.conf ubuntu@<Tailscale 주소>:~/odolog-deploy/
+    ssh -i ~/.ssh/odolog.pem ubuntu@<Tailscale 주소> 'sudo cp ~/odolog-deploy/odolog-headers.conf /etc/nginx/snippets/ && sudo nginx -t && sudo systemctl reload nginx'
+
 `ls` 의 크기가 `0B` 면 보내지 않는다(400K 안팎이 맞다). `적용됨` 이 나오면 끝이고 재시작은 필요 없다.
 
 ### 백엔드까지 올리기

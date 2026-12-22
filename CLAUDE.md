@@ -580,6 +580,8 @@
 - 차 색은 목록·고르는 칸의 견본(`PaintChip`)뿐이다. 값은 `index.css` 의 `--swatch-*`, iOS `Tokens.swift` 와 같은지 `paint.test.ts` 가 본다
 - **검색 노출**: 문서 제목·설명·`canonical`·`noindex` 는 `app/usePageHead` 하나가 정한다. 검색에 올릴 화면을 더하면 `INDEXED_PATHS` 와 `public/sitemap.xml` 을 같이. `index.html` 의 제목·설명·`og:` 는
   스크립트를 안 돌리는 로봇용이라 한국어이고 사전의 `app` 과 같아야 한다(`usePageHead.test` 가 둘 다 본다). 공유 그림 `public/og.png` 는 `node tools/og-image.mjs` 로 만든다
+- **배포본에는 주석이 나가지 않는다**: `vite.config.ts` 의 `stripShippedComments` 가 `index.html`·`sw.js`·`robots.txt`·`favicon.svg` 에서 지운다(JS·CSS 는 압축이, 소스맵은 만들지 않음).
+  `index.html` 의 인라인 스크립트는 안 건드리므로 **설명은 `<script>` 밖에** 적는다. `public/` 에 주석 있는 텍스트 파일을 더하면 그 목록에도 넣는다. 스크립트를 고치면 nginx 의 CSP 해시가 바뀌어 서버의 헤더 파일도 올려야 한다
 - 컴포넌트와 값을 한 파일에서 내보내면 핫 리로드가 깨진다 — 그래서 `AuthContext.ts`·`control.ts`·`field-context.ts`·`niceMax.ts` 가 따로 있다
 - **화면 언어는 계정 설정 > 로그인 전에 고른 언어(`'odolog-language'`) > 브라우저 추정** 순이다(`I18nProvider`). 헤더의 `LanguageMenu`(지구본)는
   로그인 전후 같은 자리다 — 전에는 브라우저에, 뒤에는 `PATCH /api/users/me` 로 계정에 저장(내 정보의 설정 저장과 같이 차량 캐시를 버린다).
