@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import type { FormEvent } from 'react'
+import type { FormEvent, ReactNode } from 'react'
 
 import { Button } from '@/shared/ui/base/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/base/card'
@@ -18,6 +18,7 @@ import type {
 import { MAX_MANUFACTURER_LENGTH, MAX_MODEL_NAME_LENGTH, MAX_PLATE_LENGTH } from '@/shared/lib/limits'
 import { isPaintColor } from '@/shared/lib/paint'
 import type { PaintColor } from '@/shared/lib/paint'
+import { PaintChip } from '@/shared/ui/paint-chip'
 import { PaintPicker } from '@/features/vehicles/components/PaintPicker'
 import { PowertrainSelect } from '@/features/vehicles/components/PowertrainSelect'
 import type { Powertrain } from '@/features/vehicles/api/types'
@@ -77,6 +78,7 @@ export function VehicleInfoForm({
             <InfoRow label={t.vehicles.form.powertrain} value={t.vehicles.form.powertrains[vehicle.powertrain]} />
             <InfoRow
               label={t.vehicles.form.color}
+              mark={isPaintColor(vehicle.color) && <PaintChip color={vehicle.color} className="mr-2 size-3.5 align-[-0.15em]" />}
               value={isPaintColor(vehicle.color) ? t.vehicles.form.colors[vehicle.color] : t.vehicles.form.colorNone}
             />
           </dl>
@@ -86,13 +88,16 @@ export function VehicleInfoForm({
   )
 }
 
-function InfoRow({ label, value }: { label: string; value: string }) {
+function InfoRow({ label, value, mark }: { label: string; value: string; mark?: ReactNode }) {
   return (
     <div className="flex items-baseline justify-between gap-4">
       {/* shrink-0: 긴 값에 라벨이 눌려 세로로 쪼개지지 않게 */}
       <dt className="shrink-0 text-muted-foreground">{label}</dt>
       {/* min-w-0 + break-words: 긴 모델명·동력 설명은 줄여 숨기지 않고 줄바꿈 */}
-      <dd className="min-w-0 text-right break-words text-strong">{value}</dd>
+      <dd className="min-w-0 text-right break-words text-strong">
+        {mark}
+        {value}
+      </dd>
     </div>
   )
 }

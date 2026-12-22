@@ -55,8 +55,6 @@ struct VehicleFormView: View {
                         .listRowInsets(EdgeInsets(top: 14, leading: 16, bottom: 14, trailing: 16))
                 } header: {
                     Text("차 색")
-                } footer: {
-                    Text("차량 화면 위쪽에 이 색이 은은하게\u{00A0}번집니다.")
                 }
 
                 if original == nil {
@@ -166,16 +164,47 @@ struct VehicleFormView: View {
     }
 }
 
-/// 차 색 고르기. 견본 원 열 개 + 선택 안 함
+/// 차 색 고르기. 견본 원 열 개 + 선택 안 함, 아래는 저장하면 차량 화면이 어떻게 보일지
 struct PaintPicker: View {
     @Binding var selection: String?
 
     var body: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 6), spacing: 14) {
-            swatch(nil)
-            ForEach(CarPaint.all, id: \.self) { swatch($0) }
+        VStack(spacing: 18) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 6), spacing: 14) {
+                swatch(nil)
+                ForEach(CarPaint.all, id: \.self) { swatch($0) }
+            }
+            preview
         }
         .sensoryFeedback(.selection, trigger: selection)
+    }
+
+    private var preview: some View {
+        let shape = RoundedRectangle(cornerRadius: Radius.field, style: .continuous)
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(label(selection))
+                .type(.section)
+                .foregroundStyle(Odo.strong)
+            Text("차량 화면 위쪽에 이 색이 은은하게\u{00A0}번집니다.")
+                .type(.caption)
+                .foregroundStyle(Odo.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(16)
+        .padding(.top, 52)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            ZStack {
+                Odo.background
+                PaintPreview(name: selection)
+            }
+        }
+        .clipShape(shape)
+        .overlay { shape.strokeBorder(Odo.border, lineWidth: 1) }
+    }
+
+    private func label(_ name: String?) -> String {
+        name.map(CarPaint.label) ?? String(localized: "선택 안 함", bundle: .app)
     }
 
     private func swatch(_ name: String?) -> some View {
@@ -185,14 +214,14 @@ struct PaintPicker: View {
         } label: {
             ZStack {
                 if let name {
-                    Circle().fill(CarPaint.swatch(name))
+                    PaintChip(name: name)
                 } else {
                     Circle().fill(Odo.sunken)
                     Image(systemName: "slash.circle")
                         .font(.title3)
                         .foregroundStyle(Odo.faint)
+                    Circle().strokeBorder(Odo.borderStrong, lineWidth: 1)
                 }
-                Circle().strokeBorder(Odo.borderStrong, lineWidth: 1)
             }
             .frame(width: 36, height: 36)
             .padding(4)
@@ -203,7 +232,7 @@ struct PaintPicker: View {
             .scaleEffect(selected ? 1 : 0.92)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(name.map(CarPaint.label) ?? String(localized: "선택 안 함", bundle: .app))
+        .accessibilityLabel(label(name))
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

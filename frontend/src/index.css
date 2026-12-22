@@ -125,7 +125,7 @@
   --color-glass-bar: var(--glass-bar);
   --color-glass-control: var(--glass-control);
   --color-glass-control-hover: var(--glass-control-hover);
-  --shadow-glass: inset 0 1px 0 0 var(--glass-highlight);
+  --shadow-glass: inset 0 1px 0 0 var(--rim, var(--glass-highlight)); /* --rim: 차 색 빛이 있는 화면(Page) */
 
   /* 유일한 예외 색. 실패 표시용 */
   --color-destructive: var(--destructive);
@@ -201,22 +201,52 @@
   --glass-highlight: rgba(255, 255, 255, 0.9);
 
   /*
-    차체 색(서버 VehicleColor). 유리 뒤의 빛으로만 — 글자·버튼·상태에는 쓰지 않음(DESIGN 3 의 예외)
-    세기는 색마다 다름: 가장 위 글자 자리(최대의 80%)에서 muted 가 AA(4.5)를 넘는 최대치, 상한 34%(다크 42%)
-    iOS Tokens.swift 의 CarPaint 와 같은 값
+    차체 색(서버 VehicleColor). 유리 뒤의 빛으로만. 글자·버튼·상태에는 쓰지 않음(DESIGN 3 의 예외)
+    색마다 세 톤: 본색 · glint(빛 받는 면) · deep(돌아선 면). 배치는 shared/lib/paint.ts
+    level: 글자 자리에서 AA 를 넘는 최대 세기(paint.test.ts 가 잼). iOS Tokens.swift 의 CarPaint 와 같은 값
   */
-  --paint-white: color-mix(in srgb, #c9d3de 34%, transparent);
-  --paint-silver: color-mix(in srgb, #a9b2bd 34%, transparent);
-  --paint-gray: color-mix(in srgb, #7a828c 27%, transparent);
-  --paint-black: color-mix(in srgb, #2b2f36 16%, transparent);
-  --paint-red: color-mix(in srgb, #e0353c 21%, transparent);
-  --paint-blue: color-mix(in srgb, #2f6bde 22%, transparent);
-  --paint-green: color-mix(in srgb, #2e9e62 29%, transparent);
-  --paint-yellow: color-mix(in srgb, #f0b915 34%, transparent);
-  --paint-orange: color-mix(in srgb, #f0782a 32%, transparent);
-  --paint-brown: color-mix(in srgb, #8f5b38 22%, transparent);
-  /* 빛 전체 배율. 투명도 줄이기면 35% */
-  --paint-scale: 100%;
+  --paint-white: #c9d3de;
+  --paint-white-glint: #f2d9c4;
+  --paint-white-deep: #b4c0ea;
+  --paint-white-level: 0.99;
+  --paint-silver: #a9b2bd;
+  --paint-silver-glint: #d3dbe6;
+  --paint-silver-deep: #8a98bf;
+  --paint-silver-level: 0.7;
+  --paint-gray: #7a828c;
+  --paint-gray-glint: #b0b8c6;
+  --paint-gray-deep: #5f6a88;
+  --paint-gray-level: 0.41;
+  --paint-black: #3a4048;
+  --paint-black-glint: #8d9ab4;
+  --paint-black-deep: #3d4270;
+  --paint-black-level: 0.27;
+  --paint-red: #e0353c;
+  --paint-red-glint: #ff8d5e;
+  --paint-red-deep: #a81f5c;
+  --paint-red-level: 0.31;
+  --paint-blue: #2f6bde;
+  --paint-blue-glint: #62c4f5;
+  --paint-blue-deep: #5a43cf;
+  --paint-blue-level: 0.34;
+  --paint-green: #2e9e62;
+  --paint-green-glint: #a9d65c;
+  --paint-green-deep: #10808a;
+  --paint-green-level: 0.42;
+  --paint-yellow: #f0b915;
+  --paint-yellow-glint: #ffe68a;
+  --paint-yellow-deep: #f0862e;
+  --paint-yellow-level: 0.82;
+  --paint-orange: #f0782a;
+  --paint-orange-glint: #ffc45e;
+  --paint-orange-deep: #d9414a;
+  --paint-orange-level: 0.46;
+  --paint-brown: #8f5b38;
+  --paint-brown-glint: #dba56c;
+  --paint-brown-deep: #74394a;
+  --paint-brown-level: 0.33;
+  /* 빛 전체 배율. 투명도 줄이기면 0.35 */
+  --paint-scale: 1;
 
   /* 고르는 칸의 견본. 실제 차 색이라 테마로 바꾸지 않음 */
   --swatch-white: #f7f7f5;
@@ -279,16 +309,46 @@
   --glass-highlight: rgba(255, 255, 255, 0.12);
 
   /* 다크의 검정은 바닥과 같아 한 단계 밝게. 세기는 라이트와 같은 기준 */
-  --paint-white: color-mix(in srgb, #ffffff 14%, transparent);
-  --paint-silver: color-mix(in srgb, #c4cbd4 17%, transparent);
-  --paint-gray: color-mix(in srgb, #8c939c 26%, transparent);
-  --paint-black: color-mix(in srgb, #4a5260 42%, transparent);
-  --paint-red: color-mix(in srgb, #e5484d 31%, transparent);
-  --paint-blue: color-mix(in srgb, #3d7bf0 30%, transparent);
-  --paint-green: color-mix(in srgb, #34b06d 24%, transparent);
-  --paint-yellow: color-mix(in srgb, #f2c230 17%, transparent);
-  --paint-orange: color-mix(in srgb, #f5873a 22%, transparent);
-  --paint-brown: color-mix(in srgb, #a46b45 33%, transparent);
+  --paint-white: #dfe5ee;
+  --paint-white-glint: #fff0e0;
+  --paint-white-deep: #8f9fd0;
+  --paint-white-level: 0.23;
+  --paint-silver: #aeb7c4;
+  --paint-silver-glint: #e6edf6;
+  --paint-silver-deep: #6d7ba6;
+  --paint-silver-level: 0.29;
+  --paint-gray: #7d8590;
+  --paint-gray-glint: #bcc4d2;
+  --paint-gray-deep: #505c80;
+  --paint-gray-level: 0.41;
+  --paint-black: #4a5260;
+  --paint-black-glint: #93a2c0;
+  --paint-black-deep: #353c66;
+  --paint-black-level: 0.69;
+  --paint-red: #e03a42;
+  --paint-red-glint: #ff8a5c;
+  --paint-red-deep: #8c1d52;
+  --paint-red-level: 0.49;
+  --paint-blue: #3570ea;
+  --paint-blue-glint: #63c8ff;
+  --paint-blue-deep: #4b37bd;
+  --paint-blue-level: 0.47;
+  --paint-green: #2ea566;
+  --paint-green-glint: #b4e06a;
+  --paint-green-deep: #0e6f7c;
+  --paint-green-level: 0.38;
+  --paint-yellow: #e8b41e;
+  --paint-yellow-glint: #ffe99a;
+  --paint-yellow-deep: #b8601c;
+  --paint-yellow-level: 0.29;
+  --paint-orange: #ee7a2c;
+  --paint-orange-glint: #ffcb70;
+  --paint-orange-deep: #a8323e;
+  --paint-orange-level: 0.37;
+  --paint-brown: #a0683f;
+  --paint-brown-glint: #e6b27c;
+  --paint-brown-deep: #6b3444;
+  --paint-brown-level: 0.48;
 }
 
 /* 투명도 줄이기 설정이면 유리 대신 같은 색의 불투명 면 */
@@ -296,7 +356,7 @@
   /* 차 색 빛은 옅게만. 유리가 불투명해져 굴절될 것이 없음 */
   :root,
   :root.dark {
-    --paint-scale: 35%;
+    --paint-scale: 0.35;
   }
   :root {
     --glass-bar: #f4f4f6;
@@ -319,6 +379,31 @@
   @media (prefers-reduced-transparency: reduce) {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+}
+
+/*
+  차 색 빛의 결. 넓은 그라데이션의 색 띠(banding)를 흩뜨림
+  내려 읽으면 빛이 내용보다 천천히 올라가며 옅어짐. 미지원 브라우저는 내용과 함께 스크롤
+*/
+@utility paint-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='192'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@utility paint-depth {
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: paint-depth linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 40rem;
+    }
+  }
+}
+
+@keyframes paint-depth {
+  to {
+    transform: translateY(8rem);
+    opacity: 0.2;
   }
 }
 

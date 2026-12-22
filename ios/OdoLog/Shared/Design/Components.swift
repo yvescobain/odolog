@@ -37,15 +37,31 @@ struct Card<Content: View>: View {
 extension View {
     /// 카드 재질만. 행 목록처럼 안쪽 여백을 따로 정할 때
     func cardSurface(radius: CGFloat = Radius.card) -> some View {
+        modifier(CardSurface(radius: radius))
+    }
+}
+
+private struct CardSurface: ViewModifier {
+    let radius: CGFloat
+    @Environment(\.screenGlow) private var glow
+
+    /// 윗변이 받는 빛에 주광이 조금 섞임(웹 --rim). 같은 광원 아래 있다는 표시
+    private var rim: Color {
+        guard let key = glow.first else { return Odo.glassHighlight }
+        return Odo.glassHighlight.mix(with: CarPaint.light(key, .glint), by: 0.24)
+    }
+
+    func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        return background(Odo.card, in: shape)
+        content
+            .background(Odo.card, in: shape)
             .overlay {
                 shape.strokeBorder(Odo.border, lineWidth: 1)
             }
             .overlay {
                 // 위 테두리의 1px 빛(웹 shadow-glass). 아래로 금방 사라짐
                 shape.strokeBorder(
-                    LinearGradient(colors: [Odo.glassHighlight, .clear], startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.06)),
+                    LinearGradient(colors: [rim, .clear], startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.06)),
                     lineWidth: 1
                 )
                 .allowsHitTesting(false)
@@ -104,14 +120,8 @@ struct Screen<Content: View, Action: View>: View {
             .padding(.bottom, 40)
             // 내용과 함께 스크롤. 위로 끌어올려 헤더 유리 밑까지 번지게
             .background(alignment: .top) {
-                if !glow.isEmpty {
-                    PaintGlow(colors: glow)
-                        .padding(.horizontal, -20)
-                        .offset(y: -200)
-                        .transition(.opacity)
-                }
+                PaintGlow(names: glow)
             }
-            .animation(Motion.apple(0.6), value: glow.isEmpty)
         }
         .background(Odo.background)
         .defaultScrollAnchor(DebugLaunch.startAnchor)
@@ -134,8 +144,8 @@ struct Screen<Content: View, Action: View>: View {
 }
 
 extension EnvironmentValues {
-    /// Screen 위쪽에 번질 차 색 빛. 비면 없음
-    @Entry var screenGlow: [Color] = []
+    /// Screen 위쪽에 번질 차 색 이름(CarPaint.shown). 비면 없음
+    @Entry var screenGlow: [String] = []
 }
 
 extension Screen where Action == EmptyView {

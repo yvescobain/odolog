@@ -1,7 +1,8 @@
 import { ChevronLeft } from 'lucide-react'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { Link } from 'react-router'
 
+import { paintVar, paintsToShow } from '@/shared/lib/paint'
 import { PaintGlow } from '@/shared/ui/paint-glow'
 
 /**
@@ -29,8 +30,15 @@ export function Page({
   glow?: (string | null)[]
   children?: ReactNode
 }) {
+  // 카드·유리 버튼의 윗변이 받는 빛(shadow-glass)에 주광이 조금 섞임. 색이 아니라 같은 광원 아래 있다는 표시
+  const key = paintsToShow(glow ?? [])[0]
+  const rim =
+    key === undefined
+      ? undefined
+      : ({ '--rim': `color-mix(in oklab, var(--glass-highlight), ${paintVar(key, 'glint')} 24%)` } as CSSProperties)
+
   return (
-    <div className="flex flex-col gap-10 sm:gap-14">
+    <div className="flex flex-col gap-10 sm:gap-14" style={rim}>
       {glow !== undefined && <PaintGlow colors={glow} />}
       {/* data-page-head: 바로 뒤 Section 이 자기 괘선을 빼는 표시 */}
       <div data-page-head className="flex flex-col gap-6">

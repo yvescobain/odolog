@@ -285,7 +285,7 @@ struct VehicleDetailView: View {
                 }
             }
         }
-        .environment(\.screenGlow, CarPaint.glow(vehicle.color).map { [$0] } ?? [])
+        .environment(\.screenGlow, CarPaint.shown([vehicle.color]))
     }
 
     /// 연결 없이 처음 연 화면. 마지막으로 받은 차량 값과 새 기록 버튼, 보내지 못한 기록만
@@ -311,7 +311,7 @@ struct VehicleDetailView: View {
                 }
             }
         }
-        .environment(\.screenGlow, CarPaint.glow(vehicle.color).map { [$0] } ?? [])
+        .environment(\.screenGlow, CarPaint.shown([vehicle.color]))
     }
 
     /// 맨 위 버튼 셋. 화면에서 채운 버튼은 정비 하나뿐, 지출은 덜 자주라 아래 줄 작은 버튼
