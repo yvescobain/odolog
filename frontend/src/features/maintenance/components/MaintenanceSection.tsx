@@ -5,12 +5,14 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { MaintenanceForm } from '@/features/maintenance/components/MaintenanceForm'
 import { Button } from '@/shared/ui/base/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/base/card'
+import { FoldButton } from '@/shared/ui/fold-button'
 import { Pagination } from '@/shared/ui/pagination'
 import { ErrorText, NoticeText, Skeleton, StableLabel } from '@/shared/ui/state'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import { errorMessage } from '@/shared/i18n/errorMessage'
 import { usePageInRange } from '@/shared/lib/hooks/usePageInRange'
 import { useShownPage } from '@/shared/lib/hooks/useShownPage'
+import { useFoldedRows } from '@/shared/lib/hooks/useFoldedRows'
 import { useRecordList } from '@/shared/lib/hooks/useRecordList'
 import type { RecordListHandle } from '@/shared/lib/hooks/useRecordList'
 import { invalidateAfterMaintenance, queryKeys } from '@/shared/api/queryKeys'
@@ -103,6 +105,19 @@ export function MaintenanceSection({ vehicleId, currency, currentOdometer, view,
     scope: filter,
   })
 
+  // 종류를 골라 찾는 중이면 접지 않음
+  const fold = useFoldedRows({
+    items: shown === undefined ? undefined : list.visible(shown.items),
+    total: shown?.totalElements ?? 0,
+    enabled: filter === null,
+  })
+
+  /** 뒤쪽 장에서 접으면 첫 장으로. 접은 목록은 늘 최근 기록 */
+  function toggleFold() {
+    if (!fold.folded && shown !== undefined && shown.page > 0) changePage(() => 0)
+    fold.toggle()
+  }
+
   // 변수로 받아 타입 좁히기
   const loadError = error !== null ? errorMessage(error, t, t.maintenance.loadFailed) : null
 
@@ -114,6 +129,7 @@ export function MaintenanceSection({ vehicleId, currency, currentOdometer, view,
     if (filter !== null && filter !== savedType) {
       onViewChange(ALL_MAINTENANCE)
     }
+    fold.watch(created || typeof editing === 'string' ? null : editing.id)
     void list.saved(created)
   }
 
@@ -204,7 +220,7 @@ export function MaintenanceSection({ vehicleId, currency, currentOdometer, view,
           </p>
         ) : (
           <ul className="divide-y divide-border">
-            {list.visible(shown.items).map((record) => (
+            {fold.rows.map((record) => (
               // 호버 시 버튼 진하게. 터치 대비 완전히 숨기지 않음
               <li
                 key={record.id}
@@ -273,7 +289,9 @@ export function MaintenanceSection({ vehicleId, currency, currentOdometer, view,
           </ul>
         )}
 
-        {shown !== undefined && (
+        {fold.foldable && <FoldButton folded={fold.folded} total={shown?.totalElements ?? 0} onToggle={toggleFold} />}
+
+        {shown !== undefined && !fold.folded && (
           <Pagination
             page={shown.page}
             totalPages={shown.totalPages}

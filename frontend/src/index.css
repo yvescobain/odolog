@@ -73,11 +73,11 @@
   --text-headline--letter-spacing: -0.035em;
   --text-headline--font-weight: 600;
 
-  /* 단위·부가 라벨. eyebrow 와 같은 크기, 자간은 기본 */
-  --text-unit: 0.6875rem;
+  /* 단위·부가 라벨. 읽는 글자의 가장 작은 크기 */
+  --text-unit: 0.75rem;
 
   /* 차트 축 눈금 */
-  --text-axis: 0.625rem;
+  --text-axis: 0.75rem;
 
   /* body·caption 은 행간 미포함. 화면에서 leading-relaxed 를 따로 지정 */
 

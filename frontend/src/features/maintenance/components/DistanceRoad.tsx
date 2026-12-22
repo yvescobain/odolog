@@ -87,7 +87,7 @@ export function Road({
 
   const current = fromKm(unitSystem, odometer)
   const road = layoutRoad(services, current, width, (group) =>
-    Math.max(textWidth(title(group), 13), textWidth(group[0].detail, 11)) + 12,
+    Math.max(textWidth(title(group), 13), textWidth(group[0].detail, 12)) + 12,
   )
   const lanes = Math.max(0, ...road.flags.map((flag) => flag.lane + 1))
   const height = POLE + lanes * LANE

@@ -555,6 +555,7 @@
   `useRecordList` 는 지운 행의 수정 폼만 닫는다 — 작성 중인 새 기록 폼은 삭제·쪽 넘김에도 남는다. 지운 행은 재조회가 실패해도 `visible()` 로 화면에서 뺀다(받아 둔 쪽에 남아 있어서).
   고친 행이 정렬 자리가 바뀌어 다시 읽은 쪽에 없으면 `movedAway()` 로 다른 쪽으로 옮겨졌다고 알린다(어느 쪽인지는 서버에 묻지 않는다).
   폼이 닫혀 포커스가 body 로 떨어지면 `useFocusReturn` 이 연 버튼(사라졌으면 추가 버튼)으로 되돌린다 — 탈퇴 폼도 같다
+- 정비·주유·지출 목록은 최근 3건으로 접혀 시작한다(`useFoldedRows` + `FoldButton`). 저장할 때 `fold.watch` 를 불러야 접힌 쪽에 들어간 새 기록이 펼쳐 보인다. 첫 기록 판정처럼 순번이 필요한 계산은 접기 전 전체 행으로
 - 차량 상세는 `VehicleDetailByKey`(`App.tsx`)가 주소의 차량 id 로 key 를 준다 — 페이드용 key 에 기대지 않는다
 - 문장 속 개수는 `f.count(n)` 으로 넘긴다(`{ n, text }`). 사전은 `text` 를 찍고 영어는 `n` 으로 단·복수를 고른다 — 숫자를 그대로 넣으면 쉼표가 빠진다
 - 통화 소수 자리는 `money.ts` 의 ISO 4217 표다. 브라우저 ICU 에 묻지 않는다(크롬은 IDR·HUF 를 0 으로 봐 같은 저장값이 100배로 갈렸다)
@@ -603,7 +604,7 @@
   설치할 길이 있을 때만 보인다(크로미움은 설치 버튼, iOS 사파리는 공유 메뉴 안내). 워커 시험(`shared/lib/serviceWorker.test.ts`)은
   `public/` 에 두면 빌드 결과에 복사되어 `src/` 에 있다. 아이콘 PNG(`public/icons/`)는 iOS 앱 아이콘을 `sips` 로 줄인 것 — 아이콘을 다시 만들면 같이
 
-테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 741개(파일 91개) — 순수 함수, 사전 누락,
+테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 745개(파일 92개) — 순수 함수, 사전 누락,
 의존 방향, `cn` 토큰 인식, 그리고 `renderWithProviders` 로 그려 보는 `MaintenanceSection`·`MaintenanceForm`·`FuelSection`·`FuelForm`·`GettingStartedCard`·`DateInput`(드럼 휠)·`ResetPasswordPage`·`SignUpCompletePage`·`EmailChangeConfirmPage`·`OdometerForm`·`MonthlyCostChart`·`ScreenErrorBoundary`·`DialogProvider`, 화면 단위로 로그인·가입·재설정 요청·내 정보 폼·카드(언어/단위·알림 메일·내보내기·설치)·공유 셋·차량 목록·등록·정보 폼·차량 상세(주인/공유받은 사람)·보호 라우트·홈 갈림·홈 대시보드·헤더,
 카드 단위로 다음 정비·연비/전비·일정·지출·내 정비 종류, 그리고 `AuthProvider`(세션 복구·401·늦게 온 응답)·테마·사진 다시 그리기·차 색 견본·주행선·약관 화면, 사전 네 벌의 문장 함수를 전부 불러 보는 `messages.test.ts`(빈칸·undefined 가 섞이면 실패).
 API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E 가 본다.

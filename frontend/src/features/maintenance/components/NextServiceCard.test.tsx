@@ -78,8 +78,7 @@ describe('NextServiceCard', () => {
 
     expect(await screen.findByText('엔진오일')).toBeTruthy()
     expect(screen.getByText('지남')).toBeTruthy()
-    expect(screen.getByText(f.distance(50000))).toBeTruthy()
-    expect(screen.getByText(f.date('2027-06-01'))).toBeTruthy()
+    expect(screen.getByText(`다음 ${f.distance(50000)} 또는 ${f.date('2027-06-01')}`)).toBeTruthy()
     expect(screen.getByText(`예상 ${f.date('2027-02-01')}`)).toBeTruthy()
     expect(screen.getByText(/^마지막 /).textContent).toContain('40,000')
   })
@@ -98,7 +97,7 @@ describe('NextServiceCard', () => {
     ])
     renderCard()
     expect(await screen.findByText('블랙박스 점검')).toBeTruthy()
-    expect(screen.getByLabelText(/블랙박스 점검 주기는 내 정보/).getAttribute('href')).toBe('/me#service-types')
+    expect(screen.getByRole('link', { name: /블랙박스 점검 주기는 내 정보/ }).getAttribute('href')).toBe('/me#service-types')
   })
 
   it('공유받은 차에서는 주기를 고치는 버튼이 없다', async () => {

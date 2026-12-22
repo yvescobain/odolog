@@ -35,6 +35,8 @@ export const ko = {
     noChanges: '변경된 내용이 없습니다.',
     previousPage: '이전 페이지',
     nextPage: '다음 페이지',
+    showAll: (c: Count) => `전체 ${c.text}건 보기`,
+    showLess: '접기',
     showAsTable: '표로 보기',
     showAsValues: '값으로 보기',
     none: '없음',
@@ -513,16 +515,15 @@ export const ko = {
       deleteFailed: '삭제에 실패했습니다.',
       odometerAnnounce: (value: string) => `주행거리 ${value}`,
       quickTitle: '새 기록 적기',
-      quickHint: '정비를 받았거나 주유했거나 차에 돈을 썼다면 여기서 바로 적습니다.',
       recordService: '정비 기록하기',
       recordFuel: { COMBUSTION: '주유 기록하기', ELECTRIC: '충전 기록하기', PLUG_IN_HYBRID: '주유·충전 기록하기' },
       recordExpense: '지출 기록하기',
       autoGroup: '자동 계산',
-      autoGroupHint: '아래에 적은 정비·주유 기록으로 계산합니다. 적을 칸은 없고, 정비 주기 조정과 연비 초기화만 할 수 있습니다.',
+      autoGroupHint: '적어 둔 기록으로 계산한 값입니다.',
       recordGroup: '내 기록',
-      recordGroupHint: '정비 이력과 주유·지출 기록은 직접 적습니다. 적을수록 위의 계산이 정확해집니다.',
+      recordGroupHint: '직접 적은 기록입니다.',
       scheduleGroup: '일정',
-      scheduleGroupHint: '정기검사·보험 만기·자동차세처럼 마감이 돌아오는 일입니다. 한 달 전부터 곧, 지나면 지남이 붙고, 했음을 누르면 다음 마감으로 넘어갑니다.',
+      scheduleGroupHint: '했음을 누르면 다음 마감으로 넘어갑니다.',
     },
     odometer: {
       title: '주행거리 갱신',
@@ -621,7 +622,7 @@ export const ko = {
     },
     next: {
       title: '다음 정비 시점',
-      description: '종류별 권장 주기와 마지막 정비로 계산합니다. 지난 것과 곧 할 것이 위에 옵니다. 주행거리 기준은 최근 기록의 하루 평균으로 날짜도 예상합니다.',
+      description: '권장 주기와 마지막 정비로 계산합니다.',
       loadFailed: '다음 정비 시점을 불러오지 못했습니다.',
       empty:
         '아직 계산할 이력이 없습니다. 정비 이력을 등록하면 그 종류의 권장 주기로 다음 시점을 알려 드립니다.',
@@ -729,7 +730,7 @@ export const ko = {
 
   expenses: {
     title: '기타 지출',
-    description: '보험·세금·주차·통행료처럼 정비와 주유 밖에서 차에 든 돈입니다.',
+    description: '보험·세금·주차·통행료 등',
     add: '지출 추가',
     loadFailed: '지출 기록을 불러오지 못했습니다.',
     empty: '아직 적은 지출이 없습니다. 보험료나 자동차세를 적으면 홈의 유지비에 함께 더해집니다.',
@@ -823,9 +824,9 @@ export const ko = {
       costMixed: '총 주유·충전비',
       trend: (c: Count) => `최근 ${c.text}회 구간 연비`,
       average: (value: string) => `평균 ${value}`,
-      axisNote: '세로축은 0 부터가 아니라 최솟값 근처에서 시작합니다. 절대량이 아니라 변화를 보는 그림입니다.',
+      axisNote: '세로축은 0부터가 아니라 최솟값 근처에서 시작합니다.',
       lowerIsBetter: '이 단위는 숫자가 작을수록 연비가 좋습니다.',
-      totalsNote: '평균 연비는 계산할 수 있는 구간만으로 냅니다. 위 합계는 첫 기록과 주유량을 비운 기록까지 모두 더한 값입니다.',
+      totalsNote: '합계에는 연비를 낼 수 없는 기록도 들어 있습니다.',
     },
   },
 
@@ -881,7 +882,7 @@ export const ko = {
       cost: '총 충전비',
       trend: (c: Count) => `최근 ${c.text}회 구간 전비`,
       lowerIsBetter: '이 단위는 숫자가 작을수록 전비가 좋습니다.',
-      totalsNote: '평균 전비는 계산할 수 있는 구간만으로 냅니다. 위 합계는 첫 기록과 충전량을 비운 기록까지 모두 더한 값입니다.',
+      totalsNote: '합계에는 전비를 낼 수 없는 기록도 들어 있습니다.',
     },
   },
 

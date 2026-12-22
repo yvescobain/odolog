@@ -119,15 +119,21 @@ describe('ExpenseSection', () => {
     expect((screen.getByLabelText('메모') as HTMLInputElement).value).toBe('')
   })
 
-  it('쪽을 넘기면 그 쪽을 묻는다', async () => {
+  it('펼친 뒤 쪽을 넘기면 그 쪽을 묻고, 접으면 첫 쪽으로 돌아온다', async () => {
     vi.mocked(fetchExpenses).mockImplementation(async (_v: string, pageNo: number) =>
       page([expense({ id: `EXP00000000${pageNo}`, memo: `쪽${pageNo}` })], pageNo, 2),
     )
     renderWithProviders(<ExpenseSection vehicleId="V1" />)
     await screen.findByText('쪽0')
 
+    expect(screen.queryByRole('button', { name: '다음 페이지' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: '전체 20건 보기' }))
     fireEvent.click(screen.getByRole('button', { name: '다음 페이지' }))
     expect(await screen.findByText('쪽1')).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: '접기' }))
+    expect(await screen.findByText('쪽0')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: '다음 페이지' })).toBeNull()
   })
 
   it('목록을 못 받으면 오류 문구', async () => {

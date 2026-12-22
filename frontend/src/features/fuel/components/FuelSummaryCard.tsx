@@ -320,7 +320,7 @@ function EfficiencyTrend({
           </span>
         </div>
 
-        <div className="flex h-full items-end gap-0.5 pr-14 sm:gap-1">
+        <div className="flex h-full items-end gap-0.5 pr-16 sm:gap-1">
           {trend.map((point, index) => (
             <div
               key={`${point.fueledAt}-${index}`}
@@ -349,7 +349,7 @@ function EfficiencyTrend({
 
       {/* 가로축 날짜. 칸이 많으면 맨 끝(최근)부터 한 칸 걸러, 360px 미만은 두 칸 걸러. 이름은 칸이 읽어 주므로 숨김
           글자는 자르지 않고 비워 둔 옆 칸으로 넘침 */}
-      <div aria-hidden="true" className="flex gap-0.5 pr-14 sm:gap-1">
+      <div aria-hidden="true" className="flex gap-0.5 pr-16 sm:gap-1">
         {trend.map((point, index) => (
           <span
             key={`${point.fueledAt}-${index}-tick`}
@@ -374,7 +374,7 @@ function EfficiencyTrend({
         </ul>
       </details>
 
-      <p className="text-unit text-muted-foreground">
+      <p className="text-caption text-muted-foreground">
         {s.axisNote}
         {lowerIsBetter(unitSystem) && ` ${s.lowerIsBetter}`}
       </p>

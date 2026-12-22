@@ -5,12 +5,14 @@ import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-quer
 import { FuelForm } from '@/features/fuel/components/FuelForm'
 import { Button } from '@/shared/ui/base/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/base/card'
+import { FoldButton } from '@/shared/ui/fold-button'
 import { Pagination } from '@/shared/ui/pagination'
 import { ErrorText, NoticeText, Skeleton, StableLabel } from '@/shared/ui/state'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import { errorMessage } from '@/shared/i18n/errorMessage'
 import { usePageInRange } from '@/shared/lib/hooks/usePageInRange'
 import { useShownPage } from '@/shared/lib/hooks/useShownPage'
+import { useFoldedRows } from '@/shared/lib/hooks/useFoldedRows'
 import { useRecordList } from '@/shared/lib/hooks/useRecordList'
 import type { RecordListHandle } from '@/shared/lib/hooks/useRecordList'
 import { invalidateAfterFuel, queryKeys } from '@/shared/api/queryKeys'
@@ -87,6 +89,13 @@ export function FuelSection({ vehicleId, powertrain, currency, currentOdometer, 
   const loadError = error !== null ? errorMessage(error, t, t.fuel.loadFailed) : null
 
   const rows = shown === undefined ? [] : list.visible(shown.items)
+  const fold = useFoldedRows({ items: shown === undefined ? undefined : rows, total: shown?.totalElements ?? 0 })
+
+  /** 뒤쪽 장에서 접으면 첫 장으로. 접은 목록은 늘 최근 기록 */
+  function toggleFold() {
+    if (!fold.folded && shown !== undefined && shown.page > 0) changePage(() => 0)
+    fold.toggle()
+  }
 
   // 전체의 첫 기록. 주행거리 내림차순이라 마지막 장의 마지막 행
   // 구간은 에너지마다 따로라 첫 기록도 같은 에너지 안에서. 플러그인은 주유·충전이 섞여 있음
@@ -121,7 +130,10 @@ export function FuelSection({ vehicleId, powertrain, currency, currentOdometer, 
                 currency={currency}
                 record={editing === 'new' ? null : editing}
                 defaultOdometer={currentOdometer}
-                onSaved={() => void list.saved(editing === 'new')}
+                onSaved={() => {
+                  fold.watch(editing === 'new' ? null : editing.id)
+                  void list.saved(editing === 'new')
+                }}
                 onCancel={() => setEditing('closed')}
               />
             </div>
@@ -149,7 +161,7 @@ export function FuelSection({ vehicleId, powertrain, currency, currentOdometer, 
         ) : (
           <>
             <ul className="border-t border-border">
-              {rows.map((record, index) => {
+              {fold.rows.map((record, index) => {
                 // 행의 문구는 에너지마다(주유량·연비 / 충전량·전비)
                 const w = record.energy === 'ELECTRIC' ? t.charge.row : t.fuel
                 const electric = record.energy === 'ELECTRIC'
@@ -291,13 +303,17 @@ export function FuelSection({ vehicleId, powertrain, currency, currentOdometer, 
               })}
             </ul>
 
-            <Pagination
-              page={shown.page}
-              totalPages={shown.totalPages}
-              hasNext={shown.hasNext}
-              // 페이지 이동 시 수정 폼·에러 초기화
-              onChange={changePage}
-            />
+            {fold.foldable && <FoldButton folded={fold.folded} total={shown.totalElements} onToggle={toggleFold} />}
+
+            {!fold.folded && (
+              <Pagination
+                page={shown.page}
+                totalPages={shown.totalPages}
+                hasNext={shown.hasNext}
+                // 페이지 이동 시 수정 폼·에러 초기화
+                onChange={changePage}
+              />
+            )}
           </>
         )}
       </CardContent>

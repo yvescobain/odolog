@@ -41,12 +41,12 @@ function Hero({ look }: { look: CompanionLook }) {
       <Companion mood="awake" size={136} look={look} />
 
       {/*
-        줄바꿈 직접 지정, 좁은 화면에서는 br 숨김
+        두 마디를 각각 한 덩어리로. 좁은 화면에서도 앞 마디의 끝과 뒤 마디가 한 줄에 섞이지 않게
         크기는 화면 제목보다 한 단 위
       */}
       <h1 className="max-w-4xl text-[clamp(2.5rem,1.5rem+4.4vw,4.5rem)] leading-[1.02] font-semibold tracking-[-0.045em] text-strong">
-        {t.landing.headline1}
-        <br className="hidden sm:block" /> {t.landing.headline2}
+        <span className="block text-balance">{t.landing.headline1}</span>{' '}
+        <span className="block text-balance">{t.landing.headline2}</span>
       </h1>
 
       <p className="max-w-xl text-lede text-muted-foreground">

@@ -35,6 +35,8 @@ export const ja: Messages = {
     noChanges: '変更された内容はありません。',
     previousPage: '前のページ',
     nextPage: '次のページ',
+    showAll: (c: Count) => `全${c.text}件を表示`,
+    showLess: '折りたたむ',
     showAsTable: '表で見る',
     showAsValues: '値で見る',
     none: 'なし',
@@ -507,16 +509,15 @@ export const ja: Messages = {
       deleteFailed: '削除に失敗しました。',
       odometerAnnounce: (value: string) => `走行距離 ${value}`,
       quickTitle: '新しい記録',
-      quickHint: '整備・給油をしたり車にお金を使ったりしたら、ここからすぐに記録します。',
       recordService: '整備を記録',
       recordFuel: { COMBUSTION: '給油を記録', ELECTRIC: '充電を記録', PLUG_IN_HYBRID: '給油・充電を記録' },
       recordExpense: '支出を記録',
       autoGroup: '自動計算',
-      autoGroupHint: '下に入力した整備・給油の記録から計算します。入力欄はなく、整備周期の調整と燃費のリセットだけができます。',
+      autoGroupHint: '入力した記録から計算した値です。',
       recordGroup: 'マイ記録',
-      recordGroupHint: '整備履歴と給油・支出記録は自分で入力します。入力するほど上の計算が正確になります。',
+      recordGroupHint: '自分で入力した記録です。',
       scheduleGroup: '予定',
-      scheduleGroupHint: '車検・保険の満期・自動車税のように期限が繰り返し来るものです。期限の1か月前から「まもなく」、過ぎると「期限切れ」が付き、「完了」を押すと次の期限に進みます。',
+      scheduleGroupHint: '「完了」を押すと次の期限に進みます。',
     },
     odometer: {
       title: '走行距離の更新',
@@ -614,7 +615,7 @@ export const ja: Messages = {
     },
     next: {
       title: '次の整備時期',
-      description: '種類ごとの推奨周期と最後の整備から計算します。期限切れとまもなくのものが上に来ます。走行距離の基準は、最近の記録の1日平均から日付も予測します。',
+      description: '推奨周期と最後の整備から計算します。',
       loadFailed: '次の整備時期を読み込めませんでした。',
       empty:
         'まだ計算できる履歴がありません。整備履歴を登録すると、その種類の推奨周期で次の時期をお知らせします。',
@@ -721,7 +722,7 @@ export const ja: Messages = {
 
   expenses: {
     title: 'その他の支出',
-    description: '保険・税金・駐車・通行料など、整備と給油以外で車にかかったお金です。',
+    description: '保険・税金・駐車・通行料など',
     add: '支出を追加',
     loadFailed: '支出記録を読み込めませんでした。',
     empty: 'まだ支出の記録がありません。保険料や自動車税を記録すると、ホームの維持費に合算されます。',
@@ -815,9 +816,9 @@ export const ja: Messages = {
       costMixed: '給油・充電費の合計',
       trend: (c: Count) => `直近${c.text}回の区間燃費`,
       average: (value: string) => `平均 ${value}`,
-      axisNote: '縦軸は0からではなく、最小値の近くから始まります。絶対量ではなく変化を見るグラフです。',
+      axisNote: '縦軸は0からではなく、最小値の近くから始まります。',
       lowerIsBetter: 'この単位は数字が小さいほど燃費が良いです。',
-      totalsNote: '平均燃費は計算できる区間だけで出します。上の合計は、最初の記録や給油量が空欄の記録まですべて足した値です。',
+      totalsNote: '合計には、燃費を計算できない記録も含まれます。',
     },
   },
 
@@ -873,7 +874,7 @@ export const ja: Messages = {
       cost: '充電費の合計',
       trend: (c: Count) => `直近${c.text}回の区間電費`,
       lowerIsBetter: 'この単位は数字が小さいほど電費が良いです。',
-      totalsNote: '平均電費は計算できる区間だけで出します。上の合計は最初の記録と充電量が空欄の記録も含めた値です。',
+      totalsNote: '合計には、電費を計算できない記録も含まれます。',
     },
   },
 

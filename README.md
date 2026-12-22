@@ -8,7 +8,7 @@ Spring Boot 4.2 + MariaDB 백엔드에 React 19 SPA 를 붙인 구성이고, 인
 **이미 타던 차**를 등록하는 경우를 기본으로 본다 — 현재 주행거리와 기억나는 정비 몇 가지만 적으면
 다음 정비 시점이 바로 뜨고, 이후 주유·정비를 적을 때마다 기록이 쌓인다.
 
-백엔드 API 58개 · 화면 16 라우트가 동작하고, 테스트 1,652개(백엔드 911 · 프론트 741)와 실제 브라우저 E2E 34개가 통과한다.
+백엔드 API 58개 · 화면 16 라우트가 동작하고, 테스트 1,656개(백엔드 911 · 프론트 745)와 실제 브라우저 E2E 34개가 통과한다.
 웹이 중심이고, 같은 API·같은 세션 쿠키를 쓰는 iOS 앱(`ios/`)이 두 번째 클라이언트로 있다(2026-12-14 부터). 개인 학습 프로젝트다.
 2026-12-22 에 웹을 <https://odolog.dev> 로 공개했다. iOS 앱은 아직 로컬 백엔드로만 쓴다.
 
@@ -856,7 +856,7 @@ npm run dev     # http://localhost:5173
 
 ```
 ./gradlew test                  # 백엔드 911개
-cd frontend && npm run test     # 프론트 741개 (vitest)
+cd frontend && npm run test     # 프론트 745개 (vitest)
 cd frontend && npm run e2e      # 실제 브라우저 34개 (Playwright). 처음엔 npx playwright install chromium
 cd frontend && npm run lint     # oxlint
 cd frontend && npm run build    # tsc -b + vite build (화면은 라우트 단위로 나눠 받는다)

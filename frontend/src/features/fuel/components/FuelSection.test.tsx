@@ -312,6 +312,9 @@ describe('FuelSection 세부', () => {
     )
     renderSection()
 
+    // 접힌 처음엔 최근 3건. 문구는 펼쳐서 전부
+    expect(await screen.findAllByRole('listitem')).toHaveLength(3)
+    fireEvent.click(screen.getByRole('button', { name: '전체 12건 보기' }))
     const rows = await screen.findAllByRole('listitem')
     expect(rows[0].textContent).toContain('확인 필요')
     expect(rows[0].textContent).toContain('기록 빠짐?')
@@ -349,6 +352,7 @@ describe('FuelSection 세부', () => {
     renderSection()
 
     await screen.findByRole('listitem')
+    fireEvent.click(screen.getByRole('button', { name: '전체 11건 보기' }))
     fireEvent.click(screen.getByRole('button', { name: /다음/ }))
 
     await vi.waitFor(() => expect(fetchFuelRecords).toHaveBeenCalledWith('vehicle00001', 1))

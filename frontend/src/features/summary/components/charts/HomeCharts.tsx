@@ -40,7 +40,7 @@ export function MonthlyCostChart({ monthly, currency, energy }: { monthly: Month
             <div className="absolute inset-0 flex flex-col justify-between">
               {[max, max / 2, 0].map((tick) => (
                 <div key={tick} className="flex h-0 items-center gap-3">
-                  <span className="w-8 shrink-0 text-right text-axis tabular-nums text-muted-foreground sm:w-10">
+                  <span className="w-9 shrink-0 text-right text-axis tabular-nums text-muted-foreground sm:w-10">
                     {/* 전부 0원이면 0 눈금만 표기 */}
                     {peak > 0 || tick === 0 ? f.compactMoney(tick, currency) : ''}
                   </span>
@@ -50,7 +50,7 @@ export function MonthlyCostChart({ monthly, currency, energy }: { monthly: Month
             </div>
 
             {/* 막대를 눈금선 위로 */}
-            <div className="relative z-10 ml-10 flex h-40 items-end gap-0.5 sm:ml-[3.25rem] sm:h-44 sm:gap-1">
+            <div className="relative z-10 ml-11 flex h-40 items-end gap-0.5 sm:ml-[3.25rem] sm:h-44 sm:gap-1">
               {monthly.map((entry, index) => (
                 <MonthColumn
                   key={entry.month}
@@ -67,12 +67,12 @@ export function MonthlyCostChart({ monthly, currency, energy }: { monthly: Month
           </div>
 
           {/* 가로축은 차트 칸 안쪽. 밖이면 축만 잘림 */}
-          <div className="ml-10 flex gap-0.5 sm:ml-[3.25rem] sm:gap-1">
+          <div className="ml-11 flex gap-0.5 sm:ml-[3.25rem] sm:gap-1">
             {monthly.map((entry, index) => (
               // 좁은 화면은 한 칸 걸러 라벨. 이번 달(맨 끝)부터 세어 늘 보이게. 막대는 12개 유지
               <span
                 key={entry.month}
-                className={`flex-1 text-center text-axis tabular-nums text-muted-foreground ${
+                className={`flex min-w-0 flex-1 justify-center whitespace-nowrap text-axis tabular-nums text-muted-foreground ${
                   (monthly.length - 1 - index) % 2 === 1 ? 'invisible sm:visible' : ''
                 }`}
               >

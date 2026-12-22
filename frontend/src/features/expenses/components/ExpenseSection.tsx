@@ -5,12 +5,14 @@ import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-quer
 import { ExpenseForm } from '@/features/expenses/components/ExpenseForm'
 import { Button } from '@/shared/ui/base/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/base/card'
+import { FoldButton } from '@/shared/ui/fold-button'
 import { Pagination } from '@/shared/ui/pagination'
 import { ErrorText, NoticeText, Skeleton, StableLabel } from '@/shared/ui/state'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import { errorMessage } from '@/shared/i18n/errorMessage'
 import { usePageInRange } from '@/shared/lib/hooks/usePageInRange'
 import { useShownPage } from '@/shared/lib/hooks/useShownPage'
+import { useFoldedRows } from '@/shared/lib/hooks/useFoldedRows'
 import { useRecordList } from '@/shared/lib/hooks/useRecordList'
 import type { RecordListHandle } from '@/shared/lib/hooks/useRecordList'
 import { invalidateAfterExpense, queryKeys } from '@/shared/api/queryKeys'
@@ -67,6 +69,17 @@ export function ExpenseSection({ vehicleId, currency, ref }: Props) {
     refetch,
   })
 
+  const fold = useFoldedRows({
+    items: shown === undefined ? undefined : list.visible(shown.items),
+    total: shown?.totalElements ?? 0,
+  })
+
+  /** 뒤쪽 장에서 접으면 첫 장으로. 접은 목록은 늘 최근 기록 */
+  function toggleFold() {
+    if (!fold.folded && shown !== undefined && shown.page > 0) changePage(() => 0)
+    fold.toggle()
+  }
+
   const loadError = error !== null ? errorMessage(error, t, t.expenses.loadFailed) : null
 
   return (
@@ -93,7 +106,10 @@ export function ExpenseSection({ vehicleId, currency, ref }: Props) {
                 vehicleId={vehicleId}
                 currency={currency}
                 record={editing === 'new' ? null : editing}
-                onSaved={() => void list.saved(editing === 'new')}
+                onSaved={() => {
+                  fold.watch(editing === 'new' ? null : editing.id)
+                  void list.saved(editing === 'new')
+                }}
                 onCancel={() => setEditing('closed')}
               />
             </div>
@@ -114,7 +130,7 @@ export function ExpenseSection({ vehicleId, currency, ref }: Props) {
           <p className="py-4 text-caption text-muted-foreground">{t.expenses.empty}</p>
         ) : (
           <ul className="divide-y divide-border">
-            {list.visible(shown.items).map((expense) => {
+            {fold.rows.map((expense) => {
               const name = `${t.expenseCategories[expense.category]} ${f.date(expense.expenseDate)}`
               return (
                 <li
@@ -167,7 +183,9 @@ export function ExpenseSection({ vehicleId, currency, ref }: Props) {
           </ul>
         )}
 
-        {shown !== undefined && (
+        {fold.foldable && <FoldButton folded={fold.folded} total={shown?.totalElements ?? 0} onToggle={toggleFold} />}
+
+        {shown !== undefined && !fold.folded && (
           <Pagination page={shown.page} totalPages={shown.totalPages} hasNext={shown.hasNext} onChange={changePage} />
         )}
       </CardContent>

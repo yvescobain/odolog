@@ -21,7 +21,7 @@ import { FuelSummaryCard } from '@/features/fuel/components/FuelSummaryCard'
 import { ShareCard } from '@/features/shares/components/ShareCard'
 import { MemberNotice } from '@/features/shares/components/MemberNotice'
 import { Button } from '@/shared/ui/base/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/base/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/base/card'
 import { Page } from '@/shared/ui/layout/page'
 import { ErrorText, Skeleton } from '@/shared/ui/state'
 import { ApiError } from '@/shared/api/client'
@@ -167,7 +167,6 @@ export function VehicleDetailPage() {
     <Card size="sm">
       <CardHeader>
         <CardTitle>{t.vehicles.detail.quickTitle}</CardTitle>
-        <CardDescription>{t.vehicles.detail.quickHint}</CardDescription>
       </CardHeader>
       <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Button
