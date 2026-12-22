@@ -19,13 +19,12 @@ const href = (name: string) => screen.getByText(name).closest('a')?.getAttribute
 describe('LegalPage', () => {
   afterEach(cleanup)
 
-  it('방침은 절마다 제목과 문단, 초안 안내, 아래에 약관으로 가는 링크', () => {
+  it('방침은 절마다 제목과 문단, 아래에 약관으로 가는 링크', () => {
     renderInRouter(<LegalPage kind="privacy" />)
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(ko.legal.privacy.title)
     for (const section of ko.legal.privacy.sections) {
       expect(screen.getByText(section.heading)).toBeTruthy()
     }
-    expect(screen.getByText(ko.legal.draftNotice)).toBeTruthy()
     expect(href('이용약관')).toBe('/terms')
   })
 

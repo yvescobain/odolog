@@ -1080,7 +1080,7 @@ export const en: Messages = {
   legal: {
     eyebrow: 'Legal',
     updated: (date: string) => `Last updated ${date}`,
-    draftNotice: 'This is a pre-launch draft. It must be legally reviewed before publishing. The Korean version is the original.',
+    translationNotice: 'The Korean version is the original.',
     privacy: {
       title: 'Privacy Policy',
       sections: [
@@ -1088,7 +1088,7 @@ export const en: Messages = {
           heading: 'What we collect',
           body: [
             'Account: email, name, and password (stored only as a one-way hash).',
-            'Settings: language, time zone, currency, units, and whether you want reminder emails.',
+            'Settings: language, time zone, currency, units, whether you want reminder emails, and your character’s shape and color.',
             'Vehicles: plate, make, model, year, odometer, powertrain, and color.',
             'Records: service, fill-ups and charging, other expenses, deadlines, service types you create, and any notes you add.',
             'Photos: receipt photos you attach to records. Extra data in the file, such as where it was taken, is removed before upload.',
@@ -1119,14 +1119,15 @@ export const en: Messages = {
           heading: 'Cookies and data on your device',
           body: [
             'We use two cookies: a session cookie to keep you logged in and one to block forged requests. Both are strictly necessary. No tracking or advertising cookies.',
-            'Your browser remembers your appearance setting, language, and any tips you’ve closed.',
+            'Your browser remembers your appearance setting, language, any tips you’ve closed, and the character you made before signing up.',
             'The iPhone app keeps some account and vehicle details on the device for widgets and offline use, along with records that haven’t been sent yet.',
           ],
         },
         {
           heading: 'Who processes it for us',
           body: [
-            'The emails above go out through an email delivery service, which receives the recipient’s address and the message.',
+            'The server and database are in the Seoul region of Amazon Web Services.',
+            'The emails above are sent with Google’s Gmail. Google receives the recipient’s address and the message, and may process them on servers outside Korea, including in the United States.',
           ],
         },
         {
@@ -1136,6 +1137,7 @@ export const en: Messages = {
             'Records you added to a vehicle shared with you belong to that vehicle, so they stay after you leave or delete your account. We don’t store who added them.',
             'An invited person’s email is removed when they accept, when you cancel the invitation, or when you delete the vehicle.',
             'Backups kept in case of failure may hold deleted data for about two weeks before they are erased in turn.',
+            'Access logs are kept for about two weeks and then deleted.',
             'Before deleting, you can download your vehicles’ records as a JSON file under “My account → My data”. Receipt photos aren’t included.',
           ],
         },
@@ -1173,6 +1175,7 @@ export const en: Messages = {
         {
           heading: 'Your account',
           body: [
+            'You must be at least 14 years old to sign up.',
             'One account is for one person. To use a vehicle together, share the vehicle rather than the account. Keep your password safe.',
             'We may limit access for use that interferes with other accounts or the service.',
           ],

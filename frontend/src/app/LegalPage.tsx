@@ -5,7 +5,7 @@ import { NoticeText } from '@/shared/ui/state'
 import { Page } from '@/shared/ui/layout/page'
 import { Section } from '@/shared/ui/layout/section'
 
-/** 문서 내용을 고치면 함께 갱신. 초안 안내는 법률 검토 뒤에 뺌 */
+/** 문서 내용을 고치면 함께 갱신 */
 const UPDATED = '2026-12-22'
 
 /**
@@ -18,7 +18,8 @@ export function LegalPage({ kind }: { kind: 'privacy' | 'terms' }) {
 
   return (
     <Page eyebrow={t.legal.eyebrow} title={doc.title} description={t.legal.updated(f.date(UPDATED))}>
-      <NoticeText message={t.legal.draftNotice} />
+      {/* 번역본에만. 원문인 한국어는 빈 문구 */}
+      {t.legal.translationNotice !== '' && <NoticeText message={t.legal.translationNotice} />}
 
       {doc.sections.map((section) => (
         <Section key={section.heading} title={section.heading}>
