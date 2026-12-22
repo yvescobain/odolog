@@ -60,9 +60,11 @@ struct VehicleListView: View {
             } else {
                 // 괘선으로 나눈 행. 번호판은 번호판끼리, 주행거리는 주행거리끼리 세로로 맞음
                 Card(padding: 20) {
+                    // 색을 고른 차가 하나라도 있을 때만 견본 열을 둠
+                    let showsPaint = !CarPaint.shown(vehicles.map(\.color)).isEmpty
                     RowList(data: vehicles) { vehicle in
                         NavigationLink(value: VehicleRoute(id: vehicle.id)) {
-                            VehicleRow(vehicle: vehicle)
+                            VehicleRow(vehicle: vehicle, showsPaint: showsPaint)
                         }
                         .buttonStyle(.row)
                     }
@@ -104,10 +106,26 @@ struct VehicleListView: View {
 
 struct VehicleRow: View {
     let vehicle: VehicleResponse
+    let showsPaint: Bool
     @Environment(\.formatter) private var f
+
+    /// 색을 안 고른 차는 빈 고리. 이름의 왼쪽 줄이 행마다 어긋나지 않게
+    @ViewBuilder private var paint: some View {
+        if let name = CarPaint.shown([vehicle.color]).first {
+            PaintChip(name: name, size: 24)
+                .accessibilityElement()
+                .accessibilityLabel(CarPaint.label(name))
+        } else {
+            Circle()
+                .strokeBorder(Odo.border, lineWidth: 1)
+                .frame(width: 24, height: 24)
+                .accessibilityHidden(true)
+        }
+    }
 
     var body: some View {
         HStack(spacing: 12) {
+            if showsPaint { paint }
             VStack(alignment: .leading, spacing: 4) {
                 Text(vehicle.plateNumber)
                     .type(.unit)

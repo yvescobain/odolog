@@ -60,25 +60,33 @@ function span({ cqw, rem }: Span, width: number, scale = 1): number {
   return cqw < 0 ? Math.max(a, b) : Math.min(a, b)
 }
 
-/** 화면 한 점의 바닥색. PaintGlow 가 그리는 순서와 같음 */
-function groundAt(paints: Paint[], background: Rgb, width: number, x: number, docY: number, scroll: number): Rgb {
+/** 화면 한 점에 닿는 빛. 차마다 세 겹의 세기(색과 무관) */
+function lightsAt(count: number, width: number, x: number, docY: number, scroll: number): number[][] {
   const progress = Math.min(1, scroll / (DEPTH.range * REM))
   const y = docY - DEPTH.shift * REM * progress
-  const fade = 1 - (1 - DEPTH.opacity) * progress
+  return PLACEMENTS[count].map((place) =>
+    LIGHTS.map((light) => {
+      const dx = (x - width / 2 - span(light.x, width) - span(place.x, width)) / span(light.rx, width, place.scale)
+      const dy = (y - light.y * REM) / span(light.ry, width, place.scale)
+      return light.alpha * falloff(Math.hypot(dx, dy))
+    }),
+  )
+}
+
+/** 그 빛을 받은 바닥색. PaintGlow 가 그리는 순서와 같음 */
+function groundUnder(paints: Paint[], background: Rgb, alphas: number[][], fade: number): Rgb {
   return paints.reduce((below, paint, index) => {
-    const place = PLACEMENTS[paints.length][index]
     // 한 대의 세 겹을 먼저 합친 뒤 묶음째 세기를 곱함(CSS 의 묶음 투명도)
     let color: Rgb = [0, 0, 0]
     let alpha = 0
-    for (const light of LIGHTS) {
-      const dx = (x - width / 2 - span(light.x, width) - span(place.x, width)) / span(light.rx, width, place.scale)
-      const dy = (y - light.y * REM) / span(light.ry, width, place.scale)
-      const a = light.alpha * falloff(Math.hypot(dx, dy))
+    LIGHTS.forEach((light, layer) => {
+      const a = alphas[index][layer]
+      if (a === 0) return
       const next = a + alpha * (1 - a)
-      if (next > 0) color = [0, 1, 2].map((i) => (paint[light.tone][i] * a + color[i] * alpha * (1 - a)) / next) as Rgb
+      color = [0, 1, 2].map((i) => (paint[light.tone][i] * a + color[i] * alpha * (1 - a)) / next) as Rgb
       alpha = next
-    }
-    return mix(color, below, alpha * paint.level * place.strength * fade)
+    })
+    return alpha === 0 ? below : mix(color, below, alpha * paint.level * PLACEMENTS[paints.length][index].strength * fade)
   }, background)
 }
 
@@ -98,25 +106,51 @@ const screens = [
   { width: 1920, muted: [{ top: 156, right: 820 }], action: { top: 185, left: 1350 } },
 ]
 
-/** 이 조합에서 가장 나쁜 대비가 기준의 몇 배인지. 1 이상이면 통과 */
-function worst(paints: Paint[], theme: (typeof themes)[number]): number {
-  let result = Infinity
+type Sample = { alphas: number[][]; fade: number; header: boolean; foreground: boolean; muted: boolean; card: boolean }
+
+/** 글자가 놓이는 자리들과 그곳의 빛. 색과 무관해 대수마다 한 번만 계산(조합 시험이 느려지지 않게) */
+function sampleScreen(count: number): Sample[] {
+  const samples: Sample[] = []
   for (const { width, muted, action } of screens) {
     const textTop = muted[0].top
     for (const scroll of [0, 120, 240, 400]) {
+      const fade = 1 - (1 - DEPTH.opacity) * Math.min(1, scroll / (DEPTH.range * REM))
       for (let x = 0; x <= width; x += width / 24) {
         for (let y = 12 + scroll; y <= 620; y += 20) {
-          const ground = groundAt(paints, theme.background, width, x, y, scroll)
-          const check = (alpha: number, on: Rgb) => (result = Math.min(result, contrast(theme.text, alpha, on) / 4.5))
-          if (y < 80 + scroll) check(theme.foreground, mix(theme.background, ground, 0.8))
-          if (y >= textTop) check(theme.foreground, ground)
-          if (muted.some((zone) => y >= zone.top && x <= zone.right)) check(theme.muted, ground)
-          if (action !== null && y >= action.top && x >= action.left) check(theme.muted, ground)
-          // 카드는 머리말 아래부터. 폭 전체에 보조 글자
-          if (y >= textTop + 170) check(theme.muted, mix([255, 255, 255], ground, theme.card))
+          const alphas = lightsAt(count, width, x, y, scroll)
+          // 빛이 닿지 않는 자리는 평소 바닥이라 잴 것이 없음
+          if (alphas.flat().every((alpha) => alpha === 0)) continue
+          samples.push({
+            alphas,
+            fade,
+            header: y < 80 + scroll,
+            foreground: y >= textTop,
+            muted:
+              muted.some((zone) => y >= zone.top && x <= zone.right) ||
+              (action !== null && y >= action.top && x >= action.left),
+            // 카드는 머리말 아래부터. 폭 전체에 보조 글자
+            card: y >= textTop + 170,
+          })
         }
       }
     }
+  }
+  return samples
+}
+
+const samplesByCount: Record<number, Sample[]> = { 1: sampleScreen(1), 2: sampleScreen(2), 3: sampleScreen(3) }
+
+/** 이 조합에서 가장 나쁜 대비가 기준의 몇 배인지. 1 이상이면 통과 */
+function worst(paints: Paint[], theme: (typeof themes)[number]): number {
+  let result = Infinity
+  const check = (alpha: number, on: Rgb) => (result = Math.min(result, contrast(theme.text, alpha, on) / 4.5))
+  for (const sample of samplesByCount[paints.length]) {
+    const ground = groundUnder(paints, theme.background, sample.alphas, sample.fade)
+    if (sample.header) check(theme.foreground, mix(theme.background, ground, 0.8))
+    // 같은 자리면 muted 가 더 빡빡해 foreground 는 따로 재지 않음
+    if (sample.muted) check(theme.muted, ground)
+    else if (sample.foreground) check(theme.foreground, ground)
+    if (sample.card) check(theme.muted, mix([255, 255, 255], ground, theme.card))
   }
   return result
 }

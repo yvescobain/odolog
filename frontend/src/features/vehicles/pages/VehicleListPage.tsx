@@ -4,6 +4,7 @@ import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { Button } from '@/shared/ui/base/button'
+import { PaintChip } from '@/shared/ui/paint-chip'
 import { GaugeMark } from '@/shared/ui/mark'
 import { Pagination } from '@/shared/ui/pagination'
 import { Page } from '@/shared/ui/layout/page'
@@ -11,6 +12,7 @@ import { ErrorText, Skeleton } from '@/shared/ui/state'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import { errorMessage } from '@/shared/i18n/errorMessage'
 import { queryKeys } from '@/shared/api/queryKeys'
+import { isPaintColor } from '@/shared/lib/paint'
 import { usePageInRange } from '@/shared/lib/hooks/usePageInRange'
 import { useShownPage } from '@/shared/lib/hooks/useShownPage'
 import { fetchVehicles } from '@/features/vehicles/api/endpoints'
@@ -51,6 +53,9 @@ export function VehicleListPage() {
     )
   }
 
+  // 색을 고른 차가 하나라도 있을 때만 견본 열을 둠
+  const showsPaint = shown.items.some((vehicle) => isPaintColor(vehicle.color))
+
   return (
     <Page
       eyebrow={t.eyebrows.garage}
@@ -77,6 +82,17 @@ export function VehicleListPage() {
                 // 호버는 둥근 면. before: 호버·포커스 때 왼쪽 안쪽의 3px 캡슐 표식. 포커스 외곽선 대신
                 className="group relative -mx-3 flex items-center rounded-xl outline-none gap-4 px-3 py-5 transition-colors duration-200 ease-apple sm:-mx-4 sm:gap-10 sm:px-4 sm:py-7 before:absolute before:top-4 before:bottom-4 before:left-0 before:w-[3px] before:rounded-full before:origin-top before:scale-y-0 before:bg-strong before:transition-transform before:duration-300 before:ease-apple hover:bg-wash hover:before:scale-y-100 focus-visible:before:scale-y-100"
               >
+                {/* 색을 안 고른 차는 빈 고리. 이름의 왼쪽 줄이 행마다 어긋나지 않게 */}
+                {showsPaint &&
+                  (isPaintColor(vehicle.color) ? (
+                    <PaintChip color={vehicle.color} className="size-6 sm:-mr-4 sm:size-7" />
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className="size-6 shrink-0 rounded-full border border-border sm:-mr-4 sm:size-7"
+                    />
+                  ))}
+
                 <div className="flex min-w-0 flex-1 flex-col gap-2">
                   <p className="truncate text-eyebrow text-muted-foreground uppercase">
                     {vehicle.plateNumber}
@@ -104,6 +120,10 @@ export function VehicleListPage() {
                       : t.vehicles.modelYear(vehicle.modelYear)}
                     {/* 공유받은 차는 주인을 같이. 지울 수 없는 차라는 것을 목록에서 먼저 말함 */}
                     {vehicle.ownerNickname !== null && ` · ${t.shares.sharedBy(vehicle.ownerNickname)}`}
+                    {/* 견본은 장식이라 색 이름을 낭독기에 따로 */}
+                    {isPaintColor(vehicle.color) && (
+                      <span className="sr-only">{` · ${t.vehicles.form.colors[vehicle.color]}`}</span>
+                    )}
                   </p>
                 </div>
 

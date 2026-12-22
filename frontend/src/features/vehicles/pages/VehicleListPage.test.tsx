@@ -77,6 +77,23 @@ describe('VehicleListPage', () => {
     expect(await screen.findByText('2023년식 · 엄마 님이 공유함')).toBeTruthy()
   })
 
+  it('색을 고른 차가 있으면 행마다 견본 자리, 색 이름은 낭독기에', async () => {
+    vi.mocked(fetchVehicles).mockResolvedValue(page([vehicle({ color: 'RED' }), vehicle({ id: 'VEH000000002' })]))
+    renderList()
+
+    expect((await screen.findByText(/빨강/)).className).toBe('sr-only')
+    const marks = screen.getAllByRole('link').filter((a) => a.getAttribute('href')?.startsWith('/vehicles/VEH')).map((a) => a.firstElementChild)
+    expect(marks.map((mark) => mark?.getAttribute('aria-hidden'))).toEqual(['true', 'true'])
+  })
+
+  it('아무 차도 색이 없으면 견본 자리를 두지 않는다 — 모르는 색도', async () => {
+    vi.mocked(fetchVehicles).mockResolvedValue(page([vehicle({ color: 'PURPLE' })]))
+    renderList()
+
+    const row = (await screen.findByText('현대 아반떼')).closest('a')
+    expect(row?.firstElementChild?.tagName).toBe('DIV')
+  })
+
   it('0대면 첫 차량 등록 권유, 위쪽 등록 버튼은 없다', async () => {
     vi.mocked(fetchVehicles).mockResolvedValue(page([], 0, 0, 0))
     renderList()

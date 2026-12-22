@@ -1082,7 +1082,7 @@ export const ko = {
         },
         {
           heading: '연락처',
-          body: ['[운영자 이름] · [연락 이메일]'],
+          body: ['김수인 · sooinwithsound@gmail.com'],
         },
       ],
     },
