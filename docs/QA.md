@@ -680,42 +680,33 @@ H-9 는 2026-10-16 19:24(서울)에 `Pacific/Kiritimati`(오늘이 이미 10/17)
 
 ## 배포 체크리스트 (2026-12-20)
 
-배포 직전에 위에서부터. 서버 명령은 사용자가 직접 친다. 설정 파일 예시는 저장소의 `deploy/`.
+서버 명령은 사용자가 직접 친다. 설정 파일은 저장소의 `deploy/`.
 
 **2026-12-21 로컬 리허설에서 미리 본 것**(맥에서 prod 프로파일 jar + `deploy/nginx` 그대로 + 가짜 메일 서버 Mailpit, 자체 서명 인증서):
 보안 헤더·HSTS·CSP 위반 0(소개·가입·차량 상세·사진·홈 차트·내보내기·언어 지연 조각), `/api/users/me` 401 JSON, http → https 301, 문서 경로 404, 8080 은 LAN 에서 안 열림,
 가입 메일 링크가 https 화면 주소, 쿠키 Secure·HttpOnly(세션), 11MB 본문 413, 다른 출처 403, 접근 로그에 `token=` 없음, 로그인 11번째 429(위조한 X-Forwarded-For 로도),
 서비스 워커는 앱 껍데기만 캐시(API 0)·오프라인 새로 고침에 화면, 재시작 2.7초·세션 유지, 사진 포함 덤프 → 다른 스키마 복원 → 체크섬 일치.
-진짜 서버에서는 아래 줄을 그대로 다시 본다(인증서·방화벽·실제 메일·다른 망은 리허설로 못 본다)
 
-**먼저 나만 쓰는 비공개 배포로 시작한다**(2026-12-22 사용자 결정). 서버를 인터넷에 열지 않고 Tailscale 사설망의 내 기기에서만 연다.
-그동안 필요 없는 것: 도메인·인증서 구입, 메일 도메인(지금 Gmail 앱 비밀번호 그대로), 법률 검토, 80·443 방화벽.
-nginx 는 `odolog.conf` 대신 `deploy/nginx/odolog-private.conf`, 앞에 `sudo tailscale serve --bg 8081`. `APP_BASE_URL`·`CORS_ALLOWED_ORIGINS` 는 `https://<서버>.<tailnet>.ts.net`.
-백업·SSH 키·DB 계정은 아래 그대로 한다. 아래의 나머지는 공개할 때
+**2026-12-22 에 `https://odolog.dev` 로 공개했다.** 서버 구성·명령·새 버전 올리는 법은 `docs/DEPLOY.md`. 여기에는 남은 확인만 둔다.
+그날 본 것: 서버·도메인·인증서, MariaDB 12.3(`innodb_snapshot_isolation=1`), 백업과 복원 시험, 밖에서 80·443 만 열림, SSH 는 열쇠로만,
+보안 헤더, 401 JSON, 문서 경로 404, http → https, 소개·약관·가입 화면에 콘솔 오류 없음.
 
-**정할 것**
-- [ ] 서버(VPS 등)와 도메인. 화면과 `/api` 를 **같은 호스트**로
-- [ ] 메일 발송 서비스(Gmail 앱 비밀번호 / SES / Postmark). 가입·재설정·공유·알림이 전부 여기에 걸린다 — prod 는 `MAIL_USERNAME`·`MAIL_PASSWORD` 가 없으면 뜨지 않는다
-- [ ] 약관·개인정보처리방침의 법률 검토와 "공개 전 초안" 표시 빼기(운영자 이름·연락처는 2026-12-22 에 채움)
-- [ ] GitHub 저장소를 공개할지. 공개하면 커밋 작성자 이메일(개인 Gmail)이 보인다 — 숨기려면 GitHub 의 noreply 주소로 앞으로의 커밋을
-
-**서버**
-- [ ] MariaDB 11.8 이상(`innodb_snapshot_isolation=1` 이 기본인 판 — `User` 동시 수정 보호가 여기에 기댄다), 스키마 utf8mb4_unicode_ci, 앱 계정은 `odolog.*` 에만 권한
-- [ ] 백업 전용 읽기 계정과 `deploy/backup.sh` 를 cron 으로. **한 번은 다른 스키마에 되살려 본다**(되살려 보지 않은 백업은 없는 것과 같다)
-- [ ] 방화벽: 22·80·443 만. 3306·8080 은 닫음(백엔드는 prod 에서 127.0.0.1 에만 붙는다)
-- [ ] SSH 는 키로만, 비밀번호 로그인 끔. 자동 보안 업데이트(unattended-upgrades)
-- [ ] `deploy/odolog.service` 를 앱 전용 사용자로, `/etc/odolog/odolog.env` 는 권한 600(`deploy/odolog.env.example` 의 모양)
-- [ ] nginx: `deploy/nginx/odolog.conf` + `odolog-headers.conf`(snippets), certbot 으로 인증서, `sudo nginx -t` 로 문법 확인
-- [ ] 첫 기동 **전에 운영 DB 백업** — 새 서버의 빈 DB 면 V1~V16 이 돌고, 지금 DB 를 옮기면 V16 까지 적용된 상태다. 뜬 뒤 `SHOW CREATE TABLE` 로 새 표 확인
-
-**띄운 뒤 확인**
-- [ ] `curl -I https://도메인/` 에 CSP·HSTS·X-Frame-Options 가 있다. `/api/users/me` 는 401 JSON
-- [ ] `http://서버IP:8080` 이 밖에서 안 열린다. `/swagger-ui.html`·`/v3/api-docs` 는 404
-- [ ] 가입 메일이 실제로 오고 링크가 https 도메인이다. 재설정·공유 초대도 한 번씩
-- [ ] 로그인 10번 틀리면 잠긴다(프록시 뒤에서 IP 가 진짜 손님 주소로 세지는지 — 다른 망에서 한 번 더)
+**남은 확인**
+- [ ] 실제 메일: 가입·비밀번호 재설정·공유 초대가 오고 링크가 `https://odolog.dev/` 다(스팸함도)
+- [ ] 자동 백업이 저절로 돌았다(12-23 이후 `/var/backups/odolog` 에 새 파일). 맥에도 한 벌
+- [ ] AWS 예산 알림 월 20달러. 예전 AWS 계정에 나가는 요금이 없는지
+- [ ] 로그인 10번 틀리면 잠긴다 — 폰 데이터에서 잠겨도 다른 망에서는 들어가지는지(손님 주소가 제대로 세어지는지)
 - [ ] nginx 접근 로그에 `?token=` 이 남지 않는다
-- [ ] 브라우저 콘솔에 CSP 위반이 없다(홈·차량 상세·사진·내보내기)
-- [ ] iOS `APIConfig` 의 Release 주소를 채움(약관 링크의 웹 주소 `webURL` 도 이 값을 따른다 — 화면과 API 가 같은 호스트일 때). 앱 스토어에 낼 때 개인정보처리방침 URL 도 `https://도메인/privacy`
+- [ ] 로그인한 화면(홈·차량 상세·사진·내보내기)에 콘솔 오류가 없다
+- [ ] 자동 보안 업데이트가 켜져 있다(`systemctl is-enabled unattended-upgrades`)
+- [ ] 서버를 재부팅해도 앱이 저절로 켜진다
+- [ ] 서버의 `/etc/odolog/odolog.env.before-public` 지우기(비밀값이 든 옛 사본), 서버와 맥의 `~/odolog-deploy/odolog.sql` 지우기(옛 기록이 필요 없으면)
+
+**나중에**
+- [ ] 약관·개인정보처리방침의 법률 검토. 검토 전에 공개했다(사용자 결정)
+- [ ] 메일 발송 서비스와 `no-reply@odolog.dev`. 지금은 Gmail 이라 하루 발송 수에 한도가 있다. 바꾸면 방침의 업체 이름도 같이
+- [ ] GitHub 저장소를 공개할지. 공개하면 커밋 작성자 이메일(개인 Gmail)이 보인다 — 숨기려면 GitHub 의 noreply 주소로 앞으로의 커밋을
+- [ ] iOS `APIConfig` 의 Release 주소를 `https://odolog.dev` 로(약관 링크도 이 값을 따른다). 앱 스토어의 개인정보처리방침 URL 은 `https://odolog.dev/privacy`
 - [ ] GitHub 에서 `iOS` 워크플로가 처음 한 번 초록인지 — 실행기의 Xcode 가 iOS 26 SDK 이상이어야 한다(`xcodebuild -version` 이 로그에 찍힌다)
 
 ## 백로그 (후보)
