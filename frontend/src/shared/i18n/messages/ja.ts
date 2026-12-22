@@ -896,6 +896,10 @@ export const ja: Messages = {
       description: 'すべての車両の期限を早い順に表示します。完了は車両の画面で押します。',
       more: (c: Count) => `ほか${c.text}件は各車両の画面にあります。`,
     },
+    roads: {
+      rest: (c: Count) => `ほか${c.text}件`,
+      more: (c: Count) => `ほか${c.text}台の道は各車両の画面にあります。`,
+    },
     upcoming: {
       title: '近づいている整備',
       description: 'すべての車両から急ぐものを先に表示します。推奨周期と最後の整備から計算します。',

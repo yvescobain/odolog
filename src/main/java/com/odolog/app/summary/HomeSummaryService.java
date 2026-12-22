@@ -18,6 +18,7 @@ import com.odolog.app.renewal.domain.Renewal;
 import com.odolog.app.summary.dto.response.HomeSummaryResponse.CategoryCost;
 import com.odolog.app.summary.dto.response.HomeSummaryResponse.MonthlyCost;
 import com.odolog.app.summary.dto.response.HomeSummaryResponse.RecentActivity;
+import com.odolog.app.summary.dto.response.HomeSummaryResponse.RoadService;
 import com.odolog.app.summary.dto.response.HomeSummaryResponse.TypeCost;
 import com.odolog.app.summary.dto.response.HomeSummaryResponse.UpcomingRenewal;
 import com.odolog.app.summary.dto.response.HomeSummaryResponse.UpcomingService;
@@ -131,7 +132,7 @@ public class HomeSummaryService {
                 monthly(pricedRecords, pricedFuels, pricedExpenses, today),
                 byType(pricedRecords),
                 byCategory(pricedExpenses),
-                vehicleLines(ownerId, vehicles, records, fuels, nextByVehicle),
+                vehicleLines(ownerId, vehicles, records, fuels, nextByVehicle, today),
                 recent(records, fuels, expenses, vehicles),
                 upcoming.stream().limit(UPCOMING_LIMIT).toList(),
                 upcoming.size(),
@@ -331,7 +332,8 @@ public class HomeSummaryService {
     }
 
     private List<VehicleLine> vehicleLines(Long userId, List<Vehicle> vehicles, List<MaintenanceRecord> records,
-                                           List<FuelRecord> fuels, Map<Long, List<NextService>> nextByVehicle) {
+                                           List<FuelRecord> fuels, Map<Long, List<NextService>> nextByVehicle,
+                                           LocalDate today) {
         List<VehicleLine> lines = new ArrayList<>(vehicles.size());
 
         for (Vehicle vehicle : vehicles) {
@@ -354,7 +356,15 @@ public class HomeSummaryService {
                     overdue, dueSoon,
                     vehicle.getPowertrain().name(),
                     FuelEfficiency.of(Energy.ELECTRIC, myFuels).average(),
-                    vehicle.getOwner().getId().equals(userId) ? null : vehicle.getOwner().getNickname()));
+                    vehicle.getOwner().getId().equals(userId) ? null : vehicle.getOwner().getNickname(),
+                    next.stream()
+                            // 권장 주기가 없는 종류는 세울 자리가 없음
+                            .filter(service -> service.nextOdometer() != null || service.nextDate() != null)
+                            .map(service -> new RoadService(service.type(),
+                                    service.customType() == null ? null : service.customType().getName(),
+                                    service.overdue(), service.dueSoon(),
+                                    service.remainingKm(vehicle.getOdometer()), service.remainingDays(today)))
+                            .toList()));
         }
 
         return lines;

@@ -878,6 +878,10 @@ export const zh: Messages = {
       description: '按截止日期先后显示所有车辆的日程。在车辆页面标记完成。',
       more: (c: Count) => `其余${c.text}项在各车辆页面。`,
     },
+    roads: {
+      rest: (c: Count) => `另有 ${c.text} 项`,
+      more: (c: Count) => `另外 ${c.text} 辆车的路线在各自的车辆页面。`,
+    },
     upcoming: {
       title: '即将到来的保养',
       description: '在所有车辆中按紧急程度排列。根据建议周期和上次保养计算。',

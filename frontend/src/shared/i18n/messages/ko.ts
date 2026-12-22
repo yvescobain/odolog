@@ -905,6 +905,10 @@ export const ko = {
       description: '모든 차량의 마감을 이른 순으로 보여 줍니다. 했음은 차량 화면에서 누릅니다.',
       more: (c: Count) => `그 밖의 ${c.text}건은 각 차량 화면에 있습니다.`,
     },
+    roads: {
+      rest: (c: Count) => `그 밖에 ${c.text}건`,
+      more: (c: Count) => `다른 차 ${c.text}대의 길은 각 차량 화면에 있습니다.`,
+    },
     upcoming: {
       title: '다가오는 정비',
       description: '모든 차량에서 급한 것부터 보여 줍니다. 권장 주기와 마지막 정비로 계산합니다.',

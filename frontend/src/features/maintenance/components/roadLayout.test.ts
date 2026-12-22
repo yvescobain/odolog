@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
+import ios from '../../../../../ios/OdoLog/Features/Maintenance/RoadLayout.swift?raw'
+import web from '@/features/maintenance/components/roadLayout.ts?raw'
 import { layoutRoad } from '@/features/maintenance/components/roadLayout'
 import type { RoadService } from '@/features/maintenance/components/roadLayout'
 
@@ -51,6 +53,13 @@ describe('주행선 배치', () => {
       for (const other of flags) {
         if (other.x > flag.x && other.x < end) expect(other.lane).toBeLessThan(flag.lane)
       }
+    }
+  })
+
+  it('iOS 사본과 상수가 같음', () => {
+    for (const [name, swift] of [['BEHIND', 'behind'], ['FAR', 'far'], ['MIN_RANGE', 'minRange']]) {
+      const value = (source: string, pattern: string) => Number(new RegExp(pattern).exec(source)?.[1].replaceAll('_', ''))
+      expect(value(ios, `let ${swift} = ([\\d_.]+)`), name).toBe(value(web, `const ${name} = ([\\d_.]+)`))
     }
   })
 

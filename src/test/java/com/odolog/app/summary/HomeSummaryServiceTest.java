@@ -112,6 +112,28 @@ class HomeSummaryServiceTest {
     }
 
     @Test
+    @DisplayName("차량 줄에 그 차의 다음 정비를 모두 싣는다 — 주기가 없는 종류는 빼고, 남은 양은 다가오는 정비와 같은 값")
+    void putsNextServicesOnEachVehicleLine() {
+        Vehicle first = vehicle(10L, "12가3456", 14000);
+        Vehicle second = vehicle(20L, "34나5678", 16000);
+        given(List.of(first, second), List.of(
+                record(1L, first, ServiceType.ENGINE_OIL, 80000, TODAY),
+                record(2L, first, ServiceType.OTHER, 80000, TODAY),
+                record(3L, second, ServiceType.ENGINE_OIL, 80000, TODAY)), List.of());
+
+        HomeSummaryResponse summary = homeSummaryService.summarize(1L, TODAY, "KRW");
+
+        // 엔진오일 5,000km 주기, 10,000km 에 정비
+        assertThat(summary.vehicles().get(0).nextServices())
+                .extracting(HomeSummaryResponse.RoadService::type, HomeSummaryResponse.RoadService::remainingKm,
+                        HomeSummaryResponse.RoadService::overdue)
+                .containsExactly(tuple(ServiceType.ENGINE_OIL, 1000, false));
+        assertThat(summary.vehicles().get(1).nextServices())
+                .extracting(HomeSummaryResponse.RoadService::remainingKm, HomeSummaryResponse.RoadService::overdue)
+                .containsExactly(tuple(-1000, true));
+    }
+
+    @Test
     @DisplayName("사용자 통화가 아닌 기록은 금액 합계에서 빼고 뺀 수를 밝힌다")
     void excludesOtherCurrencyFromCost() {
         Vehicle car = vehicle(10L, "12가3456", 50000);

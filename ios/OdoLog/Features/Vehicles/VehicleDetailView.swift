@@ -202,6 +202,9 @@ struct VehicleDetailView: View {
             ].compactMap { $0 }.joined(separator: " · ")
         ) {
             VStack(alignment: .leading, spacing: 40) {
+                // 이 차의 지금과 앞길 한 장(웹과 같은 자리)
+                VehicleRoad(services: detail.nextServices, odometer: vehicle.odometer)
+
                 OdometerHero(odometer: vehicle.odometer) { sheet = .odometer }
 
                 quickRecord(vehicle)

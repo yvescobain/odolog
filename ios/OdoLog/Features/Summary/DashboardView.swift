@@ -78,6 +78,7 @@ struct DashboardView: View {
         } content: {
             // 연결이 없을 때 적어 둔 새 기록. 모든 차의 것
             OutboxCard()
+            GarageRoads(vehicles: s.vehicles)
             UpcomingCard(summary: s)
             // 일정을 적은 적이 없으면 카드째 숨김
             if !s.renewals.isEmpty {

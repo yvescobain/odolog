@@ -58,6 +58,17 @@ export interface VehicleLine {
   averageElectricEfficiency: number | null
   /** 공유받은 차의 주인 닉네임. 내 차면 null */
   ownerNickname: string | null
+  /** 이 차의 다음 정비 전부. 홈의 주행선. 옛 서버면 없음 */
+  nextServices?: RoadServiceResponse[]
+}
+
+export interface RoadServiceResponse {
+  type: ServiceType
+  customTypeName: string | null
+  overdue: boolean
+  dueSoon: boolean
+  remainingKm: number | null
+  remainingDays: number | null
 }
 
 /**

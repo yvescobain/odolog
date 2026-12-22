@@ -1,10 +1,12 @@
+import { useId } from 'react'
+import type { ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 
 import { fetchNextServices } from '@/features/maintenance/api/endpoints'
-import type { NextServiceResponse } from '@/features/maintenance/api/types'
+import type { ServiceType } from '@/features/maintenance/api/types'
 import { layoutRoad, textWidth } from '@/features/maintenance/components/roadLayout'
 import { describeRemaining } from '@/features/maintenance/components/remainingText'
-import { choiceOf, serviceTypeName } from '@/features/maintenance/components/serviceTypeName'
+import { serviceTypeName } from '@/features/maintenance/components/serviceTypeName'
 import { queryKeys } from '@/shared/api/queryKeys'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import type { I18nValue } from '@/shared/i18n/I18nContext'
@@ -15,27 +17,71 @@ const LANE = 42
 /** 길에서 첫 층 글자 아랫변까지 */
 const POLE = 14
 
-/**
- * 주행선. 지나온 길·지금·앞으로 만날 정비를 주행거리 자리에 세움
- * 다음 정비 카드와 같은 조회를 나눠 써 요청이 늘지 않음. 조정·근거는 그 카드가 맡음
- */
+/** 길에 세울 정비. 차량 상세의 다음 정비와 홈 요약이 함께 가진 값 */
+interface RoadItem {
+  type: ServiceType
+  customTypeName: string | null
+  overdue: boolean
+  dueSoon: boolean
+  remainingKm?: number | null
+  remainingDays?: number | null
+}
+
+/** 차량 상세의 주행선. 다음 정비 카드와 같은 조회를 나눠 써 요청이 늘지 않음 */
 export function DistanceRoad({ vehicleId, odometer }: { vehicleId: string; odometer: number }) {
-  const i18n = useI18n()
-  const { t, f, unitSystem } = i18n
-  const { ref, width } = useElementWidth<HTMLDivElement>(720)
+  const { t, f } = useI18n()
   const { data } = useQuery({
     queryKey: queryKeys.nextServices(vehicleId),
     queryFn: () => fetchNextServices(vehicleId),
   })
 
-  const services = (data ?? []).map((result) => ({
-    key: choiceOf(result.type, result.customTypeId),
-    name: serviceTypeName(t, result.type, result.customTypeName),
-    remaining: result.remainingKm == null ? null : fromKm(unitSystem, result.remainingKm),
-    overdue: result.overdue,
-    dueSoon: result.dueSoon,
-    detail: describeDistance(result, i18n),
-  }))
+  return (
+    <Road
+      items={data ?? []}
+      odometer={odometer}
+      heading={(range) => t.maintenance.road.title(range)}
+      note={(rest) => {
+        if (data === undefined) return null
+        if (data.length === 0) return t.maintenance.road.empty
+        return rest > 0 ? t.maintenance.road.rest(f.count(rest)) : null
+      }}
+    />
+  )
+}
+
+/**
+ * 주행선. 지나온 길·지금·앞으로 만날 정비를 주행거리 자리에 세움
+ * 조정·근거는 다음 정비 카드가 맡음
+ */
+export function Road({
+  items,
+  odometer,
+  heading,
+  note,
+}: {
+  items: RoadItem[]
+  odometer: number
+  /** 제목. 앞길의 길이를 받음 */
+  heading: (range: string) => ReactNode
+  /** 제목 옆 한 줄. 길에 못 세운 수를 받음 */
+  note: (rest: number) => string | null
+}) {
+  const i18n = useI18n()
+  const { t, f, unitSystem } = i18n
+  const titleId = useId()
+  const { ref, width } = useElementWidth<HTMLDivElement>(720)
+
+  const services = items
+    // 권장 주기가 없는 종류는 알릴 시점이 없음. 못 세운 수에도 넣지 않음
+    .filter((item) => item.overdue || item.remainingKm != null || item.remainingDays != null)
+    .map((item) => ({
+      key: `${item.type}-${item.customTypeName ?? ''}`,
+      name: serviceTypeName(t, item.type, item.customTypeName),
+      remaining: item.remainingKm == null ? null : fromKm(unitSystem, item.remainingKm),
+      overdue: item.overdue,
+      dueSoon: item.dueSoon,
+      detail: describeDistance(item, i18n),
+    }))
   const title = (group: typeof services) =>
     group.length <= 2 ? group.map((service) => service.name).join(' · ') : `${group[0].name} +${group.length - 1}`
 
@@ -45,21 +91,18 @@ export function DistanceRoad({ vehicleId, odometer }: { vehicleId: string; odome
   )
   const lanes = Math.max(0, ...road.flags.map((flag) => flag.lane + 1))
   const height = POLE + lanes * LANE
+  const noteText = note(road.rest)
 
   return (
-    <section aria-labelledby="distance-road-title" className="flex flex-col gap-6">
+    <section aria-labelledby={titleId} className="flex flex-col gap-6">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-        <h2 id="distance-road-title" className="text-section text-strong">
-          {t.maintenance.road.title(f.distance(toKm(unitSystem, road.range)))}
+        <h2 id={titleId} className="min-w-0 text-section text-strong">
+          {heading(f.distance(toKm(unitSystem, road.range)))}
         </h2>
-        {data !== undefined && (road.rest > 0 || services.length === 0) && (
-          <p className="text-caption text-muted-foreground">
-            {services.length === 0 ? t.maintenance.road.empty : t.maintenance.road.rest(f.count(road.rest))}
-          </p>
-        )}
+        {noteText !== null && <p className="text-caption text-muted-foreground">{noteText}</p>}
       </div>
 
-      {/* 같은 내용을 다음 정비 카드가 글로 말함. 낭독기에는 그쪽만 */}
+      {/* 같은 내용을 다음 정비·다가오는 정비 카드가 글로 말함. 낭독기에는 그쪽만 */}
       <div ref={ref} aria-hidden="true" className="relative" style={{ height: height + 38 }}>
         {road.flags.map(({ services: group, x, lane, maxWidth }) => {
           const { key, detail, overdue, dueSoon } = group[0]
@@ -122,8 +165,8 @@ export function DistanceRoad({ vehicleId, odometer }: { vehicleId: string; odome
 }
 
 /** 깃발 둘째 줄. 자리가 곧 거리라 여유 있는 정비는 거리만, 지났거나 곧이면 날짜 기준까지 */
-function describeDistance(result: NextServiceResponse, i18n: I18nValue) {
+function describeDistance(item: RoadItem, i18n: I18nValue) {
   const remaining =
-    result.overdue || result.dueSoon ? result : { overdue: false, remainingKm: result.remainingKm, remainingDays: null }
+    item.overdue || item.dueSoon ? item : { overdue: false, remainingKm: item.remainingKm, remainingDays: null }
   return describeRemaining(remaining, i18n) ?? ''
 }

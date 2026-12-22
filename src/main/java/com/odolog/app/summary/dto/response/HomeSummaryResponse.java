@@ -140,7 +140,21 @@ public record HomeSummaryResponse(
             /** 평균 전비(km/kWh). 충전 구간이 없으면 null */
             BigDecimal averageElectricEfficiency,
             /** 공유받은 차의 주인 닉네임. 내 차면 null */
-            String ownerNickname
+            String ownerNickname,
+            /** 이 차의 다음 정비 전부(시점이 있는 것만). 홈의 주행선 */
+            List<RoadService> nextServices
+    ) {
+    }
+
+    /** 주행선에 설 정비 하나. 남은 양의 뜻은 UpcomingService 와 같음 */
+    public record RoadService(
+            ServiceType type,
+            /** 만든 종류의 이름. 있으면 type 은 OTHER */
+            String customTypeName,
+            boolean overdue,
+            boolean dueSoon,
+            Integer remainingKm,
+            Integer remainingDays
     ) {
     }
 

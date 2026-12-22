@@ -85,8 +85,20 @@ nonisolated struct HomeSummary: Decodable {
         let powertrain: String?
         /// 공유받은 차의 주인 닉네임. 내 차면 nil
         var ownerNickname: String? = nil
+        /// 이 차의 다음 정비 전부. 홈의 주행선. 옛 서버면 없음
+        var nextServices: [RoadService]? = nil
 
         var isElectric: Bool { powertrain == "ELECTRIC" }
+    }
+
+    nonisolated struct RoadService: Codable {
+        let type: String
+        let customTypeName: String?
+        let overdue: Bool
+        let dueSoon: Bool
+        /// 지났으면 음수
+        let remainingKm: Int?
+        let remainingDays: Int?
     }
 
     nonisolated struct RecentActivity: Decodable, Identifiable {

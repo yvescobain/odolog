@@ -905,6 +905,10 @@ export const en: Messages = {
       description: 'Deadlines across all your vehicles, soonest first. Mark them done on the vehicle’s page.',
       more: (c: Count) => `${c.text} more on each vehicle’s page.`,
     },
+    roads: {
+      rest: (c: Count) => `${c.text} more`,
+      more: (c: Count) => c.n === 1 ? 'One more car’s road is on its own page.' : `${c.text} more cars’ roads are on their own pages.`,
+    },
     upcoming: {
       title: 'Coming up',
       description: 'Across all your vehicles, most urgent first. Based on recommended intervals and your last service.',
