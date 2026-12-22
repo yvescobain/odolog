@@ -1,0 +1,5 @@
+# 로그인·메일 링크 화면은 여기서 막지 않음. 막으면 로봇이 noindex 를 읽지 못함
+User-agent: *
+Allow: /
+
+Sitemap: https://odolog.dev/sitemap.xml

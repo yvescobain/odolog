@@ -1,0 +1,45 @@
+import { useEffect } from 'react'
+import { useLocation } from 'react-router'
+
+import { useAuth } from '@/features/auth/context/AuthContext'
+import { useI18n } from '@/shared/i18n/I18nContext'
+
+/** 검색 결과에 실릴 정식 주소의 앞부분. index.html·robots.txt·sitemap.xml 과 중복(함께 수정) */
+export const SITE_URL = 'https://odolog.dev'
+
+/** 검색에 올릴 화면. 나머지는 전부 noindex, sitemap.xml 과 같은 목록 */
+export const INDEXED_PATHS: readonly string[] = ['/', '/privacy', '/terms']
+
+/** 주소마다 다른 문서 제목·설명·정식 주소·검색 허용. 한 화면짜리 앱이라 HTML 이 하나뿐 */
+export function usePageHead() {
+  const { t } = useI18n()
+  const { user } = useAuth()
+  const { pathname } = useLocation()
+  const signedIn = user !== null
+
+  useEffect(() => {
+    document.title = titleOf(pathname)
+    document.querySelector('meta[name="description"]')?.setAttribute('content', t.app.description)
+
+    const indexed = INDEXED_PATHS.includes(pathname)
+    setHeadElement('link[rel="canonical"]', indexed ? { tag: 'link', rel: 'canonical', href: SITE_URL + pathname } : null)
+    setHeadElement('meta[name="robots"]', indexed ? null : { tag: 'meta', name: 'robots', content: 'noindex' })
+
+    function titleOf(path: string) {
+      if (path === '/privacy') return `${t.legal.privacy.title} · ${t.app.name}`
+      if (path === '/terms') return `${t.legal.terms.title} · ${t.app.name}`
+      // 소개 화면만 찾는 말이 든 긴 제목. 로그인한 홈은 탭에서 짧게
+      return path === '/' && !signedIn ? t.app.title : t.app.name
+    }
+  }, [pathname, signedIn, t])
+}
+
+/** head 의 요소 하나를 맞춤. null 이면 지움 */
+function setHeadElement(selector: string, spec: ({ tag: 'link' | 'meta' } & Record<string, string>) | null) {
+  document.head.querySelector(selector)?.remove()
+  if (spec === null) return
+  const { tag, ...attributes } = spec
+  const element = document.createElement(tag)
+  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value)
+  document.head.append(element)
+}

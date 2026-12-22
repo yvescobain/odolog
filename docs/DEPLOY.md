@@ -1,0 +1,99 @@
+# 오도로그 운영 문서 (배포)
+
+`https://odolog.dev` 가 어떻게 떠 있고, 무엇을 어떻게 다루는지. 2026-12-22 에 처음 올렸다.
+비밀번호·열쇠 파일·서버 관리용 주소는 여기에 적지 않는다.
+
+## 지금 상태
+
+- 웹 공개, 누구나 가입 가능. iOS 앱은 아직 이 서버에 연결하지 않았다
+- 서버: AWS Lightsail 서울, Ubuntu 24.04, 2GB + 스왑 2GB. 월 12달러쯤, 후불
+- 도메인: Cloudflare 에서 산 `odolog.dev`. DNS 는 A 레코드 하나, 프록시 끔(회색 구름)
+- 소프트웨어: nginx, Java 17, MariaDB 12.3, certbot, Tailscale
+
+    손님 ──https──▶ nginx(80·443) ──┬─ 화면 파일  /var/www/odolog
+                                    └─ /api/  ──▶ 앱(127.0.0.1:8080) ──▶ MariaDB(127.0.0.1:3306)
+    나   ──Tailscale──▶ SSH(22)
+
+- 인터넷에 열린 문은 80·443 뿐이다. SSH 는 Tailscale 로만, 앱과 DB 는 서버 안에서만 받는다
+- 구름을 주황색으로 바꾸지 않는다. nginx 가 보는 손님 주소가 Cloudflare 것이 되어 로그인 시도 제한이 사람을 가르지 못한다
+
+## 서버 안의 자리
+
+| 자리 | 무엇 |
+|---|---|
+| `/opt/odolog/odolog.jar` | 앱 |
+| `/var/www/odolog` | 화면 파일(`frontend/dist`) |
+| `/etc/odolog/odolog.env` | 비밀값과 주소(권한 600). 모양은 `deploy/odolog.env.example` |
+| `/etc/systemd/system/odolog.service` | 앱을 켜고 재부팅 뒤에도 살리는 설정 |
+| `/etc/nginx/sites-available/odolog` | `deploy/nginx/odolog.conf` |
+| `/etc/nginx/snippets/odolog-headers.conf` | 보안 헤더 |
+| `/etc/letsencrypt/live/odolog.dev/` | 인증서. 2027-03-22 까지이고 그 전에 certbot 이 갱신 |
+| `/var/backups/odolog/` | DB 백업, 14일 치 |
+| `/var/log/nginx/odolog.access.log` | 접속 기록, 14일 치 |
+
+## 서버에 들어가기 (맥 창)
+
+맥의 Tailscale 을 켜고 친다. 주소는 Tailscale 앱에서 `odolog` 를 누르면 나온다.
+
+    ssh -i ~/.ssh/odolog.pem ubuntu@<odolog 의 Tailscale 주소>
+
+못 들어가면 Lightsail → `odolog` → Networking 에서 `SSH 22` 를 잠깐 열고, 고친 뒤 다시 지운다.
+
+## 자주 쓰는 명령 (서버 창)
+
+    systemctl is-active odolog nginx mariadb           # 켜져 있나
+    sudo systemctl restart odolog                      # 앱 다시 켜기
+    sudo journalctl -u odolog -n 40 --no-pager         # 앱 로그
+    sudo nginx -t && sudo systemctl reload nginx       # nginx 설정 확인 후 적용
+    sudo ls -lh /var/backups/odolog                    # 백업 목록
+
+## 새 버전 올리기
+
+**1. 맥 창** — 만들고 보내기
+
+    cd ~/Desktop/Studio/Project/odolog
+    ./gradlew bootJar
+    (cd frontend && VITE_API_BASE_URL= npm run build)
+    cp build/libs/odolog-0.0.1-SNAPSHOT.jar ~/odolog-deploy/odolog.jar
+    COPYFILE_DISABLE=1 tar --no-xattrs -czf ~/odolog-deploy/web.tar.gz -C frontend/dist .
+    scp -i ~/.ssh/odolog.pem ~/odolog-deploy/odolog.jar ~/odolog-deploy/web.tar.gz ubuntu@<Tailscale 주소>:~/odolog-deploy/
+
+`VITE_API_BASE_URL=` 을 비워야 화면이 같은 주소의 `/api` 를 부른다.
+
+**2. 서버 창** — 백업하고 바꾸기
+
+    sudo /opt/odolog/backup.sh
+    sudo cp /opt/odolog/odolog.jar /opt/odolog/odolog.jar.prev
+    sudo cp ~/odolog-deploy/odolog.jar /opt/odolog/odolog.jar
+    sudo tar xzf ~/odolog-deploy/web.tar.gz -C /var/www/odolog --no-same-owner
+    sudo systemctl restart odolog
+
+켜지는 동안 몇십 초는 "서버가 잠시 응답하지 않습니다" 가 뜬다. 문제가 있으면 `odolog.jar.prev` 를 되돌려 다시 켠다.
+**DB 구조가 바뀐 버전(새 `V…sql`)은 jar 만 되돌려서는 안 된다** — 올리기 직전 백업이 필요하다.
+화면만 올리는 것은 2026-12-22 에 해 봤고, jar 교체는 아직 이 순서로 해 보지 않았다.
+
+## 백업
+
+- 매일 한국 시간 03:30(서버 시계는 UTC 라 cron 에는 18:30). `deploy/backup.sh`
+- 2026-12-22 에 손으로 한 번 돌려 다른 스키마에 되살려 봤다. 저절로 도는지는 다음 날 목록에서 확인
+- 서버가 통째로 없어질 때를 위해 맥에도 받는다(맥 창). 방침에 백업은 약 2주라고 적었으니 **맥의 것도 2주가 지나면 지운다**
+
+      mkdir -p ~/odolog-backups
+      ssh -i ~/.ssh/odolog.pem ubuntu@<Tailscale 주소> 'sudo sh -c "cat \$(ls -t /var/backups/odolog/*.sql.gz | head -1)"' > ~/odolog-backups/odolog-$(date +%F).sql.gz
+
+## 비용과 계정
+
+- 예전 AWS 계정이 있어 무료 크레딧을 받지 못했다. 처음부터 유료
+- 서버는 **정지해도 요금이 나간다.** 그만두려면 백업을 받고 삭제하며, 고정 IP 도 같이 지운다(서버 없이 남기면 요금)
+- AWS 는 MFA 를 켰다. Cloudflare 는 이메일 인증
+
+## 처음 올릴 때 걸렸던 것
+
+- Ubuntu 24.04 의 nginx 는 1.24 라 `http2 on` 을 모른다 → `listen 443 ssl http2`
+- 우분투 기본 MariaDB 는 필요한 11.8 보다 낮다 → MariaDB 공식 저장소에서 12.3
+- `tailscale serve` 가 443 을 쓰므로 nginx 를 공개하기 전에 `sudo tailscale serve reset`
+- 가입을 막아 둔 채 공개했더니 화면에는 "실패" 로만 보였다. 고장이 아니라 설정이었다
+- 맥 명령을 서버 창에 친 적이 있다. 줄 앞이 `ubuntu@` 면 서버 창이다
+
+나만 쓰는 비공개로 되돌리려면 `deploy/nginx/odolog-private.conf` 를 쓴다.
+남은 일은 `docs/QA.md` 의 "배포 체크리스트".
