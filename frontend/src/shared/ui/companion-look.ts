@@ -13,16 +13,16 @@ export type CompanionColor = (typeof COMPANION_COLORS)[number]
 
 // 캔버스 그림이라 CSS 변수를 못 받음. 차 색 견본(--swatch-*)과 같은 값. companion-look.test.ts 가 index.css·iOS 와 대조
 export const COMPANION_PAINT: Record<PaintColor, string> = {
-  WHITE: '#f7f7f5',
-  SILVER: '#c0c5cc',
-  GRAY: '#6e747c',
-  BLACK: '#18191c',
-  RED: '#e0353c',
-  BLUE: '#2f6bde',
-  GREEN: '#2e9e62',
-  YELLOW: '#f0b915',
-  ORANGE: '#f0782a',
-  BROWN: '#8f5b38',
+  WHITE: '#f4f3ef',
+  SILVER: '#b9bec5',
+  GRAY: '#5a6068',
+  BLACK: '#141518',
+  RED: '#b01c2b',
+  BLUE: '#1f4e9e',
+  GREEN: '#1f5c47',
+  YELLOW: '#e2a91b',
+  ORANGE: '#d65a22',
+  BROWN: '#6e452d',
 }
 
 export interface CompanionLook {

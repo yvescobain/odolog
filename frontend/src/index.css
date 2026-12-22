@@ -203,16 +203,16 @@
   /* 빛 전체 배율. 투명도 줄이기면 0.35 */
 
   /* 차체 색(서버 VehicleColor) 견본. 차를 구분하는 표시로만. 실제 차 색이라 테마로 바꾸지 않음 */
-  --swatch-white: #f7f7f5;
-  --swatch-silver: #c0c5cc;
-  --swatch-gray: #6e747c;
-  --swatch-black: #18191c;
-  --swatch-red: #e0353c;
-  --swatch-blue: #2f6bde;
-  --swatch-green: #2e9e62;
-  --swatch-yellow: #f0b915;
-  --swatch-orange: #f0782a;
-  --swatch-brown: #8f5b38;
+  --swatch-white: #f4f3ef;
+  --swatch-silver: #b9bec5;
+  --swatch-gray: #5a6068;
+  --swatch-black: #141518;
+  --swatch-red: #b01c2b;
+  --swatch-blue: #1f4e9e;
+  --swatch-green: #1f5c47;
+  --swatch-yellow: #e2a91b;
+  --swatch-orange: #d65a22;
+  --swatch-brown: #6e452d;
 
   --ease-out-apple: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-spring-back: cubic-bezier(0.34, 1.56, 0.64, 1);

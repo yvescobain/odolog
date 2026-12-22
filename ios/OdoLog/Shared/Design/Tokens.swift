@@ -137,17 +137,32 @@ enum CarPaint {
     /// 견본 색. 실제 차 색이라 테마와 무관. 웹 index.css 의 --swatch-* 와 같은 값(paint.test.ts 가 대조)
     static func swatch(_ name: String) -> Color {
         switch name {
-        case "WHITE": return Color(UIColor(rgb: 0xF7F7F5))
-        case "SILVER": return Color(UIColor(rgb: 0xC0C5CC))
-        case "GRAY": return Color(UIColor(rgb: 0x6E747C))
-        case "BLACK": return Color(UIColor(rgb: 0x18191C))
-        case "RED": return Color(UIColor(rgb: 0xE0353C))
-        case "BLUE": return Color(UIColor(rgb: 0x2F6BDE))
-        case "GREEN": return Color(UIColor(rgb: 0x2E9E62))
-        case "YELLOW": return Color(UIColor(rgb: 0xF0B915))
-        case "ORANGE": return Color(UIColor(rgb: 0xF0782A))
-        case "BROWN": return Color(UIColor(rgb: 0x8F5B38))
+        case "WHITE": return Color(UIColor(rgb: 0xF4F3EF))
+        case "SILVER": return Color(UIColor(rgb: 0xB9BEC5))
+        case "GRAY": return Color(UIColor(rgb: 0x5A6068))
+        case "BLACK": return Color(UIColor(rgb: 0x141518))
+        case "RED": return Color(UIColor(rgb: 0xB01C2B))
+        case "BLUE": return Color(UIColor(rgb: 0x1F4E9E))
+        case "GREEN": return Color(UIColor(rgb: 0x1F5C47))
+        case "YELLOW": return Color(UIColor(rgb: 0xE2A91B))
+        case "ORANGE": return Color(UIColor(rgb: 0xD65A22))
+        case "BROWN": return Color(UIColor(rgb: 0x6E452D))
         default: return .clear
+        }
+    }
+
+    /// 도장 마감. 웹 paint.ts 의 PAINT_FINISH 와 같은 값(paint.test.ts 가 대조)
+    enum Finish { case pearl, metallic, gloss }
+
+    static func finish(_ name: String) -> Finish {
+        switch name {
+        case "WHITE": return .pearl
+        case "SILVER": return .metallic
+        case "GRAY": return .metallic
+        case "BLUE": return .metallic
+        case "GREEN": return .metallic
+        case "BROWN": return .metallic
+        default: return .gloss
         }
     }
 
