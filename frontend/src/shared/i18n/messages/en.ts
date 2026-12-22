@@ -1082,7 +1082,7 @@ export const en: Messages = {
         },
         {
           heading: 'Contact',
-          body: ['[Operator name] · [Contact email]'],
+          body: ['Sooin Kim · sooinwithsound@gmail.com'],
         },
       ],
     },

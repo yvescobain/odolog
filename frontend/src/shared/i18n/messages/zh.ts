@@ -1053,7 +1053,7 @@ export const zh: Messages = {
         },
         {
           heading: '联系方式',
-          body: ['[运营者姓名] · [联系邮箱]'],
+          body: ['Sooin Kim · sooinwithsound@gmail.com'],
         },
       ],
     },

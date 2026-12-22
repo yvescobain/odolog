@@ -1073,7 +1073,7 @@ export const ja: Messages = {
         },
         {
           heading: '連絡先',
-          body: ['[運営者名] · [連絡用メールアドレス]'],
+          body: ['キム・スイン · sooinwithsound@gmail.com'],
         },
       ],
     },
