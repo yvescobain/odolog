@@ -103,59 +103,73 @@ private struct AccountSection: View {
     }
 }
 
-/// 언어·단위·통화·시간대. 바꾸면 한 번에 저장
+/// 언어·단위·통화·시간대. 고르는 즉시 저장
+/// 언어가 바뀌면 RootView 가 화면을 새로 그림. 저장 전 상태로 남는 칸이 있으면 그때 사라짐
 private struct PreferencesSection: View {
     let user: UserResponse
     @Environment(AuthStore.self) private var auth
 
-    @State private var language = AppLanguage.ko
-    @State private var units = UnitSystem.kmPerL
-    @State private var currency = "KRW"
-    @State private var timeZone = "Asia/Seoul"
-    @State private var saving = false
-    @State private var saved = false
+    /// 저장 중인 변경. 응답 전에도 고른 값을 보이고, 실패하면 비워져 저장된 값으로 돌아감
+    @State private var pending: UpdateProfileRequest?
     @State private var errorMessage: String?
 
-    private var changed: Bool {
-        language.rawValue != user.language || units.rawValue != user.unitSystem
-            || currency != user.currency || timeZone != user.timeZone
+    private var language: Binding<AppLanguage> {
+        Binding(
+            get: { AppLanguage(rawValue: pending?.language ?? user.language) ?? .ko },
+            set: { if $0.rawValue != user.language { save(.init(language: $0.rawValue)) } }
+        )
+    }
+
+    private var units: Binding<UnitSystem> {
+        Binding(
+            get: { UnitSystem(server: pending?.unitSystem ?? user.unitSystem) },
+            set: { if $0.rawValue != user.unitSystem { save(.init(unitSystem: $0.rawValue)) } }
+        )
+    }
+
+    private var currency: Binding<String> {
+        Binding(
+            get: { pending?.currency ?? user.currency },
+            set: { if $0 != user.currency { save(.init(currency: $0)) } }
+        )
+    }
+
+    private var timeZone: Binding<String> {
+        Binding(
+            get: { pending?.timeZone ?? user.timeZone },
+            set: { if $0 != user.timeZone { save(.init(timeZone: $0)) } }
+        )
     }
 
     var body: some View {
         Section {
-            Picker("언어", selection: $language) {
-                ForEach(AppLanguage.allCases) { Text($0.nativeName).tag($0) }
-            }
-            Picker("단위", selection: $units) {
-                ForEach(UnitSystem.allCases) { Text($0.label).tag($0) }
-            }
-            Picker("통화", selection: $currency) {
-                ForEach(currencies, id: \.self) { code in
-                    Text(currencyLabel(code)).tag(code)
+            Group {
+                Picker("언어", selection: language) {
+                    ForEach(AppLanguage.allCases) { Text($0.nativeName).tag($0) }
                 }
+                Picker("단위", selection: units) {
+                    ForEach(UnitSystem.allCases) { Text($0.label).tag($0) }
+                }
+                Picker("통화", selection: currency) {
+                    ForEach(currencies, id: \.self) { code in
+                        Text(currencyLabel(code)).tag(code)
+                    }
+                }
+                .pickerStyle(.navigationLink)
+                Picker("시간대", selection: timeZone) {
+                    ForEach(timeZones, id: \.self) { Text($0).tag($0) }
+                }
+                .pickerStyle(.navigationLink)
             }
-            .pickerStyle(.navigationLink)
-            Picker("시간대", selection: $timeZone) {
-                ForEach(timeZones, id: \.self) { Text($0).tag($0) }
-            }
-            .pickerStyle(.navigationLink)
-
-            if changed {
-                Button("설정 저장", action: save)
-                    .disabled(saving)
-            }
+            .disabled(pending != nil)
         } header: {
             Text("언어와 단위")
         } footer: {
             VStack(alignment: .leading) {
                 Text("통화를 바꿔도 이미 적은 기록의 금액은 그때 통화 그대로\u{00A0}남습니다.\n시간대는 '오늘'과 정비 지남 판정의\u{00A0}기준입니다.")
-                if saved && !changed {
-                    Text("저장했습니다.")
-                }
                 FormError(message: errorMessage)
             }
         }
-        .onAppear(perform: fill)
     }
 
     /// 목록에 없는 저장값도 고를 수 있게 앞에 넣음
@@ -175,28 +189,14 @@ private struct PreferencesSection: View {
         return name.map { "\(code) · \($0)" } ?? code
     }
 
-    private func fill() {
-        language = AppLanguage(rawValue: user.language) ?? .ko
-        units = UnitSystem(server: user.unitSystem)
-        currency = user.currency
-        timeZone = user.timeZone
-    }
-
-    private func save() {
-        saving = true
-        saved = false
+    private func save(_ request: UpdateProfileRequest) {
+        guard pending == nil else { return }
+        pending = request
         errorMessage = nil
-        var request = UpdateProfileRequest()
-        if language.rawValue != user.language { request.language = language.rawValue }
-        if units.rawValue != user.unitSystem { request.unitSystem = units.rawValue }
-        if currency != user.currency { request.currency = currency }
-        if timeZone != user.timeZone { request.timeZone = timeZone }
-
         Task {
-            defer { saving = false }
+            defer { pending = nil }
             do throws(APIError) {
                 auth.update(try await AccountAPI.updateProfile(request))
-                saved = true
             } catch {
                 errorMessage = error.displayMessage
             }

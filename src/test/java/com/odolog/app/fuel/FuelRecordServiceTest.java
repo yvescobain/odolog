@@ -13,6 +13,7 @@ import com.odolog.app.fuel.dto.response.FuelSummaryResponse;
 import com.odolog.app.user.UserToday;
 import com.odolog.app.user.domain.User;
 import com.odolog.app.vehicle.VehicleService;
+import com.odolog.app.vehicle.domain.FuelType;
 import com.odolog.app.vehicle.domain.Powertrain;
 import com.odolog.app.vehicle.domain.Vehicle;
 import org.junit.jupiter.api.DisplayName;
@@ -887,6 +888,48 @@ class FuelRecordServiceTest {
         fuelRecordService.update(1L, "V10", "R1",
                 new FuelRecordUpdateRequest(null, null, null, null, null, null, "   ", null));
         assertThat(record.getMemo()).isNull();
+    }
+
+    @Test
+    @DisplayName("유종은 보낸 것만 바꾸고 clear 로 비운다. 충전 기록에 보내면 400")
+    void updateFuelType() {
+        Vehicle vehicle = vehicle(30000);
+        FuelRecord record = record(1L, vehicle, 20000, "30.00", 60000);
+        FuelRecord charge = new FuelRecord(vehicle, Energy.ELECTRIC, LocalDate.of(2026, 9, 1), 10100,
+                new BigDecimal("30.00"), 9000, "KRW", null);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(fuelRecordRepository.findByPublicIdAndVehicleId("R1", 10L)).thenReturn(Optional.of(record));
+        when(fuelRecordRepository.findByPublicIdAndVehicleId("C1", 10L)).thenReturn(Optional.of(charge));
+
+        assertThat(fuelRecordService.update(1L, "V10", "R1", fuelTypeUpdate(FuelType.PREMIUM_GASOLINE, null))
+                .fuelType()).isEqualTo(FuelType.PREMIUM_GASOLINE);
+        fuelRecordService.update(1L, "V10", "R1", fuelTypeUpdate(null, null));
+        assertThat(record.getFuelType()).isEqualTo(FuelType.PREMIUM_GASOLINE);
+        fuelRecordService.update(1L, "V10", "R1", fuelTypeUpdate(null, true));
+        assertThat(record.getFuelType()).isNull();
+
+        assertThatThrownBy(() -> fuelRecordService.update(1L, "V10", "C1", fuelTypeUpdate(FuelType.DIESEL, null)))
+                .isInstanceOf(InvalidRequestException.class);
+        assertThat(charge.getFuelType()).isNull();
+    }
+
+    @Test
+    @DisplayName("등록은 보낸 유종을 적고, 안 보내면 차량의 유종으로 채우지 않고 모름으로 둔다")
+    void registerFuelType() {
+        Vehicle vehicle = vehicle(10000);
+        vehicle.changeFuelType(FuelType.GASOLINE);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(fuelRecordRepository.save(any(FuelRecord.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        assertThat(fuelRecordService.register(1L, "V10", new FuelRecordRegisterRequest(LocalDate.of(2026, 9, 1),
+                10100, null, null, null, null, null, null, FuelType.LPG)).fuelType()).isEqualTo(FuelType.LPG);
+        assertThat(fuelRecordService.register(1L, "V10", new FuelRecordRegisterRequest(LocalDate.of(2026, 9, 2),
+                10200, null, null, null)).fuelType()).isNull();
+    }
+
+    private FuelRecordUpdateRequest fuelTypeUpdate(FuelType fuelType, Boolean clear) {
+        return new FuelRecordUpdateRequest(null, null, null, null, null, null, null, null, null, null, null,
+                fuelType, clear);
     }
 
     @Test

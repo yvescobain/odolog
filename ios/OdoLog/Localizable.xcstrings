@@ -1711,6 +1711,34 @@
         }
       }
     },
+    "경유" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diesel"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "軽油"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "경유"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "柴油"
+          }
+        }
+      }
+    },
     "계기판 숫자 그대로.\n다음 정비와 연비 판정의 기준이 됩니다." : {
       "localizations" : {
         "en" : {
@@ -1931,6 +1959,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "即将到期"
+          }
+        }
+      }
+    },
+    "고급 휘발유" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premium gasoline"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ハイオク"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "고급 휘발유"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高标号汽油"
           }
         }
       }
@@ -7087,34 +7143,6 @@
         }
       }
     },
-    "설정 저장" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Save settings"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "設定を保存"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "설정 저장"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "保存设置"
-          }
-        }
-      }
-    },
     "세차" : {
       "localizations" : {
         "en" : {
@@ -9243,6 +9271,34 @@
         }
       }
     },
+    "유종" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuel type"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "燃料の種類"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "유종"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "燃油种类"
+          }
+        }
+      }
+    },
     "유지비" : {
       "localizations" : {
         "en" : {
@@ -10583,34 +10639,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法保存。\n请稍后重试。"
-          }
-        }
-      }
-    },
-    "저장했습니다." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saved."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "保存しました。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "저장했습니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已保存。"
           }
         }
       }
@@ -16913,6 +16941,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "注册尝试次数过多。\n请在 %lld 分钟后重试。"
+          }
+        }
+      }
+    },
+    "휘발유" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gasoline"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レギュラー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "휘발유"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "汽油"
           }
         }
       }

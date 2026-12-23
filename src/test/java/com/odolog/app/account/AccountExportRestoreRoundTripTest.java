@@ -22,6 +22,7 @@ import com.odolog.app.maintenance.domain.ServiceType;
 import com.odolog.app.user.UserRepository;
 import com.odolog.app.user.domain.User;
 import com.odolog.app.vehicle.VehicleRepository;
+import com.odolog.app.vehicle.domain.FuelType;
 import com.odolog.app.vehicle.domain.Powertrain;
 import com.odolog.app.vehicle.domain.Vehicle;
 import org.junit.jupiter.api.AfterEach;
@@ -99,6 +100,7 @@ class AccountExportRestoreRoundTripTest {
         vehicle.updateOdometer(41000);
         // 플러그인. 동력과 충전 기록이 같이 돌아오는지
         vehicle.changePowertrain(Powertrain.PLUG_IN_HYBRID);
+        vehicle.changeFuelType(FuelType.GASOLINE);
         vehicleRepository.save(vehicle);
         maintenanceRecordRepository.save(new MaintenanceRecord(vehicle, ServiceType.ENGINE_OIL, "합성유", 90000,
                 "KRW", 40000, LocalDate.of(2026, 5, 1)));
@@ -107,6 +109,7 @@ class AccountExportRestoreRoundTripTest {
         FuelRecord partial = new FuelRecord(vehicle, LocalDate.of(2026, 8, 15), 40700,
                 new BigDecimal("10.00"), 18000, "KRW", null);
         partial.changeFullTank(false);
+        partial.changeFuelType(FuelType.PREMIUM_GASOLINE);
         fuelRecordRepository.save(partial);
         fuelRecordRepository.save(new FuelRecord(vehicle, Energy.ELECTRIC, LocalDate.of(2026, 8, 20), 40800,
                 new BigDecimal("12.50"), 4000, "KRW", null));
@@ -144,6 +147,7 @@ class AccountExportRestoreRoundTripTest {
         assertThat(restored.getModelYear()).isNull();
         assertThat(restored.getOdometer()).isEqualTo(41000);
         assertThat(restored.getPowertrain()).isEqualTo(Powertrain.PLUG_IN_HYBRID);
+        assertThat(restored.getFuelType()).isEqualTo(FuelType.GASOLINE);
 
         // 기록은 대상 계정의 같은 이름 종류를 가리키고, 그 종류의 주기는 그대로(6개월)
         assertThat(maintenanceRecordRepository.findByVehicleIdOrderByServiceDateDescIdDesc(restored.getId()))
@@ -160,6 +164,8 @@ class AccountExportRestoreRoundTripTest {
         assertThat(fuels).extracting(FuelRecord::getOdometer).containsExactly(40500, 40700, 40800, 41000);
         assertThat(fuels).extracting(FuelRecord::isResetPoint).containsExactly(false, false, false, true);
         assertThat(fuels).extracting(FuelRecord::isFullTank).containsExactly(true, false, true, true);
+        assertThat(fuels).extracting(FuelRecord::getFuelType)
+                .containsExactly(null, FuelType.PREMIUM_GASOLINE, null, null);
         assertThat(fuels.get(2).getEnergy()).isEqualTo(Energy.ELECTRIC);
         assertThat(fuels.get(2).getKwh()).isEqualByComparingTo("12.50");
         assertThat(fuels.get(2).getLiters()).isNull();

@@ -1,4 +1,4 @@
-import Foundation
+import SwiftUI
 
 /// 백엔드 vehicle DTO 대응
 nonisolated struct VehicleResponse: Codable, Identifiable, Hashable {
@@ -23,6 +23,8 @@ nonisolated struct VehicleResponse: Codable, Identifiable, Hashable {
     var ownerNickname: String? = nil
     /// 새 기록 금액의 통화(주인 설정). 옛 서버면 없음
     var currency: String? = nil
+    /// 새 주유 기록의 기본 유종. 모르거나 전기차·옛 서버면 없음
+    var fuelType: String? = nil
 
     var displayName: String { "\(manufacturer) \(modelName)" }
     /// 공유받은 차. 차량 정보·주기·삭제·공유는 주인만
@@ -52,6 +54,35 @@ enum Powertrain {
     }
 }
 
+/// 유종 고르기. 차량에는 새 기록의 기본값, 기록에는 그때 넣은 것
+enum FuelType {
+    static let all = ["GASOLINE", "PREMIUM_GASOLINE", "DIESEL", "LPG"]
+
+    /// 모르는 값은 그대로 보임
+    static func label(_ name: String) -> String {
+        switch name {
+        case "GASOLINE": return String(localized: "휘발유", bundle: .app)
+        case "PREMIUM_GASOLINE": return String(localized: "고급 휘발유", bundle: .app)
+        case "DIESEL": return String(localized: "경유", bundle: .app)
+        default: return name
+        }
+    }
+}
+
+/// 유종 피커. nil 은 모름
+struct FuelTypePicker: View {
+    @Binding var selection: String?
+
+    var body: some View {
+        Picker("유종", selection: $selection) {
+            Text("모름").tag(String?.none)
+            ForEach(FuelType.all, id: \.self) { name in
+                Text(verbatim: FuelType.label(name)).tag(String?.some(name))
+            }
+        }
+    }
+}
+
 nonisolated struct VehicleRegisterRequest: Encodable {
     let plateNumber: String
     let manufacturer: String
@@ -61,6 +92,7 @@ nonisolated struct VehicleRegisterRequest: Encodable {
     let odometer: Int
     let color: String?
     let powertrain: String
+    let fuelType: String?
 }
 
 /// 부분 수정. 보낸 칸만
@@ -74,6 +106,8 @@ nonisolated struct VehicleUpdateRequest: Encodable {
     var clearColor: Bool?
     /// 바꿔도 이미 적은 기록은 그대로
     var powertrain: String?
+    var fuelType: String?
+    var clearFuelType: Bool?
 }
 
 nonisolated struct UpdateOdometerRequest: Encodable {

@@ -104,6 +104,8 @@ final class OdoLogUITests: XCTestCase {
         fill(field("제조사"), "기아")
         fill(field("모델명"), "카니발")
         fill(field("연식"), "2020")
+        tap(app.buttons.matching(NSPredicate(format: "label CONTAINS '유종'")).firstMatch, "유종 고르기")
+        tap(app.buttons["경유"].firstMatch, "경유")
         let distance = field("지금 주행거리")
         for _ in 0..<5 where !distance.isHittable { app.swipeUp(velocity: .slow) }
         fill(distance, "30000")
@@ -116,6 +118,7 @@ final class OdoLogUITests: XCTestCase {
         // 가득 두 번 → 첫 연비
         for (odometer, liters) in [("30500", "40"), ("31000", "40")] {
             tap(app.buttons["주유 기록하기"].firstMatch, "주유 기록하기")
+            wait(app.buttons.matching(NSPredicate(format: "label CONTAINS '유종' AND label CONTAINS '경유'")).firstMatch, "차량의 유종에서 시작해야 함")
             // 지우지 않고 그대로 침. 적힌 값이 통째로 골라져 있어야 함
             field("주행거리").tap()
             app.typeText(odometer)
@@ -190,14 +193,12 @@ final class OdoLogUITests: XCTestCase {
         shot("profile")
         tap(app.buttons.matching(NSPredicate(format: "label CONTAINS '언어'")).firstMatch, "언어 고르기")
         tap(app.buttons["English"].firstMatch, "English")
-        saveSettings("저장")
-        wait(app.tabBars.buttons["Home"], "탭 이름이 영어로")
+        wait(app.tabBars.buttons["Home"], "저장 버튼 없이 탭 이름이 영어로")
         app.tabBars.buttons["Home"].tap()
         shot("home-english")
         app.tabBars.buttons["Profile"].exists ? app.tabBars.buttons["Profile"].tap() : app.tabBars.buttons.element(boundBy: 2).tap()
         tap(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Language'")).firstMatch, "Language")
         tap(app.buttons["한국어"].firstMatch, "한국어")
-        saveSettings("Save")
         wait(app.tabBars.buttons["홈"], "다시 한국어")
         logOut()
         wait(app.secureTextFields.firstMatch, "로그인 화면으로")
@@ -253,10 +254,6 @@ final class OdoLogUITests: XCTestCase {
         wait(ask, "다시 물어야 함")
         ask.buttons["탈퇴"].tap()
         wait(text("탈퇴했습니다"), "로그인 화면에서 알려야 함")
-    }
-
-    private func saveSettings(_ title: String) {
-        tap(app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND enabled == true", title)).firstMatch, "설정 저장")
     }
 
     private func openVehicle() {

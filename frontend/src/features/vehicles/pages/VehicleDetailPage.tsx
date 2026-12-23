@@ -327,6 +327,7 @@ export function VehicleDetailPage() {
                 ref={fuelRef}
                 vehicleId={vehicle.id}
                 powertrain={vehicle.powertrain}
+                fuelType={vehicle.fuelType}
                 currency={vehicle.currency}
                 currentOdometer={vehicle.odometer}
                 onChanged={clearOdometerConflict}

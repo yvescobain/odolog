@@ -25,6 +25,7 @@ import com.odolog.app.user.UserService;
 import com.odolog.app.user.UserToday;
 import com.odolog.app.user.domain.User;
 import com.odolog.app.vehicle.VehicleRepository;
+import com.odolog.app.vehicle.domain.Powertrain;
 import com.odolog.app.vehicle.domain.Vehicle;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -173,6 +174,10 @@ public class AccountRestoreService {
             if (data.powertrain() != null) {
                 vehicle.changePowertrain(data.powertrain());
             }
+            // 등록과 같은 규칙. 전기차의 유종은 버림(내보낸 파일에는 없는 조합)
+            if (vehicle.getPowertrain() != Powertrain.ELECTRIC) {
+                vehicle.changeFuelType(data.fuelType());
+            }
             tally.addedVehicles++;
         }
 
@@ -264,6 +269,9 @@ public class AccountRestoreService {
                     record.amount(), record.totalCost(), currency, InputText.optional(record.memo()));
             fuel.changeResetPoint(created && record == latestResetPoints.get(record.energyOrFuel()));
             fuel.changeFullTank(!Boolean.FALSE.equals(record.fullTank()));
+            if (record.energyOrFuel() == Energy.FUEL) {
+                fuel.changeFuelType(record.fuelType());
+            }
 
             fuelRecordRepository.save(fuel);
             tally.addedFuel++;

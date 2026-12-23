@@ -23,6 +23,7 @@ function record(id: string, odometer: number, memo: string): FuelRecordResponse 
     fueledAt: '2026-09-01',
     odometer,
     energy: 'FUEL',
+    fuelType: null,
     liters: 30,
     kwh: null,
     totalCost: 50000,

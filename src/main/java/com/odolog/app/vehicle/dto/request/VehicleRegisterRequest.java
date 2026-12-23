@@ -1,6 +1,7 @@
 package com.odolog.app.vehicle.dto.request;
 
 import com.odolog.app.common.validation.InputLimits;
+import com.odolog.app.vehicle.domain.FuelType;
 import com.odolog.app.vehicle.domain.Powertrain;
 import com.odolog.app.vehicle.domain.VehicleColor;
 import jakarta.validation.constraints.Max;
@@ -44,18 +45,27 @@ public record VehicleRegisterRequest(
         VehicleColor color,
 
         // 동력. 안 보내면 연료
-        Powertrain powertrain
+        Powertrain powertrain,
+
+        // 유종. 선택. 전기차면 400
+        FuelType fuelType
 ) {
+
+    /** 유종 칸이 생기기 전의 생성자 */
+    public VehicleRegisterRequest(String plateNumber, String manufacturer, String modelName, Integer modelYear,
+                                  Integer odometer, VehicleColor color, Powertrain powertrain) {
+        this(plateNumber, manufacturer, modelName, modelYear, odometer, color, powertrain, null);
+    }
 
     /** 동력 칸이 생기기 전의 생성자 */
     public VehicleRegisterRequest(String plateNumber, String manufacturer, String modelName,
                                   Integer modelYear, Integer odometer, VehicleColor color) {
-        this(plateNumber, manufacturer, modelName, modelYear, odometer, color, null);
+        this(plateNumber, manufacturer, modelName, modelYear, odometer, color, null, null);
     }
 
     /** 색 칸이 생기기 전의 생성자 */
     public VehicleRegisterRequest(String plateNumber, String manufacturer, String modelName,
                                   Integer modelYear, Integer odometer) {
-        this(plateNumber, manufacturer, modelName, modelYear, odometer, null, null);
+        this(plateNumber, manufacturer, modelName, modelYear, odometer, null, null, null);
     }
 }

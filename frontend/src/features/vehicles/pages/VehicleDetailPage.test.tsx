@@ -89,6 +89,7 @@ const vehicle: VehicleResponse = {
   odometer: 45000,
   color: null,
   powertrain: 'COMBUSTION',
+  fuelType: null,
   overdueServiceCount: 0,
   dueSoonServiceCount: 0,
   role: 'OWNER',

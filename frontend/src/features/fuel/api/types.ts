@@ -4,6 +4,10 @@
 export const ENERGIES = ['FUEL', 'ELECTRIC'] as const
 export type Energy = (typeof ENERGIES)[number]
 
+/** 유종. 차량에는 새 기록의 기본값, 기록에는 그때 넣은 것 */
+export const FUEL_TYPES = ['GASOLINE', 'PREMIUM_GASOLINE', 'DIESEL', 'LPG'] as const
+export type FuelType = (typeof FUEL_TYPES)[number]
+
 /** 차량 동력. vehicles 의 Powertrain 과 같은 값(기능끼리 import 하지 않으려고 여기 둠) */
 export type VehiclePowertrain = 'COMBUSTION' | 'ELECTRIC' | 'PLUG_IN_HYBRID'
 
@@ -20,6 +24,8 @@ export interface FuelRecordRegisterRequest {
   energy?: Energy
   /** 충전량(kWh). 충전 기록만, 주유는 liters */
   kwh?: number | null
+  /** 모르면 null. 충전이면 보내지 않음 */
+  fuelType?: FuelType | null
 }
 
 /**
@@ -43,6 +49,9 @@ export interface FuelRecordUpdateRequest {
   /** 충전량. 에너지는 바꿀 수 없음 */
   kwh?: number
   clearKwh?: boolean
+  /** 유종. 충전 기록에는 없음 */
+  fuelType?: FuelType
+  clearFuelType?: boolean
 }
 
 /** 이 기록이 닫는 구간 / 같은 주행거리에서 앞서 닫힌 구간 / 뒤의 가득 주유 구간 / 어디에도 안 들어감 */
@@ -55,6 +64,8 @@ export interface FuelRecordResponse {
   /** 공개 id(12자) */
   id: string
   energy: Energy
+  /** 모르거나 충전이면 null */
+  fuelType: FuelType | null
   fueledAt: string
   odometer: number
   /** 주유량(L). 안 적었으면·충전이면 null */

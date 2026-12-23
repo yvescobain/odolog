@@ -18,6 +18,8 @@ struct FuelFormView: View {
     /// FUEL · ELECTRIC. 새 기록은 동력의 기본(전기차는 충전)
     @State private var energy = "FUEL"
     @State private var memo = ""
+    /// 새 기록은 차량의 유종에서 시작
+    @State private var fuelType: String?
     @State private var initial = (odometer: "", liters: "", cost: "")
     @State private var filled = false
     @State private var saving = false
@@ -52,6 +54,7 @@ struct FuelFormView: View {
                 }
 
                 Section {
+                    if !isCharge { FuelTypePicker(selection: $fuelType) }
                     NumberField(title: isCharge ? "충전량" : "주유량", text: $liters, unit: isCharge ? "kWh" : f.units.volumeUnit, decimal: true, prompt: String(localized: "모름", bundle: .app))
                     NumberField(title: "결제 금액", text: $cost, unit: currency, decimal: Money.fractionDigits(currency) > 0, prompt: String(localized: "모름", bundle: .app))
                     Toggle(isCharge ? "완충" : "가득 채움", isOn: $fullTank)
@@ -123,8 +126,10 @@ struct FuelFormView: View {
             cost = record.totalCost.map { NumberInput.text(Money.fromMinor($0, record.currency), digits: Money.fractionDigits(record.currency)) } ?? ""
             fullTank = record.fullTank
             memo = record.memo ?? ""
+            fuelType = record.fuelType
         } else {
             energy = vehicle.isElectric ? "ELECTRIC" : "FUEL"
+            fuelType = vehicle.fuelType
             odometer = NumberInput.text(Units.fromKm(Double(vehicle.odometer), f.units), digits: 0)
         }
         initial = (odometer, liters, cost)
@@ -211,12 +216,16 @@ struct FuelFormView: View {
                     }
                     if note != record.memo { request.memo = note ?? "" }
                     if fullTank != record.fullTank { request.fullTank = fullTank }
+                    if !record.isCharge, fuelType != record.fuelType {
+                        if let fuelType { request.fuelType = fuelType } else { request.clearFuelType = true }
+                    }
                     _ = try await FuelAPI.update(vehicle.id, record.id, request)
                 } else {
                     let request = FuelRecordRegisterRequest(
                         fueledAt: day, odometer: km, energy: energy,
                         liters: isCharge ? nil : litersValue, kwh: isCharge ? litersValue : nil,
-                        totalCost: costValue, memo: note, fullTank: fullTank
+                        totalCost: costValue, memo: note, fullTank: fullTank,
+                        fuelType: isCharge ? nil : fuelType
                     )
                     do throws(APIError) {
                         _ = try await FuelAPI.register(vehicle.id, request)
@@ -294,6 +303,7 @@ struct FuelRow: View {
         } else {
             parts.append(record.liters.map(f.liters) ?? String(localized: "주유량 없음", bundle: .app))
         }
+        if let fuelType = record.fuelType { parts.append(FuelType.label(fuelType)) }
         if let cost = record.totalCost { parts.append(f.money(cost, currency: record.currency)) }
         if let distance = record.distance { parts.append("+" + f.distance(distance)) }
         return parts.joined(separator: " · ")

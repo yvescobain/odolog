@@ -18,6 +18,7 @@ const vehicle: VehicleResponse = {
   odometer: 45000,
   color: 'RED',
   powertrain: 'COMBUSTION',
+  fuelType: null,
   overdueServiceCount: 0,
   dueSoonServiceCount: 0,
   role: 'OWNER',
@@ -41,11 +42,12 @@ describe('VehicleInfoForm', () => {
     vi.mocked(updateVehicle).mockReset()
   })
 
-  it('닫힌 동안 여섯 값을 보여 준다 — 연식 없음은 미상, 모르는 색은 선택 안 함', () => {
+  it('닫힌 동안 일곱 값을 보여 준다 — 연식 없음은 미상, 모르는 색은 선택 안 함', () => {
     renderWithProviders(<VehicleInfoForm vehicle={{ ...vehicle, modelYear: null, color: 'PURPLE' }} onUpdated={() => {}} />)
     const list = document.querySelector('dl') as HTMLElement
     expect(within(list).getByText('12가3456')).toBeTruthy()
     expect(within(list).getByText('미상')).toBeTruthy()
+    expect(within(list).getByText('모름')).toBeTruthy()
     expect(within(list).getByText('선택 안 함')).toBeTruthy()
     expect(within(list).getByText('연료(가솔린·디젤·LPG·하이브리드)')).toBeTruthy()
   })
@@ -60,6 +62,28 @@ describe('VehicleInfoForm', () => {
     save()
     expect(updateVehicle).not.toHaveBeenCalled()
     expect(screen.getByRole('button', { name: '수정' })).toBeTruthy()
+  })
+
+  it('유종은 고른 값·모름으로 되돌림을 갈라 보내고, 전기로 바꾸면 칸이 사라지고 보내지 않는다', async () => {
+    const diesel: VehicleResponse = { ...vehicle, fuelType: 'DIESEL' }
+    vi.mocked(updateVehicle).mockResolvedValue(diesel)
+    openForm()
+    fireEvent.change(screen.getByLabelText('유종'), { target: { value: 'DIESEL' } })
+    save()
+    await waitFor(() => expect(updateVehicle).toHaveBeenLastCalledWith(vehicle.id, { fuelType: 'DIESEL' }))
+    cleanup()
+
+    openForm(diesel)
+    fireEvent.change(screen.getByLabelText('유종'), { target: { value: '' } })
+    save()
+    await waitFor(() => expect(updateVehicle).toHaveBeenLastCalledWith(vehicle.id, { clearFuelType: true }))
+    cleanup()
+
+    openForm(diesel)
+    fireEvent.change(screen.getByLabelText('동력'), { target: { value: 'ELECTRIC' } })
+    expect(screen.queryByLabelText('유종')).toBeNull()
+    save()
+    await waitFor(() => expect(updateVehicle).toHaveBeenLastCalledWith(vehicle.id, { powertrain: 'ELECTRIC' }))
   })
 
   it('바꾼 칸만 보낸다', async () => {

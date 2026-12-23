@@ -17,7 +17,7 @@ import { useRecordList } from '@/shared/lib/hooks/useRecordList'
 import type { RecordListHandle } from '@/shared/lib/hooks/useRecordList'
 import { invalidateAfterFuel, queryKeys } from '@/shared/api/queryKeys'
 import { deleteFuelRecord, fetchFuelRecords } from '@/features/fuel/api/endpoints'
-import type { FuelRecordResponse, VehiclePowertrain } from '@/features/fuel/api/types'
+import type { FuelRecordResponse, FuelType, VehiclePowertrain } from '@/features/fuel/api/types'
 import { PhotoBadge } from '@/features/photos/components/PhotoBadge'
 import { usePhotoCounts } from '@/features/photos/components/usePhotoCounts'
 
@@ -27,6 +27,8 @@ interface Props {
   currency?: string
   /** 차량 동력. 제목·문구와 폼의 주유·충전 고르기 */
   powertrain: VehiclePowertrain
+  /** 차량의 유종. 새 기록의 기본값 */
+  fuelType?: FuelType | null
   currentOdometer: number
   /** 기록 변경 시 부모에 알림. 차량 주행거리 409 문구 정리 */
   onChanged: () => void
@@ -34,7 +36,7 @@ interface Props {
   ref?: Ref<RecordListHandle>
 }
 
-export function FuelSection({ vehicleId, powertrain, currency, currentOdometer, onChanged, ref }: Props) {
+export function FuelSection({ vehicleId, powertrain, fuelType, currency, currentOdometer, onChanged, ref }: Props) {
   const { t, f } = useI18n()
   const photoCounts = usePhotoCounts(vehicleId)
   const queryClient = useQueryClient()
@@ -127,6 +129,7 @@ export function FuelSection({ vehicleId, powertrain, currency, currentOdometer, 
                 key={editing === 'new' ? 'new' : editing.id}
                 vehicleId={vehicleId}
                 powertrain={powertrain}
+                defaultFuelType={fuelType}
                 currency={currency}
                 record={editing === 'new' ? null : editing}
                 defaultOdometer={currentOdometer}
@@ -261,6 +264,9 @@ export function FuelSection({ vehicleId, powertrain, currency, currentOdometer, 
                       <div className="flex flex-col items-start gap-1 tabular-nums sm:items-end">
                         {/* 안 적은 값은 줄째 생략 — 라벨 없는 — 는 무엇이 비었는지 말하지 못함 */}
                         {record.liters !== null && <span className="text-strong">{f.volume(record.liters)}</span>}
+                        {record.fuelType !== null && (
+                          <span className="text-caption text-muted-foreground">{t.fuel.fuelTypes[record.fuelType]}</span>
+                        )}
                         {record.kwh !== null && <span className="text-strong">{f.energy(record.kwh)}</span>}
                         {record.totalCost !== null && (
                           <span className="text-caption text-muted-foreground">

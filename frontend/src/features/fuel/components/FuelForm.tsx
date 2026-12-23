@@ -19,13 +19,15 @@ import { looksBigJump, looksPast } from '@/shared/lib/odometer'
 import { fromKm, fromLiters, toKm, toLiters } from '@/shared/lib/units'
 import { registerFuelRecord, updateFuelRecord } from '@/features/fuel/api/endpoints'
 import { ENERGIES } from '@/features/fuel/api/types'
-import type { Energy, FuelRecordResponse, VehiclePowertrain } from '@/features/fuel/api/types'
+import type { Energy, FuelRecordResponse, FuelType, VehiclePowertrain } from '@/features/fuel/api/types'
+import { FuelTypeSelect } from '@/features/fuel/components/FuelTypeSelect'
 import { RecordPhotos } from '@/features/photos/components/RecordPhotos'
 
 /** 등록·수정 겸용. record 가 null 이면 등록. 주유·충전 공용(양의 칸과 문구만 다름) */
 export function FuelForm({
   vehicleId,
   powertrain,
+  defaultFuelType = null,
   currency: vehicleCurrency,
   record,
   defaultOdometer,
@@ -35,6 +37,8 @@ export function FuelForm({
   vehicleId: string
   /** 차량 동력. 플러그인만 새 기록에서 주유·충전을 고름 */
   powertrain: VehiclePowertrain
+  /** 차량의 유종. 새 기록이 여기서 시작 */
+  defaultFuelType?: FuelType | null
   /** 새 기록 금액의 통화(차 주인의 설정). 없으면 내 통화 */
   currency?: string
   record: FuelRecordResponse | null
@@ -84,6 +88,7 @@ export function FuelForm({
   const [memo, setMemo] = useState(record?.memo ?? '')
   // 대부분은 가득. 덜 채웠을 때만 끔
   const [fullTank, setFullTank] = useState(record?.fullTank ?? true)
+  const [fuelType, setFuelType] = useState<FuelType | null>(record === null ? defaultFuelType : record.fuelType)
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
 
@@ -172,6 +177,7 @@ export function FuelForm({
           totalCost: costMinor,
           memo: memo === '' ? undefined : memo,
           fullTank,
+          fuelType: electric ? null : fuelType,
         })
       } else {
         // 바뀐 필드만. 비움은 clear 플래그
@@ -186,6 +192,8 @@ export function FuelForm({
           clearTotalCost: costMinor === null && record.totalCost !== null ? true : undefined,
           memo: memo === (record.memo ?? '') ? undefined : memo,
           fullTank: fullTank === record.fullTank ? undefined : fullTank,
+          fuelType: fuelType !== null && fuelType !== record.fuelType ? fuelType : undefined,
+          clearFuelType: fuelType === null && record.fuelType !== null ? true : undefined,
         }
 
         // 변경 없으면 요청 생략
@@ -252,6 +260,8 @@ export function FuelForm({
           />
         </Field>
       </div>
+
+      {!electric && <FuelTypeSelect id="fuel-type" value={fuelType} onChange={setFuelType} />}
 
       <div className="grid gap-5 sm:grid-cols-2">
         {/* step 0.01: 소수 2자리. 상한은 서버 BigDecimal(6,2) 를 화면 단위로 */}

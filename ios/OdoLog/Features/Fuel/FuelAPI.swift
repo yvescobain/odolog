@@ -4,6 +4,8 @@ nonisolated struct FuelRecordResponse: Decodable, Identifiable, Hashable {
     let id: String
     /// FUEL · ELECTRIC. 옛 서버면 없음(주유)
     let energy: String?
+    /// GASOLINE · PREMIUM_GASOLINE · DIESEL · LPG. 모르거나 충전·옛 서버면 없음
+    let fuelType: String?
     let fueledAt: String
     let odometer: Int
     let liters: Double?
@@ -75,6 +77,8 @@ nonisolated struct FuelRecordRegisterRequest: Codable {
     let totalCost: Int?
     let memo: String?
     let fullTank: Bool
+    /// 모르거나 충전이면 nil. 이 칸이 생기기 전에 기기에 남은 기록도 nil
+    let fuelType: String?
 }
 
 /// 부분 수정. 비움은 clear 플래그로
@@ -90,6 +94,8 @@ nonisolated struct FuelRecordUpdateRequest: Encodable {
     var memo: String?
     var resetPoint: Bool?
     var fullTank: Bool?
+    var fuelType: String?
+    var clearFuelType: Bool?
 }
 
 enum FuelAPI {

@@ -72,6 +72,11 @@ public class Vehicle extends BaseTimeEntity {
     @Column(nullable = false, length = 20)
     private Powertrain powertrain = Powertrain.COMBUSTION;
 
+    /** 새 주유 기록의 기본 유종. 모르거나 전기차면 null */
+    @Convert(converter = FuelType.Converter.class)
+    @Column(name = "fuel_type", length = 20)
+    private FuelType fuelType;
+
     /** 차체 색. 모르면 null */
     @Convert(converter = VehicleColor.Converter.class)
     @Column(length = 10)
@@ -142,16 +147,28 @@ public class Vehicle extends BaseTimeEntity {
         this.modelYear = modelYear;
     }
 
-    /** null 이면 색 없음(모노톤) */
-    /** 바꿔도 이미 적은 기록은 그대로. 새 기록의 종류만 달라짐 */
+    /** 바꿔도 이미 적은 기록은 그대로. 새 기록의 종류만 달라짐. 전기차가 되면 유종도 비움 */
     public void changePowertrain(Powertrain powertrain) {
         this.powertrain = powertrain;
+        if (powertrain == Powertrain.ELECTRIC) {
+            this.fuelType = null;
+        }
+    }
+
+    /** null 이면 모름. 바꿔도 이미 적은 기록의 유종은 그대로. 전기차인지는 서비스가 확인 */
+    public void changeFuelType(FuelType fuelType) {
+        this.fuelType = fuelType;
+    }
+
+    public FuelType getFuelType() {
+        return fuelType;
     }
 
     public Powertrain getPowertrain() {
         return powertrain;
     }
 
+    /** null 이면 색 없음(모노톤) */
     public void changeColor(VehicleColor color) {
         this.color = color;
     }

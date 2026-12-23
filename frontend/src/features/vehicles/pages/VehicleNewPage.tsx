@@ -16,6 +16,8 @@ import { fromKm, toKm } from '@/shared/lib/units'
 import { registerVehicle } from '@/features/vehicles/api/endpoints'
 import { PaintPicker } from '@/features/vehicles/components/PaintPicker'
 import { PowertrainSelect } from '@/features/vehicles/components/PowertrainSelect'
+import { FuelTypeSelect } from '@/features/fuel/components/FuelTypeSelect'
+import type { FuelType } from '@/features/fuel/api/types'
 import type { Powertrain } from '@/features/vehicles/api/types'
 import type { PaintColor } from '@/shared/lib/paint'
 
@@ -32,6 +34,7 @@ export function VehicleNewPage() {
   const [odometer, setOdometer] = useState('')
   const [color, setColor] = useState<PaintColor | null>(null)
   const [powertrain, setPowertrain] = useState<Powertrain>('COMBUSTION')
+  const [fuelType, setFuelType] = useState<FuelType | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
 
@@ -50,6 +53,7 @@ export function VehicleNewPage() {
         odometer: toKm(unitSystem, Number(odometer)),
         color,
         powertrain,
+        fuelType: powertrain === 'ELECTRIC' ? null : fuelType,
       })
       navigate(`/vehicles/${vehicle.id}`, { replace: true })
     } catch (caught) {
@@ -146,6 +150,10 @@ export function VehicleNewPage() {
               </div>
 
               <PowertrainSelect id="powertrain" value={powertrain} onChange={setPowertrain} />
+
+              {powertrain !== 'ELECTRIC' && (
+                <FuelTypeSelect id="fuel-type" value={fuelType} hint={t.fuel.fuelTypeHint} onChange={setFuelType} />
+              )}
 
               <PaintPicker name="new-vehicle-color" value={color} onChange={setColor} />
 

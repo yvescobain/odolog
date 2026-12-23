@@ -2,8 +2,10 @@ package com.odolog.app.vehicle;
 
 import static org.mockito.ArgumentMatchers.eq;
 import com.odolog.app.common.exception.type.InvalidRequestException;
+import com.odolog.app.vehicle.domain.FuelType;
 import com.odolog.app.vehicle.domain.Powertrain;
 import com.odolog.app.common.exception.type.ConflictException;
+import com.odolog.app.common.exception.type.InvalidRequestException;
 import com.odolog.app.common.exception.type.ResourceNotFoundException;
 import com.odolog.app.user.UserRepository;
 import com.odolog.app.user.domain.User;
@@ -292,6 +294,42 @@ class VehicleServiceTest {
 
         assertThatThrownBy(() -> vehicleService.register(1L, new VehicleRegisterRequest("12가3456", "현대", "아반떼", 2023, 0)))
                 .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    @DisplayName("전기차에 유종을 보내면 400 이고 저장하지 않는다")
+    void registerElectricWithFuelTypeFails() {
+        when(vehicleRepository.existsByOwnerIdAndPlateNumber(eq(1L), any())).thenReturn(false);
+        when(userRepository.findById(1L)).thenReturn(Optional.of(createOwner(1L)));
+
+        assertThatThrownBy(() -> vehicleService.register(1L, new VehicleRegisterRequest(
+                "12가3456", "기아", "EV6", 2024, 0, null, Powertrain.ELECTRIC, FuelType.DIESEL)))
+                .isInstanceOf(InvalidRequestException.class);
+        verify(vehicleRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("유종은 보낸 것만 바꾸고, clear 로 비우고, 전기로 바꾸면 함께 비워진다")
+    void updateFuelType() {
+        Vehicle vehicle = createVehicle(10L, createOwner(1L));
+        when(vehicleRepository.findLockedByPublicId("V10")).thenReturn(Optional.of(vehicle));
+
+        vehicleService.update(1L, "V10", fuelTypeUpdate(null, FuelType.DIESEL, null));
+        assertThat(vehicle.getFuelType()).isEqualTo(FuelType.DIESEL);
+
+        vehicleService.update(1L, "V10", fuelTypeUpdate(null, null, null));
+        assertThat(vehicle.getFuelType()).isEqualTo(FuelType.DIESEL);
+
+        vehicleService.update(1L, "V10", fuelTypeUpdate(null, null, true));
+        assertThat(vehicle.getFuelType()).isNull();
+
+        vehicleService.update(1L, "V10", fuelTypeUpdate(null, FuelType.LPG, null));
+        vehicleService.update(1L, "V10", fuelTypeUpdate(Powertrain.ELECTRIC, null, null));
+        assertThat(vehicle.getFuelType()).isNull();
+    }
+
+    private VehicleUpdateRequest fuelTypeUpdate(Powertrain powertrain, FuelType fuelType, Boolean clear) {
+        return new VehicleUpdateRequest(null, null, null, null, null, null, powertrain, fuelType, clear);
     }
 
     @Test

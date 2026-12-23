@@ -1,6 +1,7 @@
 package com.odolog.app.vehicle.dto.request;
 
 import com.odolog.app.common.validation.InputLimits;
+import com.odolog.app.vehicle.domain.FuelType;
 import com.odolog.app.vehicle.domain.Powertrain;
 import com.odolog.app.vehicle.domain.VehicleColor;
 import jakarta.validation.constraints.Max;
@@ -41,18 +42,34 @@ public record VehicleUpdateRequest(
         Boolean clearColor,
 
         /** 동력. null 이면 유지. 바꿔도 이미 적은 기록은 그대로 */
-        Powertrain powertrain
+        Powertrain powertrain,
+
+        /** 기본 유종. null 이면 유지. 전기차면 400 */
+        FuelType fuelType,
+
+        /** 유종 지우기(모름으로) */
+        Boolean clearFuelType
 ) {
+
+    /** 유종 칸이 생기기 전의 생성자 */
+    public VehicleUpdateRequest(String plateNumber, String manufacturer, String modelName, Integer modelYear,
+                                VehicleColor color, Boolean clearColor, Powertrain powertrain) {
+        this(plateNumber, manufacturer, modelName, modelYear, color, clearColor, powertrain, null, null);
+    }
 
     /** 동력 칸이 생기기 전의 생성자 */
     public VehicleUpdateRequest(String plateNumber, String manufacturer, String modelName, Integer modelYear,
                                 VehicleColor color, Boolean clearColor) {
-        this(plateNumber, manufacturer, modelName, modelYear, color, clearColor, null);
+        this(plateNumber, manufacturer, modelName, modelYear, color, clearColor, null, null, null);
     }
 
     /** 색 칸이 생기기 전의 생성자 */
     public VehicleUpdateRequest(String plateNumber, String manufacturer, String modelName, Integer modelYear) {
-        this(plateNumber, manufacturer, modelName, modelYear, null, null, null);
+        this(plateNumber, manufacturer, modelName, modelYear, null, null, null, null, null);
+    }
+
+    public boolean clearsFuelType() {
+        return Boolean.TRUE.equals(clearFuelType);
     }
 
     public boolean clearsColor() {

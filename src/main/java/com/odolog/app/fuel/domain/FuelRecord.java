@@ -2,6 +2,7 @@ package com.odolog.app.fuel.domain;
 
 import com.odolog.app.common.domain.BaseTimeEntity;
 import com.odolog.app.common.domain.PublicId;
+import com.odolog.app.vehicle.domain.FuelType;
 import com.odolog.app.vehicle.domain.Vehicle;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
@@ -52,6 +53,11 @@ public class FuelRecord extends BaseTimeEntity {
     @ColumnDefault("'FUEL'")
     @Column(nullable = false, updatable = false, length = 10)
     private Energy energy = Energy.FUEL;
+
+    /** 넣은 유종. 모르거나 충전이면 null */
+    @Convert(converter = FuelType.Converter.class)
+    @Column(name = "fuel_type", length = 20)
+    private FuelType fuelType;
 
     /** 주유 시점 계기판 값 */
     @Column(nullable = false)
@@ -141,6 +147,15 @@ public class FuelRecord extends BaseTimeEntity {
         } else {
             this.liters = amount;
         }
+    }
+
+    /** null 이면 모름. 충전 기록인지는 부르는 쪽이 확인 */
+    public void changeFuelType(FuelType fuelType) {
+        this.fuelType = fuelType;
+    }
+
+    public FuelType getFuelType() {
+        return fuelType;
     }
 
     /** 비어 있던 금액을 처음 채우면 지금 통화로. 지킬 옛 금액이 없어 옛 통화에 묶일 이유가 없음 */

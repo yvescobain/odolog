@@ -122,6 +122,7 @@ private struct OutboxRow: View {
         switch entry.payload {
         case let .fuel(request):
             if let liters = request.liters { parts.append(f.liters(liters)) }
+            if let fuelType = request.fuelType { parts.append(FuelType.label(fuelType)) }
             if let kwh = request.kwh { parts.append(f.kwh(kwh)) }
             if let cost = request.totalCost { parts.append(f.money(cost, currency: entry.currency)) }
         case let .maintenance(request, _):

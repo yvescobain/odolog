@@ -16,6 +16,7 @@ import com.odolog.app.fuel.dto.response.FuelRecordResponse;
 import com.odolog.app.fuel.dto.response.FuelSummaryResponse;
 import com.odolog.app.user.UserToday;
 import com.odolog.app.vehicle.VehicleService;
+import com.odolog.app.vehicle.domain.FuelType;
 import com.odolog.app.vehicle.domain.Vehicle;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -76,6 +77,7 @@ public class FuelRecordService {
                 vehicle.getOwner().getCurrency(), InputText.optional(request.memo()));
         // 덜 채웠다고 밝힌 경우만. 안 보내면 가득. 저장 전에 정해 INSERT 한 번
         record.changeFullTank(!Boolean.FALSE.equals(request.fullTank()));
+        changeFuelType(record, request.fuelType());
         record = fuelRecordRepository.save(record);
 
         // 계기판 값이 더 크면 차량 주행거리도 갱신
@@ -148,6 +150,11 @@ public class FuelRecordService {
         }
         if (request.memo() != null) record.changeMemo(InputText.optional(request.memo()));
         if (request.fullTank() != null) record.changeFullTank(request.fullTank());
+        if (Boolean.TRUE.equals(request.clearFuelType())) {
+            record.changeFuelType(null);
+        } else {
+            changeFuelType(record, request.fuelType());
+        }
         Long id = record.getVehicle().getId();
         if (request.resetPoint() != null) {
             changeResetPoint(id, record, request.resetPoint());
@@ -279,6 +286,18 @@ public class FuelRecordService {
                     "주유 기록에는 충전량을 적지 않습니다.", "kwh");
         }
         return liters;
+    }
+
+    /** null 이면 유지. 충전 기록에는 유종이 없음 */
+    private static void changeFuelType(FuelRecord record, FuelType fuelType) {
+        if (fuelType == null) {
+            return;
+        }
+        if (record.getEnergy() == Energy.ELECTRIC) {
+            throw new InvalidRequestException(ErrorCode.VALIDATION_FAILED,
+                    "충전 기록에는 유종을 적지 않습니다.", "fuelType");
+        }
+        record.changeFuelType(fuelType);
     }
 
     /** 이력 전체를 한 번 읽어 행 계산 기준을 만듦. 목록·등록·수정 공통. 에너지마다 따로 순회해 합침 */

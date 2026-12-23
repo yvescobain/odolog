@@ -33,7 +33,7 @@
 | 백엔드 | Java 17 · Spring Boot 4.2 · JPA · MariaDB · Flyway — API 58개 |
 | 프론트엔드 | React 19 · TypeScript · Tailwind CSS · TanStack Query |
 | iOS 앱 | SwiftUI · 위젯 · Siri — 웹과 같은 API. 앱 스토어에는 아직 없음 |
-| 테스트 | 백엔드 922 · 프론트 750 · 실제 브라우저 36 · iOS 화면 6 |
+| 테스트 | 백엔드 926 · 프론트 754 · 실제 브라우저 36 · iOS 화면 6 |
 | 운영 | AWS 서버 한 대 · nginx · systemd · 매일 DB 백업 · 실패하면 되돌리는 배포 스크립트 |
 
 이미 타던 차를 등록하는 경우를 기본으로 봅니다. 현재 주행거리와 기억나는 정비 몇 가지만 적으면 다음 정비 시점이 바로 뜹니다.
@@ -110,7 +110,7 @@ flowchart LR
   둘은 HTTP 로 JSON 을 주고받을 뿐 서로의 빌드에 관여하지 않는다
 - **로그인 상태는 서버의 세션에 있다.** 브라우저는 `JSESSIONID` 쿠키만 들고 다니고, 서버는 그 쿠키로 DB 의 세션 표를 찾아
   "이 요청은 사용자 7번"을 안다. 그래서 서버를 재시작해도 로그인이 유지된다
-- **스키마는 Flyway 가 만든다.** `src/main/resources/db/migration/V1…V18` 을 순서대로 실행해 표를 만들고, Hibernate 는 엔티티와 표가 맞는지 확인만 한다
+- **스키마는 Flyway 가 만든다.** `src/main/resources/db/migration/V1…V19` 을 순서대로 실행해 표를 만들고, Hibernate 는 엔티티와 표가 맞는지 확인만 한다
 - 그림은 개발 환경이다. 운영(<https://odolog.dev>)은 앞에 nginx 가 서서 화면 파일과 `/api` 를 **같은 주소**로 내고, Spring Boot 는 서버 안(127.0.0.1)에서만 받는다 — `docs/DEPLOY.md`
 - 화면이 보여 주는 숫자(연비, 다음 정비, 홈 통계)는 **전부 서버가 계산**해서 준다. 화면은 단위·통화 표기만 바꾼다
 
@@ -197,6 +197,7 @@ erDiagram
         int model_year "모르면 null"
         int odometer "현재 주행거리 km"
         varchar powertrain "COMBUSTION·ELECTRIC·PLUG_IN_HYBRID"
+        varchar fuel_type "새 주유 기록의 기본 유종, 모르면·전기차면 null"
         varchar color "차 색, 안 고르면 null"
         bigint version "동시 수정 감지"
     }
@@ -217,6 +218,7 @@ erDiagram
         varchar public_id UK
         bigint vehicle_id FK
         varchar energy "FUEL·ELECTRIC, 만든 뒤 안 바뀜"
+        varchar fuel_type "GASOLINE·PREMIUM_GASOLINE·DIESEL·LPG, 모르면·충전이면 null"
         date fueled_at
         int odometer
         decimal liters "주유량, 모르면·충전이면 null"
@@ -418,7 +420,7 @@ flowchart TB
 |---|---|---|
 | 새 기록 적기 | 본문 맨 위의 버튼 셋(정비·주유·지출). 아래 목록 카드의 새 기록 폼을 연다. 전기차는 주유 대신 충전 | — |
 | 주행거리(큰 숫자)·갱신 폼 | 계기판 숫자를 적는다. 줄이면 409 — 자릿수 오타만 확인 창을 거쳐 낮출 수 있다 | `vehicle` |
-| 차량 정보 | 번호판·모델·동력·차 색 등 수정. 주인만 | `vehicle` |
+| 차량 정보 | 번호판·모델·동력·유종·차 색 등 수정. 주인만 | `vehicle` |
 | 함께 쓰기 | 이메일로 초대, 함께 쓰는 사람 내보내기. 주인만 — 공유받은 차에는 `공유 그만두기` | `share` |
 | 시작하기 | 4단계 안내(주행거리 → 기억나는 정비 → 첫 주유 → 첫 연비). 빠른 정비 폼이 여기 있다 | 여러 조회를 합침 |
 | 주행선 | 맨 위의 길. 지나온 쪽과 앞길, 지금 주행거리, 다음 정비가 그 거리 자리에 선다 | 다음 정비와 같은 조회 |
@@ -446,7 +448,7 @@ flowchart TB
 
 ### 7. 주유 기록과 연비
 
-1. 주유마다 날짜·주행거리·주유량·금액·"가득 채움"을 적는다. 주유량·금액은 비워도 된다
+1. 주유마다 날짜·주행거리·유종·주유량·금액·"가득 채움"을 적는다. 유종은 차량에 정해 둔 것에서 시작한다. 유종·주유량·금액은 몰라도 된다
 2. 저장하면 서버는 그 차의 주유 이력 전체를 주행거리 순으로 읽어 **가득 → 가득** 구간을 다시 계산한다(`FuelSegment`).
    덜 채운 주유는 다음 가득 주유의 구간에 합쳐진다
 3. 평균 연비(`FuelEfficiency`)는 말이 안 되는 구간(200 km/L 같은 오타)과 기록이 빠진 것으로 보이는 구간을 **빼고** 낸다.
@@ -642,6 +644,8 @@ flowchart TB
 - 성립 범위는 에너지마다 — 연비 2~50 km/L, 전비 1~15 km/kWh(`Energy.isImpossible`)
 - 동력(`Vehicle.powertrain`)이 받는 에너지만 등록된다 — 연료 차에 충전은 400. 에너지를 안 보내면 동력의 기본(전기차는 충전)이라 옛 앱도 그대로 돈다.
   에너지는 기록을 만든 뒤 바꿀 수 없다(양의 단위가 뒤바뀐다). 동력을 바꿔도 이미 적은 기록은 그대로다
+- **유종**(`FuelType` — 휘발유·고급 휘발유·경유·LPG)은 동력과 따로 둔 칸이다. 하이브리드는 동력이지 유종이 아니라서다. 차량의 유종은 새 기록의 기본값이고
+  실제로 넣은 것은 기록마다 적는다(일반과 고급을 번갈아 넣는 차). 같은 탱크라 연비 구간은 유종으로 나누지 않는다. 안 보내면 차량 값으로 짐작하지 않고 `null`, 충전 기록·전기차에 보내면 400
 - 요약(`GET …/summary`)의 건수·비용·주행은 둘을 합친 값이고, 주유량·연비·기준점은 주유만, 충전은 `electric` 안에 같은 모양으로 담는다
 - 화면 표기는 단위 체계를 따른다 — km/L → km/kWh, L/100km → kWh/100km, mpg → mi/kWh. kWh 자체는 나라마다 같아 바꾸지 않는다
 
@@ -903,8 +907,8 @@ npm run dev     # http://localhost:5173
 ### 4. 검사
 
 ```
-./gradlew test                  # 백엔드 922개
-cd frontend && npm run test     # 프론트 750개 (vitest)
+./gradlew test                  # 백엔드 926개
+cd frontend && npm run test     # 프론트 754개 (vitest)
 cd frontend && npm run e2e      # 실제 브라우저 36개 (Playwright). 처음엔 npx playwright install chromium
 cd frontend && npm run lint     # oxlint
 ./scripts/ios-test.sh           # iOS 앱을 시뮬레이터에서 눌러 봄 6개 (약 5분)
@@ -1106,7 +1110,7 @@ Spring Security 를 안 쓰므로 아래가 전부 직접 만든 것이다. 근�
 
 - 약관·개인정보처리방침의 법률 검토(검토 전에 공개했다), 메일 발송 서비스(지금은 Gmail)
 - iOS 앱을 실제 폰으로 써 보고 앱 스토어에 올리기(`docs/APPSTORE.md`)
-- 검색 노출(SEO) 나머지 — 공개 화면을 미리 그린 HTML 로, 언어별 주소, 없는 주소의 404(2027-01-01 이후)
+- 검색 노출(SEO) 나머지 — 공개 화면을 미리 그린 HTML 로, 언어별 주소, 없는 주소의 404
 - 이 README 와 코드를 함께 읽으며 구조를 이해하는 단계
 
 체크리스트와 백로그는 `docs/QA.md`, 완료한 작업과 그 근거는 `HISTORY.md`.

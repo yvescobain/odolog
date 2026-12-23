@@ -26,6 +26,7 @@ const vehicle: VehicleResponse = {
   modelYear: 2020,
   color: null,
   powertrain: 'COMBUSTION',
+  fuelType: null,
   odometer: 30000,
   overdueServiceCount: null,
   dueSoonServiceCount: null,

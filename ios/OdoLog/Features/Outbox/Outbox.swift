@@ -188,7 +188,7 @@ extension VehicleResponse {
             id: id, plateNumber: plateNumber, manufacturer: manufacturer, modelName: modelName, modelYear: modelYear,
             odometer: odometer, color: color, powertrain: powertrain,
             overdueServiceCount: overdueServiceCount, dueSoonServiceCount: dueSoonServiceCount,
-            role: role, ownerNickname: ownerNickname, currency: currency
+            role: role, ownerNickname: ownerNickname, currency: currency, fuelType: fuelType
         )
     }
 }

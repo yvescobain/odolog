@@ -21,6 +21,8 @@ import type { PaintColor } from '@/shared/lib/paint'
 import { PaintChip } from '@/shared/ui/paint-chip'
 import { PaintPicker } from '@/features/vehicles/components/PaintPicker'
 import { PowertrainSelect } from '@/features/vehicles/components/PowertrainSelect'
+import { FuelTypeSelect } from '@/features/fuel/components/FuelTypeSelect'
+import type { FuelType } from '@/features/fuel/api/types'
 import type { Powertrain } from '@/features/vehicles/api/types'
 
 /**
@@ -76,6 +78,12 @@ export function VehicleInfoForm({
               value={vehicle.modelYear === null ? t.vehicles.info.unknown : t.vehicles.info.year(vehicle.modelYear)}
             />
             <InfoRow label={t.vehicles.form.powertrain} value={t.vehicles.form.powertrains[vehicle.powertrain]} />
+            {vehicle.powertrain !== 'ELECTRIC' && (
+              <InfoRow
+                label={t.fuel.fuelType}
+                value={vehicle.fuelType === null ? t.fuel.fuelTypeNone : t.fuel.fuelTypes[vehicle.fuelType]}
+              />
+            )}
             <InfoRow
               label={t.vehicles.form.color}
               mark={isPaintColor(vehicle.color) && <PaintChip color={vehicle.color} className="mr-2 size-3.5 align-[-0.15em]" />}
@@ -123,6 +131,7 @@ function EditForm({
   const originalColor: PaintColor | null = isPaintColor(vehicle.color) ? vehicle.color : null
   const [color, setColor] = useState<PaintColor | null>(originalColor)
   const [powertrain, setPowertrain] = useState<Powertrain>(vehicle.powertrain)
+  const [fuelType, setFuelType] = useState<FuelType | null>(vehicle.fuelType)
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
 
@@ -143,6 +152,11 @@ function EditForm({
       else request.color = color
     }
     if (powertrain !== vehicle.powertrain) request.powertrain = powertrain
+    // 전기차에는 유종이 없음. 동력을 전기로 바꾸면 서버가 비움
+    if (powertrain !== 'ELECTRIC' && fuelType !== vehicle.fuelType) {
+      if (fuelType === null) request.clearFuelType = true
+      else request.fuelType = fuelType
+    }
 
     // 변경 없으면 요청 생략
     if (Object.keys(request).length === 0) {
@@ -212,6 +226,10 @@ function EditForm({
       </Field>
 
       <PowertrainSelect id="edit-powertrain" value={powertrain} onChange={setPowertrain} />
+
+      {powertrain !== 'ELECTRIC' && (
+        <FuelTypeSelect id="edit-fuel-type" value={fuelType} hint={t.fuel.fuelTypeHint} onChange={setFuelType} />
+      )}
 
       <PaintPicker name="edit-vehicle-color" value={color} onChange={setColor} />
 

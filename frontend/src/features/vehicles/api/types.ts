@@ -1,5 +1,7 @@
 /** 백엔드 vehicle DTO 대응. 백엔드 변경 시 함께 수정 */
 
+import type { FuelType } from '@/features/fuel/api/types'
+
 /** 동력. 받는 기록(주유·충전)을 정함. 일반 하이브리드는 연료 */
 export const POWERTRAINS = ['COMBUSTION', 'ELECTRIC', 'PLUG_IN_HYBRID'] as const
 export type Powertrain = (typeof POWERTRAINS)[number]
@@ -15,6 +17,8 @@ export interface VehicleRegisterRequest {
   color: string | null
   /** 안 보내면 연료 */
   powertrain?: Powertrain
+  /** 모르면 null. 전기차에는 없음 */
+  fuelType?: FuelType | null
 }
 
 /** 부분 수정. 주행거리는 전용 엔드포인트 */
@@ -26,8 +30,10 @@ export interface VehicleUpdateRequest {
   color?: string
   /** 색 지우기. JSON 은 키 없음과 null 이 같아 따로(서버 규칙 8) */
   clearColor?: boolean
-  /** 바꿔도 이미 적은 기록은 그대로 */
+  /** 바꿔도 이미 적은 기록은 그대로. 전기로 바꾸면 서버가 유종도 비움 */
   powertrain?: Powertrain
+  fuelType?: FuelType
+  clearFuelType?: boolean
 }
 
 export interface UpdateOdometerRequest {
@@ -48,6 +54,8 @@ export interface VehicleResponse {
   /** 차체 색 이름. 고르지 않았거나 이 화면이 모르는 값이면 견본 없음 */
   color: string | null
   powertrain: Powertrain
+  /** 새 주유 기록의 기본 유종. 모르거나 전기차면 null */
+  fuelType: FuelType | null
   /** 권장 주기가 지난 정비 종류 수. 목록 조회에서만 채움, 그 밖에는 null */
   overdueServiceCount: number | null
   /** 곧 해야 할 정비 종류 수(지난 것 제외). 목록에서만 */

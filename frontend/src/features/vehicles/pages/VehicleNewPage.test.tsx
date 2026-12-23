@@ -43,7 +43,7 @@ describe('VehicleNewPage', () => {
     vi.mocked(registerVehicle).mockReset()
   })
 
-  it('숫자 칸은 숫자로, 동력은 연료·색은 없음이 기본으로 보내고 새 차로 간다', async () => {
+  it('숫자 칸은 숫자로, 동력은 연료·유종은 모름·색은 없음이 기본으로 보내고 새 차로 간다', async () => {
     vi.mocked(registerVehicle).mockResolvedValue({ id: 'VEH000000001' } as VehicleResponse)
     renderPage()
     fillKorean()
@@ -58,6 +58,7 @@ describe('VehicleNewPage', () => {
       odometer: 45000,
       color: null,
       powertrain: 'COMBUSTION',
+      fuelType: null,
     })
   })
 

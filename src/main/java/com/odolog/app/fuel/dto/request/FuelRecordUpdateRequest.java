@@ -1,6 +1,7 @@
 package com.odolog.app.fuel.dto.request;
 
 import com.odolog.app.common.validation.InputLimits;
+import com.odolog.app.vehicle.domain.FuelType;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Positive;
@@ -53,21 +54,35 @@ public record FuelRecordUpdateRequest(
         BigDecimal kwh,
 
         /** 충전량 비움 */
-        Boolean clearKwh
+        Boolean clearKwh,
+
+        /** 유종. null 이면 유지. 충전 기록이면 400 */
+        FuelType fuelType,
+
+        /** 유종 비움(모름으로) */
+        Boolean clearFuelType
 ) {
+
+    /** 유종 칸이 생기기 전의 생성자 */
+    public FuelRecordUpdateRequest(LocalDate fueledAt, Integer odometer, BigDecimal liters, Integer totalCost,
+                                   Boolean clearLiters, Boolean clearTotalCost, String memo, Boolean resetPoint,
+                                   Boolean fullTank, BigDecimal kwh, Boolean clearKwh) {
+        this(fueledAt, odometer, liters, totalCost, clearLiters, clearTotalCost, memo, resetPoint, fullTank,
+                kwh, clearKwh, null, null);
+    }
 
     /** 충전량 칸이 생기기 전의 생성자 */
     public FuelRecordUpdateRequest(LocalDate fueledAt, Integer odometer, BigDecimal liters, Integer totalCost,
                                    Boolean clearLiters, Boolean clearTotalCost, String memo, Boolean resetPoint,
                                    Boolean fullTank) {
         this(fueledAt, odometer, liters, totalCost, clearLiters, clearTotalCost, memo, resetPoint, fullTank,
-                null, null);
+                null, null, null, null);
     }
 
     /** 가득 여부는 그대로 */
     public FuelRecordUpdateRequest(LocalDate fueledAt, Integer odometer, BigDecimal liters, Integer totalCost,
                                    Boolean clearLiters, Boolean clearTotalCost, String memo, Boolean resetPoint) {
         this(fueledAt, odometer, liters, totalCost, clearLiters, clearTotalCost, memo, resetPoint, null,
-                null, null);
+                null, null, null, null);
     }
 }

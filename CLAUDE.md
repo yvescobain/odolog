@@ -1,7 +1,5 @@
 # 오도로그 (OdoLog)
 
-> **2027-01-01까지 새 기능 금지** (2026-12-22, 사용자 결정). 버그 수정과 배포 준비만 한다. 새 기능 요청이나 아이디어는 `docs/QA.md` 백로그에 적는다.
-
 차량 관리 앱. 사용자가 자기 차량을 등록하고 정비 이력을 관리한다.
 
 ## 진행 방식 (가장 중요)
@@ -394,14 +392,14 @@
     user/          회원가입(SignUpService — 메일 링크 → 계정)·로그인(LoginService)·프로필·설정 넷(언어·시간대·통화·단위)·비밀번호 변경·재설정·UserToday.
                    이메일 주소 변경(EmailChangeService — 비밀번호 확인 → 새 주소 링크 → 버튼으로 확정).
                    메일 링크 토큰(256비트·SHA-256)은 재설정·가입·주소 변경이 LinkToken 하나를 쓴다
-    vehicle/       차량 등록·조회·수정·주행거리·동력(Powertrain — 연료·전기·플러그인). user 밖의 기능을 모른다. Vehicle 에 @Version(동시 수정 409).
+    vehicle/       차량 등록·조회·수정·주행거리·동력(Powertrain — 연료·전기·플러그인)·유종(FuelType — 새 주유 기록의 기본값, 전기차가 되면 비움). user 밖의 기능을 모른다. Vehicle 에 @Version(동시 수정 409).
                    공유받은 사람(VehicleMember)도 여기 — 권한 검사(주인만 / 주인 + 공유받은 사람)가 VehicleService 한 곳이라.
                    목록·홈은 공유받은 차까지(findAccessibleBy), 응답에 role·ownerNickname·currency(주인 통화 — 기록이 그 통화로 저장된다)
     maintenance/   정비 이력 · 정비 종류 15종(ServiceType) · 차량별 권장 주기(ServiceInterval) · 다음 정비/지남/곧(NextService) ·
                    사용자가 만든 종류(CustomServiceType, /api/service-types — 이름 + 주기, 모든 차 공통이라 차량별 덮어쓰기 없음. 계정당 200개 = 가져오기가 받는 수).
                    기록은 OTHER + 그 종류를 가리키고, 종류를 지우면 기록은 기타로 남고 이름은 메모로(detachCustomType). 이름이 같은지는 DB 가(409 SERVICE_TYPE_DUPLICATE)
     fuel/          주유·충전 기록(Energy — FUEL 은 liters, ELECTRIC 은 kwh. 만든 뒤 안 바뀜) · 연비·전비(FuelSegment → FuelEfficiency, FuelAnomaly) · 초기화 기준점.
-                   구간·평균·기준점·성립 범위는 에너지마다 따로, 동력이 받는 에너지만 등록(안 보내면 동력의 기본). 요약의 건수·비용·주행은 합계, 충전은 electric 안에
+                   유종은 기록마다(안 보내면 null, 충전이면 400), 연비 구간은 유종으로 나누지 않음. 구간·평균·기준점·성립 범위는 에너지마다 따로, 동력이 받는 에너지만 등록(안 보내면 동력의 기본). 요약의 건수·비용·주행은 합계, 충전은 electric 안에
     expense/       기타 지출(보험·세금·주차 등 열 종류, ExpenseCategory). 금액 필수, 통화는 기록마다. 주행거리와 무관
     renewal/       날짜로 돌아오는 일(정기검사·보험 만기·자동차세·기타, RenewalKind). 마감일 + 반복 개월, 했음(complete — 화면이 본 마감일을 받아 다르면 409, 연타가 두 주기를 넘기지 않게)이 원래 날에서
                    개월 배수로 오늘 뒤까지 넘기고 한 번뿐이면 지운다. 마감일 당일은 지남이 아니다. 정비 판정·차량 목록 수와는 따로
@@ -485,7 +483,7 @@
                                              APP_BASE_URL 은 https:// 로 시작하고 / 로 끝나지 않아야 한다
     src/main/resources/db/migration/         V1 기준점 · V2 정비 종류 CHECK 삭제(표 단위 — 운영에선 효과 없음) · V3 세션 표 ·
                                              V4 정비 종류 CHECK 삭제(컬럼 단위, 실제로 지움) · V5 공개 id 대소문자 구분
-                                             (utf8mb4_bin)·만료 토큰 인덱스 · V6 주유 가득 여부(full_tank) · V7 가입 토큰(signup_tokens) · V8 기타 지출(expenses) · V9 차체 색(vehicles.color) · V10 일정(renewals) · V11 만든 정비 종류(custom_service_types, maintenance_records.custom_type_id) · V12 전기차 충전(vehicles.powertrain, fuel_records.energy·kwh) · V13 영수증 사진(record_photos) · V14 주소 변경 토큰(email_change_tokens) · V15 차량 공유(vehicle_members·vehicle_invitations) · V16 알림 메일(users.reminder_email·reminder_token·reminder_sent_on) · V17 캐릭터(users.companion_shape·companion_color) · V18 시간별 메일 수(mail_send_counts). 다음은 V19
+                                             (utf8mb4_bin)·만료 토큰 인덱스 · V6 주유 가득 여부(full_tank) · V7 가입 토큰(signup_tokens) · V8 기타 지출(expenses) · V9 차체 색(vehicles.color) · V10 일정(renewals) · V11 만든 정비 종류(custom_service_types, maintenance_records.custom_type_id) · V12 전기차 충전(vehicles.powertrain, fuel_records.energy·kwh) · V13 영수증 사진(record_photos) · V14 주소 변경 토큰(email_change_tokens) · V15 차량 공유(vehicle_members·vehicle_invitations) · V16 알림 메일(users.reminder_email·reminder_token·reminder_sent_on) · V17 캐릭터(users.companion_shape·companion_color) · V18 시간별 메일 수(mail_send_counts) · V19 유종(vehicles.fuel_type, fuel_records.fuel_type). 다음은 V20
     src/test/resources/application.yml       odolog_test, create-drop, Flyway 끔(세션 표만 V3 를 sql.init 으로), CSRF 끔
 
 **테스트 설정은 운영 `application.yml` 을 통째로 가린다** — 테스트가 운영 DB 에 붙을 길을 아예 없애려고 일부러 그랬다.
@@ -493,7 +491,7 @@
 테스트 쪽에서 DB 주소 한 줄만 빠져도 테스트(create-drop)가 운영 DB 에 붙는다.
 대가로 세션·쿠키·페이지 상한처럼 양쪽이 같아야 하는 키는 두 번 적고 **`ConfigParityTest` 가 같은지 본다.**
 
-테스트 종류 (`./gradlew test`, 922개):
+테스트 종류 (`./gradlew test`, 926개):
 
 - Mockito 단위 테스트 · `@WebMvcTest`(서비스는 `@MockitoBean`) · `@DataJpaTest`(`@Import(JpaAuditingConfig.class)`)
 - **`@SpringBootTest` 열다섯** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는
@@ -614,7 +612,7 @@
   설치할 길이 있을 때만 보인다(크로미움은 설치 버튼, iOS 사파리는 공유 메뉴 안내). 워커 시험(`shared/lib/serviceWorker.test.ts`)은
   `public/` 에 두면 빌드 결과에 복사되어 `src/` 에 있다. 아이콘 PNG(`public/icons/`)는 iOS 앱 아이콘을 `sips` 로 줄인 것 — 아이콘을 다시 만들면 같이
 
-테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 750개(파일 93개) — 순수 함수, 사전 누락,
+테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 754개(파일 93개) — 순수 함수, 사전 누락,
 의존 방향, `cn` 토큰 인식, 그리고 `renderWithProviders` 로 그려 보는 `MaintenanceSection`·`MaintenanceForm`·`FuelSection`·`FuelForm`·`GettingStartedCard`·`DateInput`(드럼 휠)·`ResetPasswordPage`·`SignUpCompletePage`·`EmailChangeConfirmPage`·`OdometerForm`·`MonthlyCostChart`·`ScreenErrorBoundary`·`DialogProvider`, 화면 단위로 로그인·가입·재설정 요청·내 정보 폼·카드(언어/단위·알림 메일·내보내기·설치)·공유 셋·차량 목록·등록·정보 폼·차량 상세(주인/공유받은 사람)·보호 라우트·홈 갈림·홈 대시보드·헤더,
 카드 단위로 다음 정비·연비/전비·일정·지출·내 정비 종류, 그리고 `AuthProvider`(세션 복구·401·늦게 온 응답)·테마·사진 다시 그리기·차 색 견본·주행선·약관 화면, 사전 네 벌의 문장 함수를 전부 불러 보는 `messages.test.ts`(빈칸·undefined 가 섞이면 실패).
 API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E 가 본다.
@@ -748,7 +746,7 @@ H-9 와 6-G 는 2026-10-16 에 끝냈다.
 흐름을 따라 기존 코드를 함께 읽는다 — 진행 방식(파일 1~2개, 한 줄씩 설명, 대안 비교)을 이 단계에서 다시 지킨다.
 맥의 `odolog` DB(공개 전까지의 운영 DB)는 V1~V17 적용까지 확인을 마쳤다(V1~V4 는 2026-10-10, V5·V6 은 2026-10-17, V7 은 2026-12-13). V8~V12 는 2026-12-16, V13~V16 은 12-19 에 적용됐다(12-22 에 `flyway_schema_history` 로 확인, 실패 없음). V17(캐릭터)도 12-22 에 적용됐다.
 **2026-12-22 부터 운영은 `https://odolog.dev`(AWS 서버)다.** 맥의 `odolog` 스키마는 옮기던 때의 사본이라 이제 개발용이다. 서버에는 접속하지 않는다 — 명령은 사용자가 친다(`docs/DEPLOY.md`). 푸시해도 사이트는 그대로고, 사용자가 `./scripts/deploy.sh` 를 돌려야 바뀐다(Claude 는 돌리지 않는다. `--check` 도 서버에 접속하므로 같다).
-검색 노출(SEO)은 1단계(제목·`noindex`·사이트맵·공유 그림)를 2026-12-22 에 올렸고, 미리 그린 HTML·언어별 주소·404 는 2027-01-01 뒤에 한다(`docs/QA.md` 백로그).
+검색 노출(SEO)은 1단계(제목·`noindex`·사이트맵·공유 그림)를 2026-12-22 에 올렸고, 미리 그린 HTML·언어별 주소·404 가 남았다(`docs/QA.md` 백로그).
 완료한 작업과 그 근거는 `HISTORY.md` 에 있다. 새 작업을 마치면 `HISTORY.md` 맨 위에 항목을 더하고,
 `docs/QA.md` 의 체크리스트에서 그 줄을 지운다. 화면에 무언가를 더하면 6-B 에 확인 줄을 같이 넣는다.
 

@@ -4,6 +4,7 @@ import com.odolog.app.fuel.domain.Energy;
 import com.odolog.app.fuel.domain.FuelAnomaly;
 import com.odolog.app.fuel.domain.FuelRecord;
 import com.odolog.app.fuel.domain.FuelSegment;
+import com.odolog.app.vehicle.domain.FuelType;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -19,6 +20,8 @@ public record FuelRecordResponse(
         String id,
         /** 주유·충전. 옛 앱은 모르는 칸이라 무시 */
         Energy energy,
+        /** 넣은 유종. 모르거나 충전이면 null */
+        FuelType fuelType,
         LocalDate fueledAt,
         int odometer,
         /** 주유량(L). 충전 기록은 null */
@@ -77,6 +80,7 @@ public record FuelRecordResponse(
         return new FuelRecordResponse(
                 record.getPublicId(),
                 record.getEnergy(),
+                record.getFuelType(),
                 record.getFueledAt(),
                 record.getOdometer(),
                 record.getLiters(),

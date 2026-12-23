@@ -10,6 +10,7 @@ import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 
 import com.odolog.app.fuel.domain.Energy;
+import com.odolog.app.vehicle.domain.FuelType;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -50,18 +51,27 @@ public record FuelRecordRegisterRequest(
         @Positive
         @Digits(integer = 4, fraction = 2)
         @DecimalMax(InputLimits.MAX_KWH)
-        BigDecimal kwh
+        BigDecimal kwh,
+
+        /** 넣은 유종. 안 보내면 모름(차량의 유종으로 채우지 않음). 충전이면 400 */
+        FuelType fuelType
 ) {
+
+    /** 유종 칸이 생기기 전의 생성자 */
+    public FuelRecordRegisterRequest(LocalDate fueledAt, Integer odometer, BigDecimal liters, Integer totalCost,
+                                     String memo, Boolean fullTank, Energy energy, BigDecimal kwh) {
+        this(fueledAt, odometer, liters, totalCost, memo, fullTank, energy, kwh, null);
+    }
 
     /** 에너지 칸이 생기기 전의 생성자 */
     public FuelRecordRegisterRequest(LocalDate fueledAt, Integer odometer, BigDecimal liters, Integer totalCost,
                                      String memo, Boolean fullTank) {
-        this(fueledAt, odometer, liters, totalCost, memo, fullTank, null, null);
+        this(fueledAt, odometer, liters, totalCost, memo, fullTank, null, null, null);
     }
 
     /** 가득 채움으로 */
     public FuelRecordRegisterRequest(LocalDate fueledAt, Integer odometer, BigDecimal liters, Integer totalCost,
                                      String memo) {
-        this(fueledAt, odometer, liters, totalCost, memo, null, null, null);
+        this(fueledAt, odometer, liters, totalCost, memo, null, null, null, null);
     }
 }

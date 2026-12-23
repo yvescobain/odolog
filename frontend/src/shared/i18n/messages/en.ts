@@ -750,6 +750,10 @@ export const en: Messages = {
   },
 
   fuel: {
+    fuelType: 'Fuel type',
+    fuelTypeHint: 'Preselected for new fill-ups. You can change it each time.',
+    fuelTypeNone: 'Not set',
+    fuelTypes: { GASOLINE: 'Gasoline', PREMIUM_GASOLINE: 'Premium gasoline', DIESEL: 'Diesel', LPG: 'LPG' },
     title: 'Fill-ups',
     add: 'Add fill-up',
     titles: { COMBUSTION: 'Fill-ups', ELECTRIC: 'Charging', PLUG_IN_HYBRID: 'Fill-ups and charging' },
@@ -1095,7 +1099,7 @@ export const en: Messages = {
           body: [
             'Account: email, name, and password (stored only as a one-way hash).',
             'Settings: language, time zone, currency, units, whether you want reminder emails, and your character’s shape and color.',
-            'Vehicles: plate, make, model, year, odometer, powertrain, and color.',
+            'Vehicles: plate, make, model, year, odometer, powertrain, fuel type, and color.',
             'Records: service, fill-ups and charging, other expenses, deadlines, service types you create, and any notes you add.',
             'Photos: receipt photos you attach to records. Extra data in the file, such as where it was taken, is removed before upload.',
             'Sharing: the email address of anyone you invite to share a vehicle.',

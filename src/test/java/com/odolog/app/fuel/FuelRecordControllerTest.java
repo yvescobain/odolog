@@ -61,7 +61,7 @@ class FuelRecordControllerTest {
     }
 
     private FuelRecordResponse response() {
-        return new FuelRecordResponse("R1", Energy.FUEL, LocalDate.of(2026, 9, 10), 10500,
+        return new FuelRecordResponse("R1", Energy.FUEL, null, LocalDate.of(2026, 9, 10), 10500,
                 new BigDecimal("25.00"), null, 50000, "KRW", null, false, true, FuelSegment.LitersUse.CLOSING,
                 2000L, 500, new BigDecimal("20.00"), null, false, false, false);
     }

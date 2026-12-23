@@ -19,6 +19,7 @@ const RECORD: FuelRecordResponse = {
   fueledAt: '2026-09-01',
   odometer: 15000,
   energy: 'FUEL',
+  fuelType: null,
   liters: 32.45,
   kwh: null,
   totalCost: 55000,
@@ -515,5 +516,69 @@ describe('FuelForm 세부', () => {
     expect(screen.getByLabelText(/주행거리/)).toHaveProperty('value', '20300')
     // 기준만 새 값 — 20300 은 이제 과거
     expect(document.body.textContent).toContain('보다 작습니다')
+  })
+})
+
+describe('FuelForm 유종', () => {
+  afterEach(cleanup)
+  beforeEach(() => {
+    vi.mocked(registerFuelRecord).mockReset().mockResolvedValue(RECORD)
+    vi.mocked(updateFuelRecord).mockReset().mockResolvedValue(RECORD)
+    vi.stubGlobal('matchMedia', () => ({
+      matches: false,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }))
+  })
+
+  function renderForm(powertrain: 'COMBUSTION' | 'PLUG_IN_HYBRID', record: FuelRecordResponse | null) {
+    const onSaved = vi.fn()
+    renderWithProviders(
+      <FuelForm
+        vehicleId="vehicle00001"
+        powertrain={powertrain}
+        defaultFuelType="GASOLINE"
+        record={record}
+        defaultOdometer={20000}
+        onSaved={onSaved}
+        onCancel={() => {}}
+      />,
+    )
+    return onSaved
+  }
+
+  function fillNew(amountLabel: RegExp) {
+    fireEvent.change(screen.getByLabelText(/주행거리/), { target: { value: '20500' } })
+    fireEvent.change(screen.getByLabelText(amountLabel), { target: { value: '30' } })
+    fireEvent.change(screen.getByLabelText(/결제 금액/), { target: { value: '50000' } })
+  }
+
+  it('새 기록은 차량의 유종에서 시작하고, 고친 값을 보낸다', async () => {
+    const onSaved = renderForm('COMBUSTION', null)
+    expect((screen.getByLabelText('유종') as HTMLSelectElement).value).toBe('GASOLINE')
+    fillNew(/주유량/)
+    fireEvent.change(screen.getByLabelText('유종'), { target: { value: 'PREMIUM_GASOLINE' } })
+    fireEvent.click(screen.getByRole('button', { name: '등록' }))
+    await vi.waitFor(() => expect(onSaved).toHaveBeenCalled())
+    expect(vi.mocked(registerFuelRecord).mock.calls[0][1].fuelType).toBe('PREMIUM_GASOLINE')
+  })
+
+  it('플러그인에서 충전을 고르면 유종 칸이 없고 null 로 보낸다', async () => {
+    const onSaved = renderForm('PLUG_IN_HYBRID', null)
+    fireEvent.change(screen.getByLabelText('기록'), { target: { value: 'ELECTRIC' } })
+    expect(screen.queryByLabelText('유종')).toBeNull()
+    fillNew(/충전량/)
+    fireEvent.click(screen.getByRole('button', { name: '등록' }))
+    await vi.waitFor(() => expect(onSaved).toHaveBeenCalled())
+    expect(vi.mocked(registerFuelRecord).mock.calls[0][1].fuelType).toBeNull()
+  })
+
+  it('수정은 기록의 유종을 보이고(차량 것이 아니라), 비우면 clear 플래그', async () => {
+    const onSaved = renderForm('COMBUSTION', { ...RECORD, fuelType: 'DIESEL' })
+    expect((screen.getByLabelText('유종') as HTMLSelectElement).value).toBe('DIESEL')
+    fireEvent.change(screen.getByLabelText('유종'), { target: { value: '' } })
+    fireEvent.click(screen.getByRole('button', { name: '저장' }))
+    await vi.waitFor(() => expect(onSaved).toHaveBeenCalled())
+    expect(sentFields()).toEqual({ clearFuelType: true })
   })
 })

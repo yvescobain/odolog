@@ -3,10 +3,13 @@ package com.odolog.app.vehicle;
 import com.odolog.app.common.exception.ErrorCode;
 import com.odolog.app.common.exception.type.ConflictException;
 import com.odolog.app.common.exception.type.ForbiddenAccessException;
+import com.odolog.app.common.exception.type.InvalidRequestException;
 import com.odolog.app.common.exception.type.ResourceNotFoundException;
 import com.odolog.app.common.validation.InputText;
 import com.odolog.app.user.UserRepository;
 import com.odolog.app.user.domain.User;
+import com.odolog.app.vehicle.domain.FuelType;
+import com.odolog.app.vehicle.domain.Powertrain;
 import com.odolog.app.vehicle.domain.Vehicle;
 import com.odolog.app.vehicle.dto.request.UpdateOdometerRequest;
 import com.odolog.app.vehicle.dto.request.VehicleRegisterRequest;
@@ -52,6 +55,7 @@ public class VehicleService {
         if (request.powertrain() != null) {
             vehicle.changePowertrain(request.powertrain());
         }
+        changeFuelType(vehicle, request.fuelType());
 
         return vehicleRepository.save(vehicle);
     }
@@ -87,9 +91,27 @@ public class VehicleService {
         if (request.powertrain() != null) {
             vehicle.changePowertrain(request.powertrain());
         }
+        // 동력 다음에. 전기차 여부를 바뀐 동력으로 판단
+        if (request.clearsFuelType()) {
+            vehicle.changeFuelType(null);
+        } else {
+            changeFuelType(vehicle, request.fuelType());
+        }
 
         // save() 불필요. dirty checking
         return vehicle;
+    }
+
+    /** null 이면 유지. 전기차에는 유종이 없음 */
+    private static void changeFuelType(Vehicle vehicle, FuelType fuelType) {
+        if (fuelType == null) {
+            return;
+        }
+        if (vehicle.getPowertrain() == Powertrain.ELECTRIC) {
+            throw new InvalidRequestException(ErrorCode.VALIDATION_FAILED,
+                    "전기차에는 유종을 적지 않습니다.", "fuelType");
+        }
+        vehicle.changeFuelType(fuelType);
     }
 
     @Transactional

@@ -20,6 +20,7 @@ struct VehicleFormView: View {
     @State private var odometer = ""
     @State private var color: String?
     @State private var powertrain = "COMBUSTION"
+    @State private var fuelType: String?
     @State private var saving = false
     @State private var errorMessage: String?
 
@@ -45,6 +46,9 @@ struct VehicleFormView: View {
                         ForEach(Powertrain.all, id: \.self) { name in
                             Text(verbatim: Powertrain.label(name)).tag(name)
                         }
+                    }
+                    if powertrain != "ELECTRIC" {
+                        FuelTypePicker(selection: $fuelType)
                     }
                 } footer: {
                     Text("전기차는 충전, 플러그인 하이브리드는 주유와 충전을 함께\u{00A0}적습니다.\n일반 하이브리드는 연료입니다.")
@@ -92,6 +96,7 @@ struct VehicleFormView: View {
         year = vehicle.modelYear.map(String.init) ?? ""
         color = vehicle.color
         powertrain = vehicle.powertrain ?? "COMBUSTION"
+        fuelType = vehicle.fuelType
     }
 
     private func validate() -> (year: Int?, km: Int)? {
@@ -143,6 +148,10 @@ struct VehicleFormView: View {
                         if let color { request.color = color } else { request.clearColor = true }
                     }
                     if powertrain != (vehicle.powertrain ?? "COMBUSTION") { request.powertrain = powertrain }
+                    // 전기차에는 유종이 없음. 동력을 전기로 바꾸면 서버가 비움
+                    if powertrain != "ELECTRIC", fuelType != vehicle.fuelType {
+                        if let fuelType { request.fuelType = fuelType } else { request.clearFuelType = true }
+                    }
                     saved = try await VehiclesAPI.update(vehicle.id, request)
                 } else {
                     saved = try await VehiclesAPI.register(.init(
@@ -152,7 +161,8 @@ struct VehicleFormView: View {
                         modelYear: valid.year ?? 0,
                         odometer: valid.km,
                         color: color,
-                        powertrain: powertrain
+                        powertrain: powertrain,
+                        fuelType: powertrain == "ELECTRIC" ? nil : fuelType
                     ))
                 }
                 dismiss()
