@@ -685,6 +685,9 @@ API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E �
 - 화면 문구는 `code` 로 고른다(규칙 16). 서버 enum 값(`language` 등)은 **문자열로 받는다** — 옛 앱이 새 값에 해독 실패하지 않게
 - **앱이 나가면 API 는 뒤로 호환되게만 바꾼다** — 옛 버전 앱이 남는다. 칸을 지우거나 이름을 바꾸지 않고 더한다
 - **화면 시험**: `./scripts/ios-test.sh`(XCUITest 6개, 약 5분) — 테스트 서버(18080)와 새 계정을 스스로 만들고, 로그인·등록·주유·정비·주기·삭제·언어·지출·일정·탈퇴를 누른다. 앞 시험의 기록을 뒤 시험이 쓰므로 순서대로 전부 돌린다. 화면 문구를 바꾸면 `OdoLogUITests` 도 본다. CI 에서는 빌드만 한다(서버가 필요해서)
+- **넓은 화면(펼친 iPhone Duo)**: 배치는 기기·방향·크기 등급이 아니라 **지금 쓸 수 있는 폭**으로 정한다(`Shared/Design/AdaptiveWidth`). 720pt 부터 홈·차량 상세가 두 열(`Screen(usesColumns: true)` + `AdaptiveColumns`), 나머지 화면과 `OdoForm`·`OdoList` 는 640pt 로 제한.
+  두 열은 `if` 로 가르지 않고 `AnyLayout` 으로 바꾼다 — 다시 만들면 접고 펼 때 안쪽 상태가 사라진다. 안전 영역은 좌우가 다르다(세로 탭 바가 한쪽에만). `UIScreen.main`·기기 종류·방향으로 배치를 정하지 않는다.
+  시험은 `ODOLOG_SIMULATOR="iPhone Duo" ./scripts/ios-test.sh -only-testing:OdoLogUITests/DuoUITests`(iOS 27.1 이상 시뮬레이터). 나머지 화면 시험은 가로 탭 바를 찾으므로 일반 아이폰에서 돌린다
 - 스위치는 `OdoToggleStyle`(`OdoForm` 이 줌). `OdoForm` 밖에 `Toggle` 을 두면 직접 준다 — 시스템 것은 다크 모드에서 흰 바탕에 흰 손잡이다
 - 폼의 제출 버튼은 `.submitRow()`, 글자 칸은 `NamedTextField`(안내 글자만 두면 채운 뒤 무슨 칸인지 모름), 이름과 숫자가 나란한 행은 `AdaptiveStack`(아주 큰 글자에서 세로)
 - 기록의 삭제는 수정 폼 맨 아래 `DeleteSection`. 밀기의 삭제 버튼에는 `.tint(Odo.destructiveFill)` 을 꼭 준다 — 안 주면 앱 tint 를 물려받아 다크 모드에서 흰 버튼에 흰 글자가 된다

@@ -80,6 +80,7 @@ struct LoginView: View {
                 .padding(.horizontal, 24)
                 .padding(.top, 32)
                 .padding(.bottom, 40)
+                .readableWidth(WideLayout.narrow)
             }
             .scrollDismissesKeyboard(.interactively)
             .background(Odo.background)

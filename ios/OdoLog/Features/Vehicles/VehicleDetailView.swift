@@ -199,91 +199,94 @@ struct VehicleDetailView: View {
             description: [
                 vehicle.modelYear.map { String(localized: "\(String($0))년식", bundle: .app) } ?? String(localized: "연식 미상", bundle: .app),
                 vehicle.ownerNickname.map { String(localized: "\($0) 님이 공유함", bundle: .app) },
-            ].compactMap { $0 }.joined(separator: " · ")
+            ].compactMap { $0 }.joined(separator: " · "),
+            usesColumns: true
         ) {
             VStack(alignment: .leading, spacing: 40) {
                 // 이 차의 지금과 앞길 한 장(웹과 같은 자리)
                 VehicleRoad(services: detail.nextServices, odometer: vehicle.odometer)
 
-                OdometerHero(odometer: vehicle.odometer) { sheet = .odometer }
+                AdaptiveColumns(spacing: 40) {
+                    OdometerHero(odometer: vehicle.odometer) { sheet = .odometer }
 
-                quickRecord(vehicle)
+                    quickRecord(vehicle)
 
-                OutboxCard(vehicleId: vehicleId)
+                    OutboxCard(vehicleId: vehicleId)
 
-                // 타던 차의 첫 단계 안내. 다 끝나거나 닫으면 자리째 사라짐
-                if GettingStartedCard.isVisible(hidden: gettingStartedHidden, serviceCount: detail.maintenance.totalElements, fuel: detail.fuel) {
-                    GettingStartedCard(
-                        serviceCount: detail.maintenance.totalElements,
-                        fuel: detail.fuel,
-                        openQuickService: { sheet = .quickService },
-                        openFuel: { sheet = .newFuel },
-                        electric: vehicle.isElectric,
-                        hidden: $gettingStartedHidden
-                    )
-                }
-
-                VStack(alignment: .leading, spacing: 20) {
-                    GroupHeading(
-                        symbol: "sparkles",
-                        title: "자동 계산",
-                        hint: "적어 둔 기록으로 계산한\u{00A0}값입니다."
-                    )
-                    // 주기는 차의 설정이라 주인만
-                    NextServiceCard(services: detail.nextServices, editInterval: vehicle.isShared ? nil : { sheet = .interval($0) })
-                    if vehicle.takesFuel {
-                        FuelSummaryCard(vehicleId: vehicleId, summary: detail.fuel, plugIn: vehicle.isPlugIn) { Task { await reload() } }
+                    // 타던 차의 첫 단계 안내. 다 끝나거나 닫으면 자리째 사라짐
+                    if GettingStartedCard.isVisible(hidden: gettingStartedHidden, serviceCount: detail.maintenance.totalElements, fuel: detail.fuel) {
+                        GettingStartedCard(
+                            serviceCount: detail.maintenance.totalElements,
+                            fuel: detail.fuel,
+                            openQuickService: { sheet = .quickService },
+                            openFuel: { sheet = .newFuel },
+                            electric: vehicle.isElectric,
+                            hidden: $gettingStartedHidden
+                        )
                     }
-                    if vehicle.takesCharge, let electric = detail.fuel.electric {
-                        ElectricSummaryCard(vehicleId: vehicleId, summary: detail.fuel, electric: electric, showTotals: vehicle.isElectric) { Task { await reload() } }
+
+                    VStack(alignment: .leading, spacing: 20) {
+                        GroupHeading(
+                            symbol: "sparkles",
+                            title: "자동 계산",
+                            hint: "적어 둔 기록으로 계산한\u{00A0}값입니다."
+                        )
+                        // 주기는 차의 설정이라 주인만
+                        NextServiceCard(services: detail.nextServices, editInterval: vehicle.isShared ? nil : { sheet = .interval($0) })
+                        if vehicle.takesFuel {
+                            FuelSummaryCard(vehicleId: vehicleId, summary: detail.fuel, plugIn: vehicle.isPlugIn) { Task { await reload() } }
+                        }
+                        if vehicle.takesCharge, let electric = detail.fuel.electric {
+                            ElectricSummaryCard(vehicleId: vehicleId, summary: detail.fuel, electric: electric, showTotals: vehicle.isElectric) { Task { await reload() } }
+                        }
                     }
-                }
+                } trailing: {
+                    // 직접 적는 앞날. 계산도 이력도 아니라 따로 묶음
+                    VStack(alignment: .leading, spacing: 20) {
+                        GroupHeading(
+                            symbol: "calendar.badge.clock",
+                            title: "일정",
+                            hint: "했음을 누르면 다음 마감으로\u{00A0}넘어갑니다."
+                        )
+                        RenewalCard(
+                            renewals: detail.renewals,
+                            completing: completing,
+                            add: { sheet = .newRenewal },
+                            edit: { sheet = .editRenewal($0) },
+                            complete: { renewal in
+                                if renewal.repeatMonths == nil { pendingOnce = renewal } else { completeRenewal(renewal) }
+                            },
+                            delete: { pendingDelete = .renewal($0) }
+                        )
+                    }
 
-                // 직접 적는 앞날. 계산도 이력도 아니라 따로 묶음
-                VStack(alignment: .leading, spacing: 20) {
-                    GroupHeading(
-                        symbol: "calendar.badge.clock",
-                        title: "일정",
-                        hint: "했음을 누르면 다음 마감으로\u{00A0}넘어갑니다."
-                    )
-                    RenewalCard(
-                        renewals: detail.renewals,
-                        completing: completing,
-                        add: { sheet = .newRenewal },
-                        edit: { sheet = .editRenewal($0) },
-                        complete: { renewal in
-                            if renewal.repeatMonths == nil { pendingOnce = renewal } else { completeRenewal(renewal) }
-                        },
-                        delete: { pendingDelete = .renewal($0) }
-                    )
-                }
+                    VStack(alignment: .leading, spacing: 20) {
+                        GroupHeading(
+                            symbol: "wrench.adjustable",
+                            title: "내 기록",
+                            hint: "직접 적은\u{00A0}기록입니다."
+                        )
+                        maintenanceCard(detail, vehicle: vehicle)
+                        fuelCard(detail, vehicle: vehicle)
+                        expenseCard(detail, vehicle: vehicle)
+                    }
 
-                VStack(alignment: .leading, spacing: 20) {
-                    GroupHeading(
-                        symbol: "wrench.adjustable",
-                        title: "내 기록",
-                        hint: "직접 적은\u{00A0}기록입니다."
-                    )
-                    maintenanceCard(detail, vehicle: vehicle)
-                    fuelCard(detail, vehicle: vehicle)
-                    expenseCard(detail, vehicle: vehicle)
-                }
-
-                VStack(alignment: .leading, spacing: 8) {
-                    if let owner = vehicle.ownerNickname, vehicle.isShared {
-                        Button("공유 그만두기", role: .destructive) { confirmLeave = true }
-                            .buttonStyle(.ghost(.small, role: .destructive))
-                            .padding(.leading, -14)
-                        Text("\(owner) 님이 공유한 차입니다.\n그만두면 내 목록에서 사라지고, 적은 기록은 차에\u{00A0}남습니다.")
-                            .type(.caption)
-                            .foregroundStyle(Odo.muted)
-                    } else {
-                        Button("차량 삭제", role: .destructive) { confirmDelete = true }
-                            .buttonStyle(.ghost(.small, role: .destructive))
-                            .padding(.leading, -14)
-                        Text("삭제하면 정비 이력과 주유·지출 기록도 함께\u{00A0}사라집니다.")
-                            .type(.caption)
-                            .foregroundStyle(Odo.muted)
+                    VStack(alignment: .leading, spacing: 8) {
+                        if let owner = vehicle.ownerNickname, vehicle.isShared {
+                            Button("공유 그만두기", role: .destructive) { confirmLeave = true }
+                                .buttonStyle(.ghost(.small, role: .destructive))
+                                .padding(.leading, -14)
+                            Text("\(owner) 님이 공유한 차입니다.\n그만두면 내 목록에서 사라지고, 적은 기록은 차에\u{00A0}남습니다.")
+                                .type(.caption)
+                                .foregroundStyle(Odo.muted)
+                        } else {
+                            Button("차량 삭제", role: .destructive) { confirmDelete = true }
+                                .buttonStyle(.ghost(.small, role: .destructive))
+                                .padding(.leading, -14)
+                            Text("삭제하면 정비 이력과 주유·지출 기록도 함께\u{00A0}사라집니다.")
+                                .type(.caption)
+                                .foregroundStyle(Odo.muted)
+                        }
                     }
                 }
             }

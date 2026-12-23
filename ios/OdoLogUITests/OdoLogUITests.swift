@@ -223,7 +223,10 @@ final class OdoLogUITests: XCTestCase {
         let year = Calendar(identifier: .gregorian).component(.year, from: Date()) + 1
         wait(text("마감 \(year)."), "다음 마감으로 넘어가야 함")
         shot("renewal-done")
-        tap(text("12,000원"), "지출 줄")
+        // 탭 바 밑에 깔린 줄도 누를 수 있다고 나와 탭 바가 눌림. 위로 올린 뒤에
+        let expense = text("12,000원")
+        for _ in 0..<14 where !expense.exists || expense.frame.maxY > app.frame.maxY - 180 { app.swipeUp(velocity: .slow) }
+        tap(expense, "지출 줄")
         wait(app.navigationBars["지출 기록 수정"], "누르면 수정 폼")
         app.navigationBars.buttons["취소"].tap()
     }

@@ -96,10 +96,14 @@ struct Screen<Content: View, Action: View>: View {
     var eyebrow: String?
     let title: String
     var description: String?
+    /// 넓은 화면에서 두 열을 쓰는 화면. 아니면 읽기 좋은 폭으로 제한
+    var usesColumns = false
     @ViewBuilder var action: Action
     @ViewBuilder var content: Content
 
     @State private var showsBarTitle = false
+    @State private var width: CGFloat = 0
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         ScrollView {
@@ -110,7 +114,12 @@ struct Screen<Content: View, Action: View>: View {
             .padding(.horizontal, 20)
             .padding(.top, 8)
             .padding(.bottom, 40)
+            .frame(maxWidth: usesColumns ? .infinity : WideLayout.readable)
+            .frame(maxWidth: .infinity)
         }
+        // 아주 큰 글자는 넓어도 한 열
+        .environment(\.isWide, usesColumns && width >= WideLayout.twoColumns && !typeSize.isAccessibilitySize)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .background(Odo.background)
         .defaultScrollAnchor(DebugLaunch.startAnchor)
         .onScrollGeometryChange(for: Bool.self) { geometry in
@@ -132,8 +141,8 @@ struct Screen<Content: View, Action: View>: View {
 }
 
 extension Screen where Action == EmptyView {
-    init(eyebrow: String? = nil, title: String, description: String? = nil, @ViewBuilder content: () -> Content) {
-        self.init(eyebrow: eyebrow, title: title, description: description, action: { EmptyView() }, content: content)
+    init(eyebrow: String? = nil, title: String, description: String? = nil, usesColumns: Bool = false, @ViewBuilder content: () -> Content) {
+        self.init(eyebrow: eyebrow, title: title, description: description, usesColumns: usesColumns, action: { EmptyView() }, content: content)
     }
 }
 
@@ -701,6 +710,7 @@ struct OdoForm<Content: View>: View {
         .scrollContentBackground(.hidden)
         .background(Odo.background)
         .toggleStyle(OdoToggleStyle())
+        .readableListWidth()
     }
 }
 
@@ -716,6 +726,7 @@ struct OdoList<Content: View>: View {
         }
         .scrollContentBackground(.hidden)
         .background(Odo.background)
+        .readableListWidth()
     }
 }
 

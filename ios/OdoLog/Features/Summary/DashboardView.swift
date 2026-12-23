@@ -66,7 +66,8 @@ struct DashboardView: View {
             eyebrow: String(localized: "개요", bundle: .app),
             title: String(localized: "\(nickname)님의 차고", bundle: .app),
             // 캐릭터의 한마디가 설명을 대신함. 숨겼을 때만
-            description: CompanionLook(auth.user).isHidden ? GarageEnergy(s.vehicles).pageDescription : nil
+            description: CompanionLook(auth.user).isHidden ? GarageEnergy(s.vehicles).pageDescription : nil,
+            usesColumns: true
         ) {
             // 한 대면 그 차로, 여러 대면 목록으로
             Button(s.vehicles.count == 1 ? "기록하러 가기" : "내 차량") {
@@ -78,35 +79,38 @@ struct DashboardView: View {
             }
             .buttonStyle(.glass(.small))
         } content: {
-            // 연결이 없을 때 적어 둔 새 기록. 모든 차의 것
-            OutboxCard()
-            GarageCompanion(summary: s)
-            GarageRoads(vehicles: s.vehicles)
-            UpcomingCard(summary: s)
-            // 일정을 적은 적이 없으면 카드째 숨김
-            if !s.renewals.isEmpty {
-                RenewalsCard(summary: s)
-            }
-
-            VStack(alignment: .leading, spacing: 10) {
-                StatTiles(summary: s)
-                // 통화가 다른 기록은 더할 수 없어 뺌. 말없이 빼지 않음
-                if s.otherCurrencyRecordCount > 0 {
-                    Text("통화가 \(s.currency) 가 아닌 기록 \(f.count(s.otherCurrencyRecordCount))건은 금액 합계와 차트에서\u{00A0}뺐습니다.")
-                        .type(.caption)
-                        .foregroundStyle(Odo.muted)
+            // 왼쪽은 할 일, 오른쪽은 쌓인 숫자
+            AdaptiveColumns {
+                // 연결이 없을 때 적어 둔 새 기록. 모든 차의 것
+                OutboxCard()
+                GarageCompanion(summary: s)
+                GarageRoads(vehicles: s.vehicles)
+                UpcomingCard(summary: s)
+                // 일정을 적은 적이 없으면 카드째 숨김
+                if !s.renewals.isEmpty {
+                    RenewalsCard(summary: s)
                 }
-            }
+            } trailing: {
+                VStack(alignment: .leading, spacing: 10) {
+                    StatTiles(summary: s)
+                    // 통화가 다른 기록은 더할 수 없어 뺌. 말없이 빼지 않음
+                    if s.otherCurrencyRecordCount > 0 {
+                        Text("통화가 \(s.currency) 가 아닌 기록 \(f.count(s.otherCurrencyRecordCount))건은 금액 합계와 차트에서\u{00A0}뺐습니다.")
+                            .type(.caption)
+                            .foregroundStyle(Odo.muted)
+                    }
+                }
 
-            MonthlyCostCard(monthly: s.monthly, currency: s.currency, energy: GarageEnergy(s.vehicles))
-            TypeCostCard(byType: s.byType, currency: s.currency, energy: GarageEnergy(s.vehicles),
-                         hasRecords: s.vehicles.contains { $0.maintenanceCount > 0 })
-            // 지출을 적은 적이 없으면 카드째 숨김
-            if !s.byExpenseCategory.isEmpty {
-                ExpenseCategoryCard(byCategory: s.byExpenseCategory, currency: s.currency, energy: GarageEnergy(s.vehicles))
+                MonthlyCostCard(monthly: s.monthly, currency: s.currency, energy: GarageEnergy(s.vehicles))
+                TypeCostCard(byType: s.byType, currency: s.currency, energy: GarageEnergy(s.vehicles),
+                             hasRecords: s.vehicles.contains { $0.maintenanceCount > 0 })
+                // 지출을 적은 적이 없으면 카드째 숨김
+                if !s.byExpenseCategory.isEmpty {
+                    ExpenseCategoryCard(byCategory: s.byExpenseCategory, currency: s.currency, energy: GarageEnergy(s.vehicles))
+                }
+                RecentCard(recent: s.recent)
+                VehicleBreakdownCard(vehicles: s.vehicles)
             }
-            RecentCard(recent: s.recent)
-            VehicleBreakdownCard(vehicles: s.vehicles)
         }
     }
 }
