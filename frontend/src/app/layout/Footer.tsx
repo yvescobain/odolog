@@ -8,7 +8,7 @@ export function Footer() {
 
   return (
     <footer className="border-t border-border">
-      <div className="mx-auto flex max-w-[76rem] items-center gap-5 px-5 py-8 pb-[calc(2rem+env(safe-area-inset-bottom))] text-caption text-muted-foreground sm:px-8 lg:px-10">
+      <div className="mx-auto flex max-w-(--page-width) items-center gap-5 px-5 py-8 pb-[calc(2rem+env(safe-area-inset-bottom))] text-caption text-muted-foreground sm:px-8 lg:px-10">
         <span>{t.app.name}</span>
         <Link to="/privacy" className="transition-opacity duration-200 ease-apple hover:opacity-70">
           {t.footer.privacy}

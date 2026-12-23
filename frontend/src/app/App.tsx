@@ -77,7 +77,7 @@ function App() {
         본문 폭 76rem. 넓은 화면은 열 분할, 글 열은 700px 이하
         넉넉한 아래 여백
       */}
-      <main className="mx-auto w-full max-w-[76rem] px-5 pt-10 pb-28 sm:px-8 sm:pt-20 sm:pb-40 lg:px-10">
+      <main className="mx-auto w-full max-w-(--page-width) px-5 pt-10 pb-28 sm:px-8 sm:pt-20 sm:pb-40 lg:px-10">
         {/*
           pathname key 로 전환 연출 재실행
           0.18s 페이드만

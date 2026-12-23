@@ -35,9 +35,9 @@ test('로그인 전 지구본에서 중국어를 고르면 바로 바뀌고 새�
   await page.getByRole('button', { name: /Language/ }).click()
   await page.getByRole('menuitemradio', { name: '简体中文' }).click()
 
-  await expect(page.getByText('下次又是什么时候。')).toBeVisible()
+  await expect(page.getByText('不再错过。')).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh')
 
   await page.reload()
-  await expect(page.getByText('下次又是什么时候。')).toBeVisible()
+  await expect(page.getByText('不再错过。')).toBeVisible()
 })

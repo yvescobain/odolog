@@ -159,6 +159,14 @@
   라이트(기본값)
   바닥은 옅은 회색, 카드는 흰색. 층 구분
 */
+/* 본문·헤더·푸터가 함께 쓰는 폭. 소개 화면만 넓게(좌우 두 덩어리 사이를 벌리려고) */
+:root {
+  --page-width: 76rem;
+}
+:root:has([data-wide-page]) {
+  --page-width: max(76rem, min(90rem, 100vw - 4rem));
+}
+
 :root {
   color-scheme: light;
 

@@ -8,6 +8,7 @@ import type { CompanionMood } from '@/shared/ui/companion'
 import { keepDraftLook, readDraftLook } from '@/shared/ui/companion-look'
 import type { CompanionLook } from '@/shared/ui/companion-look'
 import { CompanionPicker } from '@/shared/ui/companion-picker'
+import { useMediaQuery } from '@/shared/lib/hooks/useMediaQuery'
 import { useI18n } from '@/shared/i18n/I18nContext'
 
 // 소개 화면. 비로그인 전용(갈림은 HomePage)
@@ -22,7 +23,8 @@ export function LandingPage() {
   }
 
   return (
-    <div className="flex flex-col gap-20 sm:gap-36">
+    // 앱 화면보다 넓게. 글이 넓어지는 게 아니라 좌우 두 덩어리 사이가 벌어짐
+    <div data-wide-page className="flex flex-col gap-24 sm:gap-40">
       <Hero look={look} />
       <CompanionStudio look={look} onChange={change} />
       <Highlights />
@@ -34,32 +36,36 @@ export function LandingPage() {
 
 function Hero({ look }: { look: CompanionLook }) {
   const { t } = useI18n()
+  const wide = useMediaQuery('(min-width: 64rem)')
 
   return (
-    // 가운데 정렬은 랜딩 전용. 앱 바깥이라는 신호
-    <section className="flex flex-col items-center gap-8 pt-2 text-center sm:gap-10 sm:pt-20">
-      <Companion mood="awake" size={136} look={look} />
+    // 가로 자르기: 캐릭터 캔버스가 제 크기보다 넓어 좁은 창에서 가로 스크롤이 생김
+    // 넓으면 왼쪽 글, 오른쪽 캐릭터. 좁으면 캐릭터가 위로 와 가운데 정렬
+    <section className="flex flex-col-reverse items-center gap-10 overflow-x-clip text-center lg:grid lg:min-h-[34rem] lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-24 lg:text-left">
+      <div className="flex flex-col items-center gap-8 lg:items-start">
+        {/* 두 마디를 각각 한 덩어리로. 좁은 화면에서도 앞 마디의 끝과 뒤 마디가 한 줄에 섞이지 않게 */}
+        <h1 className="text-[clamp(2.75rem,1.4rem+5.2vw,6rem)] leading-[1.02] font-semibold tracking-[-0.045em] text-strong">
+          <span className="block text-balance">{t.landing.headline1}</span>{' '}
+          <span className="block text-balance">{t.landing.headline2}</span>
+        </h1>
 
-      {/*
-        두 마디를 각각 한 덩어리로. 좁은 화면에서도 앞 마디의 끝과 뒤 마디가 한 줄에 섞이지 않게
-        크기는 화면 제목보다 한 단 위
-      */}
-      <h1 className="max-w-4xl text-[clamp(2.5rem,1.5rem+4.4vw,4.5rem)] leading-[1.02] font-semibold tracking-[-0.045em] text-strong">
-        <span className="block text-balance">{t.landing.headline1}</span>{' '}
-        <span className="block text-balance">{t.landing.headline2}</span>
-      </h1>
+        <p className="max-w-xl text-[1.125rem] leading-relaxed text-pretty whitespace-pre-line text-muted-foreground sm:text-[1.25rem]">
+          {t.landing.lede}
+        </p>
 
-      <p className="max-w-xl text-lede text-muted-foreground">
-        {t.landing.lede}
-      </p>
+        <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+          <Button size="lg" render={<Link to="/signup" />}>
+            {t.landing.start}
+          </Button>
+          <Button size="lg" variant="ghost" render={<Link to="/login" />}>
+            {t.landing.login}
+          </Button>
+        </div>
+      </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-        <Button size="lg" render={<Link to="/signup" />}>
-          {t.landing.start}
-        </Button>
-        <Button size="lg" variant="ghost" render={<Link to="/login" />}>
-          {t.landing.login}
-        </Button>
+      {/* 크기는 폭마다 하나만 그림. 두 번 그리면 캔버스도 둘 */}
+      <div className="flex justify-center">
+        <Companion mood="awake" size={wide ? 320 : 152} look={look} />
       </div>
     </section>
   )
@@ -80,7 +86,7 @@ function CompanionStudio({ look, onChange }: { look: CompanionLook; onChange: (l
         <h2 id="companion-studio" className="text-headline text-balance text-strong">
           {words.title}
         </h2>
-        <p className="max-w-lg text-body leading-relaxed text-muted-foreground">{words.body}</p>
+        <p className="max-w-lg text-lede text-muted-foreground">{words.body}</p>
       </div>
 
       <div className="grid overflow-hidden rounded-2xl border border-border bg-card shadow-glass sm:rounded-3xl lg:grid-cols-2">
@@ -102,7 +108,7 @@ function CompanionStudio({ look, onChange }: { look: CompanionLook; onChange: (l
           </div>
         </div>
 
-        <div className="flex flex-col justify-center gap-8 p-6 sm:p-10">
+        <div className="flex flex-col justify-center gap-8 p-6 sm:p-10 xl:p-16">
           <CompanionPicker look={look} onChange={onChange} />
           <div className="flex flex-col items-start gap-3">
             <Button size="lg" variant="secondary" render={<Link to="/signup" />}>
@@ -128,18 +134,13 @@ function Highlights() {
   const { t } = useI18n()
 
   return (
-    // gap-px 격자로 칸 사이 1px
-    // 칸 4개라 sm 2×2, lg 한 줄
-    <section className="reveal grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:rounded-2xl sm:grid-cols-2 lg:grid-cols-4">
+    // 상자 없이 간격으로만 나눔. sm 2×2, lg 한 줄
+    <section className="reveal grid gap-x-16 gap-y-14 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-12 xl:gap-x-20">
       {HIGHLIGHTS.map(({ key, Icon }) => (
-        <div key={key} className="flex flex-col gap-4 bg-background p-8">
-          <Icon className="size-5 text-muted-foreground" strokeWidth={1.75} aria-hidden="true" />
-          <h2 className="text-body font-semibold tracking-[-0.01em] text-strong">
-            {t.landing.highlights[key].title}
-          </h2>
-          <p className="text-caption leading-relaxed text-muted-foreground">
-            {t.landing.highlights[key].body}
-          </p>
+        <div key={key} className="flex flex-col gap-3 border-t border-border pt-7">
+          <Icon className="mb-3 size-6 text-strong" strokeWidth={1.75} aria-hidden="true" />
+          <h2 className="text-section text-strong">{t.landing.highlights[key].title}</h2>
+          <p className="text-body leading-relaxed text-balance text-muted-foreground">{t.landing.highlights[key].body}</p>
         </div>
       ))}
     </section>
@@ -157,10 +158,10 @@ function Preview() {
   ]
 
   return (
-    <section className="reveal flex flex-col gap-10">
-      <div className="flex flex-col items-center gap-3 text-center">
-        <h2 className="text-headline text-strong">{t.landing.previewTitle}</h2>
-        <p className="max-w-md text-body leading-relaxed text-muted-foreground">
+    <section className="reveal grid grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-24">
+      <div className="flex flex-col items-center gap-4 text-center lg:items-start lg:text-left">
+        <h2 className="text-headline text-balance text-strong">{t.landing.previewTitle}</h2>
+        <p className="max-w-md text-lede text-balance text-muted-foreground">
           {t.landing.previewBody}
         </p>
       </div>
@@ -201,8 +202,8 @@ function Closing() {
   const { t } = useI18n()
 
   return (
-    <section className="reveal flex flex-col items-center gap-7 border-t border-border pt-20 text-center">
-      <h2 className="max-w-lg text-headline text-strong">{t.landing.closing}</h2>
+    <section className="reveal flex flex-col items-center gap-7 border-t border-border pt-24 text-center">
+      <h2 className="max-w-2xl text-headline text-balance text-strong">{t.landing.closing}</h2>
 
       <Button size="lg" render={<Link to="/signup" />}>
         {t.landing.start}

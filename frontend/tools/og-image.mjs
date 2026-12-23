@@ -14,7 +14,7 @@ await page.setContent(`<!doctype html><html lang="ko"><style>
   h1 { margin: 0; font-size: 84px; line-height: 1.2; font-weight: 700; letter-spacing: -0.04em; }
   p { margin: 0; font-size: 36px; color: #a9a9b0; }
 </style><header>${mark}오도로그</header>
-<h1>마지막 정비가 언제였는지,<br>다음은 언제인지.</h1>
+<h1>정비할 때,<br>놓치지 마세요.</h1>
 <p>차량 정비 기록 · 주유 · 연비 차계부</p></html>`)
 await page.screenshot({ path: new URL('../public/og.png', import.meta.url).pathname })
 await browser.close()
