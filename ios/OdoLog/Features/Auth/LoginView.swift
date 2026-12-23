@@ -23,7 +23,7 @@ struct LoginView: View {
                             Spacer()
                             PreLoginControls()
                         }
-                        Text("마지막 정비가 언제였는지,\n다음은 언제인지.")
+                        Text("정비할 때,\n놓치지\u{00A0}마세요.")
                             .font(.system(size: 30, weight: .semibold))
                             .tracking(-1.2)
                             .foregroundStyle(Odo.strong)

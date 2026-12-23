@@ -5015,34 +5015,6 @@
         }
       }
     },
-    "마지막 정비가 언제였는지,\n다음은 언제인지." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "When your last service was,\nand when the next one is."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "前回の整備はいつだったか、\n次はいつなのか。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "마지막 정비가 언제였는지,\n다음은 언제인지."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "上次保养是什么时候，\n下次又是什么时候。"
-          }
-        }
-      }
-    },
     "마지막으로 언제 했는지 고르세요.\n기억나지 않는 항목은 그대로 두면 됩니다." : {
       "localizations" : {
         "en" : {
@@ -12179,6 +12151,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "保养日期"
+          }
+        }
+      }
+    },
+    "정비할 때,\n놓치지 마세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Never miss\na service again."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "整備の時期を、\nもう逃さない。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정비할 때,\n놓치지 마세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保养时间，\n不再错过。"
           }
         }
       }
