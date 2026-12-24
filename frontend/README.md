@@ -28,4 +28,4 @@ npm run dev     # http://localhost:5173
 
 운영용 빌드는 `VITE_API_BASE_URL= npm run build` 로 만든다(화면과 API 가 같은 주소). 올리는 순서는 `docs/DEPLOY.md`.
 
-프로젝트 전체 구조와 설계 결정은 저장소 루트의 `README.md`·`CLAUDE.md`, 디자인 시스템은 `docs/DESIGN.md` 참고.
+프로젝트 전체 구조와 설계 결정은 `docs/GUIDE.md`·`CLAUDE.md`, 디자인 시스템은 `docs/DESIGN.md` 참고.
