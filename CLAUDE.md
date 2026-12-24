@@ -367,7 +367,7 @@
     ├── docs/                           GUIDE · SETUP · TROUBLESHOOTING · DESIGN · QA · DEPLOY · APPSTORE · ESSENTIALS · REVIEW-2026-10-14 (역할은 위 "문서 작성 규칙")
     ├── src/                            백엔드 (Spring Boot)
     ├── frontend/                       프론트엔드 (Vite + React)
-    ├── scripts/                        맥에서 돌리는 것 — deploy.sh(테스트·빌드·바뀐 것만 올림·확인·되돌림) · pull-backups.sh · run-local.sh(연습용 DB 로 켜기) · ios-test.sh(시뮬레이터에서 앱을 눌러 봄).
+    ├── scripts/                        맥에서 돌리는 것 — deploy.sh(테스트·빌드·바뀐 것만 올림·확인·되돌림) · pull-backups.sh · auto-backup.sh(그것을 맥이 매일 저절로. launchd, 저장소 밖에 복사해 돎) · run-local.sh(연습용 DB 로 켜기) · ios-test.sh(시뮬레이터에서 앱을 눌러 봄).
     │                                   server/apply.sh 는 ssh 로 넘겨 서버에서 도는 부분. 서버 주소는 Tailscale 이 알려 주고 저장소에 적지 않는다
     ├── deploy/                         배포 설정 — nginx(사이트·보안 헤더·CSP), systemd, 환경변수 모양, 백업. CSP 의 인라인 스크립트 해시는
     │                                   `frontend/index.html` 과 짝(`frontend/src/csp.test.ts` 가 지킨다). 운영 백엔드는 127.0.0.1 에만 붙는다

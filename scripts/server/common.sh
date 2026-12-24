@@ -9,7 +9,8 @@ warn() { printf '   \033[33m! %s\033[0m\n' "$1"; }
 die() { printf '\n\033[31m✗ %s\033[0m\n' "$1" >&2; exit 1; }
 
 SSH_KEY="${ODOLOG_SSH_KEY:-$HOME/.ssh/odolog.pem}"
-SSH_OPTS="-i $SSH_KEY -o ConnectTimeout=10"
+# ServerAlive: 붙은 뒤 끊기면 1분 안에 포기. 저절로 도는 백업이 멈춘 채 남아 다음 날 것까지 막지 않게
+SSH_OPTS="-i $SSH_KEY -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=4"
 
 find_server() {
   SERVER="${ODOLOG_SERVER:-}"
