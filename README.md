@@ -33,7 +33,7 @@
 | 백엔드 | Java 17 · Spring Boot 4.2 · JPA · MariaDB · Flyway — API 58개 |
 | 프론트엔드 | React 19 · TypeScript · Tailwind CSS · TanStack Query |
 | iOS 앱 | SwiftUI · 위젯 · Siri — 웹과 같은 API. 앱 스토어에는 아직 없음 |
-| 테스트 | 백엔드 926 · 프론트 756 · 실제 브라우저 38 · iOS 화면 6 |
+| 테스트 | 백엔드 926 · 프론트 756 · 실제 브라우저 39 · iOS 화면 6 |
 | 운영 | AWS 서버 한 대 · nginx · systemd · 매일 DB 백업 · 실패하면 되돌리는 배포 스크립트 |
 
 이미 타던 차를 등록하는 경우를 기본으로 봅니다. 현재 주행거리와 기억나는 정비 몇 가지만 적으면 다음 정비 시점이 바로 뜹니다.
@@ -909,7 +909,7 @@ npm run dev     # http://localhost:5173
 ```
 ./gradlew test                  # 백엔드 926개
 cd frontend && npm run test     # 프론트 756개 (vitest)
-cd frontend && npm run e2e      # 실제 브라우저 38개 (Playwright). 처음엔 npx playwright install chromium
+cd frontend && npm run e2e      # 실제 브라우저 39개 (Playwright). 처음엔 npx playwright install chromium
 cd frontend && npm run lint     # oxlint
 ./scripts/ios-test.sh           # iOS 앱을 시뮬레이터에서 눌러 봄 6개 (약 5분)
 cd frontend && npm run build    # tsc -b + vite build (화면은 라우트 단위로 나눠 받는다)

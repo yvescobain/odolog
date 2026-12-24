@@ -6,7 +6,7 @@ import type { VehicleResponse } from '@/features/vehicles/api/types'
 import { VehicleNewPage } from '@/features/vehicles/pages/VehicleNewPage'
 import { ApiError } from '@/shared/api/client'
 import { createFormatter } from '@/shared/lib/format'
-import { renderWithProviders } from '@/shared/lib/renderWithProviders'
+import { pickOnWheel, renderWithProviders } from '@/shared/lib/renderWithProviders'
 import { en } from '@/shared/i18n/messages/en'
 
 vi.mock('@/features/vehicles/api/endpoints', () => ({ registerVehicle: vi.fn() }))
@@ -66,7 +66,7 @@ describe('VehicleNewPage', () => {
     vi.mocked(registerVehicle).mockResolvedValue({ id: 'VEH000000001' } as VehicleResponse)
     renderPage()
     fillKorean()
-    fireEvent.change(screen.getByLabelText('동력'), { target: { value: 'ELECTRIC' } })
+    pickOnWheel('동력', '전기')
     fireEvent.click(screen.getByLabelText('파랑'))
     fireEvent.click(screen.getByRole('button', { name: '등록' }))
 

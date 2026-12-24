@@ -453,7 +453,7 @@ export const ja: Messages = {
       colorNone: '選択しない',
       powertrain: '動力',
       powertrainHint: '電気自動車は充電、プラグインハイブリッドは給油と充電の両方を記録します。通常のハイブリッドは燃料です。',
-      powertrains: { COMBUSTION: '燃料（ガソリン・ディーゼル・LPG・ハイブリッド）', ELECTRIC: '電気', PLUG_IN_HYBRID: 'プラグインハイブリッド' },
+      powertrains: { COMBUSTION: '燃料', ELECTRIC: '電気', PLUG_IN_HYBRID: 'プラグインハイブリッド' },
       colors: {
         WHITE: 'ホワイト',
         SILVER: 'シルバー',

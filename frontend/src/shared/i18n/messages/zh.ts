@@ -443,7 +443,7 @@ export const zh: Messages = {
       colorNone: '不选择',
       powertrain: '动力',
       powertrainHint: '纯电车记录充电，插电混动同时记录加油和充电。普通混动按燃油。',
-      powertrains: { COMBUSTION: '燃油（汽油、柴油、LPG、混动）', ELECTRIC: '纯电', PLUG_IN_HYBRID: '插电混动' },
+      powertrains: { COMBUSTION: '燃油', ELECTRIC: '纯电', PLUG_IN_HYBRID: '插电混动' },
       colors: {
         WHITE: '白色',
         SILVER: '银色',

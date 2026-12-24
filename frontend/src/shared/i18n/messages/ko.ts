@@ -459,7 +459,7 @@ export const ko = {
       colorNone: '선택 안 함',
       powertrain: '동력',
       powertrainHint: '전기차는 충전, 플러그인 하이브리드는 주유와 충전을 함께 적습니다. 일반 하이브리드는 연료입니다.',
-      powertrains: { COMBUSTION: '연료(가솔린·디젤·LPG·하이브리드)', ELECTRIC: '전기', PLUG_IN_HYBRID: '플러그인 하이브리드' },
+      powertrains: { COMBUSTION: '연료', ELECTRIC: '전기', PLUG_IN_HYBRID: '플러그인 하이브리드' },
       colors: {
         WHITE: '흰색',
         SILVER: '은색',

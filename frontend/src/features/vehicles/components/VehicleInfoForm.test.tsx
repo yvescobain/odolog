@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { VehicleResponse } from '@/features/vehicles/api/types'
 import { VehicleInfoForm } from '@/features/vehicles/components/VehicleInfoForm'
 import { ApiError } from '@/shared/api/client'
-import { renderWithProviders } from '@/shared/lib/renderWithProviders'
+import { pickOnWheel, renderWithProviders } from '@/shared/lib/renderWithProviders'
 
 vi.mock('@/features/vehicles/api/endpoints', () => ({ updateVehicle: vi.fn() }))
 const { updateVehicle } = await import('@/features/vehicles/api/endpoints')
@@ -49,7 +49,7 @@ describe('VehicleInfoForm', () => {
     expect(within(list).getByText('미상')).toBeTruthy()
     expect(within(list).getByText('모름')).toBeTruthy()
     expect(within(list).getByText('선택 안 함')).toBeTruthy()
-    expect(within(list).getByText('연료(가솔린·디젤·LPG·하이브리드)')).toBeTruthy()
+    expect(within(list).getByText('연료')).toBeTruthy()
   })
 
   it('열면 번호판에 포커스', () => {
@@ -68,19 +68,19 @@ describe('VehicleInfoForm', () => {
     const diesel: VehicleResponse = { ...vehicle, fuelType: 'DIESEL' }
     vi.mocked(updateVehicle).mockResolvedValue(diesel)
     openForm()
-    fireEvent.change(screen.getByLabelText('유종'), { target: { value: 'DIESEL' } })
+    pickOnWheel('유종', '경유')
     save()
     await waitFor(() => expect(updateVehicle).toHaveBeenLastCalledWith(vehicle.id, { fuelType: 'DIESEL' }))
     cleanup()
 
     openForm(diesel)
-    fireEvent.change(screen.getByLabelText('유종'), { target: { value: '' } })
+    pickOnWheel('유종', '모름')
     save()
     await waitFor(() => expect(updateVehicle).toHaveBeenLastCalledWith(vehicle.id, { clearFuelType: true }))
     cleanup()
 
     openForm(diesel)
-    fireEvent.change(screen.getByLabelText('동력'), { target: { value: 'ELECTRIC' } })
+    pickOnWheel('동력', '전기')
     expect(screen.queryByLabelText('유종')).toBeNull()
     save()
     await waitFor(() => expect(updateVehicle).toHaveBeenLastCalledWith(vehicle.id, { powertrain: 'ELECTRIC' }))
@@ -117,7 +117,7 @@ describe('VehicleInfoForm', () => {
     vi.mocked(updateVehicle).mockResolvedValue(vehicle)
     openForm()
     fireEvent.click(screen.getByLabelText('파랑'))
-    fireEvent.change(screen.getByLabelText('동력'), { target: { value: 'PLUG_IN_HYBRID' } })
+    pickOnWheel('동력', '플러그인 하이브리드')
     save()
 
     await waitFor(() =>

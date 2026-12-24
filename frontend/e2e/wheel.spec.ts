@@ -66,6 +66,29 @@ test('컴퓨터: 날짜를 치거나, 버튼으로 휠을 열어 끌기·마우�
   expect(await page.evaluate<number>('scrollY')).toBe(before)
 })
 
+test('유종도 휠로 고르고, 고른 값이 주유 기록에 남는다', async ({ page }) => {
+  await signUp(page, uniqueEmail('fuel-type'))
+  await registerVehicle(page, '73가7373', 10000)
+  await page.getByRole('button', { name: '주유 기록하기' }).click()
+  await page.locator('#fuel-odometer').fill('10500')
+  await page.locator('#fuel-liters').fill('40')
+  await page.locator('#fuel-cost').fill('70000')
+
+  const field = page.locator('#fuel-type')
+  await expect(field).toContainText('모름')
+  await field.click()
+  await centerOf(page, '유종')
+  // 모름 → 휘발유 → 고급 휘발유 → 경유
+  const wheel = page.getByRole('listbox', { name: '유종' })
+  await wheel.focus()
+  for (let i = 0; i < 3; i += 1) await wheel.press('ArrowDown')
+  await expect(field).toContainText('경유')
+
+  await page.locator('form').filter({ has: page.locator('#fuel-odometer') }).locator('button[type=submit]').click()
+  await expect(page.locator('#fuel-odometer')).toHaveCount(0)
+  await expect(page.getByText('경유', { exact: true })).toBeVisible()
+})
+
 test.describe('폰', () => {
   test.use({ viewport: { width: 375, height: 740 }, hasTouch: true, isMobile: true })
 

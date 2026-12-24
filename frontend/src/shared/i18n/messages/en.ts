@@ -459,7 +459,7 @@ export const en: Messages = {
       colorNone: 'None',
       powertrain: 'Powertrain',
       powertrainHint: 'Electric cars log charging; plug-in hybrids log both fill-ups and charging. Regular hybrids count as fuel.',
-      powertrains: { COMBUSTION: 'Fuel (gasoline, diesel, LPG, hybrid)', ELECTRIC: 'Electric', PLUG_IN_HYBRID: 'Plug-in hybrid' },
+      powertrains: { COMBUSTION: 'Fuel', ELECTRIC: 'Electric', PLUG_IN_HYBRID: 'Plug-in hybrid' },
       colors: {
         WHITE: 'White',
         SILVER: 'Silver',

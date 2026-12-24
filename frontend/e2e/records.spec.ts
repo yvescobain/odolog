@@ -276,7 +276,9 @@ test('전기차는 충전을 kWh 로 적고, 완충 두 번 사이의 전비를 
   await page.locator('#modelName').fill('EV6')
   await page.locator('#modelYear').fill('2023')
   await page.locator('#odometer').fill('10000')
-  await page.locator('#powertrain').selectOption('ELECTRIC')
+  await page.locator('#powertrain').click()
+  await page.getByRole('listbox', { name: '동력' }).press('ArrowDown')
+  await expect(page.locator('#powertrain')).toContainText('전기')
   await page.getByRole('button', { name: '등록', exact: true }).click()
   await expect(page).toHaveURL(/\/vehicles\/[A-Za-z0-9]{12}$/)
 

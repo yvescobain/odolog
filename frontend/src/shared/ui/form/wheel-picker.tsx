@@ -43,26 +43,34 @@ interface Drag {
   samples: [y: number, time: number][]
 }
 
+export interface WheelOption<T extends string | number> {
+  value: T
+  label: string
+}
+
 /** 3D 원통 휠 한 칸. 끌기·마우스 휠·화살표·줄 누르기. 여럿을 나란히 놓아 날짜로 씀 */
-export function WheelPicker({
-  values,
+export function WheelPicker<T extends string | number>({
+  options,
   value,
   suffix = '',
   ariaLabel,
   onChange,
 }: {
-  values: number[]
-  value: number
+  options: WheelOption<T>[]
+  value: T
   /** 숫자 뒤 단위(년·월·일) */
   suffix?: string
   ariaLabel: string
   /** 손을 뗀 뒤 멈출 자리로 한 번. 도중에 부르면 2월을 스치기만 해도 31일이 28일로 깎임 */
-  onChange: (value: number) => void
+  onChange: (value: T) => void
 }) {
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
   const optionId = useId()
-  const last = values.length - 1
-  const index = Math.max(0, values.indexOf(value))
+  const last = options.length - 1
+  const index = Math.max(
+    0,
+    options.findIndex((option) => option.value === value),
+  )
 
   const rootRef = useRef<HTMLDivElement>(null)
   const drumRef = useRef<HTMLDivElement>(null)
@@ -123,9 +131,10 @@ export function WheelPicker({
     (to: number, duration: number) => {
       const row = clamp(to, 0, last)
       glide(row, duration)
-      if (values[row] !== undefined && values[row] !== value) onChange(values[row])
+      const next = options[row]
+      if (next !== undefined && next.value !== value) onChange(next.value)
     },
-    [glide, last, onChange, value, values],
+    [glide, last, onChange, options, value],
   )
 
   // 첫 그림과 밖에서 바뀐 값(31일 → 28일). 이미 그 줄로 굴러가는 중이면 그대로 둠
@@ -222,13 +231,13 @@ export function WheelPicker({
   }
 
   const rows = (crisp: boolean) =>
-    values.map((entry, row) => (
+    options.map((option, row) => (
       <div
-        key={entry}
+        key={option.value}
         {...(!crisp && {
-          id: `${optionId}-${entry}`,
+          id: `${optionId}-${option.value}`,
           role: 'option',
-          'aria-selected': entry === value,
+          'aria-selected': option.value === value,
           // 화면 낭독기의 두 번 탭도 여기로 옴
           onClick: () => {
             if (!dragged.current) settle(row, 300)
@@ -244,7 +253,7 @@ export function WheelPicker({
           transform: `rotateX(${-ROW_ANGLE * row}deg) translateZ(${RADIUS}px)`,
         }}
       >
-        {entry}
+        {option.label}
         {suffix !== '' && <span className="ml-0.5 text-unit text-muted-foreground">{suffix}</span>}
       </div>
     ))
@@ -256,7 +265,7 @@ export function WheelPicker({
       ref={rootRef}
       role="listbox"
       aria-label={ariaLabel}
-      aria-activedescendant={`${optionId}-${values[index]}`}
+      aria-activedescendant={options[index] && `${optionId}-${options[index].value}`}
       tabIndex={0}
       onKeyDown={handleKeyDown}
       onPointerDown={handlePointerDown}

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { FuelForm } from '@/features/fuel/components/FuelForm'
 import type { FuelRecordResponse } from '@/features/fuel/api/types'
-import { answerDialog, renderWithProviders } from '@/shared/lib/renderWithProviders'
+import { answerDialog, pickOnWheel, renderWithProviders } from '@/shared/lib/renderWithProviders'
 import { createFormatter } from '@/shared/lib/format'
 
 vi.mock('@/features/fuel/api/endpoints', () => ({
@@ -555,9 +555,9 @@ describe('FuelForm 유종', () => {
 
   it('새 기록은 차량의 유종에서 시작하고, 고친 값을 보낸다', async () => {
     const onSaved = renderForm('COMBUSTION', null)
-    expect((screen.getByLabelText('유종') as HTMLSelectElement).value).toBe('GASOLINE')
+    expect(screen.getByRole('button', { name: '유종' }).textContent).toContain('휘발유')
     fillNew(/주유량/)
-    fireEvent.change(screen.getByLabelText('유종'), { target: { value: 'PREMIUM_GASOLINE' } })
+    pickOnWheel('유종', '고급 휘발유')
     fireEvent.click(screen.getByRole('button', { name: '등록' }))
     await vi.waitFor(() => expect(onSaved).toHaveBeenCalled())
     expect(vi.mocked(registerFuelRecord).mock.calls[0][1].fuelType).toBe('PREMIUM_GASOLINE')
@@ -575,8 +575,8 @@ describe('FuelForm 유종', () => {
 
   it('수정은 기록의 유종을 보이고(차량 것이 아니라), 비우면 clear 플래그', async () => {
     const onSaved = renderForm('COMBUSTION', { ...RECORD, fuelType: 'DIESEL' })
-    expect((screen.getByLabelText('유종') as HTMLSelectElement).value).toBe('DIESEL')
-    fireEvent.change(screen.getByLabelText('유종'), { target: { value: '' } })
+    expect(screen.getByRole('button', { name: '유종' }).textContent).toContain('경유')
+    pickOnWheel('유종', '모름')
     fireEvent.click(screen.getByRole('button', { name: '저장' }))
     await vi.waitFor(() => expect(onSaved).toHaveBeenCalled())
     expect(sentFields()).toEqual({ clearFuelType: true })

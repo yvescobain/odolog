@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 
 import { cn } from '@/shared/ui/cn'
@@ -14,8 +14,9 @@ import {
   partOrder,
 } from '@/shared/ui/form/date-parts'
 import type { DatePart } from '@/shared/ui/form/date-parts'
+import { WheelPanel } from '@/shared/ui/form/wheel-panel'
 import { WheelPicker } from '@/shared/ui/form/wheel-picker'
-import { WHEEL_ROW } from '@/shared/ui/form/wheel-size'
+import { WheelTrigger } from '@/shared/ui/form/wheel-trigger'
 import { MIN_RECORD_DATE } from '@/shared/lib/limits'
 
 const YEARS_BACK = 20
@@ -42,7 +43,6 @@ function DateWheels({
   onChange: (value: string) => void
 }) {
   const { t, locale, timeZone } = useI18n()
-  const wheelRef = useRef<HTMLDivElement>(null)
   const lastYear = parse(max).year
   const shown = shownDate(value, max, timeZone)
   const { year, month, day } = parse(shown, timeZone)
@@ -75,42 +75,20 @@ function DateWheels({
   }
 
   return (
-    // 펼침 연출. 닫을 때는 없음
-    // 다 펼친 뒤 휠을 화면 안으로. 연 순간은 높이가 0 이라 이미 보인다고 판단함
-    // block: 'nearest' 로 필요할 때만 이동. 줄인 동작에서도 0.01ms 연출이라 끝 이벤트는 옴
-    <div
-      id={id}
-      className="form-open"
-      onAnimationEnd={(event) => {
-        if (event.target === event.currentTarget) {
-          wheelRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
-        }
-      }}
-    >
-      <div>
-        <div ref={wheelRef} className="relative mt-2 flex rounded-xl border border-border bg-fill">
-          {/* 가운데 선택 띠. pointer-events 없음 */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-1.5 top-1/2 -translate-y-1/2 rounded-lg border border-border bg-wash"
-            style={{ height: WHEEL_ROW }}
-          />
-
-          {/* 칸 순서는 로케일. 한국 년·월·일, 미국 월·일·년 */}
-          {partOrder(locale).map((part) => (
-            <WheelPicker
-              key={part}
-              // 접미사가 없는 언어(영어)는 칸 이름을 스크린리더용으로
-              suffix={columns[part].label}
-              ariaLabel={columns[part].label || part}
-              values={columns[part].values}
-              value={columns[part].value}
-              onChange={(next) => onChange(columns[part].pick(next))}
-            />
-          ))}
-        </div>
-      </div>
-    </div>
+    <WheelPanel id={id}>
+      {/* 칸 순서는 로케일. 한국 년·월·일, 미국 월·일·년 */}
+      {partOrder(locale).map((part) => (
+        <WheelPicker
+          key={part}
+          // 접미사가 없는 언어(영어)는 칸 이름을 스크린리더용으로
+          suffix={columns[part].label}
+          ariaLabel={columns[part].label || part}
+          options={columns[part].values.map((entry) => ({ value: entry, label: String(entry) }))}
+          value={columns[part].value}
+          onChange={(next) => onChange(columns[part].pick(next))}
+        />
+      ))}
+    </WheelPanel>
   )
 }
 
@@ -208,24 +186,14 @@ export function DateInput({
 
   return (
     <div className="flex flex-col">
-      {/* 닫힌 상태는 입력창 모양의 button. Field 의 htmlFor 연결 유지 */}
-      <button
+      <WheelTrigger
         id={id}
-        type="button"
-        aria-expanded={open}
-        aria-label={ariaLabel === undefined ? undefined : `${ariaLabel}, ${f.date(shown)}`}
-        // label 로 이름을 받으면 그 이름이 버튼 글자(날짜)를 가림. 날짜와 도움말은 설명으로 읽힘
-        aria-describedby={[`${id}-value`, hintId].filter(Boolean).join(' ')}
-        className={cn(controlClassName, 'flex items-center justify-between text-left')}
-        onClick={() => setOpen((current) => !current)}
-      >
-        <span id={`${id}-value`} className="tabular-nums">
-          {f.date(shown)}
-        </span>
-        <span className="text-caption text-muted-foreground">
-          {open ? t.dateWheel.done : t.dateWheel.change}
-        </span>
-      </button>
+        text={f.date(shown)}
+        open={open}
+        controls={wheelsId}
+        ariaLabel={ariaLabel}
+        onToggle={() => setOpen((current) => !current)}
+      />
       {wheels}
     </div>
   )

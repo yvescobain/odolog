@@ -1,5 +1,5 @@
 import { Field } from '@/shared/ui/form/field'
-import { NativeSelect } from '@/shared/ui/form/native-select'
+import { WheelSelect } from '@/shared/ui/form/wheel-select'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import { FUEL_TYPES } from '@/features/fuel/api/types'
 import type { FuelType } from '@/features/fuel/api/types'
@@ -19,14 +19,16 @@ export function FuelTypeSelect({
   const { t } = useI18n()
   return (
     <Field label={t.fuel.fuelType} htmlFor={id} hint={hint}>
-      <NativeSelect id={id} value={value ?? ''} onChange={(next) => onChange(next === '' ? null : (next as FuelType))}>
-        <option value="">{t.fuel.fuelTypeNone}</option>
-        {FUEL_TYPES.map((type) => (
-          <option key={type} value={type}>
-            {t.fuel.fuelTypes[type]}
-          </option>
-        ))}
-      </NativeSelect>
+      <WheelSelect<FuelType | ''>
+        id={id}
+        value={value ?? ''}
+        ariaLabel={t.fuel.fuelType}
+        options={[
+          { value: '', label: t.fuel.fuelTypeNone },
+          ...FUEL_TYPES.map((type) => ({ value: type, label: t.fuel.fuelTypes[type] })),
+        ]}
+        onChange={(next) => onChange(next === '' ? null : next)}
+      />
     </Field>
   )
 }

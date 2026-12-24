@@ -41,3 +41,10 @@ export async function answerDialog(buttonName: string) {
     if (screen.queryByRole('alertdialog') !== null) throw new Error('확인 창이 아직 열려 있음')
   })
 }
+
+/** 휠 칸을 열어 그 줄을 누름. 가운데에서 먼 줄은 숨겨져 있어 hidden 까지 찾음 */
+export function pickOnWheel(field: string, option: string) {
+  const button = screen.getByRole('button', { name: field })
+  if (button.getAttribute('aria-expanded') === 'false') fireEvent.click(button)
+  fireEvent.click(within(screen.getByRole('listbox', { name: field })).getByRole('option', { name: option, hidden: true }))
+}
