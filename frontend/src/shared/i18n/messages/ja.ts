@@ -997,6 +997,12 @@ export const ja: Messages = {
     },
   },
 
+  notFound: {
+    title: 'ページが見つかりません',
+    body: 'アドレスが変わったか、間違っているようです。',
+    home: '最初の画面へ',
+  },
+
   landing: {
     headline1: '整備の時期を、',
     headline2: 'もう逃さない。',

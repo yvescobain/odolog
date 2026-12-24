@@ -121,10 +121,10 @@ if [ "$WEB" = 1 ] || [ "$HEADERS" = 1 ]; then
     sudo systemctl reload nginx || restore_web "nginx 를 다시 읽지 못함"
   fi
   if [ "$WEB" = 1 ]; then
-    # 부르는 파일을 먼저, 첫 화면을 나중에. 그 사이에 온 손님이 없는 파일을 부르지 않게
+    # 부르는 파일을 먼저, 화면(HTML)을 나중에. 그 사이에 온 손님이 없는 파일을 부르지 않게
     # 옛 assets 는 남김. 열어 둔 탭이 아직 부름
-    sudo tar --no-same-owner --exclude=./index.html --exclude=./sw.js -xzf "$STAGE/web.tar.gz" -C "$WWW" \
-      && sudo tar --no-same-owner -xzf "$STAGE/web.tar.gz" -C "$WWW" ./index.html ./sw.js \
+    sudo tar --no-same-owner --exclude='./*.html' --exclude=./sw.js -xzf "$STAGE/web.tar.gz" -C "$WWW" \
+      && sudo tar --no-same-owner -xzf "$STAGE/web.tar.gz" -C "$WWW" --wildcards './*.html' ./sw.js \
       || restore_web "화면 파일을 풀지 못함"
   fi
 

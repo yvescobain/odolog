@@ -1,9 +1,10 @@
 import { Suspense, lazy } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Link, Navigate } from 'react-router'
+import { Link, Navigate, useLocation, useNavigationType } from 'react-router'
 
 import { useAuth } from '@/features/auth/context/AuthContext'
 import { LandingPage } from '@/app/LandingPage'
+import { isPrerendered, preferredLanding } from '@/app/landingPaths'
 import { DashboardSkeleton } from '@/features/summary/components/DashboardSkeleton'
 import { fetchSummary } from '@/features/summary/api/endpoints'
 import { Button } from '@/shared/ui/base/button'
@@ -23,13 +24,15 @@ const Dashboard = lazy(() =>
 
 /**
  * '/' 의 세 얼굴: 비로그인 → 소개, 0대 → 등록 권유, 1대 이상 → 통계
- * 갈림만 여기. 통계 화면은 features/summary
+ * 소개는 언어마다 주소가 있음(/en·/ja·/zh). 갈림만 여기. 통계 화면은 features/summary
  */
 export function HomePage() {
   const { user, loading, sessionEnded, endedEmail } = useAuth()
+  const { pathname, hash } = useLocation()
+  const navigationType = useNavigationType()
 
-  // 세션 복구 전 판단 금지. 소개 화면 깜빡임 방지
-  if (loading) {
+  // 세션 복구 전 판단 금지. 소개 화면 깜빡임 방지. 이미 그려진 소개 화면으로 열렸으면 그대로 이어감
+  if (loading && !isPrerendered) {
     return <LoadingText className="justify-center py-24" />
   }
 
@@ -39,8 +42,12 @@ export function HomePage() {
   }
 
   if (user === null) {
-    return <LandingPage />
+    const elsewhere = preferredLanding(pathname, hash, navigationType !== 'POP')
+    return elsewhere === undefined ? <LandingPage /> : <Navigate to={elsewhere} replace />
   }
+
+  // 회원의 홈은 '/' 하나
+  if (pathname !== '/') return <Navigate to="/" replace />
 
   return <SignedInHome nickname={user.nickname} />
 }

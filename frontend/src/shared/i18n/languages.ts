@@ -42,9 +42,12 @@ export const LANGUAGE_INFO: Record<Language, LanguageInfo> = {
   },
 }
 
-/** 첫 번들에 든 사전 */
+/** 받아 둔 사전. 첫 화면을 그리기 전에 받으면(main.tsx) 빈 화면 없이 그 언어로 시작 */
+const received: Partial<Record<Language, Messages>> = {}
+
+/** 바로 쓸 수 있는 사전. 첫 번들에 든 것과 받아 둔 것 */
 export function bundledMessages(): Partial<Record<Language, Messages>> {
-  const bundled: Partial<Record<Language, Messages>> = {}
+  const bundled: Partial<Record<Language, Messages>> = { ...received }
   for (const code of LANGUAGES) {
     const { messages } = LANGUAGE_INFO[code]
     if (typeof messages !== 'function') bundled[code] = messages
@@ -57,7 +60,9 @@ export async function loadMessages(language: Language): Promise<Messages> {
   const { messages } = LANGUAGE_INFO[language]
   if (typeof messages !== 'function') return messages
   try {
-    return await messages()
+    const dictionary = await messages()
+    received[language] = dictionary
+    return dictionary
   } catch {
     return en
   }

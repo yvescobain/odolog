@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
+import { useLocation } from 'react-router'
 
+import { isPrerendered, landingLanguage } from '@/app/landingPaths'
 import { useAuth } from '@/features/auth/context/AuthContext'
 import { I18nContext } from '@/shared/i18n/I18nContext'
 import { LANGUAGE_INFO, bundledMessages, loadMessages } from '@/shared/i18n/languages'
@@ -17,11 +19,12 @@ function localeFor(language: Language, browserTag: string) {
 
 /**
  * 언어·단위·통화·시간대 공급. 로그인하면 계정 설정, 아니면 브라우저 추정값
- * 언어만은 로그인 전에도 고를 수 있음(헤더). 계정 설정 > 고른 언어 > 브라우저 추정
+ * 언어만은 로그인 전에도 고를 수 있음(헤더). 계정 설정 > 소개 화면의 주소 > 고른 언어 > 지나온 소개 화면 > 브라우저 추정
  * 사용자 정보를 알아야 해서 shared 가 아니라 app 층
  */
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const { user } = useAuth()
+  const { user, loading } = useAuth()
+  const { pathname } = useLocation()
   const detected = useMemo(() => detectPreferences(), [])
   const [chosen, setChosen] = useState(readStoredLanguage)
 
@@ -42,7 +45,15 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     setChosen(next)
   }, [])
 
-  const language = accountLanguage ?? chosen ?? detected.language ?? 'EN'
+  // 소개 화면은 주소가 언어. 로그인했을지 모르는 동안은 고른 언어로(회원의 화면이 한국어로 번쩍이지 않게)
+  const pathLanguage = loading && !isPrerendered ? undefined : landingLanguage(pathname)
+  // /en 에서 가입으로 넘어가도 영어 그대로. '/' 는 누구나 처음 닿는 주소라 세지 않음
+  const [visited, setVisited] = useState<Language>()
+  if (pathLanguage !== undefined && pathLanguage !== 'KO' && visited !== pathLanguage) {
+    setVisited(pathLanguage)
+  }
+
+  const language = accountLanguage ?? pathLanguage ?? chosen ?? visited ?? detected.language ?? 'EN'
   const timeZone = user?.timeZone ?? detected.timeZone ?? 'UTC'
   // 추정 못 한 지역은 언어의 기본 조합
   const currency = user?.currency ?? detected.currency ?? LANGUAGE_INFO[language].currency

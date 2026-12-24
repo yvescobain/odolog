@@ -430,7 +430,7 @@
       exception/   ErrorCode · GlobalExceptionHandler · type/(상태 코드당 예외 하나)
       mail/        MailOutbox(모든 메일이 나가는 문 — 하루 한도) · MailKind · MailSendCount(시간별 수)
       validation/  InputText · InputLimits · MaxBytes · CurrencyCode(ISO 4217 + 옛 기록의 KRW)
-      web/         요청마다 도는 필터 — SecurityHeadersFilter · RequestSizeLimitFilter
+      web/         요청마다 도는 필터 — SecurityHeadersFilter · RequestSizeLimitFilter. HealthController(`/api/health`, 밖의 감시용)
 
 `common` 은 기능별로 나누지 않는다. 모든 기능이 쓰는 것이라 어느 기능으로 옮겨도 잘못된 방향의 의존이 생긴다.
 
@@ -493,7 +493,7 @@
 테스트 쪽에서 DB 주소 한 줄만 빠져도 테스트(create-drop)가 운영 DB 에 붙는다.
 대가로 세션·쿠키·페이지 상한처럼 양쪽이 같아야 하는 키는 두 번 적고 **`ConfigParityTest` 가 같은지 본다.**
 
-테스트 종류 (`./gradlew test`, 926개):
+테스트 종류 (`./gradlew test`, 928개):
 
 - Mockito 단위 테스트 · `@WebMvcTest`(서비스는 `@MockitoBean`) · `@DataJpaTest`(`@Import(JpaAuditingConfig.class)`)
 - **`@SpringBootTest` 열다섯** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는
@@ -513,9 +513,9 @@
 
     main.tsx        진입점. ThemeProvider > QueryClientProvider > BrowserRouter > AuthProvider > I18nProvider > App
     index.css       디자인 토큰 전부(docs/DESIGN.md). 테스트 파일은 @source not 으로 Tailwind 스캔에서 뺀다
-    app/            조립층 — 라우트 16개(App), HomePage(비로그인 랜딩 / 0대 등록 권유 / 대시보드 갈림), LandingPage,
+    app/            조립층 — 주소 19개(App), HomePage(비로그인 랜딩 / 0대 등록 권유 / 대시보드 갈림), LandingPage,
                     LegalPage, ProtectedRoute, ScreenErrorBoundary(화면 조각을 못 받으면 본문만 안내), I18nProvider·CompanionLookProvider(사용자를 알아야 해서 여기),
-                    usePageHead(문서 제목·canonical·noindex), layout/(Header·Footer·AuthLayout·LanguageMenu)
+                    landingPaths(소개 화면의 언어별 주소), NotFoundPage, usePageHead(문서 제목·canonical·hreflang·noindex), layout/(Header·Footer·AuthLayout·LanguageMenu)
     features/
       auth/         로그인·가입(주소 → 메일 링크 → /signup/complete)·재설정·주소 변경 확정(/email-change/confirm, 로그인 무관)·알림 메일 끄기(/reminders/unsubscribe, 로그인 무관, 버튼을 눌러야) 화면, AuthContext(세션 복구·로그인·가입 완료·로그아웃·탈퇴·401)
       account/      프로필 화면(/me)과 그 구역 — 계정·이메일 주소·비밀번호·홈 화면 설치(설치할 길이 있을 때만)·언어/단위·알림 메일(고르는 즉시 저장)·화면·캐릭터·내 정비 종류(maintenance 의 CustomServiceTypes)·내보내기/가져오기·탈퇴
@@ -584,13 +584,18 @@
   시험 때만 `server.fs.allow` 를 저장소 루트로 넓힌다 — 변환 캐시가 있으면 import 검사를 건너뛰어 `ios/`·`deploy/` 를 `?raw` 로 읽는 시험이 `Denied ID` 로 실패한다
 - **주행선**(`maintenance/components/DistanceRoad`)은 차량 상세 맨 위에서 다음 정비를 주행거리 자리에 세운다. `NextServiceCard` 와 같은 조회(`queryKeys.nextServices`)라 요청이 늘지 않는다. 배치는 `roadLayout.ts`, 규칙은 docs/DESIGN.md 8-1. 홈(`summary/components/GarageRoads`)은 홈 요약의 `vehicles[].nextServices` 로 같은 `Road` 를 그린다. iOS 는 `Features/Maintenance/DistanceRoad`·`RoadLayout`(웹의 사본) — 배치를 바꾸면 둘 다
 - **캐릭터**(`shared/ui/companion`)는 `bot-avatars`(MIT, 0.x 라 **버전 고정**)를 지연 조각으로 받는다(gzip 54kB, 첫 번들에 넣지 않음). 못 받으면 캐릭터만 빠진다.
+  **화면에 보이는 동안 GPU 를 쓴다** — 초당 30번으로 줄이고(`vite.config.ts` 의 `limitCompanionFrames` 가 라이브러리의 `requestAnimationFrame` 을 가림), 8초 동안 아무도 안 만지면 멈추고(`useIdle`), 150px 보다 크면 3/4 로 그려 늘린다. 크기를 키우면 다시 잰다.
   라이선스 문구는 `public/third-party-licenses.txt` — 버전을 올리면 같이. jsdom 은 캔버스를 못 그려 화면 시험은 `Companion` 을 대역으로 바꾼다. iOS 는 같은 원본의 키트를 **소스째**(`ios/Packages/BotAvatarsKit`, 로컬 패키지, 고치지 않음) 둔다 — 원격이면 저장소 280MB 를 받고 `main` 을 따라간다.
   모양·색은 계정에 저장(`CompanionShape`·`CompanionColor`, `PATCH /api/users/me`). 값을 더하면 백엔드 enum·웹 `shared/ui/companion-look.ts`·iOS `Shared/Design/Companion`·사전 네 벌을 같이. 기능은 사용자를 모르므로 `app/CompanionLookProvider` 가 context 로 넣어 준다. 모자·안경은 iOS 키트에 없어 넣지 않는다.
   고르는 칸은 내 정보와 소개 화면이 `shared/ui/companion-picker` 를 함께 쓴다. 로그인 전에 고른 것은 `localStorage` 의 `odolog-companion` 에 두었다가 가입 완료 요청(`SignUpRequest`)에 싣고 지운다
   홈의 "방금 적고 왔다" 는 `queryKeys.seenRecordCount`(지난번 홈의 기록 수)와 비교해 안다. 규칙은 docs/DESIGN.md 8-2
 - 차 색은 목록·고르는 칸의 견본(`PaintChip`)뿐이다. 값은 `index.css` 의 `--swatch-*`, iOS `Tokens.swift` 와 같은지 `paint.test.ts` 가 본다
-- **검색 노출**: 문서 제목·설명·`canonical`·`noindex` 는 `app/usePageHead` 하나가 정한다. 검색에 올릴 화면을 더하면 `INDEXED_PATHS` 와 `public/sitemap.xml` 을 같이. `index.html` 의 제목·설명·`og:` 는
-  스크립트를 안 돌리는 로봇용이라 한국어이고 사전의 `app` 과 같아야 한다(`usePageHead.test` 가 둘 다 본다). 공유 그림 `public/og.png` 는 `node tools/og-image.mjs` 로 만든다
+- **검색 노출**: 문서 제목·설명·`canonical`·`hreflang`·`noindex` 는 `app/usePageHead` 하나가 정한다. 검색에 올릴 화면을 더하면 `INDEXED_PATHS`·`public/sitemap.xml`·`tools/prerender.mjs`·nginx 를 같이.
+  - **공개 화면은 빌드가 본문까지 그려 둔다**(`tools/prerender.mjs`, `npm run build` 끝에서 jsdom 으로). `index.html`(한국어 소개)·`en`·`ja`·`zh`·`privacy`·`terms`.html, 나머지 화면은 빈 껍데기 `app.html`.
+    `style` 속성은 지운다(운영 CSP 가 막음) — 자리를 잡는 크기는 클래스로 준다. 이어받는 첫 그림에서 본문이 비면 안 된다(`isPrerendered`, `main.tsx` 가 사전을 먼저 받음)
+  - **소개 화면은 주소가 언어다**(`/`·`/en`·`/ja`·`/zh`, `app/landingPaths`). `/` 를 영어 브라우저가 직접 열어도 화면은 옮기지 않는다 — 구글 로봇이 영어 브라우저로 와서 한국어를 못 읽게 된다. 사람은 nginx 가 `Accept-Language` 로 보낸다(로봇은 안 보냄). 언어 쿠키는 두지 않는다(방침에 쿠키는 둘뿐).
+  - 앱의 라우트를 더하면 `deploy/nginx/odolog.conf` 의 목록에도 더한다. 안 더하면 그 화면이 404 다(`deployRoutes.test.ts` 가 본다).
+  - `index.html` 의 제목·설명·`og:` 는 한국어 사전의 `app` 과 같아야 한다(`usePageHead.test`). 공유 그림 `public/og.png` 는 `node tools/og-image.mjs` 로 만든다
 - **배포본에는 주석이 나가지 않는다**: `vite.config.ts` 의 `stripShippedComments` 가 `index.html`·`sw.js`·`robots.txt`·`favicon.svg` 에서 지운다(JS·CSS 는 압축이, 소스맵은 만들지 않음).
   `index.html` 의 인라인 스크립트는 안 건드리므로 **설명은 `<script>` 밖에** 적는다. `public/` 에 주석 있는 텍스트 파일을 더하면 그 목록에도 넣는다. 스크립트를 고치면 nginx 의 CSP 해시가 바뀌어 서버의 헤더 파일도 올려야 한다
 - 컴포넌트와 값을 한 파일에서 내보내면 핫 리로드가 깨진다 — 그래서 `AuthContext.ts`·`control.ts`·`field-context.ts`·`niceMax.ts` 가 따로 있다
@@ -607,14 +612,14 @@
   다크 배경색을 중복으로 가진다. `public/manifest.webmanifest` 도 다크 배경(설치 앱의 시작 화면)과 라이트 바닥색(`theme_color`)을 가진다 —
   매니페스트는 정적이라 테마를 따라가지 못하고, 열린 뒤에는 `theme-color` 메타가 덮는다. **한쪽만 고치면 안 된다**(docs/DESIGN.md)
 - **PWA**(홈 화면 설치): `public/manifest.webmanifest` + `public/sw.js` + `shared/lib/install.ts`. 워커는 **앱 껍데기만** 캐시한다 —
-  화면 이동은 늘 네트워크 먼저(연결이 없을 때만 저장된 `index.html`), `/assets/` 는 캐시 먼저(이름에 내용 해시), **API 는 손대지 않는다**
+  화면 이동은 늘 네트워크 먼저(연결이 없을 때만 깔 때 받아 둔 `app.html`), `/assets/` 는 캐시 먼저(이름에 내용 해시), **API 는 손대지 않는다**
   (같은 출처 `/api/` 도) — 앞 계정의 기록이 캐시에서 나오면 안 된다. 캐시 이름의 빌드 표시는 `vite.config.ts` 의 `serviceWorkerBuildStamp` 가
   빌드마다 찍어, 새 빌드면 새 워커가 옛 캐시를 지운다. **워커 등록은 빌드에서만**(`import.meta.env.PROD`) — 개발 서버·E2E 는 워커 없이 돈다.
   설치 제안(`beforeinstallprompt`)은 첫 화면보다 먼저 올 수 있어 `main.tsx` 가 그리기 전에 받아 두고, 내 정보의 `홈 화면에 추가` 구역은
   설치할 길이 있을 때만 보인다(크로미움은 설치 버튼, iOS 사파리는 공유 메뉴 안내). 워커 시험(`shared/lib/serviceWorker.test.ts`)은
   `public/` 에 두면 빌드 결과에 복사되어 `src/` 에 있다. 아이콘 PNG(`public/icons/`)는 iOS 앱 아이콘을 `sips` 로 줄인 것 — 아이콘을 다시 만들면 같이
 
-테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 756개(파일 93개) — 순수 함수, 사전 누락,
+테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 771개(파일 96개) — 순수 함수, 사전 누락,
 의존 방향, `cn` 토큰 인식, 그리고 `renderWithProviders` 로 그려 보는 `MaintenanceSection`·`MaintenanceForm`·`FuelSection`·`FuelForm`·`GettingStartedCard`·`DateInput`(드럼 휠)·`ResetPasswordPage`·`SignUpCompletePage`·`EmailChangeConfirmPage`·`OdometerForm`·`MonthlyCostChart`·`ScreenErrorBoundary`·`DialogProvider`, 화면 단위로 로그인·가입·재설정 요청·내 정보 폼·카드(언어/단위·알림 메일·내보내기·설치)·공유 셋·차량 목록·등록·정보 폼·차량 상세(주인/공유받은 사람)·보호 라우트·홈 갈림·홈 대시보드·헤더,
 카드 단위로 다음 정비·연비/전비·일정·지출·내 정비 종류, 그리고 `AuthProvider`(세션 복구·401·늦게 온 응답)·테마·사진 다시 그리기·차 색 견본·주행선·약관 화면, 사전 네 벌의 문장 함수를 전부 불러 보는 `messages.test.ts`(빈칸·undefined 가 섞이면 실패).
 API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E 가 본다.
@@ -751,7 +756,7 @@ H-9 와 6-G 는 2026-10-16 에 끝냈다.
 흐름을 따라 기존 코드를 함께 읽는다 — 진행 방식(파일 1~2개, 한 줄씩 설명, 대안 비교)을 이 단계에서 다시 지킨다.
 맥의 `odolog` DB(공개 전까지의 운영 DB)는 V1~V17 적용까지 확인을 마쳤다(V1~V4 는 2026-10-10, V5·V6 은 2026-10-17, V7 은 2026-12-13). V8~V12 는 2026-12-16, V13~V16 은 12-19 에 적용됐다(12-22 에 `flyway_schema_history` 로 확인, 실패 없음). V17(캐릭터)도 12-22 에 적용됐다.
 **2026-12-22 부터 운영은 `https://odolog.dev`(AWS 서버)다.** 맥의 `odolog` 스키마는 옮기던 때의 사본이라 이제 개발용이다. 서버에는 접속하지 않는다 — 명령은 사용자가 친다(`docs/DEPLOY.md`). 푸시해도 사이트는 그대로고, 사용자가 `./scripts/deploy.sh` 를 돌려야 바뀐다(Claude 는 돌리지 않는다. `--check` 도 서버에 접속하므로 같다).
-검색 노출(SEO)은 1단계(제목·`noindex`·사이트맵·공유 그림)를 2026-12-22 에 올렸고, 미리 그린 HTML·언어별 주소·404 가 남았다(`docs/QA.md` 백로그).
+검색 노출(SEO)은 1단계(제목·`noindex`·사이트맵·공유 그림)를 2026-12-22 에 올렸고, 미리 그린 HTML·언어별 주소·404 는 12-24 에 만들었다(남은 것은 `docs/QA.md` 백로그).
 완료한 작업과 그 근거는 `HISTORY.md` 에 있다. 새 작업을 마치면 `HISTORY.md` 맨 위에 항목을 더하고,
 `docs/QA.md` 의 체크리스트에서 그 줄을 지운다. 화면에 무언가를 더하면 6-B 에 확인 줄을 같이 넣는다.
 

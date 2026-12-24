@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://odolog.dev/</loc></url>
+  <url><loc>https://odolog.dev/en</loc></url>
+  <url><loc>https://odolog.dev/ja</loc></url>
+  <url><loc>https://odolog.dev/zh</loc></url>
   <url><loc>https://odolog.dev/privacy</loc></url>
   <url><loc>https://odolog.dev/terms</loc></url>
 </urlset>

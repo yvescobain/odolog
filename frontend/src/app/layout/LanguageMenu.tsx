@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { Menu } from '@base-ui/react/menu'
 import { useQueryClient } from '@tanstack/react-query'
 import { Check } from 'lucide-react'
+import { useLocation, useNavigate } from 'react-router'
 
+import { landingLanguage, LANDING_PATHS } from '@/app/landingPaths'
 import { LANGUAGE_TRIGGER_CLASS } from '@/app/layout/languageTriggerClass'
 import { LanguageTriggerContent } from '@/app/layout/LanguageTrigger'
 import { updateProfile } from '@/features/account/api/endpoints'
@@ -24,12 +26,16 @@ export function LanguageMenu({ className }: { className?: string }) {
   const { language, t, chooseLanguage } = useI18n()
   const dialog = useDialog()
   const queryClient = useQueryClient()
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
   const [saving, setSaving] = useState(false)
 
   async function select(next: Language) {
     if (next === language) return
     if (user === null) {
       chooseLanguage(next)
+      // 소개 화면은 언어마다 주소가 다름
+      if (landingLanguage(pathname) !== undefined) navigate(LANDING_PATHS[next])
       return
     }
 

@@ -1,4 +1,6 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render as renderPlain, screen, waitFor } from '@testing-library/react'
+import type { ReactNode } from 'react'
+import { MemoryRouter, useNavigate } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { I18nProvider } from '@/app/I18nProvider'
@@ -6,7 +8,15 @@ import type { UserResponse } from '@/features/auth/api/types'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import { LANGUAGE_STORAGE_KEY } from '@/shared/lib/preferences'
 
-const auth = { user: null as UserResponse | null }
+const auth = { user: null as UserResponse | null, loading: false }
+
+/** 소개 화면이 아닌 주소에서 */
+function render(children: ReactNode, path = '/login') {
+  return renderPlain(children, {
+    wrapper: ({ children: inner }) => <MemoryRouter initialEntries={[path]}>{inner}</MemoryRouter>,
+  })
+}
+
 vi.mock('@/features/auth/context/AuthContext', () => ({
   useAuth: () => auth,
 }))
@@ -122,6 +132,18 @@ describe('언어·단위·통화·시간대 공급', () => {
     vi.restoreAllMocks()
   })
 
+  // 다른 시험이 중국어 사전을 받아 두기 전에
+  it('처음부터 받지 않은 언어로 열리면 받을 때까지 아무것도 그리지 않는다', async () => {
+    vi.spyOn(navigator, 'language', 'get').mockReturnValue('ko-KR')
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, 'ZH')
+    const { container } = renderValues()
+
+    expect(container.textContent).toBe('')
+    expect(await screen.findByText('登录', undefined, DICTIONARY_LOAD)).toBeTruthy()
+    // 글자가 그려진 뒤 효과에서 바뀜. 바로 보면 가끔 앞섬
+    await waitFor(() => expect(document.documentElement.lang).toBe('zh'))
+  })
+
   it('계정이 있으면 계정의 통화·단위·시간대를 쓴다', () => {
     vi.spyOn(navigator, 'language', 'get').mockReturnValue('ko-KR')
     auth.user = { language: 'KO', currency: 'EUR', unitSystem: 'L_PER_100KM', timeZone: 'Europe/Paris' } as UserResponse
@@ -170,16 +192,53 @@ describe('언어·단위·통화·시간대 공급', () => {
     expect(screen.getByText('Log in')).toBeTruthy()
     expect(document.documentElement.lang).toBe('en')
   })
-
-  it('처음부터 받지 않은 언어로 열리면 받을 때까지 아무것도 그리지 않는다', async () => {
-    vi.spyOn(navigator, 'language', 'get').mockReturnValue('ko-KR')
-    localStorage.setItem(LANGUAGE_STORAGE_KEY, 'ZH')
-    const { container } = renderValues()
-
-    expect(container.textContent).toBe('')
-    expect(await screen.findByText('登录', undefined, DICTIONARY_LOAD)).toBeTruthy()
-    // 글자가 그려진 뒤 효과에서 바뀜. 바로 보면 가끔 앞섬
-    await waitFor(() => expect(document.documentElement.lang).toBe('zh'))
-  })
 })
 
+describe('소개 화면은 주소가 언어', () => {
+  beforeEach(() => {
+    auth.user = null
+    auth.loading = false
+    vi.spyOn(navigator, 'language', 'get').mockReturnValue('ko-KR')
+  })
+  afterEach(() => {
+    cleanup()
+    localStorage.clear()
+    vi.restoreAllMocks()
+  })
+
+  function Go() {
+    const navigate = useNavigate()
+    return (
+      <button type="button" onClick={() => navigate('/signup')}>
+        가입으로
+      </button>
+    )
+  }
+  const app = (
+    <I18nProvider>
+      <Values />
+      <Go />
+    </I18nProvider>
+  )
+
+  it('/en 은 고른 언어·브라우저와 무관하게 영어, 가입으로 넘어가도 이어진다. 기억하지는 않는다', () => {
+    render(app, '/en')
+    expect(screen.getByText('Log in')).toBeTruthy()
+    fireEvent.click(screen.getByText('가입으로'))
+    expect(screen.getByText('Log in')).toBeTruthy()
+    expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBeNull()
+  })
+
+  it("'/' 는 영어 브라우저에서도 한국어 — 검색 로봇이 영어 브라우저로 온다", () => {
+    vi.spyOn(navigator, 'language', 'get').mockReturnValue('en-US')
+    render(app, '/')
+    expect(screen.getByText('로그인')).toBeTruthy()
+  })
+
+  it('로그인했는지 아직 모르면 고른 언어로 — 회원의 화면이 한국어로 번쩍이지 않게', () => {
+    auth.loading = true
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, 'EN')
+    render(app, '/')
+    expect(screen.getByText('Log in')).toBeTruthy()
+  })
+})

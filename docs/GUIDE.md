@@ -720,7 +720,7 @@ URL 은 `/api/users/me/…` 인데 패키지는 `account` 다 — `user` 에 두
 | 폴더 | 하는 일 |
 |---|---|
 | `main.tsx` | 진입점. 테마 → 조회 캐시 → 라우터 → 로그인 상태 → 언어 순으로 감싼다 |
-| `app/` | 라우트 16개(`App.tsx`), 홈 갈림(`HomePage`), 랜딩·약관, 화면별 제목·검색 노출 설정(`usePageHead`), `ProtectedRoute`, 헤더·푸터, 화면 조각을 못 받았을 때의 안내(`ScreenErrorBoundary`). 여러 기능을 아는 유일한 층 |
+| `app/` | 주소 19개(`App.tsx`), 홈 갈림(`HomePage`), 언어별 소개 화면(`/`·`/en`·`/ja`·`/zh`)·약관·404, 화면별 제목·검색 노출 설정(`usePageHead`), `ProtectedRoute`, 헤더·푸터, 화면 조각을 못 받았을 때의 안내(`ScreenErrorBoundary`). 여러 기능을 아는 유일한 층 |
 | `features/auth/` | 로그인·가입·재설정·주소 변경 확정·알림 메일 끄기 화면, `AuthContext`(세션 복구·로그인·로그아웃·탈퇴·401 처리) |
 | `features/account/` | 프로필(`/me`) — 계정·이메일 주소·비밀번호·언어/단위/통화/시간대·알림 메일·화면 테마·캐릭터·홈 화면 설치·내 정비 종류·내보내기/가져오기·탈퇴 |
 | `features/vehicles/` | 차량 목록·등록·상세. 상세가 정비·주유·지출·일정·공유 카드를 얹는다. 주행거리·차량 정보 폼, 시작하기 카드 |
@@ -736,7 +736,7 @@ URL 은 `/api/users/me/…` 인데 패키지는 `account` 다 — `user` 에 두
 | `shared/lib/` | 단위 변환(`units`), 통화 소수 자리(`money`), 표기(`format`), 상한(`limits` — 서버와 같은 숫자), 홈 화면 설치 상태(`install`), 훅(`useRecordList`·`useShownPage` 등) |
 | `public/` | 아이콘, 검색 로봇용 `robots.txt`·`sitemap.xml`, 공유 미리보기 그림(`og.png`), PWA 매니페스트(`manifest.webmanifest`), 서비스 워커(`sw.js` — 앱 껍데기만 캐시하고 API 는 건드리지 않는다. 연결이 없어도 화면은 열리고 기록은 못 읽는다) |
 | `shared/theme/`·`shared/ui/` | 라이트/다크/시스템 테마, 버튼·입력칸·카드 같은 공용 부품(shadcn 기반), 확인·알림 창(`dialog/`), 캐릭터(`companion`) |
-| `tools/`(`src` 밖) | 공유 미리보기 그림을 만드는 스크립트(`og-image.mjs`) |
+| `tools/`(`src` 밖) | 공유 미리보기 그림(`og-image.mjs`), 검색 로봇이 읽게 공개 화면을 미리 그리는 빌드 단계(`prerender.mjs`) |
 
 화면 코드에서 자주 보게 될 것 셋:
 - **문구를 직접 적지 않는다** — `t.fuel.partial` 처럼 사전에서 읽는다. 숫자·날짜·거리는 `f.distance(…)` 처럼 표기 함수로 — 그래야 영어·마일로 바꿀 때 한 곳도 안 남는다
@@ -776,6 +776,7 @@ vitest + Testing Library · **Playwright**(E2E) · 린터는 ESLint 가 아니�
 | 이메일 주소 변경 요청 / 확정 | `POST /api/users/me/email-change`(새 주소 + 현재 비밀번호, 늘 204) · `POST /api/users/email-change/confirm`(링크의 토큰, 로그인 불필요, 204) |
 | 내 기록 내보내기 / 가져오기 | `GET /api/users/me/export` · `POST /api/users/me/restore` |
 | 회원 탈퇴 | `DELETE /api/users/me` |
+| 살아 있는지 확인(감시용) | `GET /api/health` — 로그인 불필요. 앱과 DB 가 정상이면 200, DB 에 닿지 못하면 503 |
 | 홈 요약 (통계·차트·최근 활동) | `GET /api/summary` |
 | 차량 등록/목록 | `POST`, `GET /api/vehicles` — 등록은 현재 `odometer` 필수 |
 | 차량 상세/수정/삭제 | `GET`, `PATCH`, `DELETE /api/vehicles/{vehicleId}` — `vehicleId` 는 12자 공개 id |

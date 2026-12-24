@@ -1007,6 +1007,12 @@ export const ko = {
     },
   },
 
+  notFound: {
+    title: '찾는 화면이 없습니다',
+    body: '주소가 바뀌었거나 잘못 적힌 것 같습니다.',
+    home: '처음으로',
+  },
+
   landing: {
     headline1: '정비할 때,',
     headline2: '놓치지 마세요.',

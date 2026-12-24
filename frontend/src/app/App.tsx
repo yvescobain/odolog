@@ -1,9 +1,12 @@
 import { Suspense, lazy, useEffect } from 'react'
-import { Navigate, Route, Routes, useLocation, useNavigationType, useParams } from 'react-router'
+import { Route, Routes, useLocation, useNavigationType, useParams } from 'react-router'
 
 import { AuthLayout } from '@/app/layout/AuthLayout'
 import { Footer } from '@/app/layout/Footer'
 import { HomePage } from '@/app/HomePage'
+import { LegalPage } from '@/app/LegalPage'
+import { isPrerendered, LANDING_PATHS } from '@/app/landingPaths'
+import { NotFoundPage } from '@/app/NotFoundPage'
 import { ProtectedRoute } from '@/app/ProtectedRoute'
 import { ScreenErrorBoundary } from '@/app/ScreenErrorBoundary'
 import { usePageHead } from '@/app/usePageHead'
@@ -12,9 +15,8 @@ import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { useKeyboardCentering } from '@/shared/lib/hooks/useKeyboardCentering'
 import { LoadingText } from '@/shared/ui/state'
 
-// 첫 화면(소개·홈·로그인)만 처음 번들에. 나머지 화면은 들어갈 때 받음. 한 덩어리면 500kB 를 넘음
+// 첫 화면(소개·홈·로그인)과 약관만 처음 번들에. 약관은 글이 이미 사전에 있어 나눠도 줄지 않음. 나머지 화면은 들어갈 때 받음. 한 덩어리면 500kB 를 넘음
 // 화면 파일은 이름으로 내보내서 lazy 가 원하는 default 로 바꿔 줌
-const LegalPage = lazy(() => import('@/app/LegalPage').then((m) => ({ default: m.LegalPage })))
 const SignUpPage = lazy(() => import('@/features/auth/pages/SignUpPage').then((m) => ({ default: m.SignUpPage })))
 const SignUpCompletePage = lazy(() =>
   import('@/features/auth/pages/SignUpCompletePage').then((m) => ({ default: m.SignUpCompletePage })),
@@ -58,6 +60,8 @@ function App() {
   const location = useLocation()
   const navigationType = useNavigationType()
   usePageHead()
+  // 이미 보이던 본문을 이어받는 첫 화면. 다시 나타나는 연출을 걸면 번쩍임
+  const showsPrerendered = isPrerendered && location.key === 'default'
   useKeyboardCentering()
 
   // 새 화면은 맨 위에서. 뒤로·앞으로(POP)는 브라우저가 기억한 위치 그대로
@@ -82,14 +86,16 @@ function App() {
           pathname key 로 전환 연출 재실행
           0.18s 페이드만
         */}
-        <div key={location.pathname} className="animate-fade">
+        <div key={location.pathname} className={showsPrerendered ? undefined : 'animate-fade'}>
           {/* 화면 조각을 못 받으면 헤더·푸터는 두고 본문만 안내로. 위 key 덕에 다른 주소의 화면은 다시 그림 */}
           <ScreenErrorBoundary>
             {/* 화면 조각을 받는 동안. 보호 라우트의 세션 복구 대기와 같은 모양 */}
             <Suspense fallback={<LoadingText className="justify-center py-24" />}>
               <Routes>
                 {/* 세 얼굴의 갈림은 HomePage 안에 */}
-                <Route path="/" element={<HomePage />} />
+                {Object.values(LANDING_PATHS).map((path) => (
+                  <Route key={path} path={path} element={<HomePage />} />
+                ))}
                 {/* 로그인과 무관한 문서 */}
                 <Route path="/privacy" element={<LegalPage kind="privacy" />} />
                 <Route path="/terms" element={<LegalPage kind="terms" />} />
@@ -116,8 +122,7 @@ function App() {
                   <Route path="/vehicle-invitations/accept" element={<AcceptInvitationPage />} />
                 </Route>
 
-                {/* 없는 주소는 소개 화면으로 */}
-                <Route path="*" element={<Navigate to="/" replace />} />
+                <Route path="*" element={<NotFoundPage />} />
               </Routes>
             </Suspense>
           </ScreenErrorBoundary>

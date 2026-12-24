@@ -70,6 +70,22 @@
 | 새 DB 변경(`V…sql`) | `db` 를 적어야 진행한다 | **되돌리지 않고 멈춘다.** DB 가 이미 새 모양일 수 있어서. 백업과 이전 jar 의 자리를 알려 준다 |
 | `deploy/nginx/odolog.conf` | 올리지 않고 다르다고만 알린다. 손으로 바꾸고 `sudo nginx -t && sudo systemctl reload nginx` | — |
 
+#### 사이트 설정 바꾸기
+
+`./scripts/deploy.sh` 가 "odolog.conf 가 서버와 다릅니다" 라고 할 때. **화면을 먼저 올린 뒤에** 한다(새 설정은 `app.html` 을 찾는다).
+
+맥 창:
+
+    cd ~/Desktop/Studio/Project/odolog
+    scp -i ~/.ssh/odolog.pem deploy/nginx/odolog.conf ubuntu@<Tailscale 주소>:~/odolog-deploy/
+
+서버 창(문법이 틀리면 저절로 이전 설정으로 되돌린다):
+
+    ls -l /var/www/odolog/app.html
+    sudo cp /etc/nginx/sites-available/odolog /opt/odolog/odolog.conf.prev
+    sudo cp ~/odolog-deploy/odolog.conf /etc/nginx/sites-available/odolog
+    sudo nginx -t && sudo systemctl reload nginx && echo 적용됨 || { sudo cp /opt/odolog/odolog.conf.prev /etc/nginx/sites-available/odolog; echo 되돌림; }
+
 이전 것은 서버의 `/opt/odolog/` 에 한 벌 남는다(`odolog.jar.prev`·`web.prev`·`odolog-headers.conf.prev`).
 2026-12-22 에 맥의 가짜 서버로 성공·실패를 모두 돌려 봤다. **진짜 서버에서는 아직이다.**
 
@@ -125,6 +141,11 @@
 - 2026-12-22 에 손으로 한 번 돌려 다른 스키마에 되살려 봤다. 저절로 도는지는 다음 날 목록에서 확인
 - 서버가 통째로 없어질 때를 위해 맥에도 받는다. 일주일에 한 번쯤 맥 창에서 `./scripts/pull-backups.sh`.
   `~/odolog-backups` 에 쌓이고, 방침에 백업은 약 2주라고 적어 14일이 지난 것은 저절로 지운다
+
+## 멈추면 알림 받기
+
+밖의 감시 서비스가 `https://odolog.dev/api/health` 를 몇 분마다 부른다. 200 이 아니면(앱이 꺼짐 502, DB 끊김 503, 서버가 없어짐) 메일이 온다.
+서버 안에서 감시하면 서버가 통째로 멈췄을 때 알릴 수 없어서 밖에 둔다. 앱을 다시 켜는 배포 때도 몇십 초 멈추므로 메일이 올 수 있다.
 
 ## 메일 한도
 

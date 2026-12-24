@@ -64,7 +64,7 @@ function Hero({ look }: { look: CompanionLook }) {
       </div>
 
       {/* 크기는 폭마다 하나만 그림. 두 번 그리면 캔버스도 둘 */}
-      <div className="flex justify-center">
+      <div className="flex min-h-38 justify-center lg:min-h-80">
         <Companion mood="awake" size={wide ? 320 : 152} look={look} />
       </div>
     </section>
@@ -92,7 +92,10 @@ function CompanionStudio({ look, onChange }: { look: CompanionLook; onChange: (l
       <div className="grid overflow-hidden rounded-2xl border border-border bg-card shadow-glass sm:rounded-3xl lg:grid-cols-2">
         {/* 무대. 상태를 누르면 그 표정으로 */}
         <div className="flex flex-col items-center justify-center gap-8 border-b border-border bg-background px-5 py-12 sm:py-16 lg:border-r lg:border-b-0">
-          <Companion mood={mood} size={208} look={look} />
+          {/* 높이는 클래스로. 미리 그린 HTML 에는 style 이 없어(CSP) 그림이 올 때 아래가 밀림 */}
+          <div className="min-h-52">
+            <Companion mood={mood} size={208} look={look} />
+          </div>
           <div role="group" aria-label={words.moodLabel} className="flex flex-wrap justify-center gap-2">
             {MOODS.map((option) => (
               <Button

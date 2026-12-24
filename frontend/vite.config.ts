@@ -96,6 +96,26 @@ function stripShippedComments(): Plugin {
   }
 }
 
+/**
+ * 캐릭터 라이브러리가 화면 주사율대로 그리는 것을 초당 30번으로. 큰 캐릭터가 GPU 를 계속 씀
+ * 라이브러리에 설정이 없어 모듈 안의 requestAnimationFrame 이름만 우리 것으로 가림
+ */
+function limitCompanionFrames(): Plugin {
+  return {
+    name: 'odolog-companion-frames',
+    enforce: 'pre',
+    transform(code, id) {
+      if (!/[\\/]bot-avatars[\\/]dist[\\/]index\.es\.js/.test(id)) return null
+      // 새 판에서 그리는 방식이 바뀌면 조용히 안 듣는 대신 빌드가 멈추게
+      if (!code.includes('requestAnimationFrame(')) throw new Error('bot-avatars: requestAnimationFrame 을 찾지 못함')
+      return {
+        code: `import { limitedRequestFrame as requestAnimationFrame, limitedCancelFrame as cancelAnimationFrame } from '@/shared/lib/frameLimit';\n${code}`,
+        map: null,
+      }
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => ({
   plugins: [
@@ -103,10 +123,13 @@ export default defineConfig(({ mode }) => ({
     tailwindcss(),
     contentSecurityPolicy(loadEnv(mode, process.cwd(), 'VITE_').VITE_API_BASE_URL ?? ''),
     serviceWorkerBuildStamp(),
+    limitCompanionFrames(),
     stripShippedComments(),
   ],
   // 시험만 저장소 루트까지. ios/·deploy/ 원문을 읽는 시험이 변환 캐시가 있을 때 거부되지 않게
   server: process.env.VITEST ? { fs: { allow: [fileURLToPath(new URL('..', import.meta.url))] } } : {},
+  // 미리 묶으면 limitCompanionFrames 를 거치지 않음
+  optimizeDeps: { exclude: ['bot-avatars'] },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

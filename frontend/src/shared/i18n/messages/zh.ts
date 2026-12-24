@@ -978,6 +978,12 @@ export const zh: Messages = {
     },
   },
 
+  notFound: {
+    title: '找不到该页面',
+    body: '地址可能已更改或输入有误。',
+    home: '返回首页',
+  },
+
   landing: {
     headline1: '保养时间，',
     headline2: '不再错过。',

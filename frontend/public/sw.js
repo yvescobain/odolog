@@ -1,7 +1,8 @@
 // 앱 껍데기(HTML·JS·CSS·아이콘)만 캐시. API 는 건드리지 않음 — 옛 기록·남의 계정 데이터가 캐시에서 보이면 안 됨
 // 캐시 이름의 빌드 표시는 vite.config.ts 가 빌드마다 바꿈. 바뀐 워커가 깔리면 옛 캐시를 지움
 const CACHE = 'odolog-shell-__ODOLOG_BUILD__'
-const SHELL = ['/', '/favicon.svg', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png']
+// 껍데기는 app.html. '/' 는 소개 화면이 그려져 있어 연결 없이 열면 회원에게 소개가 보임
+const SHELL = ['/app.html', '/favicon.svg', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()))
@@ -35,17 +36,12 @@ function strategyFor(request) {
   return null
 }
 
-/** 화면 이동. 어느 주소든 같은 index.html 이라 '/' 하나로 저장 */
+/** 화면 이동. 껍데기는 워커를 깔 때 받은 것만 씀. 화면마다 HTML 이 달라 여기서 덮어쓰지 않음 */
 async function networkFirst(request) {
-  const cache = await caches.open(CACHE)
   try {
-    const response = await fetch(request)
-    // HTML 만. 주소창으로 연 robots.txt 가 껍데기 자리에 저장되면 오프라인에서 그 글자가 뜸
-    const isHtml = response.headers.get('content-type')?.includes('text/html') ?? false
-    if (response.ok && response.type === 'basic' && isHtml) await cache.put('/', response.clone())
-    return response
+    return await fetch(request)
   } catch (error) {
-    const cached = await cache.match('/')
+    const cached = await (await caches.open(CACHE)).match('/app.html')
     if (cached) return cached
     throw error
   }

@@ -64,25 +64,17 @@ describe('sw.js — 앱 껍데기만 캐시', () => {
     expect(worker.request(`${ORIGIN}/assets/index-abc.js`, { method: 'POST' })).toBeNull()
   })
 
-  it('화면 이동은 늘 새 HTML 을 받고 "/" 로 저장한다', async () => {
+  it('화면 이동은 늘 새 HTML 을 받고, 받은 화면을 껍데기 자리에 저장하지 않는다', async () => {
     worker.fetchMock.mockResolvedValue(basic('<html>new</html>'))
 
-    const response = await worker.request(`${ORIGIN}/vehicles/abc`, { navigate: true })
+    const response = await worker.request(`${ORIGIN}/en`, { navigate: true })
 
     expect(await response!.text()).toBe('<html>new</html>')
-    expect(worker.store.has('/')).toBe(true)
+    expect(worker.store.size).toBe(0)
   })
 
-  it('주소창으로 연 텍스트 파일은 껍데기 자리에 저장하지 않는다', async () => {
-    worker.fetchMock.mockResolvedValue(basic('User-agent: *', 'text/plain'))
-
-    await worker.request(`${ORIGIN}/robots.txt`, { navigate: true })
-
-    expect(worker.store.has('/')).toBe(false)
-  })
-
-  it('연결이 없으면 저장된 껍데기로 연다', async () => {
-    worker.store.set('/', basic('<html>saved</html>'))
+  it('연결이 없으면 깔 때 받아 둔 껍데기로 연다. 소개 화면이 아니라', async () => {
+    worker.store.set('/app.html', basic('<html>saved</html>'))
     worker.fetchMock.mockRejectedValue(new TypeError('offline'))
 
     const response = await worker.request(`${ORIGIN}/me`, { navigate: true })

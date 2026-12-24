@@ -52,6 +52,22 @@ describe('문서 제목과 검색 허용', () => {
     expect(robotsMeta()).toBeUndefined()
   })
 
+  it('언어별 소개 화면은 서로를 가리키고, 다른 화면에서는 지워진다', () => {
+    const alternates = () =>
+      [...document.querySelectorAll('link[rel="alternate"]')].map((link) => `${link.getAttribute('hreflang')} ${link.getAttribute('href')}`)
+    open('/en')
+    expect(canonical()).toBe(`${SITE_URL}/en`)
+    expect(alternates()).toEqual([
+      `ko ${SITE_URL}/`,
+      `en ${SITE_URL}/en`,
+      `ja ${SITE_URL}/ja`,
+      `zh ${SITE_URL}/zh`,
+      `x-default ${SITE_URL}/`,
+    ])
+    open('/login')
+    expect(alternates()).toEqual([])
+  })
+
   it('나머지는 noindex 이고, 공개 화면으로 돌아오면 풀린다', () => {
     for (const path of ['/login', '/reset-password', '/vehicles/abc']) {
       open(path)

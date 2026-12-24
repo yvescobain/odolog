@@ -30,10 +30,10 @@
 
 | | |
 |---|---|
-| 백엔드 | Java 17 · Spring Boot 4.2 · JPA · MariaDB · Flyway — API 58개 |
+| 백엔드 | Java 17 · Spring Boot 4.2 · JPA · MariaDB · Flyway — API 59개 |
 | 프론트엔드 | React 19 · TypeScript · Tailwind CSS · TanStack Query |
 | iOS 앱 | Swift 6 · SwiftUI · 위젯 · Siri — 앱 스토어에는 아직 없음 |
-| 테스트 | 백엔드 926 · 프론트 756 · 실제 브라우저 39 · iOS 화면 7 |
+| 테스트 | 백엔드 928 · 프론트 771 · 실제 브라우저 39 · iOS 화면 7 |
 | 운영 | AWS 서버 한 대 · nginx · systemd · 매일 DB 백업 · 실패하면 되돌리는 배포 스크립트 |
 
 ## 신경 쓴 것 세 가지
@@ -109,8 +109,8 @@ cd frontend && npm install && cd ..
 메일 설정이 없어도 됩니다. 가입 링크가 `build/run-local.log` 에 찍힙니다.
 
 ```
-./gradlew test                  # 백엔드 926개
-cd frontend && npm run test     # 프론트 756개
+./gradlew test                  # 백엔드 928개
+cd frontend && npm run test     # 프론트 771개
 cd frontend && npm run e2e      # 실제 브라우저 39개
 ```
 
@@ -141,7 +141,6 @@ IntelliJ·iOS 앱·메일 설정은 [실행과 검사](docs/SETUP.md)에 있습�
 
 - iOS 앱을 앱 스토어에 올리기
 - 약관·개인정보처리방침의 법률 검토
-- 검색 노출 — 공개 화면을 미리 그린 HTML 로, 언어별 주소
 
 ## 라이선스
 

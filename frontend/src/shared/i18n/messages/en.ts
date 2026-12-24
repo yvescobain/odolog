@@ -1006,6 +1006,12 @@ export const en: Messages = {
     },
   },
 
+  notFound: {
+    title: 'Page not found',
+    body: 'The address may have changed or been mistyped.',
+    home: 'Go to the start',
+  },
+
   landing: {
     headline1: 'Never miss',
     headline2: 'a service again.',

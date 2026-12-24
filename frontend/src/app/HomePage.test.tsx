@@ -31,11 +31,22 @@ function LoginProbe() {
   return <pre data-testid="state">{JSON.stringify(useLocation().state)}</pre>
 }
 
-function renderHome() {
+function renderHome(path = '/') {
   renderWithProviders(
-    <MemoryRouter initialEntries={['/']}>
+    <MemoryRouter initialEntries={[path]}>
       <Routes>
-        <Route path="/" element={<HomePage />} />
+        {['/', '/en', '/ja', '/zh'].map((at) => (
+          <Route
+            key={at}
+            path={at}
+            element={
+              <>
+                <p data-testid="at">{at}</p>
+                <HomePage />
+              </>
+            }
+          />
+        ))}
         <Route path="/login" element={<LoginProbe />} />
       </Routes>
     </MemoryRouter>,
@@ -114,5 +125,48 @@ describe('HomePage 끊긴 주소를 모를 때', () => {
     auth = { user: null, loading: false, sessionEnded: true, endedEmail: null }
     renderHome()
     expect(JSON.parse(screen.getByTestId('state').textContent ?? '')).toEqual({ from: '/', notice: 'sessionEnded' })
+  })
+})
+
+describe('소개 화면의 언어별 주소', () => {
+  const guest = { user: null, loading: false, sessionEnded: false, endedEmail: null }
+  const at = () => screen.getByTestId('at').textContent
+  beforeEach(() => {
+    auth = guest
+    localStorage.clear()
+  })
+  afterEach(() => {
+    cleanup()
+    localStorage.clear()
+    vi.restoreAllMocks()
+  })
+
+  it("고른 적 없는 영어 브라우저가 '/' 를 직접 열면 옮기지 않는다 — 검색 로봇이 한국어를 읽게", () => {
+    vi.spyOn(navigator, 'language', 'get').mockReturnValue('en-US')
+    renderHome('/')
+    expect(at()).toBe('/')
+  })
+
+  it("고른 언어가 있으면 '/' 에서 그 언어로", () => {
+    localStorage.setItem('odolog-language', 'JA')
+    renderHome('/')
+    expect(at()).toBe('/ja')
+  })
+
+  it('직접 연 /en 은 고른 언어보다 먼저, 서버가 보낸 /en(#auto)은 고른 언어로', () => {
+    localStorage.setItem('odolog-language', 'KO')
+    renderHome('/en')
+    expect(at()).toBe('/en')
+    cleanup()
+    renderHome('/en#auto')
+    expect(at()).toBe('/')
+  })
+
+  it("회원이 /en 을 열면 '/' 의 홈으로", async () => {
+    auth = { ...guest, user: me }
+    vi.mocked(fetchSummary).mockResolvedValue({ vehicleCount: 2 } as HomeData)
+    renderHome('/en')
+    expect(await screen.findByText('통계 수인 2')).toBeTruthy()
+    expect(at()).toBe('/')
   })
 })
