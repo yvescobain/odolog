@@ -7,7 +7,8 @@
 
 - 웹 공개, 누구나 가입 가능. iOS 앱의 배포용 빌드도 이 서버를 쓴다(앱 스토어에는 아직 없음, `docs/APPSTORE.md`)
 - 서버: AWS Lightsail 서울, Ubuntu 24.04, 2GB + 스왑 2GB. 월 12달러쯤, 후불
-- 도메인: Cloudflare 에서 산 `odolog.dev`. DNS 는 A 레코드 하나(프록시 끔, 회색 구름)와 Google Search Console 확인용 TXT 하나. **TXT 는 지우지 않는다** — 지우면 소유 확인이 풀린다
+- 도메인: Cloudflare 에서 산 `odolog.dev`. DNS 는 A 레코드 하나(프록시 끔, 회색 구름)와 Google Search Console 확인용 TXT 하나. **TXT 는 지우지 않는다** — 지우면 소유 확인이 풀린다.
+  메일용으로 CNAME 셋(`…_domainkey`)·`bounce` 의 MX 와 TXT·`_dmarc` TXT 가 더 있다(Amazon SES 서울, 2026-12-24). 지우면 메일이 스팸으로 가거나 막힌다
 - 소프트웨어: nginx, Java 17, MariaDB 12.3, certbot, Tailscale
 
     손님 ──https──▶ nginx(80·443) ──┬─ 화면 파일  /var/www/odolog

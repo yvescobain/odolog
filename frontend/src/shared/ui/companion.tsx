@@ -21,9 +21,9 @@ const AUTO = {
 }
 const TYPE = { DROP: 'drop', CIRCLE: 'circle', PEBBLE: 'pebble', CLOUD: 'cloud', GHOST: 'ghost', CAT: 'cat', DROID: 'droid', STAR: 'star' } as const
 
-/** 이보다 크면 작게 그려 늘림. 매끈한 입체라 차이가 안 보이고 그리는 넓이는 절반쯤 */
+/** 이보다 크면 작게 그려 늘림. 매끈한 입체라 차이가 안 보이고 그리는 넓이는 1/3쯤 */
 const LARGE = 150
-const LARGE_SCALE = 0.75
+const LARGE_SCALE = 0.6
 
 /** 손을 뗀 뒤 이만큼 움직이고 쉼(ms) */
 const REST_AFTER = 8000

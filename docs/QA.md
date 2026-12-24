@@ -720,18 +720,17 @@ H-9 는 2026-10-16 19:24(서울)에 `Pacific/Kiritimati`(오늘이 이미 10/17)
 - [ ] 메일 한도(V18)를 올린 뒤 가입 링크를 두 번 연달아 누르면 두 번째에 "방금 메일을 요청했습니다" 가 뜬다
 - [ ] `./scripts/pull-backups.sh` 를 처음 돌려 맥에 백업 한 벌(`deploy.sh` 는 2026-12-24 에 백엔드·화면을 올려 봤다)
 - [ ] 멈추면 알리는 감시를 켰다(`/api/health`). 시험으로 앱을 껐을 때 메일이 온다
-- [ ] 자동 백업이 저절로 돌았다(12-23 이후 `/var/backups/odolog` 에 새 파일). 맥에도 한 벌
 - [ ] AWS 예산 알림 월 20달러. 예전 AWS 계정에 나가는 요금이 없는지
 - [ ] 로그인 10번 틀리면 잠긴다 — 폰 데이터에서 잠겨도 다른 망에서는 들어가지는지(손님 주소가 제대로 세어지는지)
 - [ ] nginx 접근 로그에 `?token=` 이 남지 않는다
 - [ ] 로그인한 화면(홈·차량 상세·사진·내보내기)에 콘솔 오류가 없다
-- [ ] 자동 보안 업데이트가 켜져 있다(`systemctl is-enabled unattended-upgrades`)
 - [ ] 서버를 재부팅해도 앱이 저절로 켜진다
 - [ ] 서버의 `/etc/odolog/odolog.env.before-public` 지우기(비밀값이 든 옛 사본), 서버와 맥의 `~/odolog-deploy/odolog.sql` 지우기(옛 기록이 필요 없으면)
 
 **나중에**
 - [ ] 약관·개인정보처리방침의 법률 검토. 검토 전에 공개했다(사용자 결정)
-- [ ] 메일 발송 서비스와 `no-reply@odolog.dev`. 지금은 Gmail 이라 하루 발송 수에 한도가 있다. 바꾸면 방침의 업체 이름도 같이
+- [ ] 메일을 Gmail 에서 Amazon SES(서울)로. 2026-12-24 에 도메인·DNS 를 넣고 승인을 신청했다(최대 96시간). 승인이 나면:
+      SMTP 비밀번호 만들기 → 서버의 `odolog.env` 에 `MAIL_HOST`·`MAIL_USERNAME`·`MAIL_PASSWORD`·`MAIL_FROM=no-reply@odolog.dev` → 가입·재설정 메일을 진짜로 받아 보기 → 방침의 "해외의 Google 서버"를 고치기
 - [ ] GitHub 저장소를 공개할지. 공개하면 커밋 작성자 이메일(개인 Gmail)이 보인다 — 숨기려면 GitHub 의 noreply 주소로 앞으로의 커밋을
 
 ## 백로그 (후보)

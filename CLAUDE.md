@@ -584,7 +584,7 @@
   시험 때만 `server.fs.allow` 를 저장소 루트로 넓힌다 — 변환 캐시가 있으면 import 검사를 건너뛰어 `ios/`·`deploy/` 를 `?raw` 로 읽는 시험이 `Denied ID` 로 실패한다
 - **주행선**(`maintenance/components/DistanceRoad`)은 차량 상세 맨 위에서 다음 정비를 주행거리 자리에 세운다. `NextServiceCard` 와 같은 조회(`queryKeys.nextServices`)라 요청이 늘지 않는다. 배치는 `roadLayout.ts`, 규칙은 docs/DESIGN.md 8-1. 홈(`summary/components/GarageRoads`)은 홈 요약의 `vehicles[].nextServices` 로 같은 `Road` 를 그린다. iOS 는 `Features/Maintenance/DistanceRoad`·`RoadLayout`(웹의 사본) — 배치를 바꾸면 둘 다
 - **캐릭터**(`shared/ui/companion`)는 `bot-avatars`(MIT, 0.x 라 **버전 고정**)를 지연 조각으로 받는다(gzip 54kB, 첫 번들에 넣지 않음). 못 받으면 캐릭터만 빠진다.
-  **화면에 보이는 동안 GPU 를 쓴다** — 초당 30번으로 줄이고(`vite.config.ts` 의 `limitCompanionFrames` 가 라이브러리의 `requestAnimationFrame` 을 가림), 8초 동안 아무도 안 만지면 멈추고(`useIdle`), 150px 보다 크면 3/4 로 그려 늘린다. 크기를 키우면 다시 잰다.
+  **화면에 보이는 동안 GPU 를 쓴다** — 초당 60번까지로 막고(30번은 끊겨 보인다. `vite.config.ts` 의 `limitCompanionFrames` 가 라이브러리의 `requestAnimationFrame` 을 가림), 8초 동안 아무도 안 만지면 멈추고(`useIdle`), 150px 보다 크면 0.6배로 그려 늘린다. 크기를 키우면 다시 잰다.
   라이선스 문구는 `public/third-party-licenses.txt` — 버전을 올리면 같이. jsdom 은 캔버스를 못 그려 화면 시험은 `Companion` 을 대역으로 바꾼다. iOS 는 같은 원본의 키트를 **소스째**(`ios/Packages/BotAvatarsKit`, 로컬 패키지, 고치지 않음) 둔다 — 원격이면 저장소 280MB 를 받고 `main` 을 따라간다.
   모양·색은 계정에 저장(`CompanionShape`·`CompanionColor`, `PATCH /api/users/me`). 값을 더하면 백엔드 enum·웹 `shared/ui/companion-look.ts`·iOS `Shared/Design/Companion`·사전 네 벌을 같이. 기능은 사용자를 모르므로 `app/CompanionLookProvider` 가 context 로 넣어 준다. 모자·안경은 iOS 키트에 없어 넣지 않는다.
   고르는 칸은 내 정보와 소개 화면이 `shared/ui/companion-picker` 를 함께 쓴다. 로그인 전에 고른 것은 `localStorage` 의 `odolog-companion` 에 두었다가 가입 완료 요청(`SignUpRequest`)에 싣고 지운다

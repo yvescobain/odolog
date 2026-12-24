@@ -28,7 +28,7 @@ describe('frameLimit', () => {
     }
   }
 
-  it.each([60, 120])('%i 번 그리는 화면에서도 초당 30번 안팎만 그린다', (hz) => {
+  it.each([60, 120])('%i 번 그리는 화면에서도 초당 60번 안팎으로 그린다', (hz) => {
     let frames = 0
     const loop = () => {
       frames += 1
@@ -36,8 +36,8 @@ describe('frameLimit', () => {
     }
     limitedRequestFrame(loop)
     second(hz)
-    expect(frames).toBeGreaterThanOrEqual(28)
-    expect(frames).toBeLessThanOrEqual(32)
+    expect(frames).toBeGreaterThanOrEqual(57)
+    expect(frames).toBeLessThanOrEqual(62)
   })
 
   it('기다리는 동안 취소하면 그리지 않는다', () => {

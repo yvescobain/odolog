@@ -97,7 +97,7 @@ function stripShippedComments(): Plugin {
 }
 
 /**
- * 캐릭터 라이브러리가 화면 주사율대로 그리는 것을 초당 30번으로. 큰 캐릭터가 GPU 를 계속 씀
+ * 캐릭터 라이브러리가 화면 주사율대로 그리는 것을 초당 60번까지로. 큰 캐릭터가 GPU 를 계속 씀
  * 라이브러리에 설정이 없어 모듈 안의 requestAnimationFrame 이름만 우리 것으로 가림
  */
 function limitCompanionFrames(): Plugin {
