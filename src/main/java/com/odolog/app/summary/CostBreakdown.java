@@ -66,6 +66,13 @@ record CostBreakdown(List<MaintenanceRecord> records, List<FuelRecord> fuels, Li
         return maintenanceCost() + fuelCost() + expenseCost();
     }
 
+    /** 금액을 적은 기록이 하나라도 있는지. 없으면 합계 0 은 0원이 아니라 모름 */
+    boolean hasPrice() {
+        return !expenses.isEmpty()
+                || records.stream().anyMatch(record -> record.getCost() != null)
+                || fuels.stream().anyMatch(fuel -> fuel.getTotalCost() != null);
+    }
+
     /** start 부터 months 칸. 빈 달도 0 으로 채움. 가로축 등간격 유지 */
     List<MonthlyCost> monthly(YearMonth start, int months) {
         record Bucket(long maintenance, long fuel, long expense, int count) {

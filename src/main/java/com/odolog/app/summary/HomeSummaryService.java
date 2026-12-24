@@ -154,7 +154,7 @@ public class HomeSummaryService {
     }
 
     /** 하루 평균 주행거리의 재료. 주행거리를 적은 정비와 모든 주유(차량 상세와 같은 재료) */
-    private List<DrivingPace.Reading> readings(List<MaintenanceRecord> records, List<FuelRecord> fuels) {
+    static List<DrivingPace.Reading> readings(List<MaintenanceRecord> records, List<FuelRecord> fuels) {
         List<DrivingPace.Reading> readings = new ArrayList<>(records.size() + fuels.size());
         for (MaintenanceRecord record : records) {
             if (record.getServiceOdometer() != null) {
