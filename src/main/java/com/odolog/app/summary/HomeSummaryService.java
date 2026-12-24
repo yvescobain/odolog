@@ -2,7 +2,6 @@ package com.odolog.app.summary;
 
 import com.odolog.app.expense.ExpenseRepository;
 import com.odolog.app.expense.domain.Expense;
-import com.odolog.app.expense.domain.ExpenseCategory;
 import com.odolog.app.fuel.FuelRecordRepository;
 import com.odolog.app.fuel.domain.Energy;
 import com.odolog.app.fuel.domain.FuelEfficiency;
@@ -12,14 +11,10 @@ import com.odolog.app.maintenance.ServiceIntervalRepository;
 import com.odolog.app.maintenance.domain.MaintenanceRecord;
 import com.odolog.app.maintenance.domain.NextService;
 import com.odolog.app.maintenance.domain.ServiceInterval;
-import com.odolog.app.maintenance.domain.ServiceType;
 import com.odolog.app.renewal.RenewalRepository;
 import com.odolog.app.renewal.domain.Renewal;
-import com.odolog.app.summary.dto.response.HomeSummaryResponse.CategoryCost;
-import com.odolog.app.summary.dto.response.HomeSummaryResponse.MonthlyCost;
 import com.odolog.app.summary.dto.response.HomeSummaryResponse.RecentActivity;
 import com.odolog.app.summary.dto.response.HomeSummaryResponse.RoadService;
-import com.odolog.app.summary.dto.response.HomeSummaryResponse.TypeCost;
 import com.odolog.app.summary.dto.response.HomeSummaryResponse.UpcomingRenewal;
 import com.odolog.app.summary.dto.response.HomeSummaryResponse.UpcomingService;
 import com.odolog.app.summary.dto.response.HomeSummaryResponse.VehicleLine;
@@ -35,7 +30,6 @@ import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -82,29 +76,8 @@ public class HomeSummaryService {
         List<FuelRecord> fuels = fuelRecordRepository.findAllAccessibleBy(ownerId);
         List<Expense> expenses = expenseRepository.findAllAccessibleBy(ownerId);
 
-        // 통화가 다른 금액은 더할 수 없음. 건수·연비·지남은 전체 기준
-        // 금액이 빈 기록은 통화와 무관하게 남김. 빼면 월별·종류별 건수에서 말없이 사라짐
-        List<MaintenanceRecord> pricedRecords = records.stream()
-                .filter(record -> record.getCost() == null || currency.equals(record.getCurrency()))
-                .toList();
-        List<FuelRecord> pricedFuels = fuels.stream()
-                .filter(record -> record.getTotalCost() == null || currency.equals(record.getCurrency()))
-                .toList();
-        // 지출은 금액이 늘 있어 통화로만 거름
-        List<Expense> pricedExpenses = expenses.stream()
-                .filter(expense -> currency.equals(expense.getCurrency()))
-                .toList();
-        // 금액이 비어 있는 기록은 빼지 않았으므로 세지 않음
-        int otherCurrency = (int) (records.stream()
-                .filter(record -> record.getCost() != null && !currency.equals(record.getCurrency())).count()
-                + fuels.stream()
-                .filter(record -> record.getTotalCost() != null && !currency.equals(record.getCurrency())).count()
-                + (expenses.size() - pricedExpenses.size()));
-
-        long maintenanceCost = pricedRecords.stream().mapToLong(MaintenanceRecord::costOrZero).sum();
-        // 금액을 안 적은 기록은 합계에서 0
-        long fuelCost = pricedFuels.stream().mapToLong(FuelRecord::totalCostOrZero).sum();
-        long expenseCost = pricedExpenses.stream().mapToLong(Expense::getAmount).sum();
+        // 건수·연비·지남은 전체 기준, 금액만 이 통화로
+        CostBreakdown costs = CostBreakdown.of(records, fuels, expenses, currency);
 
         List<ServiceInterval> overrides = serviceIntervalRepository.findAllAccessibleBy(ownerId);
         // 차량마다 한 번 계산해 차량 줄과 다가오는 정비가 같이 씀
@@ -124,101 +97,20 @@ public class HomeSummaryService {
                 vehicles.stream().mapToLong(Vehicle::getOdometer).sum(),
                 records.size() + fuels.size() + expenses.size(),
                 currency,
-                otherCurrency,
-                maintenanceCost + fuelCost + expenseCost,
-                maintenanceCost,
-                fuelCost,
-                expenseCost,
-                monthly(pricedRecords, pricedFuels, pricedExpenses, today),
-                byType(pricedRecords),
-                byCategory(pricedExpenses),
+                costs.otherCurrencyCount(),
+                costs.totalCost(),
+                costs.maintenanceCost(),
+                costs.fuelCost(),
+                costs.expenseCost(),
+                costs.monthly(YearMonth.from(today).minusMonths(MONTHS_SHOWN - 1L), MONTHS_SHOWN),
+                costs.byType(),
+                costs.byCategory(),
                 vehicleLines(ownerId, vehicles, records, fuels, nextByVehicle, today),
                 recent(records, fuels, expenses, vehicles),
                 upcoming.stream().limit(UPCOMING_LIMIT).toList(),
                 upcoming.size(),
                 renewalLines(renewals, vehicles, today),
                 renewals.size());
-    }
-
-    /** 빈 달도 0 으로 채움. 가로축 등간격 유지 */
-    private List<MonthlyCost> monthly(List<MaintenanceRecord> records, List<FuelRecord> fuels,
-                                      List<Expense> expenses, LocalDate today) {
-        record Bucket(long maintenance, long fuel, long expense, int count) {
-        }
-        Bucket empty = new Bucket(0, 0, 0, 0);
-
-        Map<YearMonth, Bucket> buckets = new LinkedHashMap<>();
-        for (MaintenanceRecord record : records) {
-            YearMonth key = YearMonth.from(record.getServiceDate());
-            Bucket bucket = buckets.getOrDefault(key, empty);
-            buckets.put(key, new Bucket(bucket.maintenance() + record.costOrZero(), bucket.fuel(),
-                    bucket.expense(), bucket.count() + 1));
-        }
-        for (FuelRecord record : fuels) {
-            YearMonth key = YearMonth.from(record.getFueledAt());
-            Bucket bucket = buckets.getOrDefault(key, empty);
-            buckets.put(key, new Bucket(bucket.maintenance(),
-                    bucket.fuel() + record.totalCostOrZero(), bucket.expense(), bucket.count() + 1));
-        }
-        for (Expense expense : expenses) {
-            YearMonth key = YearMonth.from(expense.getExpenseDate());
-            Bucket bucket = buckets.getOrDefault(key, empty);
-            buckets.put(key, new Bucket(bucket.maintenance(), bucket.fuel(),
-                    bucket.expense() + expense.getAmount(), bucket.count() + 1));
-        }
-
-        List<MonthlyCost> monthly = new ArrayList<>(MONTHS_SHOWN);
-        YearMonth start = YearMonth.from(today).minusMonths(MONTHS_SHOWN - 1L);
-        for (int i = 0; i < MONTHS_SHOWN; i++) {
-            YearMonth month = start.plusMonths(i);
-            Bucket bucket = buckets.getOrDefault(month, empty);
-            monthly.add(new MonthlyCost(month.toString(),
-                    bucket.maintenance() + bucket.fuel() + bucket.expense(),
-                    bucket.maintenance(), bucket.fuel(), bucket.expense(), bucket.count()));
-        }
-        return monthly;
-    }
-
-    /** 기록 있는 종류만. 만든 종류는 종류마다 따로(공개 id 로 묶음) */
-    private List<TypeCost> byType(List<MaintenanceRecord> records) {
-        record Key(ServiceType type, String customId, String customName) {
-        }
-        Map<Key, long[]> sums = new LinkedHashMap<>();
-        for (MaintenanceRecord record : records) {
-            Key key = record.getCustomType() == null
-                    ? new Key(record.getType(), null, null)
-                    : new Key(ServiceType.OTHER, record.getCustomType().getPublicId(), record.getCustomType().getName());
-            long[] entry = sums.computeIfAbsent(key, ignored -> new long[3]);
-            entry[0] += record.costOrZero();
-            entry[1]++;
-            if (record.getCost() != null) {
-                entry[2]++;
-            }
-        }
-
-        return sums.entrySet().stream()
-                .map(entry -> new TypeCost(entry.getKey().type(), entry.getValue()[0],
-                        (int) entry.getValue()[1], (int) entry.getValue()[2], entry.getKey().customName()))
-                // 같은 금액이면 종류 선언 순, 만든 종류는 이름 순
-                .sorted(Comparator.comparingLong(TypeCost::cost).reversed()
-                        .thenComparing(TypeCost::type)
-                        .thenComparing(TypeCost::customTypeName, Comparator.nullsFirst(Comparator.naturalOrder())))
-                .toList();
-    }
-
-    /** 기록 있는 지출 종류만, 금액 내림차순 */
-    private List<CategoryCost> byCategory(List<Expense> expenses) {
-        Map<ExpenseCategory, long[]> sums = new EnumMap<>(ExpenseCategory.class);
-        for (Expense expense : expenses) {
-            long[] entry = sums.computeIfAbsent(expense.getCategory(), key -> new long[2]);
-            entry[0] += expense.getAmount();
-            entry[1]++;
-        }
-
-        return sums.entrySet().stream()
-                .map(entry -> new CategoryCost(entry.getKey(), entry.getValue()[0], (int) entry.getValue()[1]))
-                .sorted(Comparator.comparingLong(CategoryCost::cost).reversed())
-                .toList();
     }
 
     /** 한 번 읽어 차량별로 분배. 차량별 조회 방지 */
