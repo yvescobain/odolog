@@ -141,7 +141,7 @@
 - 매일 한국 시간 03:30(서버 시계는 UTC 라 cron 에는 18:30). `deploy/backup.sh`
 - 2026-12-22 에 손으로 한 번 돌려 다른 스키마에 되살려 봤다. 저절로 도는 것은 12-23·24 의 03:30 파일로 확인
 - 서버가 통째로 없어질 때를 위해 맥에도 받는다. `./scripts/auto-backup.sh` 를 한 번 돌려 두면 맥이 매일 오전 9시와 로그인할 때 저절로 받는다(Tailscale 이 켜져 있어야 함).
-  못 받았거나 서버에 이틀째 새 백업이 없으면 맥 알림이 뜬다. 확인은 `./scripts/auto-backup.sh status`, 끄기는 `off`.
+  못 받았거나 서버에 이틀째 새 백업이 없으면 맥 화면에 창이 뜬다. 확인은 `./scripts/auto-backup.sh status`, 끄기는 `off`.
   스크립트를 `~/Library/Application Support/odolog-backup` 에 복사해 두고 거기서 돌므로, `scripts/` 의 백업 스크립트를 고치면 `./scripts/auto-backup.sh` 를 다시 돌린다.
   당장 받으려면 `./scripts/pull-backups.sh`.
   `~/odolog-backups` 에 쌓이고, 방침에 백업은 약 2주라고 적어 14일이 지난 것은 저절로 지운다

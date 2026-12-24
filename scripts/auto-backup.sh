@@ -7,7 +7,7 @@
 #   ./scripts/auto-backup.sh off      끄기. 받아 둔 백업은 그대로
 #
 # 매일 오전 9시와 로그인할 때 pull-backups.sh 를 돌림. 잠자던 맥은 깨어날 때
-# 못 받았거나 새 백업이 이틀째 없으면 맥 알림. 하루에 한 번만
+# 못 받았거나 새 백업이 이틀째 없으면 창을 띄움. 하루에 한 번만
 #
 set -euo pipefail
 
@@ -18,12 +18,17 @@ PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 LOG="$HOME/Library/Logs/$LABEL.log"
 RESULT="$HOME_DIR/result"
 NOTIFIED="$HOME_DIR/notified"
+HELLO="$HOME_DIR/hello"
 FILES="scripts/auto-backup.sh scripts/pull-backups.sh scripts/server/common.sh"
 TRIES=3
 RETRY_WAIT="${ODOLOG_RETRY_WAIT:-60}"
 
-notify() {
-  osascript -e 'on run argv' -e 'display notification (item 1 of argv) with title "오도로그 백업"' -e 'end run' "$1" >/dev/null 2>&1 || true
+# 알림 센터가 아니라 창. 알림은 앱별 권한·집중 모드에 막히면 오류도 없이 사라짐
+# 닫을 때까지 기다리고, 안 보면 한 시간 뒤 스스로 닫힘(다음 실행을 막지 않게)
+tell() {
+  osascript -e 'on run argv' \
+    -e 'display alert "오도로그 백업" message (item 1 of argv) buttons {"확인"} default button 1 giving up after 3600' \
+    -e 'end run' "$1" >/dev/null 2>&1 || true
 }
 
 # launchd 가 부르는 쪽. 복사해 둔 폴더에서 돎
@@ -54,12 +59,17 @@ run() {
   if [ -z "$reason" ]; then
     echo "$(date '+%F %T') 성공" >"$RESULT"
     rm -f "$NOTIFIED"
+    # 켠 직후 한 번. 진짜 실패 때와 같은 길로 창이 뜨는지 보여 줌
+    if [ -f "$HELLO" ]; then
+      rm -f "$HELLO"
+      tell '자동 백업을 켰습니다. 백업에 문제가 생기면 이런 창으로 알려 드립니다.'
+    fi
     return 0
   fi
   echo "$(date '+%F %T') 실패: $reason" >"$RESULT"
   if [ "$(cat "$NOTIFIED" 2>/dev/null)" != "$(date +%F)" ]; then
-    notify "$reason"
     date +%F >"$NOTIFIED"
+    tell "$reason"
   fi
   return 1
 }
@@ -74,6 +84,7 @@ install() {
   local file
   for file in $FILES; do cp "$file" "$HOME_DIR/$file"; done
   rm -f "$HOME_DIR/deploy.env" "$RESULT" "$NOTIFIED"
+  touch "$HELLO"
   [ ! -f deploy.env ] || cp deploy.env "$HOME_DIR/"
 
   # 예약 실행의 PATH 는 짧아 tailscale 이 없음
@@ -102,7 +113,6 @@ PLIST_END
   launchctl bootstrap "gui/$(id -u)" "$PLIST"
 
   echo "켰습니다. 매일 오전 9시와 로그인할 때 받습니다."
-  notify "켰습니다. 문제가 생기면 이렇게 알려 드립니다."
   printf '첫 백업을 받는 중'
   for _ in $(seq 1 30); do
     [ ! -f "$RESULT" ] || break
@@ -112,6 +122,7 @@ PLIST_END
   echo
   if [ -f "$RESULT" ]; then
     status
+    ! grep -q 성공 "$RESULT" || echo "화면에 확인 창이 떴으면 끝입니다."
   else
     echo "아직 끝나지 않았습니다. Tailscale 이 켜져 있는지 보고, 몇 분 뒤 ./scripts/auto-backup.sh status"
   fi
