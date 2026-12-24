@@ -8,8 +8,24 @@ import { serviceTypeName } from '@/features/maintenance/components/serviceTypeNa
 // 계열 하나라 범례 없음. 눈금선은 1px 실선(점선은 예측선으로 읽힘)
 // 금액은 최소 단위, 통화는 사용자 통화(서버가 같은 통화만 합산)
 
-/** energy: 주유 열·구성의 단어(energyWord). 충전비도 fuelCost 에 들어 있음 */
-export function MonthlyCostChart({ monthly, currency, energy }: { monthly: MonthlyCost[]; currency: string; energy: string }) {
+/**
+ * energy: 주유 열·구성의 단어(energyWord). 충전비도 fuelCost 에 들어 있음
+ * title: 기본은 홈의 '지난 12개월'
+ * showTotal: 합계를 바로 위에 이미 적은 화면(연간 리포트)은 끔
+ */
+export function MonthlyCostChart({
+  monthly,
+  currency,
+  energy,
+  title,
+  showTotal = true,
+}: {
+  monthly: MonthlyCost[]
+  currency: string
+  energy: string
+  title?: string
+  showTotal?: boolean
+}) {
   const { t, f } = useI18n()
   const total = monthly.reduce((acc, entry) => acc + entry.cost, 0)
   const hero = f.moneyParts(total, currency)
@@ -23,16 +39,18 @@ export function MonthlyCostChart({ monthly, currency, energy }: { monthly: Month
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t.home.monthly.title}</CardTitle>
+        <CardTitle>{title ?? t.home.monthly.title}</CardTitle>
         <CardDescription>{t.home.monthly.description(energy)}</CardDescription>
       </CardHeader>
 
       <CardContent className="flex flex-col gap-8">
         {/* 히어로 숫자. 맞출 상대가 없어 tabular-nums 미사용. 좁으면 단위가 다음 줄로 */}
-        <div className="flex flex-wrap items-baseline gap-x-3">
-          <span className="text-display text-strong">{hero.value}</span>
-          <span className="text-eyebrow text-muted-foreground uppercase">{hero.unit}</span>
-        </div>
+        {showTotal && (
+          <div className="flex flex-wrap items-baseline gap-x-3">
+            <span className="text-display text-strong">{hero.value}</span>
+            <span className="text-eyebrow text-muted-foreground uppercase">{hero.unit}</span>
+          </div>
+        )}
 
         <figure className="flex flex-col gap-2">
           <div className="relative">
@@ -83,8 +101,8 @@ export function MonthlyCostChart({ monthly, currency, energy }: { monthly: Month
           </div>
         </figure>
 
-        {/* 말풍선과 같은 값을 표로. 키보드·스크린리더용 */}
-        <details className="group">
+        {/* 말풍선과 같은 값을 표로. 키보드·스크린리더용. 종이에서는 펼칠 수 없어 뺌 */}
+        <details className="group print:hidden">
           <summary className="w-fit cursor-pointer list-none text-caption text-muted-foreground transition-opacity duration-200 ease-apple hover:opacity-70">
             {t.common.showAsTable}
           </summary>

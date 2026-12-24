@@ -40,11 +40,18 @@ public record AnnualReportResponse(
 ) {
 
     /** 종이 머리에 적을 것 */
-    public record VehicleInfo(String id, String plateNumber, String manufacturer, String modelName) {
+    public record VehicleInfo(
+            String id,
+            String plateNumber,
+            String manufacturer,
+            String modelName,
+            /** 주유·충전 중 어느 말을 쓸지 */
+            String powertrain
+    ) {
 
         public static VehicleInfo from(Vehicle vehicle) {
             return new VehicleInfo(vehicle.getPublicId(), vehicle.getPlateNumber(),
-                    vehicle.getManufacturer(), vehicle.getModelName());
+                    vehicle.getManufacturer(), vehicle.getModelName(), vehicle.getPowertrain().name());
         }
     }
 

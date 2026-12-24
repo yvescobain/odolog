@@ -420,7 +420,8 @@
     account/       조율 ① — 탈퇴(서비스 주입. 차량 → 만든 정비 종류 → 사용자 순서) · 내보내기(리포지토리) · 가져오기(RestoreKeys 로 중복 판정.
                    만든 종류는 이름으로 맞추고, 같은 이름이 있으면 그 종류와 그 주기를 그대로 쓴다).
                    URL 은 /api/users/me/… 인데 패키지는 account — user 에 두면 순환
-    summary/       조율 ② — 홈 요약 GET /api/summary(HomeSummary*). 읽어서 합치기만 해서 리포지토리 주입. 쿼리 6번. 지출은 유지비·월별·종류별·최근 활동에 들어간다.
+    summary/       조율 ② — 연간 리포트 GET /api/vehicles/{id}/reports/annual?year=(AnnualReport*, 주인 + 공유받은 사람)도 여기. 유지비 계산은 둘이 CostBreakdown 을, 거리는 vehicle/domain/AnnualDistance 를 쓴다.
+                   홈 요약 GET /api/summary(HomeSummary*). 읽어서 합치기만 해서 리포지토리 주입. 쿼리 6번. 지출은 유지비·월별·종류별·최근 활동에 들어간다.
                    일정(모든 차량, 마감 이른 순 5건)은 다가오는 정비와 따로 싣는다
                    다가오는 정비(모든 차량, 급한 순 5건)는 차량 상세와 같은 NextService — 여유 있는 것만 남은 날 순(홈은 "언제"를 보는 자리)
     common/
@@ -495,10 +496,10 @@
 테스트 쪽에서 DB 주소 한 줄만 빠져도 테스트(create-drop)가 운영 DB 에 붙는다.
 대가로 세션·쿠키·페이지 상한처럼 양쪽이 같아야 하는 키는 두 번 적고 **`ConfigParityTest` 가 같은지 본다.**
 
-테스트 종류 (`./gradlew test`, 945개):
+테스트 종류 (`./gradlew test`, 978개):
 
 - Mockito 단위 테스트 · `@WebMvcTest`(서비스는 `@MockitoBean`) · `@DataJpaTest`(`@Import(JpaAuditingConfig.class)`)
-- **`@SpringBootTest` 열다섯** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는
+- **`@SpringBootTest` 열여섯** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는
   진짜 서비스가 돌지 않는다. 트랜잭션·잠금·FK·데드락·마이그레이션은 이것들만 본다. 잠금 테스트들은 **잠금을 빼고 돌려
   실패하는 것까지 확인**하고 넣었다. **세션 쿠키를 보는 `LoginSessionFlowTest` 는 실제 포트로 띄운다**(`RANDOM_PORT`) —
   웹 서버 없이 뜨면 `server.servlet.session.cookie.*` 가 세션 쿠키에 안 붙어 이름이 `SESSION` 이 된다(운영은 붙는다)
@@ -515,7 +516,7 @@
 
     main.tsx        진입점. ThemeProvider > QueryClientProvider > BrowserRouter > AuthProvider > I18nProvider > App
     index.css       디자인 토큰 전부(docs/DESIGN.md). 테스트 파일은 @source not 으로 Tailwind 스캔에서 뺀다
-    app/            조립층 — 주소 22개(App), HomePage(비로그인 랜딩 / 0대 등록 권유 / 대시보드 갈림), LandingPage,
+    app/            조립층 — 주소 23개(App), HomePage(비로그인 랜딩 / 0대 등록 권유 / 대시보드 갈림), LandingPage,
                     LegalPage, ProtectedRoute, ScreenErrorBoundary(화면 조각을 못 받으면 본문만 안내), I18nProvider·CompanionLookProvider(사용자를 알아야 해서 여기),
                     landingPaths(소개 화면의 언어별 주소), NotFoundPage, usePageHead(문서 제목·canonical·hreflang·noindex), layout/(Header·Footer·AuthLayout·LanguageMenu)
     features/
@@ -531,6 +532,8 @@
       photos/       영수증 사진(자기 라우트 없음). 기록 수정 폼에 얹는 `RecordPhotos`(고르면 바로 캔버스로 JPEG 로 다시 그려 올림)·행의 `PhotoBadge`.
                     차량의 사진 목록 하나(`queryKeys.photos`)를 세 카드가 나눠 쓰고, 기록을 지우면 `invalidateAfter*` 가 그 목록도 다시 읽는다. 크게 보기는 Blob URL 새 탭(data: 는 크롬이 막는다)
       summary/      홈 대시보드(Dashboard)·차트(HomeCharts). GET /api/summary 한 번 — 계산은 서버가 한다
+      reports/      연간 리포트 화면(/vehicles/:id/report?year=)과 차량 상세의 카드. PDF 는 라이브러리 없이 브라우저 인쇄(index.css 의 @media print, 다크 토큰은 @media screen 안에만).
+                    기록이 바뀌면 `invalidateAfter*` 가 리포트도 다시 읽는다. 인쇄하는 동안만 문서 제목을 바꾼다(PDF 파일 이름)
     shared/
       api/          client(fetch 래퍼·ApiError·401 전역 처리) · types(PageResponse·ErrorResponse·ERROR_CODES) ·
                     queryClient · queryKeys
@@ -622,13 +625,13 @@
   설치할 길이 있을 때만 보인다(크로미움은 설치 버튼, iOS 사파리는 공유 메뉴 안내). 워커 시험(`shared/lib/serviceWorker.test.ts`)은
   `public/` 에 두면 빌드 결과에 복사되어 `src/` 에 있다. 아이콘 PNG(`public/icons/`)는 iOS 앱 아이콘을 `sips` 로 줄인 것 — 아이콘을 다시 만들면 같이
 
-테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 774개(파일 97개) — 순수 함수, 사전 누락,
+테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 786개(파일 98개) — 순수 함수, 사전 누락,
 의존 방향, `cn` 토큰 인식, 그리고 `renderWithProviders` 로 그려 보는 `MaintenanceSection`·`MaintenanceForm`·`FuelSection`·`FuelForm`·`GettingStartedCard`·`DateInput`(드럼 휠)·`ResetPasswordPage`·`SignUpCompletePage`·`EmailChangeConfirmPage`·`OdometerForm`·`MonthlyCostChart`·`ScreenErrorBoundary`·`DialogProvider`, 화면 단위로 로그인·가입·재설정 요청·내 정보 폼·카드(언어/단위·알림 메일·내보내기·설치)·공유 셋·차량 목록·등록·정보 폼·차량 상세(주인/공유받은 사람)·보호 라우트·홈 갈림·홈 대시보드·헤더,
 카드 단위로 다음 정비·연비/전비·일정·지출·내 정비 종류, 그리고 `AuthProvider`(세션 복구·401·늦게 온 응답)·테마·사진 다시 그리기·차 색 견본·주행선·약관 화면, 사전 네 벌의 문장 함수를 전부 불러 보는 `messages.test.ts`(빈칸·undefined 가 섞이면 실패).
 API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E 가 본다.
 `beforeEach(() => mock.mockReset())` 처럼 값을 돌려주는 화살표를 쓰지 않는다 — vitest 가 돌려받은 함수를 뒷정리로 불러 모의 함수가 한 번 더 돈다(중괄호로 감싼다).
 확인 창이 뜨는 시험은 `answerDialog('삭제')` 로 버튼을 누른다(`renderWithProviders` 옆). E2E 는 `errorGuard` 가 확인 창의 맨 끝 버튼을 자동으로 누르고, 문구를 보는 시험만 `answerDialogsByHand` 로 끈다
-실제 브라우저 E2E 는 `frontend/e2e`(`npm run e2e`, 39개, Playwright) — 이미 떠 있는 서버를 재사용하지 않는다(평소 서버는 개발 DB 라서).
+실제 브라우저 E2E 는 `frontend/e2e`(`npm run e2e`, 40개, Playwright) — 이미 떠 있는 서버를 재사용하지 않는다(평소 서버는 개발 DB 라서).
 콘솔 오류가 하나라도 나면 실패한다.
 
 ### iOS 앱 (`ios/`)
@@ -717,7 +720,7 @@ API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E �
              renewal → vehicle → user
              maintenance → vehicle → user
     프론트:  app → features → shared
-             기능 사이: vehicles → {maintenance, fuel, expenses, renewals, shares}, {maintenance, fuel, expenses} → photos, account → {auth, maintenance}, summary → {maintenance, expenses, renewals}(종류 타입·일정 문구만)
+             기능 사이: vehicles → {maintenance, fuel, expenses, renewals, shares, reports}, reports → {summary, maintenance}, {maintenance, fuel, expenses} → photos, account → {auth, maintenance}, summary → {maintenance, expenses, renewals}(종류 타입·일정 문구만)
 
 **이 방향은 테스트가 지킨다** — 백엔드 `DependencyDirectionTest`, 프론트 `src/dependency-direction.test.ts` 가 import 를 훑어
 허용 목록 밖이면 실패한다. **새 패키지·기능을 만들면 허용 목록에 먼저 더한다** — 등록 안 된 패키지가 있으면 그 자체로 실패한다.

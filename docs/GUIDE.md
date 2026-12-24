@@ -273,7 +273,7 @@ flowchart TB
     subgraph Backend["백엔드 com.odolog.app"]
         direction TB
         ACC["account<br/>탈퇴·내보내기·가져오기"] --> GAR["garage<br/>차량 목록·삭제·다음 정비"]
-        SUM["summary<br/>홈 요약"]
+        SUM["summary<br/>홈 요약 · 연간 리포트"]
         RMD["reminder<br/>주 1회 알림 메일"] --> SUM
         SHA["share<br/>차량 공유"] --> VEH
         PHO["photo<br/>영수증 사진"] --> FUEL & MNT & EXP
@@ -291,7 +291,7 @@ flowchart TB
 
     subgraph Frontend["프론트엔드 frontend/src"]
         direction TB
-        APP["app<br/>라우트·레이아웃·홈 갈림"] --> FEAT["features<br/>auth · account · vehicles · maintenance · fuel · expenses · renewals · shares · photos · summary"]
+        APP["app<br/>라우트·레이아웃·홈 갈림"] --> FEAT["features<br/>auth · account · vehicles · maintenance · fuel · expenses · renewals · shares · photos · summary · reports"]
         FEAT --> SHR["shared<br/>api · i18n · lib · theme · ui"]
     end
 ```
@@ -311,7 +311,7 @@ flowchart TB
 | `share` | `common` · `user` · `vehicle` |
 | `reminder` | `common` · `user` · `maintenance` · `renewal` · `summary` |
 
-프론트 기능 사이에서는 `vehicles → maintenance·fuel·expenses·renewals·shares`(상세 화면이 그 카드들을 얹음), `maintenance·fuel·expenses → photos`(기록 수정 폼의 사진 구역), `account → auth·maintenance`(내 정보의 내 정비 종류), `summary → maintenance·expenses·renewals`(종류 타입·일정 문구만)가 허용된다.
+프론트 기능 사이에서는 `vehicles → maintenance·fuel·expenses·renewals·shares·reports`, `reports → summary·maintenance`(상세 화면이 그 카드들을 얹음), `maintenance·fuel·expenses → photos`(기록 수정 폼의 사진 구역), `account → auth·maintenance`(내 정보의 내 정비 종류), `summary → maintenance·expenses·renewals`(종류 타입·일정 문구만)가 허용된다.
 "회원 탈퇴"처럼 차·정비·주유를 모두 지워야 하는 일을 `UserService` 에 넣으면 거꾸로 가는 화살표가 생긴다 — 그래서 그런 일은
 **조율 층**(`account`·`garage`·`summary`)이 맡는다. 이 방향은 **테스트가 지킨다**: 백엔드 `DependencyDirectionTest`, 프론트
 `src/dependency-direction.test.ts` 가 import 를 훑어 허용 목록 밖이면 실패한다.
@@ -691,9 +691,12 @@ URL 은 `/api/users/me/…` 인데 패키지는 `account` 다 — `user` 에 두
   조율 층 중 유일하게 리포지토리에 직접 쓰고, 대신 등록 규칙을 그 안에서 다시 적용한다.
   만든 정비 종류는 **이름으로** 맞춘다 — 같은 이름이 이미 있으면 그 종류(와 그 주기)를 쓰고, 없을 때만 새로 만든다
 
-### `summary` — 조율 층 ②: 홈 요약
+### `summary` — 조율 층 ②: 홈 요약·연간 리포트
 
 `GET /api/summary` 하나. 차량·정비·주유·지출·주기·일정을 리포지토리로 한꺼번에 읽어(쿼리 6번) 다가오는 정비, 다가오는 일정(마감 이른 순 5건), 통계, 월별 12칸, 정비·지출 종류별 비용, 최근 활동, 차량별 요약을 만든다. `NextService` 는 차량마다 한 번만 계산해 차량 줄과 다가오는 정비가 같이 쓴다.
+
+**연간 리포트**(`AnnualReportService`)는 차 한 대의 한 해다. 주인과 공유받은 사람만 보고 그 밖은 404. 유지비 계산은 홈과 같은 `CostBreakdown`(시작 달만 1월), 다음 정비는 차량 상세와 같은 `NextService` 라 화면끼리 값이 갈리지 않는다.
+주행 거리(`vehicle/domain/AnnualDistance`)는 **전년도 마지막 기록부터 그해 마지막 기록까지** — 그해 첫 기록부터 재면 연초에 달린 거리가 어느 해에도 안 들어간다. 잴 수 없으면 0 이 아니라 null. 볼 수 없는 연도(내년 이후·1900년 이전)는 400.
 금액을 모르는 정비는 `0원` 이 아니라 `금액 미입력` 으로 보이도록 "금액을 적은 건수"를 따로 센다.
 
 ### `common` — 모두가 쓰는 것
@@ -731,6 +734,7 @@ URL 은 `/api/users/me/…` 인데 패키지는 `account` 다 — `user` 에 두
 | `features/shares/` | 차량 공유 — 주인의 공유 카드, 공유받은 차의 그만두기, 수락 화면(`/vehicle-invitations/accept`) |
 | `features/photos/` | 영수증 사진(자기 라우트 없음). 기록 수정 폼의 사진 구역과 목록 행의 카메라 표시 |
 | `features/summary/` | 홈 대시보드와 차트(라이브러리 없이 HTML/CSS) |
+| `features/reports/` | 연간 리포트 화면(`/vehicles/:id/report?year=`)과 차량 상세의 카드. PDF 는 브라우저 인쇄 |
 | `shared/api/` | `client.ts`(fetch 래퍼 — 쿠키 포함, CSRF 헤더, 오류를 `ApiError` 로, 401 전역 처리), `queryKeys.ts`(캐시 키와 "저장 뒤 다시 읽을 것") |
 | `shared/i18n/` | 사전 네 벌(`messages/ko.ts`·`en.ts`·`ja.ts`·`zh.ts` — 일본어·중국어는 고를 때 받음), 언어 표(`languages.ts`), `useI18n`(`t` 문구, `f` 숫자·날짜·거리·연비·금액 표기), `errorMessage`(오류 코드 → 문구) |
 | `shared/lib/` | 단위 변환(`units`), 통화 소수 자리(`money`), 표기(`format`), 상한(`limits` — 서버와 같은 숫자), 홈 화면 설치 상태(`install`), 훅(`useRecordList`·`useShownPage` 등) |
@@ -778,6 +782,7 @@ vitest + Testing Library · **Playwright**(E2E) · 린터는 ESLint 가 아니�
 | 회원 탈퇴 | `DELETE /api/users/me` |
 | 살아 있는지 확인(감시용) | `GET /api/health` — 로그인 불필요. 앱과 DB 가 정상이면 200, DB 에 닿지 못하면 503 |
 | 홈 요약 (통계·차트·최근 활동) | `GET /api/summary` |
+| 연간 리포트 | `GET /api/vehicles/{vehicleId}/reports/annual?year=2026` |
 | 차량 등록/목록 | `POST`, `GET /api/vehicles` — 등록은 현재 `odometer` 필수 |
 | 차량 상세/수정/삭제 | `GET`, `PATCH`, `DELETE /api/vehicles/{vehicleId}` — `vehicleId` 는 12자 공개 id |
 | 주행거리 갱신 | `PATCH /api/vehicles/{vehicleId}/odometer` |

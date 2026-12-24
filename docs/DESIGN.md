@@ -293,6 +293,8 @@
 14. **테마는 `light` / `dark` / `system` 세 값이다.** `system` 은 세 번째 색이 아니라
    "정하지 않음"이고, 저장된 값이 없을 때의 기본값이다. 이게 없으면 낮에 라이트를 고른
    사용자가 밤에 OS가 다크로 바뀌어도 계속 라이트를 본다.
+14-1. **인쇄는 늘 라이트다.** 다크 토큰은 `@media screen` 안에만 있어 종이에는 라이트 값이 쓰인다. 종이에서 빠지는 것(헤더·푸터·뒤로가기·버튼)은 `print:hidden`,
+   쪽 사이에서 잘리면 안 되는 카드는 `print:break-inside-avoid`. 막대처럼 배경색으로 그린 것은 `print-color-adjust: exact` 가 있어야 찍힌다. 나머지는 `index.css` 의 `@media print` 한 곳.
 15. **첫 프레임 깜빡임(FOUC)은 React로 못 막는다.** 브라우저는 번들을 받기 훨씬 전에 화면을
    한 번 그린다. `index.html` 의 인라인 스크립트가 `<html>` 에 클래스를 미리 붙이는 이유이고,
    그래서 `'odolog-theme'` 문자열이 HTML과 `ThemeContext.ts` 양쪽에 중복으로 존재한다.

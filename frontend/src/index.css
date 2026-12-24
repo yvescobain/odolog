@@ -230,47 +230,50 @@
   다크
   본문 72%, 제목만 96%. 순백 글자의 번짐 방지
   바닥 #17171A. 순검정 위 카드는 배경과 구분 불가
+  화면에서만. 인쇄는 테마와 무관하게 라이트 값이라 흰 종이에 검은 글자
 */
-:root.dark {
-  color-scheme: dark;
+@media screen {
+  :root.dark {
+    color-scheme: dark;
 
-  --background: #17171a;
+    --background: #17171a;
 
-  /* 대비: 배경 위 / 카드(#232325) 위 */
-  --strong: rgba(255, 255, 255, 0.96); /* 16.55 / 14.52 */
-  --foreground: rgba(255, 255, 255, 0.72); /*  9.63 /  8.72 */
-  --muted-foreground: rgba(255, 255, 255, 0.5); /* 5.26 / 4.98 */
-  --faint: rgba(255, 255, 255, 0.35); /* 3.22 / 3.17. placeholder·장식 전용 */
+    /* 대비: 배경 위 / 카드(#232325) 위 */
+    --strong: rgba(255, 255, 255, 0.96); /* 16.55 / 14.52 */
+    --foreground: rgba(255, 255, 255, 0.72); /*  9.63 /  8.72 */
+    --muted-foreground: rgba(255, 255, 255, 0.5); /* 5.26 / 4.98 */
+    --faint: rgba(255, 255, 255, 0.35); /* 3.22 / 3.17. placeholder·장식 전용 */
 
-  --card: rgba(255, 255, 255, 0.05);
-  --card-hover: rgba(255, 255, 255, 0.075);
-  --fill: rgba(255, 255, 255, 0.06);
-  --fill-hover: rgba(255, 255, 255, 0.085);
-  --wash: rgba(255, 255, 255, 0.07);
-  --sunken: rgba(255, 255, 255, 0.03);
+    --card: rgba(255, 255, 255, 0.05);
+    --card-hover: rgba(255, 255, 255, 0.075);
+    --fill: rgba(255, 255, 255, 0.06);
+    --fill-hover: rgba(255, 255, 255, 0.085);
+    --wash: rgba(255, 255, 255, 0.07);
+    --sunken: rgba(255, 255, 255, 0.03);
 
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.14);
-  --input: rgba(255, 255, 255, 0.1);
-  --ring: rgba(255, 255, 255, 0.28);
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.14);
+    --input: rgba(255, 255, 255, 0.1);
+    --ring: rgba(255, 255, 255, 0.28);
 
-  --primary: rgba(255, 255, 255, 0.94);
-  --primary-foreground: #000000;
-  --secondary: rgba(255, 255, 255, 0.06);
-  --muted: rgba(255, 255, 255, 0.05);
-  --accent: rgba(255, 255, 255, 0.06);
-  --destructive: #ff6f63;
+    --primary: rgba(255, 255, 255, 0.94);
+    --primary-foreground: #000000;
+    --secondary: rgba(255, 255, 255, 0.06);
+    --muted: rgba(255, 255, 255, 0.05);
+    --accent: rgba(255, 255, 255, 0.06);
+    --destructive: #ff6f63;
 
-  --shimmer: rgba(255, 255, 255, 0.06);
-  --selection: rgba(255, 255, 255, 0.16);
+    --shimmer: rgba(255, 255, 255, 0.06);
+    --selection: rgba(255, 255, 255, 0.16);
 
-  /* 밑으로 흰 버튼이 지나가도 strong 9.30 · foreground 6.07, muted 3.84 */
-  --glass-bar: rgba(23, 23, 26, 0.8);
-  --glass-control: rgba(255, 255, 255, 0.07);
-  --glass-control-hover: rgba(255, 255, 255, 0.12);
-  --glass-highlight: rgba(255, 255, 255, 0.12);
+    /* 밑으로 흰 버튼이 지나가도 strong 9.30 · foreground 6.07, muted 3.84 */
+    --glass-bar: rgba(23, 23, 26, 0.8);
+    --glass-control: rgba(255, 255, 255, 0.07);
+    --glass-control-hover: rgba(255, 255, 255, 0.12);
+    --glass-highlight: rgba(255, 255, 255, 0.12);
 
-  /* 다크의 검정은 바닥과 같아 한 단계 밝게. 세기는 라이트와 같은 기준 */
+    /* 다크의 검정은 바닥과 같아 한 단계 밝게. 세기는 라이트와 같은 기준 */
+  }
 }
 
 /* 투명도 줄이기 설정이면 유리 대신 같은 색의 불투명 면 */
@@ -613,5 +616,44 @@
   :lang(ja) .text-eyebrow,
   :lang(zh) .text-eyebrow {
     letter-spacing: 0.06em;
+  }
+}
+
+/*
+  인쇄(브라우저의 PDF 로 저장 포함). 바탕은 순백, 글자는 라이트 값
+  rem 을 줄여 화면 크기 그대로 두면 서너 장이 될 것을 줄임
+  연출은 전부 끔. 자라는 중이던 막대가 반쪽으로 찍히지 않게
+  print-color-adjust: 막대는 배경색이라 기본값이면 안 찍힘
+*/
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  :root {
+    --background: #ffffff;
+    --card: #ffffff;
+    font-size: 75%;
+  }
+
+  body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  tr {
+    break-inside: avoid;
+  }
+
+  /* 다크의 결(노이즈). 종이에서는 옅은 얼룩이고 쪽마다 그림으로 구워져 PDF 가 6MB 를 넘음 */
+  .dark body::after {
+    content: none;
   }
 }

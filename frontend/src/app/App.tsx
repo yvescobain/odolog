@@ -48,6 +48,9 @@ const AcceptInvitationPage = lazy(() =>
 const VehicleDetailPage = lazy(() =>
   import('@/features/vehicles/pages/VehicleDetailPage').then((m) => ({ default: m.VehicleDetailPage })),
 )
+const AnnualReportPage = lazy(() =>
+  import('@/features/reports/pages/AnnualReportPage').then((m) => ({ default: m.AnnualReportPage })),
+)
 
 /**
  * 주소의 차량이 바뀌면 상세 화면을 새로. 정비 목록 쪽·필터·409 문구·동작 실패 문구가 다음 차량으로 넘어가지 않게
@@ -76,14 +79,14 @@ function App() {
   return (
     // dvh: 모바일 주소창 변화 반영
     // padding-inline: 노치 가로 모드 대응(viewport-fit=cover)
-    <div className="min-h-dvh [padding-inline:env(safe-area-inset-left)_env(safe-area-inset-right)]">
+    <div className="min-h-dvh print:min-h-0 [padding-inline:env(safe-area-inset-left)_env(safe-area-inset-right)]">
       <Header />
 
       {/*
         본문 폭 76rem. 넓은 화면은 열 분할, 글 열은 700px 이하
         넉넉한 아래 여백
       */}
-      <main className="mx-auto w-full max-w-(--page-width) px-5 pt-10 pb-28 sm:px-8 sm:pt-20 sm:pb-40 lg:px-10">
+      <main className="mx-auto w-full max-w-(--page-width) px-5 pt-10 pb-28 sm:px-8 sm:pt-20 sm:pb-40 lg:px-10 print:max-w-none print:p-0">
         {/*
           pathname key 로 전환 연출 재실행
           0.18s 페이드만
@@ -123,6 +126,8 @@ function App() {
                   {/* 'new' 가 ':vehicleId' 보다 우선 */}
                   <Route path="/vehicles/new" element={<VehicleNewPage />} />
                   <Route path="/vehicles/:vehicleId" element={<VehicleDetailByKey />} />
+                  {/* 해는 ?year= 로. 바꿔도 화면을 새로 만들지 않음 */}
+                  <Route path="/vehicles/:vehicleId/report" element={<AnnualReportPage />} />
                   <Route path="/me" element={<ProfilePage />} />
                   {/* 공유 초대 링크. 로그인한 뒤 돌아와 수락 */}
                   <Route path="/vehicle-invitations/accept" element={<AcceptInvitationPage />} />

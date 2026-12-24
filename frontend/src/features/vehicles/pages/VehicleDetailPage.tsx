@@ -18,6 +18,7 @@ import { FuelSection } from '@/features/fuel/components/FuelSection'
 import { ExpenseSection } from '@/features/expenses/components/ExpenseSection'
 import { RenewalCard } from '@/features/renewals/components/RenewalCard'
 import { FuelSummaryCard } from '@/features/fuel/components/FuelSummaryCard'
+import { AnnualReportCard } from '@/features/reports/components/AnnualReportCard'
 import { ShareCard } from '@/features/shares/components/ShareCard'
 import { MemberNotice } from '@/features/shares/components/MemberNotice'
 import { Button } from '@/shared/ui/base/button'
@@ -289,6 +290,7 @@ export function VehicleDetailPage() {
           >
             <NextServiceCard vehicleId={vehicle.id} canEditIntervals={isOwner} />
             <FuelSummaryCard vehicleId={vehicle.id} powertrain={vehicle.powertrain} />
+            <AnnualReportCard vehicleId={vehicle.id} />
           </Group>
 
           {/* 직접 적는 앞날. 계산도 이력도 아니라 따로 묶음 */}

@@ -63,6 +63,22 @@ export function createFormatter(settings: FormatSettings) {
     return new Date(Date.UTC(year, month - 1, day))
   }
 
+  /** 최소 단위 금액. 통화 생략 시 사용자 통화 */
+  function money(minor: number, currency = settings.currency) {
+    const unit = nativeUnit(currency)
+    if (unit !== undefined) {
+      return `${number(minor)}${unit}`
+    }
+    // 소수 자리는 우리 표로. 브라우저 기본값을 쓰면 IDR 이 반올림돼 저장값과 다르게 보임
+    const digits = fractionDigits(currency)
+    return new Intl.NumberFormat(locale, {
+      style: 'currency',
+      currency,
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    }).format(fromMinor(minor, currency))
+  }
+
   /** 문장 속 개수. 사전이 text 를 찍고 영어는 n 으로 단·복수를 고름. 숫자를 그대로 넣으면 1000 이 쉼표 없이 나감 */
   function count(value: number) {
     return { n: value, text: number(value) }
@@ -107,21 +123,11 @@ export function createFormatter(settings: FormatSettings) {
       return `${Number.isFinite(value) ? number(value, digits) : '—'} ${electricEfficiencyUnit(unitSystem)}`
     },
 
-    /** 최소 단위 금액. 통화 생략 시 사용자 통화 */
-    money: (minor: number, currency = settings.currency) => {
-      const unit = nativeUnit(currency)
-      if (unit !== undefined) {
-        return `${number(minor)}${unit}`
-      }
-      // 소수 자리는 우리 표로. 브라우저 기본값을 쓰면 IDR 이 반올림돼 저장값과 다르게 보임
-      const digits = fractionDigits(currency)
-      return new Intl.NumberFormat(locale, {
-        style: 'currency',
-        currency,
-        minimumFractionDigits: digits,
-        maximumFractionDigits: digits,
-      }).format(fromMinor(minor, currency))
-    },
+    money,
+
+    /** 1km 에 든 최소 단위 금액 → 화면 거리 단위당 금액. 마일이면 1마일에 든 금액 */
+    costPerDistance: (minorPerKm: number, currency = settings.currency) =>
+      money(Math.round(minorPerKm / fromKm(unitSystem, 1)), currency),
 
     /** 히어로 숫자와 작은 단위를 따로 그릴 때 */
     moneyParts: (minor: number, currency = settings.currency) => ({

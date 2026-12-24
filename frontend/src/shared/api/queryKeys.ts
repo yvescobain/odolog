@@ -18,6 +18,9 @@ export const queryKeys = {
   fuelSummary: (vehicleId: string) => ['vehicles', vehicleId, 'fuel', 'summary'] as const,
   expenses: (vehicleId: string) => ['vehicles', vehicleId, 'expenses'] as const,
   expenseList: (vehicleId: string, page: number) => ['vehicles', vehicleId, 'expenses', 'list', page] as const,
+  /** 연간 리포트. 모든 해를 한꺼번에 무효화하려고 해는 맨 뒤에 */
+  reports: (vehicleId: string) => ['vehicles', vehicleId, 'report'] as const,
+  annualReport: (vehicleId: string, year: number) => ['vehicles', vehicleId, 'report', year] as const,
   renewals: (vehicleId: string) => ['vehicles', vehicleId, 'renewals'] as const,
   /** 한 차량의 사진 목록(공개 id 와 기록 id). 내용은 장마다 따로 */
   photos: (vehicleId: string) => ['vehicles', vehicleId, 'photos'] as const,
@@ -47,6 +50,7 @@ export function invalidateAfterMaintenance(queryClient: QueryClient, vehicleId: 
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: queryKeys.maintenance(vehicleId) }),
     queryClient.invalidateQueries({ queryKey: queryKeys.photos(vehicleId), exact: true }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.reports(vehicleId) }),
     queryClient.invalidateQueries({ queryKey: queryKeys.vehicleDetail(vehicleId) }),
     queryClient.invalidateQueries({ queryKey: queryKeys.gettingStarted(vehicleId) }),
   ])
@@ -57,6 +61,7 @@ export function invalidateAfterFuel(queryClient: QueryClient, vehicleId: string)
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: queryKeys.fuel(vehicleId) }),
     queryClient.invalidateQueries({ queryKey: queryKeys.photos(vehicleId), exact: true }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.reports(vehicleId) }),
     queryClient.invalidateQueries({ queryKey: queryKeys.vehicleDetail(vehicleId) }),
     queryClient.invalidateQueries({ queryKey: queryKeys.nextServices(vehicleId) }),
     queryClient.invalidateQueries({ queryKey: queryKeys.gettingStarted(vehicleId) }),
@@ -68,5 +73,6 @@ export function invalidateAfterExpense(queryClient: QueryClient, vehicleId: stri
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: queryKeys.expenses(vehicleId) }),
     queryClient.invalidateQueries({ queryKey: queryKeys.photos(vehicleId), exact: true }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.reports(vehicleId) }),
   ])
 }

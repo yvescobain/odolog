@@ -47,6 +47,9 @@ vi.mock('@/features/renewals/components/RenewalCard', () => ({ RenewalCard: () =
 vi.mock('@/features/fuel/components/FuelSummaryCard', () => ({
   FuelSummaryCard: ({ powertrain }: { powertrain: string }) => <p>연비 카드 {powertrain}</p>,
 }))
+vi.mock('@/features/reports/components/AnnualReportCard', () => ({
+  AnnualReportCard: ({ vehicleId }: { vehicleId: string }) => <p>리포트 카드 {vehicleId}</p>,
+}))
 vi.mock('@/features/maintenance/components/DistanceRoad', () => ({ DistanceRoad: () => null }))
 vi.mock('@/features/maintenance/components/NextServiceCard', () => ({
   NextServiceCard: ({ canEditIntervals }: { canEditIntervals: boolean }) => <p>다음 정비 {String(canEditIntervals)}</p>,

@@ -103,7 +103,7 @@ class AnnualReportControllerTest {
 
     private static AnnualReportResponse response(AnnualReportResponse.Distance distance) {
         return new AnnualReportResponse(
-                new AnnualReportResponse.VehicleInfo("V10", "12가3456", "현대", "아반떼"),
+                new AnnualReportResponse.VehicleInfo("V10", "12가3456", "현대", "아반떼", "COMBUSTION"),
                 2026, List.of(2026, 2025), LocalDate.of(2026, 12, 24), "KRW", 3, 0,
                 1_000_000, 70_000, 80_000, 850_000, List.of(), distance, List.of(), List.of());
     }

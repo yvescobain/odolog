@@ -31,7 +31,7 @@ export function Page({
         {back !== undefined && (
           <Link
             to={back.to}
-            className="-ml-1 inline-flex w-fit items-center gap-1 text-caption text-muted-foreground transition-opacity duration-200 ease-apple hover:opacity-70"
+            className="-ml-1 inline-flex w-fit items-center gap-1 text-caption text-muted-foreground transition-opacity duration-200 ease-apple hover:opacity-70 print:hidden"
           >
             <ChevronLeft className="size-3.5" aria-hidden="true" />
             {back.label}
@@ -50,7 +50,7 @@ export function Page({
               <h1 className="text-title text-balance text-strong">{title}</h1>
             </div>
 
-            {action !== undefined && <div className="shrink-0 pb-2">{action}</div>}
+            {action !== undefined && <div className="shrink-0 pb-2 print:hidden">{action}</div>}
           </div>
 
           {/* 설명 폭 46ch */}
