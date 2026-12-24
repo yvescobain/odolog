@@ -87,7 +87,7 @@
     sudo nginx -t && sudo systemctl reload nginx && echo 적용됨 || { sudo cp /opt/odolog/odolog.conf.prev /etc/nginx/sites-available/odolog; echo 되돌림; }
 
 이전 것은 서버의 `/opt/odolog/` 에 한 벌 남는다(`odolog.jar.prev`·`web.prev`·`odolog-headers.conf.prev`).
-2026-12-22 에 맥의 가짜 서버로 성공·실패를 모두 돌려 봤다. **진짜 서버에서는 아직이다.**
+2026-12-22 에 맥의 가짜 서버로 성공·실패를 모두 돌려 봤다. 진짜 서버에서는 2026-12-24 에 성공하는 쪽을 확인했다(되돌림은 아직).
 
 ### 스크립트 없이 손으로
 
