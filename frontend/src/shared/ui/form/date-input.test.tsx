@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { act, cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -5,6 +6,21 @@ import { DateInput } from '@/shared/ui/form/date-input'
 import { renderWithProviders } from '@/shared/lib/renderWithProviders'
 import { createFormatter, todayString } from '@/shared/lib/format'
 import { en } from '@/shared/i18n/messages/en'
+
+/** 폼처럼 값을 들고 있는 부모 */
+function Host({ initial, onChange }: { initial: string; onChange: (value: string) => void }) {
+  const [value, setValue] = useState(initial)
+  return (
+    <DateInput
+      id="date"
+      value={value}
+      onChange={(next) => {
+        onChange(next)
+        setValue(next)
+      }}
+    />
+  )
+}
 
 describe('DateInput 드럼 휠', () => {
   afterEach(cleanup)
@@ -42,13 +58,13 @@ describe('DateInput 드럼 휠', () => {
 
   it('위아래 화살표로 한 칸씩, 끝에서는 더 가지 않는다 — 다른 키는 무시', () => {
     const onChange = vi.fn()
-    renderWithProviders(<DateInput id="date" value="2025-10-01" onChange={onChange} />)
+    renderWithProviders(<Host initial="2025-10-01" onChange={onChange} />)
     fireEvent.click(screen.getByRole('button'))
 
     fireEvent.keyDown(screen.getByRole('listbox', { name: '월' }), { key: 'ArrowDown' })
     expect(onChange).toHaveBeenLastCalledWith('2025-11-01')
     fireEvent.keyDown(screen.getByRole('listbox', { name: '월' }), { key: 'ArrowUp' })
-    expect(onChange).toHaveBeenLastCalledWith('2025-09-01')
+    expect(onChange).toHaveBeenLastCalledWith('2025-10-01')
 
     onChange.mockClear()
     fireEvent.keyDown(screen.getByRole('listbox', { name: '일' }), { key: 'ArrowUp' })
@@ -68,40 +84,56 @@ describe('DateInput 드럼 휠', () => {
     expect(onChange).toHaveBeenCalledWith('2025-02-28')
   })
 
-  it('스크롤이 멈춘 자리(scrollend)의 값으로 확정한다 — 스크롤 도중에는 바꾸지 않는다', () => {
-    const onChange = vi.fn()
-    renderWithProviders(<DateInput id="date" value="2025-10-01" onChange={onChange} />)
-    fireEvent.click(screen.getByRole('button'))
-    const day = screen.getByRole('listbox', { name: '일' })
+  const pointer = (clientY: number) => ({ clientY, isPrimary: true, button: 0, pointerId: 1 })
 
-    day.scrollTop = 4 * 40
-    fireEvent.scroll(day)
+  it('끄는 동안에는 바꾸지 않고, 손을 뗀 자리의 값으로 한 번만 바꾼다', () => {
+    const onChange = vi.fn()
+    renderWithProviders(<Host initial="2025-01-31" onChange={onChange} />)
+    fireEvent.click(screen.getByRole('button'))
+    const month = screen.getByRole('listbox', { name: '월' })
+
+    // 1월에서 두 칸. 2월을 지나가도 31일이 28일로 깎이면 안 됨
+    const now = vi.spyOn(Event.prototype, 'timeStamp', 'get')
+    now.mockReturnValue(1000)
+    fireEvent.pointerDown(month, pointer(200))
+    fireEvent.pointerMove(month, pointer(160))
+    fireEvent.pointerMove(month, pointer(120))
     expect(onChange).not.toHaveBeenCalled()
-    day.dispatchEvent(new Event('scrollend'))
-    expect(onChange).toHaveBeenCalledWith('2025-10-05')
+    fireEvent.pointerUp(month, pointer(120))
+    now.mockRestore()
+
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenCalledWith('2025-03-31')
   })
 
-  it('scrollend 가 없는 브라우저는 마지막 스크롤 뒤 잠깐 기다려 확정한다', () => {
-    const descriptor = Object.getOwnPropertyDescriptor(window, 'onscrollend')
-    delete (window as { onscrollend?: unknown }).onscrollend
+  it('끝을 넘겨 끌어도 마지막 값에서 멈춘다', () => {
+    const onChange = vi.fn()
+    renderWithProviders(<Host initial="2025-11-05" onChange={onChange} />)
+    fireEvent.click(screen.getByRole('button'))
+    const month = screen.getByRole('listbox', { name: '월' })
+
+    fireEvent.pointerDown(month, pointer(900))
+    fireEvent.pointerMove(month, pointer(100))
+    fireEvent.pointerUp(month, pointer(100))
+    expect(onChange).toHaveBeenLastCalledWith('2025-12-05')
+  })
+
+  it('마우스 휠은 멈춘 뒤에 확정하고 바깥 페이지를 굴리지 않는다', () => {
     vi.useFakeTimers()
     try {
       const onChange = vi.fn()
-      renderWithProviders(<DateInput id="date" value="2025-10-01" onChange={onChange} />)
+      renderWithProviders(<Host initial="2025-10-01" onChange={onChange} />)
       fireEvent.click(screen.getByRole('button'))
       const day = screen.getByRole('listbox', { name: '일' })
 
-      day.scrollTop = 4 * 40
-      fireEvent.scroll(day)
-      vi.advanceTimersByTime(60)
-      fireEvent.scroll(day)
-      vi.advanceTimersByTime(100)
+      // 기본 동작을 막았으면 false
+      expect(fireEvent.wheel(day, { deltaY: 170 })).toBe(false)
+      fireEvent.wheel(day, { deltaY: 170 })
       expect(onChange).not.toHaveBeenCalled()
-      vi.advanceTimersByTime(30)
+      vi.advanceTimersByTime(120)
       expect(onChange).toHaveBeenCalledWith('2025-10-05')
     } finally {
       vi.useRealTimers()
-      if (descriptor) Object.defineProperty(window, 'onscrollend', descriptor)
     }
   })
 
@@ -202,7 +234,8 @@ describe('DateInput 세부', () => {
     fireEvent.click(screen.getByRole('button'))
 
     const year = screen.getAllByRole('listbox')[0]
-    fireEvent(year, new Event('scrollend'))
+    fireEvent.pointerDown(year, { clientY: 100, isPrimary: true, button: 0 })
+    fireEvent.pointerUp(year, { clientY: 100, isPrimary: true, button: 0 })
     expect(onChange).not.toHaveBeenCalled()
   })
 
@@ -227,6 +260,19 @@ describe('DateInput 세부', () => {
     expect(input.min).toBe('1900-01-01')
     expect(input.required).toBe(true)
     expect(input.getAttribute('aria-label')).toBe('날짜')
+  })
+
+  it('데스크톱은 직접 치는 칸 옆 버튼으로 같은 휠을 연다. 빈 칸이면 보이는 오늘을 넣는다', () => {
+    touch(false)
+    const onChange = vi.fn()
+    renderWithProviders(<Host initial="" onChange={onChange} />)
+    expect(screen.queryByRole('listbox')).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: '변경' }))
+    expect(onChange).toHaveBeenCalledWith(todayString('Asia/Seoul'))
+    expect(screen.getAllByRole('listbox')).toHaveLength(3)
+    fireEvent.click(screen.getByRole('button', { name: '완료' }))
+    expect(screen.queryByRole('listbox')).toBeNull()
   })
 
   it('포인터 종류가 바뀌면 칸 모양도 바뀐다(태블릿에 마우스 연결)', () => {

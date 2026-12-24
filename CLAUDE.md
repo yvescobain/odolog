@@ -567,7 +567,7 @@
 - 차량 상세는 `VehicleDetailByKey`(`App.tsx`)가 주소의 차량 id 로 key 를 준다 — 페이드용 key 에 기대지 않는다
 - 문장 속 개수는 `f.count(n)` 으로 넘긴다(`{ n, text }`). 사전은 `text` 를 찍고 영어는 `n` 으로 단·복수를 고른다 — 숫자를 그대로 넣으면 쉼표가 빠진다
 - 통화 소수 자리는 `money.ts` 의 ISO 4217 표다. 브라우저 ICU 에 묻지 않는다(크롬은 IDR·HUF 를 0 으로 봐 같은 저장값이 100배로 갈렸다)
-- `date-input` 은 터치(`pointer: coarse`)면 드럼 휠, 아니면 네이티브 date. 둘 다 오늘에서 끊는다 — 단 처음 받은 날짜가 더 늦으면 그날까지(시간대를 서쪽으로 바꾸면 저장된 오늘이 '내일'이라 안 고친 수정이 막힌다).
+- `date-input` 은 터치(`pointer: coarse`)면 3D 휠(`wheel-picker`, beUI 를 옮겨 고침), 아니면 네이티브 date 칸 + 같은 휠을 여는 버튼. 둘 다 오늘에서 끊는다 — 단 처음 받은 날짜가 더 늦으면 그날까지(시간대를 서쪽으로 바꾸면 저장된 오늘이 '내일'이라 안 고친 수정이 막힌다).
   휠 옵션은 탭으로도 고르고 칸은 `aria-activedescendant` 로 지금 값을 가리킨다 — 스크롤만 되면 화면 낭독기로는 못 고른다
 - **정비·주유 폼의 주행거리 판정 기준은 지금 차량 값을 따라간다.** 열어 둔 사이 다른 카드가 값을 올리면, 등록 폼의 손대지 않은 칸도
   새 값으로 바뀐다(칸과 보내는 km 를 같이 — "보이는 값 = 보내는 값"). 직접 적은 값은 그대로
@@ -612,13 +612,13 @@
   설치할 길이 있을 때만 보인다(크로미움은 설치 버튼, iOS 사파리는 공유 메뉴 안내). 워커 시험(`shared/lib/serviceWorker.test.ts`)은
   `public/` 에 두면 빌드 결과에 복사되어 `src/` 에 있다. 아이콘 PNG(`public/icons/`)는 iOS 앱 아이콘을 `sips` 로 줄인 것 — 아이콘을 다시 만들면 같이
 
-테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 754개(파일 93개) — 순수 함수, 사전 누락,
+테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 756개(파일 93개) — 순수 함수, 사전 누락,
 의존 방향, `cn` 토큰 인식, 그리고 `renderWithProviders` 로 그려 보는 `MaintenanceSection`·`MaintenanceForm`·`FuelSection`·`FuelForm`·`GettingStartedCard`·`DateInput`(드럼 휠)·`ResetPasswordPage`·`SignUpCompletePage`·`EmailChangeConfirmPage`·`OdometerForm`·`MonthlyCostChart`·`ScreenErrorBoundary`·`DialogProvider`, 화면 단위로 로그인·가입·재설정 요청·내 정보 폼·카드(언어/단위·알림 메일·내보내기·설치)·공유 셋·차량 목록·등록·정보 폼·차량 상세(주인/공유받은 사람)·보호 라우트·홈 갈림·홈 대시보드·헤더,
 카드 단위로 다음 정비·연비/전비·일정·지출·내 정비 종류, 그리고 `AuthProvider`(세션 복구·401·늦게 온 응답)·테마·사진 다시 그리기·차 색 견본·주행선·약관 화면, 사전 네 벌의 문장 함수를 전부 불러 보는 `messages.test.ts`(빈칸·undefined 가 섞이면 실패).
 API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E 가 본다.
 `beforeEach(() => mock.mockReset())` 처럼 값을 돌려주는 화살표를 쓰지 않는다 — vitest 가 돌려받은 함수를 뒷정리로 불러 모의 함수가 한 번 더 돈다(중괄호로 감싼다).
 확인 창이 뜨는 시험은 `answerDialog('삭제')` 로 버튼을 누른다(`renderWithProviders` 옆). E2E 는 `errorGuard` 가 확인 창의 맨 끝 버튼을 자동으로 누르고, 문구를 보는 시험만 `answerDialogsByHand` 로 끈다
-실제 브라우저 E2E 는 `frontend/e2e`(`npm run e2e`, 36개, Playwright) — 이미 떠 있는 서버를 재사용하지 않는다(평소 서버는 개발 DB 라서).
+실제 브라우저 E2E 는 `frontend/e2e`(`npm run e2e`, 38개, Playwright) — 이미 떠 있는 서버를 재사용하지 않는다(평소 서버는 개발 DB 라서).
 콘솔 오류가 하나라도 나면 실패한다.
 
 ### iOS 앱 (`ios/`)
