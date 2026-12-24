@@ -1,5 +1,10 @@
 package com.odolog.app.account;
 
+import java.util.Map;
+import java.util.Set;
+import org.springframework.jdbc.core.JdbcTemplate;
+import com.odolog.app.account.dto.response.AccountExportResponse;
+import com.odolog.app.vehicle.domain.VehicleColor;
 import tools.jackson.databind.ObjectMapper;
 import com.odolog.app.account.dto.request.AccountRestoreRequest;
 import com.odolog.app.account.dto.response.AccountRestoreResponse;
@@ -53,6 +58,9 @@ class AccountExportRestoreRoundTripTest {
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @Autowired
     private UserRepository userRepository;
@@ -246,5 +254,77 @@ class AccountExportRestoreRoundTripTest {
         AccountRestoreResponse again = accountRestoreService.restore(bare.getId(), vehiclesOnly);
         assertThat(again.addedMaintenanceRecords()).isZero();
         assertThat(again.skippedRecords()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("새 계정에 넣고 다시 내보내면 처음 파일과 같다 — 내보내기에만 더하고 가져오기에 빠뜨린 칸이 있으면 갈린다")
+    void reexportIsIdentical() throws Exception {
+        User source = userRepository.save(new User("source@odolog.com", "encoded-pw", "원본"));
+        Vehicle vehicle = new Vehicle(source, "12가3456", "기아", "EV6", 2024);
+        vehicle.updateOdometer(41000);
+        vehicle.changeColor(VehicleColor.BLUE);
+        vehicle.changePowertrain(Powertrain.PLUG_IN_HYBRID);
+        vehicle.changeFuelType(FuelType.DIESEL);
+        vehicleRepository.save(vehicle);
+        CustomServiceType dashcam = customServiceTypeRepository.save(
+                new CustomServiceType(source, "블랙박스 점검", 20000, 12));
+        maintenanceRecordRepository.save(new MaintenanceRecord(vehicle, ServiceType.OTHER, dashcam, "메모", 0,
+                "USD", 40000, LocalDate.of(2026, 4, 1)));
+        FuelRecord fuel = new FuelRecord(vehicle, LocalDate.of(2026, 8, 1), 40500,
+                new BigDecimal("40.12"), 70000, "KRW", "주유");
+        fuel.changeFullTank(false);
+        fuel.changeResetPoint(true);
+        fuel.changeFuelType(FuelType.DIESEL);
+        fuelRecordRepository.save(fuel);
+        fuelRecordRepository.save(new FuelRecord(vehicle, Energy.ELECTRIC, LocalDate.of(2026, 8, 20), 40800,
+                new BigDecimal("12.50"), null, "KRW", null));
+        serviceIntervalRepository.save(new ServiceInterval(vehicle, ServiceType.TIRE, 30000, null));
+        expenseRepository.save(new Expense(vehicle, ExpenseCategory.PARKING, 0, "KRW", LocalDate.of(2026, 3, 1), "무료"));
+        renewalRepository.save(new Renewal(vehicle, RenewalKind.INSPECTION, null, LocalDate.of(2028, 2, 29), 24));
+
+        String first = exportedVehicles(source);
+        User target = userRepository.save(new User("target@odolog.com", "encoded-pw", "대상"));
+        accountRestoreService.restore(target.getId(), objectMapper.readValue(
+                objectMapper.writeValueAsString(accountExportService.export(source.getId(), Instant.now())),
+                AccountRestoreRequest.class));
+
+        assertThat(exportedVehicles(target)).isEqualTo(first);
+        // 비어 있는 채로 같은 것이 아닌지
+        assertThat(first).contains("BLUE", "DIESEL", "PLUG_IN_HYBRID", "블랙박스 점검", "INSPECTION", "PARKING", "TIRE");
+    }
+
+    /** 차량과 만든 종류. 넣은 시각은 계정마다 달라 뺌 */
+    private String exportedVehicles(User user) throws Exception {
+        AccountExportResponse exported = accountExportService.export(user.getId(), Instant.now());
+        return (objectMapper.writeValueAsString(exported.vehicles())
+                + objectMapper.writeValueAsString(exported.customServiceTypes()))
+                .replaceAll("\"createdAt\":\"[^\"]*\"", "");
+    }
+
+    @Test
+    @DisplayName("기록 표에 칸을 더하면 백업에 넣을지 정해야 한다 — 말없이 빠지면 사용자가 복원한 뒤에야 안다")
+    void everyColumnIsExportedOrDeliberatelyLeftOut() {
+        // 어느 표에나 있는 것. 번호와 소유 관계는 새 계정에서 새로 생김
+        Set<String> notData = Set.of("id", "public_id", "version", "user_id", "owner_id", "vehicle_id",
+                "created_at", "updated_at");
+        Map<String, Set<String>> exported = Map.of(
+                "vehicles", Set.of("plate_number", "manufacturer", "model_name", "model_year", "odometer", "color",
+                        "powertrain", "fuel_type"),
+                "maintenance_records", Set.of("type", "custom_type_id", "description", "cost", "currency",
+                        "service_odometer", "service_date"),
+                "fuel_records", Set.of("fueled_at", "odometer", "liters", "total_cost", "currency", "memo",
+                        "reset_point", "full_tank", "energy", "kwh", "fuel_type"),
+                "expenses", Set.of("category", "amount", "currency", "expense_date", "memo"),
+                "renewals", Set.of("kind", "name", "due_date", "repeat_months"),
+                "service_intervals", Set.of("type", "interval_km", "interval_months"),
+                "custom_service_types", Set.of("name", "interval_km", "interval_months"));
+
+        exported.forEach((table, columns) -> {
+            List<String> actual = jdbcTemplate.queryForList("select lower(column_name) from information_schema.columns "
+                    + "where table_schema = database() and table_name = ?", String.class, table);
+            assertThat(actual).as(table).isNotEmpty();
+            assertThat(actual.stream().filter(column -> !notData.contains(column)))
+                    .as(table).containsExactlyInAnyOrderElementsOf(columns);
+        });
     }
 }

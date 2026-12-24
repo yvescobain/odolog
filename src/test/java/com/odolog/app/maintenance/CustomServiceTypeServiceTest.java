@@ -189,4 +189,18 @@ class CustomServiceTypeServiceTest {
 
         assertThat(customServiceTypeService.findForRecord(1L, "TYPE00000001")).isSameAs(type);
     }
+
+    @Test
+    @DisplayName("수정으로 주기를 둘 다 비우면 400 이고 그대로다 — 만들 때만 막으면 다음 정비가 말없이 사라진다")
+    void updateRequiresInterval() {
+        CustomServiceType type = new CustomServiceType(null, "블랙박스", null, 12);
+        ReflectionTestUtils.setField(type, "id", 7L);
+        when(customServiceTypeRepository.findByPublicIdAndOwnerId("TYPE00000001", 1L)).thenReturn(Optional.of(type));
+
+        assertThatThrownBy(() -> customServiceTypeService.update(1L, "TYPE00000001",
+                new CustomServiceTypeRequest("블랙박스", null, null)))
+                .isInstanceOf(InvalidRequestException.class);
+
+        assertThat(type.getIntervalMonths()).isEqualTo(12);
+    }
 }

@@ -372,4 +372,25 @@ describe('FuelSection 세부', () => {
 
     expect(await screen.findByText('고친 기록은 순서가 바뀌어 다른 쪽으로 옮겨졌습니다.')).toBeTruthy()
   })
+
+  it('뒤쪽 쪽에서 접으면 첫 쪽으로 돌아온다 — 접은 목록은 늘 최근 기록', async () => {
+    vi.mocked(fetchFuelRecords).mockImplementation(async (_vehicleId: string, pageNo: number) => ({
+      items: [record(`fuelAAAAAAA${pageNo}`, 46000 - pageNo, `쪽${pageNo}`)],
+      page: pageNo,
+      size: 10,
+      totalElements: 11,
+      totalPages: 2,
+      hasNext: pageNo === 0,
+    }))
+    renderSection()
+
+    await screen.findByText('쪽0')
+    fireEvent.click(screen.getByRole('button', { name: '전체 11건 보기' }))
+    fireEvent.click(screen.getByRole('button', { name: /다음/ }))
+    await screen.findByText('쪽1')
+
+    fireEvent.click(screen.getByRole('button', { name: '접기' }))
+    expect(await screen.findByText('쪽0')).toBeTruthy()
+    expect(screen.queryByText('쪽1')).toBeNull()
+  })
 })

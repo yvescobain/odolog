@@ -503,4 +503,25 @@ describe('MaintenanceSection 세부', () => {
     expect(rows[1].textContent).not.toContain('원')
     expect(within(rows[0]).getByRole('button', { name: /블랙박스 점검.*수정$/ })).toBeTruthy()
   })
+
+  it('뒤쪽 쪽에서 접으면 첫 쪽으로 돌아온다 — 접은 목록은 늘 최근 기록', async () => {
+    vi.mocked(fetchRecords).mockImplementation(async (_vehicleId: string, pageNo: number) => ({
+      items: [record(`recordAAAAA${pageNo}`, `쪽${pageNo}`, '2026-09-01')],
+      page: pageNo,
+      size: 10,
+      totalElements: 11,
+      totalPages: 2,
+      hasNext: pageNo === 0,
+    }))
+    renderWithProviders(<Harness />)
+
+    await screen.findByText('쪽0')
+    fireEvent.click(screen.getByRole('button', { name: '전체 11건 보기' }))
+    fireEvent.click(screen.getByRole('button', { name: '다음 페이지' }))
+    await screen.findByText('쪽1')
+
+    fireEvent.click(screen.getByRole('button', { name: '접기' }))
+    expect(await screen.findByText('쪽0')).toBeTruthy()
+    expect(screen.queryByText('쪽1')).toBeNull()
+  })
 })

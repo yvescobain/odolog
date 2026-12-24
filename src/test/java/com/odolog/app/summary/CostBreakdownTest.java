@@ -1,5 +1,9 @@
 package com.odolog.app.summary;
 
+import java.time.LocalDate;
+import com.odolog.app.summary.dto.response.HomeSummaryResponse.CategoryCost;
+import com.odolog.app.expense.domain.ExpenseCategory;
+import com.odolog.app.expense.domain.Expense;
 import com.odolog.app.summary.dto.response.HomeSummaryResponse.MonthlyCost;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -27,5 +31,21 @@ class CostBreakdownTest {
             assertThat(month.count()).isZero();
         });
         assertThat(costs.totalCost()).isZero();
+    }
+
+    @Test
+    @DisplayName("지출은 종류별로 합계와 건수를 함께 센다")
+    void byCategoryCounts() {
+        CostBreakdown costs = CostBreakdown.of(List.of(), List.of(), List.of(
+                expense(ExpenseCategory.PARKING, 3000), expense(ExpenseCategory.INSURANCE, 850000),
+                expense(ExpenseCategory.PARKING, 2000)), "KRW");
+
+        assertThat(costs.byCategory()).containsExactly(
+                new CategoryCost(ExpenseCategory.INSURANCE, 850000, 1),
+                new CategoryCost(ExpenseCategory.PARKING, 5000, 2));
+    }
+
+    private static Expense expense(ExpenseCategory category, int amount) {
+        return new Expense(null, category, amount, "KRW", LocalDate.of(2026, 1, 1), null);
     }
 }

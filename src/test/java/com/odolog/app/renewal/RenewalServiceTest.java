@@ -1,5 +1,6 @@
 package com.odolog.app.renewal;
 
+import com.odolog.app.common.exception.type.InvalidRequestException;
 import com.odolog.app.common.exception.type.ConflictException;
 import com.odolog.app.common.exception.type.ResourceNotFoundException;
 import com.odolog.app.renewal.domain.Renewal;
@@ -190,5 +191,24 @@ class RenewalServiceTest {
         renewalService.deleteAllOf(10L);
 
         verify(renewalRepository).deleteByVehicleId(10L);
+    }
+
+    @Test
+    @DisplayName("마감일이 1900년 이전이거나 30년 뒤를 넘으면 등록도 수정도 400 — 연도 오타가 목록에 영영 남지 않게")
+    void rejectsDueDateOutOfRange() {
+        Renewal tax = renewal(12, TODAY.plusMonths(3));
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(renewalRepository.findByPublicIdAndVehicleId("R1", 10L)).thenReturn(Optional.of(tax));
+
+        for (LocalDate dueDate : List.of(TODAY.plusYears(30).plusDays(1), LocalDate.of(1899, 12, 31))) {
+            RenewalRequest request = new RenewalRequest(RenewalKind.TAX, null, dueDate, 12);
+            assertThatThrownBy(() -> renewalService.register(1L, "V10", request))
+                    .isInstanceOf(InvalidRequestException.class);
+            assertThatThrownBy(() -> renewalService.update(1L, "V10", "R1", request))
+                    .isInstanceOf(InvalidRequestException.class);
+        }
+
+        verify(renewalRepository, never()).save(any());
+        assertThat(tax.getDueDate()).isEqualTo(TODAY.plusMonths(3));
     }
 }

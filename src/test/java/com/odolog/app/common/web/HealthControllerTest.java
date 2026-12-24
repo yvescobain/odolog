@@ -46,4 +46,14 @@ class HealthControllerTest {
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(content().json("{\"status\":\"DOWN\"}", org.springframework.test.json.JsonCompareMode.STRICT));
     }
+
+    @Test
+    @DisplayName("접속은 됐는데 DB 가 답하지 않아도 503")
+    void notResponding() throws Exception {
+        when(dataSource.getConnection()).thenReturn(connection);
+        when(connection.isValid(anyInt())).thenReturn(false);
+
+        mockMvc.perform(get("/api/health")).andExpect(status().isServiceUnavailable());
+        verify(connection).close();
+    }
 }

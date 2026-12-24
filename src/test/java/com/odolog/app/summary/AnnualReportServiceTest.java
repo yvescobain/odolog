@@ -209,4 +209,13 @@ class AnnualReportServiceTest {
                 .isInstanceOf(ResourceNotFoundException.class);
         verifyNoInteractions(maintenanceRecordRepository, fuelRecordRepository, expenseRepository);
     }
+
+    @Test
+    @DisplayName("1900년은 볼 수 있고, 시간대를 바꿔 '내년'이 된 기록의 해는 고를 수 없다 — 고르면 400 이라")
+    void yearBounds() {
+        AnnualReportResponse report = report(1900,
+                List.of(service(ServiceType.ENGINE_OIL, 80_000, "KRW", null, "2027-01-01")), List.of(), List.of());
+
+        assertThat(report.years()).containsExactly(2026, 1900);
+    }
 }

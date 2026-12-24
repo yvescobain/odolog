@@ -315,4 +315,19 @@ class UserServiceTest {
         // 본인은 다른 곳에서 그대로
         assertThat(service.login(new LoginRequest("victim@odolog.com", "password1234"), "192.168.0.7")).isSameAs(victim);
     }
+
+    @Test
+    @DisplayName("맞는 비밀번호는 틀린 횟수를 지운다 — 며칠에 걸친 오타가 쌓여 잠기지 않게")
+    void successClearsAttempts() {
+        User user = new User("test@odolog.com", new BCryptPasswordEncoder().encode("password1234"), "닉네임");
+        when(userRepository.findByEmail("test@odolog.com")).thenReturn(Optional.of(user));
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+
+        userService.login(new LoginRequest("test@odolog.com", "password1234"), "127.0.0.1");
+        userService.verifyPassword(1L, "password1234");
+
+        verify(loginAttemptLimiter).recordSuccess("login:test@odolog.com");
+        verify(loginAttemptLimiter).recordSuccess(LoginAttemptLimiter.pair("login:test@odolog.com", "127.0.0.1"));
+        verify(loginAttemptLimiter).recordSuccess("password-check:1");
+    }
 }

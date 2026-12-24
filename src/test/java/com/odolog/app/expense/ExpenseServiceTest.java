@@ -177,4 +177,23 @@ class ExpenseServiceTest {
         assertThat(expense.getMemo()).isNull();
         assertThat(expense.getAmount()).isEqualTo(1000);
     }
+
+    @Test
+    @DisplayName("수정으로 범위 밖 날짜를 넣어도 아무 칸도 바꾸지 않는다 — 등록과 같은 날짜 범위")
+    void updateRejectsOutOfRangeDate() {
+        Vehicle vehicle = createVehicle(10L);
+        Expense expense = new Expense(vehicle, ExpenseCategory.WASH, 10000, "KRW", LocalDate.of(2026, 1, 1), null);
+        LocalDate future = LocalDate.of(2999, 1, 1);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(expenseRepository.findByPublicIdAndVehicleId("E1", 10L)).thenReturn(Optional.of(expense));
+        org.mockito.Mockito.doThrow(new InvalidRequestException(ErrorCode.FUTURE_DATE, "미래", "expenseDate"))
+                .when(userToday).rejectOutOfRange(1L, future, "expenseDate");
+
+        assertThatThrownBy(() -> expenseService.update(1L, "V10", "E1",
+                new ExpenseUpdateRequest(null, 15000, future, null)))
+                .isInstanceOf(InvalidRequestException.class);
+
+        assertThat(expense.getAmount()).isEqualTo(10000);
+        assertThat(expense.getExpenseDate()).isEqualTo(LocalDate.of(2026, 1, 1));
+    }
 }

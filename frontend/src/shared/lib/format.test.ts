@@ -173,4 +173,11 @@ describe('표기 세부', () => {
     expect(korean.monthTick('2026-07')).toBe('7월')
     expect(american.monthTick('2026-07')).toBe('Jul')
   })
+
+  it('거리당 비용은 화면 단위로. 1km 에 10센트면 1마일에 16센트', () => {
+    expect(korean.costPerDistance(83.33)).toBe('83원')
+    expect(american.costPerDistance(10)).toBe('$0.16')
+    // 통화는 차 주인의 것이라 보는 사람의 통화와 다를 수 있음
+    expect(american.costPerDistance(100, 'KRW')).toBe('₩161')
+  })
 })

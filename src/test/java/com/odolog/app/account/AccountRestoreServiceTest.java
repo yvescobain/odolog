@@ -842,4 +842,25 @@ class AccountRestoreServiceTest {
         verify(customServiceTypeRepository).save(type.capture());
         assertThat(type.getValue().getIntervalMonths()).isEqualTo(6);
     }
+
+    @Test
+    @DisplayName("지출과 일정도 파일 전체 상한 20,000건에 들어간다 — 정비·주유만 세면 두 배까지 들어온다")
+    void totalCountsEveryKind() {
+        when(userService.findByIdForUpdate(1L)).thenReturn(owner);
+        List<AccountRestoreRequest.ExpenseData> expenses = IntStream.range(0, 5000)
+                .mapToObj(i -> new AccountRestoreRequest.ExpenseData(
+                        com.odolog.app.expense.domain.ExpenseCategory.TOLL, 1000, null, LocalDate.of(2026, 5, 1), null))
+                .toList();
+        List<AccountRestoreRequest.RenewalData> renewals = IntStream.range(0, 5000)
+                .mapToObj(i -> new AccountRestoreRequest.RenewalData(
+                        com.odolog.app.renewal.domain.RenewalKind.TAX, null, LocalDate.of(2027, 1, 1), 12))
+                .toList();
+
+        // 차량 셋 × 10,000 = 30,000
+        assertThatThrownBy(() -> accountRestoreService.restore(1L, new AccountRestoreRequest(
+                java.util.Collections.nCopies(3, vehicleWith(List.of(), expenses, renewals)))))
+                .isInstanceOf(InvalidRequestException.class)
+                .extracting("code").isEqualTo(ErrorCode.IMPORT_TOO_LARGE);
+        verify(vehicleRepository, never()).save(any());
+    }
 }

@@ -404,4 +404,36 @@ class EmailChangeServiceTest {
         assertThat(service.confirm(TOKEN)).isEqualTo(1L);
         assertThat(user.getEmail()).isEqualTo("new@odolog.com");
     }
+
+    @Test
+    @DisplayName("계정의 하루 횟수나 메일 전체 한도에 닿으면 429 이고 메일 작업을 맡기지 않는다")
+    void requestStopsAtMailLimits() {
+        doThrow(new TooManyRequestsException(ErrorCode.MAIL_DAILY_LIMIT, "가득", 60)).when(mailer).requireCapacity();
+        assertThatThrownBy(() -> service.request(1L, new EmailChangeRequest("new@odolog.com", "password1234")))
+                .isInstanceOf(TooManyRequestsException.class);
+
+        doThrow(new TooManyRequestsException(ErrorCode.MAIL_REQUEST_DAILY_LIMIT, "많음", 60))
+                .when(rateLimiter).acquireDaily(eq("email-change-day:1"), anyInt(),
+                        eq(ErrorCode.MAIL_REQUEST_DAILY_LIMIT), anyString());
+        assertThatThrownBy(() -> service.request(1L, new EmailChangeRequest("new@odolog.com", "password1234")))
+                .isInstanceOfSatisfying(TooManyRequestsException.class,
+                        e -> assertThat(e.getCode()).isEqualTo(ErrorCode.MAIL_REQUEST_DAILY_LIMIT));
+
+        assertThat(scheduled).isEmpty();
+    }
+
+    @Test
+    @DisplayName("링크를 확인하고 잠그는 사이 만료됐으면 401 이고 주소는 그대로")
+    void confirmExpiredWhileWaiting() {
+        String hash = LinkToken.hash(TOKEN);
+        when(tokenRepository.findUsableOwnerId(hash, NOW)).thenReturn(Optional.of(1L));
+        when(userRepository.findLockedById(1L)).thenReturn(Optional.of(user));
+        // 만료 시각은 쓸 수 없는 쪽
+        when(tokenRepository.findByTokenHash(hash))
+                .thenReturn(Optional.of(new EmailChangeToken(user, "new@odolog.com", hash, NOW)));
+
+        assertThatThrownBy(() -> service.confirm(TOKEN)).isInstanceOf(AuthenticationFailedException.class);
+
+        assertThat(user.getEmail()).isEqualTo("me@odolog.com");
+    }
 }

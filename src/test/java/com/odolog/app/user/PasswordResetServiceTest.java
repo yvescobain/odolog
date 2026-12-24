@@ -401,4 +401,17 @@ class PasswordResetServiceTest {
 
         assertThat(accepted).hasSize(1);
     }
+
+    @Test
+    @DisplayName("메일 전체 한도에 닿으면 429 — 가입 여부를 보기 전에 거절해 답이 주소와 무관하다")
+    void requestStopsAtMailCapacity() {
+        org.mockito.Mockito.doThrow(new com.odolog.app.common.exception.type.TooManyRequestsException(
+                ErrorCode.MAIL_DAILY_LIMIT, "가득", 60)).when(mailer).requireCapacity();
+
+        assertThatThrownBy(() -> service.request("me@odolog.com", "127.0.0.1"))
+                .isInstanceOf(com.odolog.app.common.exception.type.TooManyRequestsException.class);
+
+        assertThat(scheduled).isEmpty();
+        org.mockito.Mockito.verifyNoInteractions(userRepository, tokenRepository);
+    }
 }

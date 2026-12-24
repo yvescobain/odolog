@@ -389,4 +389,18 @@ class SignUpServiceTest {
 
         org.assertj.core.api.Assertions.assertThat(scheduled).isEmpty();
     }
+
+    @Test
+    @DisplayName("링크를 확인하고 비밀번호를 해시하는 사이 만료됐으면 계정을 만들지 않는다")
+    void completeExpiredWhileWaiting() {
+        String hash = LinkToken.hash(TOKEN);
+        when(tokenRepository.findUsableEmail(hash, NOW)).thenReturn(Optional.of("new@odolog.com"));
+        when(tokenRepository.findByTokenHash(hash))
+                .thenReturn(Optional.of(new SignUpToken("new@odolog.com", hash, NOW)));
+
+        assertThatThrownBy(() -> service.complete(new SignUpRequest(TOKEN, "garage-2741", "닉네임",
+                null, null, null, null)))
+                .isInstanceOf(AuthenticationFailedException.class);
+        verify(userRepository, never()).save(any());
+    }
 }

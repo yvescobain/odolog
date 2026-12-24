@@ -3,6 +3,7 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { fetchAnnualReport } from '@/features/reports/api/endpoints'
+import type { NextServiceResponse } from '@/features/maintenance/api/types'
 import type { AnnualReport } from '@/features/reports/api/types'
 import { AnnualReportCard } from '@/features/reports/components/AnnualReportCard'
 import { AnnualReportPage } from '@/features/reports/pages/AnnualReportPage'
@@ -183,6 +184,50 @@ describe('AnnualReportPage', () => {
     vi.unstubAllGlobals()
   })
 
+  it('다음 정비는 오늘 날짜와 함께 지남·곧·남은 양을 밝힌다. 만든 종류는 그 이름으로', async () => {
+    const next = (overrides: Partial<NextServiceResponse>): NextServiceResponse => ({
+      type: 'ENGINE_OIL',
+      lastServiceOdometer: 10000,
+      nextServiceOdometer: 15000,
+      lastServiceDate: '2026-01-01',
+      nextServiceDate: null,
+      overdue: false,
+      dueSoon: false,
+      intervalKm: 5000,
+      intervalMonths: null,
+      customized: false,
+      customIntervalKm: null,
+      customIntervalMonths: null,
+      defaultIntervalKm: 5000,
+      defaultIntervalMonths: 6,
+      estimatedServiceDate: null,
+      customTypeId: null,
+      customTypeName: null,
+      remainingKm: null,
+      remainingDays: null,
+      ...overrides,
+    })
+    vi.mocked(fetchAnnualReport).mockResolvedValue(
+      report(THIS_YEAR - 1, {
+        today: '2026-12-24',
+        nextServices: [
+          next({ overdue: true, remainingKm: -320 }),
+          next({ type: 'OTHER', customTypeId: 'TYPE1', customTypeName: '세차', dueSoon: true, remainingKm: 640 }),
+          next({ type: 'BATTERY', remainingKm: 9000 }),
+        ],
+      }),
+    )
+    open(`?year=${THIS_YEAR - 1}`)
+
+    // 지난 해의 리포트여도 오늘 판정
+    expect(await screen.findByText('2026. 12. 24. 기준입니다.')).toBeTruthy()
+    expect(screen.getAllByRole('listitem').map((row) => row.textContent)).toEqual([
+      '엔진오일지남320km 지남',
+      '세차곧640km 남음',
+      '배터리9,000km 남음',
+    ])
+  })
+
   it('실패하면 이유를 말하고, 인쇄는 막고, 다른 해는 고를 수 있다', async () => {
     vi.mocked(fetchAnnualReport).mockRejectedValue(new ApiError(404, '없음', { code: 'VEHICLE_NOT_FOUND' }))
     open(`?year=${THIS_YEAR - 3}`)
@@ -208,5 +253,17 @@ describe('AnnualReportCard', () => {
     expect(screen.getByRole('link', { name: `${THIS_YEAR - 1}년 리포트 보기` }).getAttribute('href')).toBe(
       `/vehicles/V10/report?year=${THIS_YEAR - 1}`,
     )
+  })
+
+  it('못 받으면 카드 안에서 알리고 링크를 만들지 않는다', async () => {
+    vi.mocked(fetchAnnualReport).mockRejectedValue(new TypeError('Failed to fetch'))
+    renderWithProviders(
+      <MemoryRouter>
+        <AnnualReportCard vehicleId="V10" />
+      </MemoryRouter>,
+    )
+
+    expect((await screen.findByRole('alert')).textContent).toBe('리포트를 불러오지 못했습니다.')
+    expect(screen.queryByRole('link')).toBeNull()
   })
 })

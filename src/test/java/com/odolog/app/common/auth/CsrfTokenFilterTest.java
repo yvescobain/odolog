@@ -191,4 +191,21 @@ class CsrfTokenFilterTest {
 
         assertThat(response.getCookie(CsrfTokenFilter.COOKIE_NAME)).isNull();
     }
+
+    @Test
+    @DisplayName("토큰은 매번 다른 값이고, 쿠키는 모든 경로에 SameSite=Lax 로 간다")
+    void tokenIsRandomAndCookieCoversWholeSite() throws Exception {
+        MockHttpServletResponse first = new MockHttpServletResponse();
+        MockHttpServletResponse second = new MockHttpServletResponse();
+        filter.doFilter(request("GET", "/api/users/me"), first, new MockFilterChain());
+        filter.doFilter(request("GET", "/api/users/me"), second, new MockFilterChain());
+
+        Cookie cookie = first.getCookie(CsrfTokenFilter.COOKIE_NAME);
+        assertThat(cookie.getValue()).isNotEqualTo(second.getCookie(CsrfTokenFilter.COOKIE_NAME).getValue());
+        // 경로가 /api 면 화면(/)의 스크립트가 못 읽음
+        assertThat(cookie.getPath()).isEqualTo("/");
+        assertThat(cookie.getAttribute("SameSite")).isEqualTo("Lax");
+        // http 에서 secure 면 브라우저가 돌려보내지 않아 모든 쓰기가 403
+        assertThat(cookie.getSecure()).isFalse();
+    }
 }
