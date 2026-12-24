@@ -11,6 +11,11 @@ export function landingLanguage(pathname: string): Language | undefined {
   return (Object.keys(LANDING_PATHS) as Language[]).find((code) => LANDING_PATHS[code] === pathname)
 }
 
+/** 주소가 언어를 정하는 화면. 소개 화면 넷과 한국어뿐인 안내 글 */
+export function pageLanguage(pathname: string): Language | undefined {
+  return landingLanguage(pathname) ?? (pathname.startsWith('/guide/') ? 'KO' : undefined)
+}
+
 /** 빌드가 본문까지 그려 둔 HTML 로 열렸는지(tools/prerender.mjs). 처음 그릴 때 화면을 비우지 않으려고 */
 export const isPrerendered =
   typeof document !== 'undefined' && (document.getElementById('root')?.hasChildNodes() ?? false)

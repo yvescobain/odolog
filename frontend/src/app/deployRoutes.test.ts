@@ -23,7 +23,7 @@ describe('배포 nginx 의 화면 주소', () => {
 
   it('미리 그린 화면은 그 파일로, 없는 주소는 아무 규칙에도 안 걸린다', () => {
     expect(servedBy('/')).toBe('$odolog_home')
-    for (const path of ['/en', '/ja', '/zh']) expect(servedBy(path)).toBe('/$1.html')
+    for (const path of INDEXED_PATHS.filter((path) => path !== '/')) expect(servedBy(path)).toBe('/$1.html')
     for (const path of ['/nope', '/vehicles/a/b', '/english']) expect(servedBy(path)).toBeUndefined()
   })
 })

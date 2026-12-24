@@ -1,7 +1,8 @@
 // 검색 로봇이 읽을 HTML 만들기. `npm run build` 가 vite build 뒤에 부름
-// 공개 화면(소개 네 언어·약관·방침)을 실제 앱으로 그려 본문까지 담고, 나머지 화면용 빈 껍데기는 app.html 로
+// 공개 화면(소개 네 언어·약관·방침·안내 글)을 실제 앱으로 그려 본문까지 담고, 나머지 화면용 빈 껍데기는 app.html 로
 // 브라우저 없이 jsdom 위에서 그림. 서버(CI)에서도 같은 결과가 나오게
-import { readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { JSDOM } from 'jsdom'
@@ -18,6 +19,12 @@ const PAGES = [
   { path: '/zh', file: 'zh.html', browser: 'zh-CN', locale: 'zh_CN' },
   { path: '/privacy', file: 'privacy.html', browser: 'ko-KR', locale: 'ko_KR' },
   { path: '/terms', file: 'terms.html', browser: 'ko-KR', locale: 'ko_KR' },
+  ...['car-log', 'maintenance-intervals', 'fuel-economy'].map((name) => ({
+    path: `/guide/${name}`,
+    file: `guide/${name}.html`,
+    browser: 'ko-KR',
+    locale: 'ko_KR',
+  })),
 ]
 
 const shell = readFileSync(dist('index.html'), 'utf8')
@@ -79,6 +86,25 @@ async function draw(page) {
   }
 }
 
+/** 검색이 읽는 사이트 정보(schema.org). 실행되는 스크립트가 아니라 CSP 에 걸리지 않음 */
+function structuredData(page, name, description) {
+  const landing = ['/', '/en', '/ja', '/zh'].includes(page.path)
+  const site = { '@type': 'WebSite', '@id': `${SITE}/#site`, url: `${SITE}/`, name: '오도로그', alternateName: ['OdoLog', 'odolog.dev'] }
+  const about = landing
+    ? {
+        '@type': 'WebApplication',
+        name: page.path === '/' ? '오도로그' : 'OdoLog',
+        url: SITE + page.path,
+        description,
+        applicationCategory: 'UtilitiesApplication',
+        operatingSystem: 'Web',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
+      }
+    : { '@type': 'WebPage', name, url: SITE + page.path, description, isPartOf: { '@id': site['@id'] } }
+  // </script> 로 끝나지 않게
+  return JSON.stringify({ '@context': 'https://schema.org', '@graph': [site, about] }).replace(/</g, '\\u003c')
+}
+
 const escape = (text) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 
 /** 바깥 껍데기에 화면이 정한 제목·설명·링크와 본문을 끼움 */
@@ -101,7 +127,7 @@ function assemble(document, page) {
     [/(<meta property="og:title" content=")[^"]*/, `$1${escape(title)}`],
     [/(<meta property="og:description" content=")[^"]*/, `$1${escape(description)}`],
     [/(<meta property="og:locale" content=")[^"]*/, `$1${page.locale}`],
-    [/<\/head>/, `  <meta property="og:url" content="${url}" />\n    ${links.join('\n    ')}\n  </head>`],
+    [/<\/head>/, `  <meta property="og:url" content="${url}" />\n    ${links.join('\n    ')}\n    <script type="application/ld+json">${structuredData(page, title, description)}</script>\n  </head>`],
     [/<div id="root"><\/div>/, `<div id="root">${app.innerHTML}</div>`],
   ]
   return swaps.reduce((html, [pattern, value]) => {
@@ -114,7 +140,8 @@ function assemble(document, page) {
 writeFileSync(dist('app.html'), shell.replace('</head>', '  <meta name="robots" content="noindex" />\n  </head>'))
 for (const page of PAGES) {
   const html = assemble(await draw(page), page)
+  mkdirSync(dirname(dist(page.file)), { recursive: true })
   writeFileSync(dist(page.file), html)
-  console.log(`  ${page.path.padEnd(9)} → ${page.file.padEnd(13)} ${(Buffer.byteLength(html) / 1024).toFixed(1)}kB`)
+  console.log(`  ${page.path.padEnd(30)} → ${page.file.padEnd(34)} ${(Buffer.byteLength(html) / 1024).toFixed(1)}kB`)
 }
 process.exit(0)

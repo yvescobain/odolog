@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useLocation } from 'react-router'
 
-import { isPrerendered, landingLanguage } from '@/app/landingPaths'
+import { isPrerendered, pageLanguage } from '@/app/landingPaths'
 import { useAuth } from '@/features/auth/context/AuthContext'
 import { I18nContext } from '@/shared/i18n/I18nContext'
 import { LANGUAGE_INFO, bundledMessages, loadMessages } from '@/shared/i18n/languages'
@@ -45,8 +45,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     setChosen(next)
   }, [])
 
-  // 소개 화면은 주소가 언어. 로그인했을지 모르는 동안은 고른 언어로(회원의 화면이 한국어로 번쩍이지 않게)
-  const pathLanguage = loading && !isPrerendered ? undefined : landingLanguage(pathname)
+  // 소개 화면·안내 글은 주소가 언어. 로그인했을지 모르는 동안은 고른 언어로(회원의 화면이 한국어로 번쩍이지 않게)
+  const pathLanguage = loading && !isPrerendered ? undefined : pageLanguage(pathname)
   // /en 에서 가입으로 넘어가도 영어 그대로. '/' 는 누구나 처음 닿는 주소라 세지 않음
   const [visited, setVisited] = useState<Language>()
   if (pathLanguage !== undefined && pathLanguage !== 'KO' && visited !== pathLanguage) {

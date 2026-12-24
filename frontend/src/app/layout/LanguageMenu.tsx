@@ -4,7 +4,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Check } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router'
 
-import { landingLanguage, LANDING_PATHS } from '@/app/landingPaths'
+import { pageLanguage, LANDING_PATHS } from '@/app/landingPaths'
 import { LANGUAGE_TRIGGER_CLASS } from '@/app/layout/languageTriggerClass'
 import { LanguageTriggerContent } from '@/app/layout/LanguageTrigger'
 import { updateProfile } from '@/features/account/api/endpoints'
@@ -34,8 +34,8 @@ export function LanguageMenu({ className }: { className?: string }) {
     if (next === language) return
     if (user === null) {
       chooseLanguage(next)
-      // 소개 화면은 언어마다 주소가 다름
-      if (landingLanguage(pathname) !== undefined) navigate(LANDING_PATHS[next])
+      // 소개 화면은 언어마다 주소가 다르고, 안내 글은 한국어뿐이라 그 언어의 소개로
+      if (pageLanguage(pathname) !== undefined) navigate(LANDING_PATHS[next])
       return
     }
 

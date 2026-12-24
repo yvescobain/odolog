@@ -513,7 +513,7 @@
 
     main.tsx        진입점. ThemeProvider > QueryClientProvider > BrowserRouter > AuthProvider > I18nProvider > App
     index.css       디자인 토큰 전부(docs/DESIGN.md). 테스트 파일은 @source not 으로 Tailwind 스캔에서 뺀다
-    app/            조립층 — 주소 19개(App), HomePage(비로그인 랜딩 / 0대 등록 권유 / 대시보드 갈림), LandingPage,
+    app/            조립층 — 주소 22개(App), HomePage(비로그인 랜딩 / 0대 등록 권유 / 대시보드 갈림), LandingPage,
                     LegalPage, ProtectedRoute, ScreenErrorBoundary(화면 조각을 못 받으면 본문만 안내), I18nProvider·CompanionLookProvider(사용자를 알아야 해서 여기),
                     landingPaths(소개 화면의 언어별 주소), NotFoundPage, usePageHead(문서 제목·canonical·hreflang·noindex), layout/(Header·Footer·AuthLayout·LanguageMenu)
     features/
@@ -594,6 +594,7 @@
   - **공개 화면은 빌드가 본문까지 그려 둔다**(`tools/prerender.mjs`, `npm run build` 끝에서 jsdom 으로). `index.html`(한국어 소개)·`en`·`ja`·`zh`·`privacy`·`terms`.html, 나머지 화면은 빈 껍데기 `app.html`.
     `style` 속성은 지운다(운영 CSP 가 막음) — 자리를 잡는 크기는 클래스로 준다. 이어받는 첫 그림에서 본문이 비면 안 된다(`isPrerendered`, `main.tsx` 가 사전을 먼저 받음)
   - **소개 화면은 주소가 언어다**(`/`·`/en`·`/ja`·`/zh`, `app/landingPaths`). `/` 를 영어 브라우저가 직접 열어도 화면은 옮기지 않는다 — 구글 로봇이 영어 브라우저로 와서 한국어를 못 읽게 된다. 사람은 nginx 가 `Accept-Language` 로 보낸다(로봇은 안 보냄). 언어 쿠키는 두지 않는다(방침에 쿠키는 둘뿐).
+  - **안내 글**(`app/guide`, `/guide/…` 셋)은 한국어뿐이라 문구를 사전이 아니라 `content.ts` 에 둔다(규칙 17 의 예외). 교체 주기표는 `ServiceType` 의 기본값과 같아야 한다(`guide.test`). 확인하지 않은 수치·제조사 이야기는 적지 않는다.
   - 앱의 라우트를 더하면 `deploy/nginx/odolog.conf` 의 목록에도 더한다. 안 더하면 그 화면이 404 다(`deployRoutes.test.ts` 가 본다).
   - `index.html` 의 제목·설명·`og:` 는 한국어 사전의 `app` 과 같아야 한다(`usePageHead.test`). 공유 그림 `public/og.png` 는 `node tools/og-image.mjs` 로 만든다
 - **배포본에는 주석이 나가지 않는다**: `vite.config.ts` 의 `stripShippedComments` 가 `index.html`·`sw.js`·`robots.txt`·`favicon.svg` 에서 지운다(JS·CSS 는 압축이, 소스맵은 만들지 않음).
@@ -619,7 +620,7 @@
   설치할 길이 있을 때만 보인다(크로미움은 설치 버튼, iOS 사파리는 공유 메뉴 안내). 워커 시험(`shared/lib/serviceWorker.test.ts`)은
   `public/` 에 두면 빌드 결과에 복사되어 `src/` 에 있다. 아이콘 PNG(`public/icons/`)는 iOS 앱 아이콘을 `sips` 로 줄인 것 — 아이콘을 다시 만들면 같이
 
-테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 771개(파일 96개) — 순수 함수, 사전 누락,
+테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 774개(파일 97개) — 순수 함수, 사전 누락,
 의존 방향, `cn` 토큰 인식, 그리고 `renderWithProviders` 로 그려 보는 `MaintenanceSection`·`MaintenanceForm`·`FuelSection`·`FuelForm`·`GettingStartedCard`·`DateInput`(드럼 휠)·`ResetPasswordPage`·`SignUpCompletePage`·`EmailChangeConfirmPage`·`OdometerForm`·`MonthlyCostChart`·`ScreenErrorBoundary`·`DialogProvider`, 화면 단위로 로그인·가입·재설정 요청·내 정보 폼·카드(언어/단위·알림 메일·내보내기·설치)·공유 셋·차량 목록·등록·정보 폼·차량 상세(주인/공유받은 사람)·보호 라우트·홈 갈림·홈 대시보드·헤더,
 카드 단위로 다음 정비·연비/전비·일정·지출·내 정비 종류, 그리고 `AuthProvider`(세션 복구·401·늦게 온 응답)·테마·사진 다시 그리기·차 색 견본·주행선·약관 화면, 사전 네 벌의 문장 함수를 전부 불러 보는 `messages.test.ts`(빈칸·undefined 가 섞이면 실패).
 API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E 가 본다.

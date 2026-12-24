@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { CalendarClock, Fuel, Gauge, Wrench } from 'lucide-react'
 import { Link } from 'react-router'
 
+import { GUIDES } from '@/app/guide/content'
 import { Button } from '@/shared/ui/base/button'
 import { Companion } from '@/shared/ui/companion'
 import type { CompanionMood } from '@/shared/ui/companion'
@@ -29,6 +30,7 @@ export function LandingPage() {
       <CompanionStudio look={look} onChange={change} />
       <Highlights />
       <Preview />
+      <Questions />
       <Closing />
     </div>
   )
@@ -43,6 +45,9 @@ function Hero({ look }: { look: CompanionLook }) {
     // 넓으면 왼쪽 글, 오른쪽 캐릭터. 좁으면 캐릭터가 위로 와 가운데 정렬
     <section className="flex flex-col-reverse items-center gap-10 overflow-x-clip text-center lg:grid lg:min-h-[34rem] lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-24 lg:text-left">
       <div className="flex flex-col items-center gap-8 lg:items-start">
+        {/* 무엇인지 한 줄로. 큰 제목만으로는 차계부인지 알 수 없음(검색도) */}
+        <p className="text-body font-medium text-muted-foreground">{t.landing.tag}</p>
+
         {/* 두 마디를 각각 한 덩어리로. 좁은 화면에서도 앞 마디의 끝과 뒤 마디가 한 줄에 섞이지 않게 */}
         <h1 className="text-[clamp(2.75rem,1.4rem+5.2vw,6rem)] leading-[1.02] font-semibold tracking-[-0.045em] text-strong">
           <span className="block text-balance">{t.landing.headline1}</span>{' '}
@@ -196,6 +201,36 @@ function Preview() {
             ))}
           </ul>
         </div>
+      </div>
+    </section>
+  )
+}
+
+function Questions() {
+  const { t, language } = useI18n()
+
+  return (
+    <section className="reveal grid grid-cols-1 gap-10 border-t border-border pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-24">
+      <h2 className="text-headline text-strong">{t.landing.faqTitle}</h2>
+      <div className="flex flex-col gap-10">
+        <dl className="flex flex-col divide-y divide-border">
+          {t.landing.faq.map(({ q, a }) => (
+            <div key={q} className="flex flex-col gap-2 py-6 first:pt-0 last:pb-0">
+              <dt className="text-section text-strong">{q}</dt>
+              <dd className="max-w-[60ch] text-body leading-relaxed text-muted-foreground">{a}</dd>
+            </div>
+          ))}
+        </dl>
+        {/* 읽을거리는 한국어뿐 */}
+        {language === 'KO' && (
+          <nav aria-label="차계부 안내" className="flex flex-wrap gap-x-6 gap-y-3 text-body">
+            {GUIDES.map(({ path, title }) => (
+              <Link key={path} to={path} className="text-strong underline underline-offset-4 transition-opacity duration-200 ease-apple hover:opacity-70">
+                {title}
+              </Link>
+            ))}
+          </nav>
+        )}
       </div>
     </section>
   )

@@ -4,6 +4,8 @@ import { Route, Routes, useLocation, useNavigationType, useParams } from 'react-
 import { AuthLayout } from '@/app/layout/AuthLayout'
 import { Footer } from '@/app/layout/Footer'
 import { HomePage } from '@/app/HomePage'
+import { GUIDES } from '@/app/guide/content'
+import { GuidePage } from '@/app/guide/GuidePage'
 import { LegalPage } from '@/app/LegalPage'
 import { isPrerendered, LANDING_PATHS } from '@/app/landingPaths'
 import { NotFoundPage } from '@/app/NotFoundPage'
@@ -99,6 +101,10 @@ function App() {
                 {/* 로그인과 무관한 문서 */}
                 <Route path="/privacy" element={<LegalPage kind="privacy" />} />
                 <Route path="/terms" element={<LegalPage kind="terms" />} />
+
+                {GUIDES.map((guide) => (
+                  <Route key={guide.path} path={guide.path} element={<GuidePage guide={guide} />} />
+                ))}
 
                 {/* path 없는 라우트 = 자식을 감싸는 레이아웃 */}
                 <Route element={<AuthLayout />}>

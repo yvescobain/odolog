@@ -1013,6 +1013,15 @@ export const en: Messages = {
   },
 
   landing: {
+    tag: 'A free car log, nothing to install',
+    faqTitle: 'Questions',
+    faq: [
+      { q: 'Is it really free?', a: 'Yes. Every feature is free to use right now.' },
+      { q: 'Do I need to install an app?', a: 'No. It runs in your browser. Add it to your home screen and it opens like an app.' },
+      { q: 'Can I start with a car I already own?', a: 'Yes. Enter today’s odometer and the services you remember, and you’ll see what’s due next.' },
+      { q: 'Does it work for electric cars?', a: 'Yes. Log charging in kWh and it works out your efficiency. Plug-in hybrids can log both.' },
+      { q: 'Can I take my records with me?', a: 'Yes. Export them to a file and import them again any time.' },
+    ],
     headline1: 'Never miss',
     headline2: 'a service again.',
     lede: 'Just log it.\nOdoLog works out your next service and fuel economy.',
