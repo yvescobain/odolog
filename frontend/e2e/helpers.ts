@@ -8,7 +8,7 @@ export function uniqueEmail(label: string) {
   return `${label}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@e2e.test`
 }
 
-export const PASSWORD = 'password1234'
+export const PASSWORD = 'garage-e2e-2741'
 
 /** E2E 백엔드의 로그 파일(TestOdoLogApplication). 메일 서버가 없어 가입 링크가 여기에만 남음 */
 const BACKEND_LOG = resolve(import.meta.dirname, '../../build/e2e-backend.log')

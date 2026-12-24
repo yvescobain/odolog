@@ -3671,6 +3671,34 @@
         }
       }
     },
+    "너무 흔한 비밀번호입니다.\n다른 것으로 정해 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That password is too common.\nPlease choose another one."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "よく使われるパスワードです。\n別のものにしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "너무 흔한 비밀번호입니다.\n다른 것으로 정해 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个密码太常见。\n请换一个。"
+          }
+        }
+      }
+    },
     "노랑" : {
       "localizations" : {
         "en" : {

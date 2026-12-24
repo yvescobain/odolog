@@ -66,6 +66,7 @@ enum APIError: Error {
         case "SAME_EMAIL": return String(localized: "지금 쓰는 이메일 주소와\u{00A0}같습니다.", bundle: .app)
         case "SHARE_SELF": return String(localized: "자기 차는 자신에게 공유할 수\u{00A0}없습니다.", bundle: .app)
         case "SAME_PASSWORD": return String(localized: "새 비밀번호가 현재 비밀번호와\u{00A0}같습니다.", bundle: .app)
+        case "COMMON_PASSWORD": return String(localized: "너무 흔한 비밀번호입니다.\n다른 것으로 정해\u{00A0}주세요.", bundle: .app)
         case "IMPORT_TOO_LARGE":
             return String(localized: "파일이 너무 큽니다.\n한 번에 차량 50대, 차량당 정비·주유 각 5,000건, 모두 합쳐 기록 20,000건까지 가져올 수\u{00A0}있습니다.", bundle: .app)
         case "PHOTO_INVALID": return String(localized: "사진 형식이 올바르지\u{00A0}않습니다.", bundle: .app)

@@ -339,6 +339,8 @@
 20. **입력 상한은 "되돌릴 수 없게 망가지는 것"을 막으려고 둔다**(`common/validation/InputLimits`, 프론트 `shared/lib/limits.ts` 와
     같은 숫자 — 의도한 중복). `liftOdometerTo` 가 최댓값을 잡아 두므로 한 번 크게 잘못 넣으면 그 뒤 모든 폼이 그 값을 기준으로 말한다.
     비밀번호는 글자 수가 아니라 **UTF-8 72바이트**(`@MaxBytes`, BCrypt 한계) — 가입·변경·재설정 셋이 같아야 한다.
+    **흔한 비밀번호도 그 셋에서 거절한다**(`user/domain/CommonPasswords`, 400 `COMMON_PASSWORD`, BCrypt 전). 목록은 `resources/security/`(SecLists, MIT). 로그인에는 걸지 않는다 — 이미 쓰던 사람이 못 들어온다.
+    그래서 진짜 가입을 도는 테스트·스크립트는 `password1234` 를 쓰지 못한다
     금액은 통화와 무관하게 최소 단위 20억(금액 칸이 `INT`). 2자리 고액권은 주 단위로 작아진다(Rp 2천만).
 
 ## 디자인 시스템
@@ -493,7 +495,7 @@
 테스트 쪽에서 DB 주소 한 줄만 빠져도 테스트(create-drop)가 운영 DB 에 붙는다.
 대가로 세션·쿠키·페이지 상한처럼 양쪽이 같아야 하는 키는 두 번 적고 **`ConfigParityTest` 가 같은지 본다.**
 
-테스트 종류 (`./gradlew test`, 928개):
+테스트 종류 (`./gradlew test`, 945개):
 
 - Mockito 단위 테스트 · `@WebMvcTest`(서비스는 `@MockitoBean`) · `@DataJpaTest`(`@Import(JpaAuditingConfig.class)`)
 - **`@SpringBootTest` 열다섯** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는

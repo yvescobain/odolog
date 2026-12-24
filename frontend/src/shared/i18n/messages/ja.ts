@@ -91,6 +91,7 @@ export const ja: Messages = {
       UNSUPPORTED_TIME_ZONE: '対応していないタイムゾーンです。',
       UNSUPPORTED_CURRENCY: '対応していない通貨です。',
       SAME_PASSWORD: '新しいパスワードが現在のパスワードと同じです。',
+      COMMON_PASSWORD: 'よく使われるパスワードです。別のものにしてください。',
       SAME_EMAIL: '現在のメールアドレスと同じです。',
       IMPORT_TOO_LARGE: 'ファイルが大きすぎます。一度に取り込めるのは車両50台、車両ごとに整備・給油それぞれ5,000件、合計20,000件までです。',
       PHOTO_INVALID: '写真の形式が正しくありません。',

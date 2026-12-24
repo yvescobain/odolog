@@ -91,6 +91,7 @@ export const zh: Messages = {
       UNSUPPORTED_TIME_ZONE: '不支持该时区。',
       UNSUPPORTED_CURRENCY: '不支持该货币。',
       SAME_PASSWORD: '新密码与当前密码相同。',
+      COMMON_PASSWORD: '这个密码太常见，请换一个。',
       SAME_EMAIL: '与当前邮箱相同。',
       IMPORT_TOO_LARGE: '文件太大。一次最多可导入 50 辆车，每辆车保养、加油各 5,000 条，合计 20,000 条记录。',
       PHOTO_INVALID: '照片格式不正确。',

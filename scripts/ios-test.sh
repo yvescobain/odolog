@@ -15,7 +15,7 @@ die() { printf '\n\033[31m✗ %s\033[0m\n' "$1" >&2; exit 1; }
 DEVICE="${ODOLOG_SIMULATOR:-iPhone 17}"
 SERVER=http://localhost:18080
 LOG=build/e2e-backend.log
-PASSWORD=password1234
+PASSWORD=garage-e2e-2741
 EMAIL="ios-$(date +%s)@e2e.test"
 WORK=$(mktemp -d)
 

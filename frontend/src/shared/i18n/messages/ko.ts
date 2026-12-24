@@ -94,6 +94,7 @@ export const ko = {
       UNSUPPORTED_TIME_ZONE: '지원하지 않는 시간대입니다.',
       UNSUPPORTED_CURRENCY: '지원하지 않는 통화입니다.',
       SAME_PASSWORD: '새 비밀번호가 현재 비밀번호와 같습니다.',
+      COMMON_PASSWORD: '너무 흔한 비밀번호입니다. 다른 것으로 정해 주세요.',
       SAME_EMAIL: '지금 쓰는 이메일 주소와 같습니다.',
       IMPORT_TOO_LARGE: '파일이 너무 큽니다. 한 번에 차량 50대, 차량당 정비·주유 각 5,000건, 모두 합쳐 기록 20,000건까지 가져올 수 있습니다.',
       PHOTO_INVALID: '사진 형식이 올바르지 않습니다.',

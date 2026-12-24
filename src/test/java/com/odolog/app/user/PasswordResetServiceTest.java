@@ -4,7 +4,9 @@ import static org.mockito.Mockito.times;
 import org.springframework.core.task.TaskRejectedException;
 import com.odolog.app.common.auth.LoginAttemptLimiter;
 import com.odolog.app.common.auth.LoginSessionRegistry;
+import com.odolog.app.common.exception.ErrorCode;
 import com.odolog.app.common.exception.type.AuthenticationFailedException;
+import com.odolog.app.common.exception.type.InvalidRequestException;
 import com.odolog.app.user.domain.PasswordResetToken;
 import com.odolog.app.user.domain.User;
 import com.odolog.app.user.dto.request.PasswordResetConfirmRequest;
@@ -208,6 +210,19 @@ class PasswordResetServiceTest {
 
         assertThatThrownBy(() -> service.confirm(new PasswordResetConfirmRequest(raw, "new-password-1234")))
                 .isInstanceOf(AuthenticationFailedException.class);
+    }
+
+    @Test
+    @DisplayName("새 비밀번호가 흔하면 400 — 링크는 쓰지 않은 채 남는다")
+    void rejectsCommonPassword() {
+        when(tokenRepository.findUsableOwnerId(anyString(), any())).thenReturn(Optional.of(1L));
+
+        assertThatThrownBy(() -> service.confirm(new PasswordResetConfirmRequest("raw-token-value", "password")))
+                .isInstanceOfSatisfying(InvalidRequestException.class,
+                        e -> assertThat(e.getCode()).isEqualTo(ErrorCode.COMMON_PASSWORD));
+
+        verify(tokenRepository, never()).findByTokenHash(any());
+        assertThat(user.getPassword()).isEqualTo("old-hash");
     }
 
     @Test

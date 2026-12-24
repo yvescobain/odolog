@@ -4,6 +4,7 @@ import com.odolog.app.common.auth.LoginAttemptLimiter;
 import com.odolog.app.common.auth.LoginSessionRegistry;
 import com.odolog.app.common.exception.ErrorCode;
 import com.odolog.app.common.exception.type.AuthenticationFailedException;
+import com.odolog.app.user.domain.CommonPasswords;
 import com.odolog.app.user.domain.PasswordResetToken;
 import com.odolog.app.user.domain.User;
 import com.odolog.app.user.dto.request.PasswordResetConfirmRequest;
@@ -194,6 +195,9 @@ public class PasswordResetService {
         // 쓸 수 없는 토큰은 BCrypt 전에 거절
         Long userId = tokenRepository.findUsableOwnerId(tokenHash, LocalDateTime.now(clock))
                 .orElseThrow(PasswordResetService::invalidLink);
+
+        // 링크는 쓰이지 않은 채 남아 다른 비밀번호로 다시 시도 가능
+        CommonPasswords.reject(request.newPassword(), "newPassword");
 
         // 새 해시는 잠그기 전에. BCrypt 동안 사용자 행 잠금을 쥐지 않게
         String newHash = passwordEncoder.encode(request.newPassword());

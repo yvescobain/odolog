@@ -165,14 +165,14 @@ class SignUpServiceTest {
         givenUsableToken("new@odolog.com");
         when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        User saved = service.complete(new SignUpRequest(TOKEN, "password1234", "  닉네임 ",
+        User saved = service.complete(new SignUpRequest(TOKEN, "garage-2741", "  닉네임 ",
                 Language.EN, "America/Chicago", "USD", UnitSystem.MPG_US, CompanionShape.CAT, CompanionColor.ORANGE));
 
         assertThat(saved.getCompanionShape()).isEqualTo(CompanionShape.CAT);
         assertThat(saved.getCompanionColor()).isEqualTo(CompanionColor.ORANGE);
         assertThat(saved.getEmail()).isEqualTo("new@odolog.com");
         assertThat(saved.getNickname()).isEqualTo("닉네임");
-        assertThat(new BCryptPasswordEncoder().matches("password1234", saved.getPassword())).isTrue();
+        assertThat(new BCryptPasswordEncoder().matches("garage-2741", saved.getPassword())).isTrue();
         assertThat(saved.getLanguage()).isEqualTo(Language.EN);
         assertThat(saved.getTimeZone()).isEqualTo("America/Chicago");
         assertThat(saved.getCurrency()).isEqualTo("USD");
@@ -186,7 +186,7 @@ class SignUpServiceTest {
     void completeInvalidLinkSkipsBcrypt() {
         when(tokenRepository.findUsableEmail(LinkToken.hash(TOKEN), NOW)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.complete(new SignUpRequest(TOKEN, "password1234", "닉네임",
+        assertThatThrownBy(() -> service.complete(new SignUpRequest(TOKEN, "garage-2741", "닉네임",
                 null, null, null, null)))
                 .isInstanceOfSatisfying(AuthenticationFailedException.class,
                         e -> assertThat(e.getCode()).isEqualTo(ErrorCode.SIGNUP_LINK_INVALID));
@@ -201,7 +201,7 @@ class SignUpServiceTest {
         when(tokenRepository.findUsableEmail(LinkToken.hash(TOKEN), NOW)).thenReturn(Optional.of("new@odolog.com"));
         when(tokenRepository.findByTokenHash(LinkToken.hash(TOKEN))).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.complete(new SignUpRequest(TOKEN, "password1234", "닉네임",
+        assertThatThrownBy(() -> service.complete(new SignUpRequest(TOKEN, "garage-2741", "닉네임",
                 null, null, null, null)))
                 .isInstanceOf(AuthenticationFailedException.class);
         verify(userRepository, never()).save(any());
@@ -213,10 +213,24 @@ class SignUpServiceTest {
         givenUsableToken("new@odolog.com");
         when(userRepository.existsByEmail("new@odolog.com")).thenReturn(true);
 
-        assertThatThrownBy(() -> service.complete(new SignUpRequest(TOKEN, "password1234", "닉네임",
+        assertThatThrownBy(() -> service.complete(new SignUpRequest(TOKEN, "garage-2741", "닉네임",
                 null, null, null, null)))
                 .isInstanceOf(ConflictException.class);
         verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("흔한 비밀번호는 BCrypt 전에 400 — 링크는 남아 다른 비밀번호로 다시 가입할 수 있다")
+    void completeRejectsCommonPassword() {
+        when(tokenRepository.findUsableEmail(LinkToken.hash(TOKEN), NOW)).thenReturn(Optional.of("new@odolog.com"));
+
+        assertThatThrownBy(() -> service.complete(new SignUpRequest(TOKEN, "password1234", "닉네임",
+                null, null, null, null)))
+                .isInstanceOfSatisfying(InvalidRequestException.class,
+                        e -> assertThat(e.getCode()).isEqualTo(ErrorCode.COMMON_PASSWORD));
+
+        verify(passwordEncoder, never()).encode(any());
+        verify(tokenRepository, never()).deleteByEmail(any());
     }
 
     @Test
@@ -224,10 +238,10 @@ class SignUpServiceTest {
     void completeRejectsBadInputBeforeBcrypt() {
         when(tokenRepository.findUsableEmail(LinkToken.hash(TOKEN), NOW)).thenReturn(Optional.of("new@odolog.com"));
 
-        assertThatThrownBy(() -> service.complete(new SignUpRequest(TOKEN, "password1234", "닉네임",
+        assertThatThrownBy(() -> service.complete(new SignUpRequest(TOKEN, "garage-2741", "닉네임",
                 null, "Mars/Olympus", null, null)))
                 .isInstanceOf(InvalidRequestException.class);
-        assertThatThrownBy(() -> service.complete(new SignUpRequest(TOKEN, "password1234", "　",
+        assertThatThrownBy(() -> service.complete(new SignUpRequest(TOKEN, "garage-2741", "　",
                 null, null, null, null)))
                 .isInstanceOf(InvalidRequestException.class);
 

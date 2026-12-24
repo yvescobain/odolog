@@ -5,6 +5,7 @@ import com.odolog.app.common.exception.ErrorCode;
 import com.odolog.app.common.exception.type.AuthenticationFailedException;
 import com.odolog.app.common.exception.type.ConflictException;
 import com.odolog.app.common.validation.InputText;
+import com.odolog.app.user.domain.CommonPasswords;
 import com.odolog.app.user.domain.Language;
 import com.odolog.app.user.domain.SignUpToken;
 import com.odolog.app.user.domain.User;
@@ -172,6 +173,7 @@ public class SignUpService {
         String tokenHash = LinkToken.hash(request.token());
         String email = tokenRepository.findUsableEmail(tokenHash, LocalDateTime.now(clock))
                 .orElseThrow(SignUpService::invalidLink);
+        CommonPasswords.reject(request.password(), "password");
 
         // 비밀번호는 아래에서. 닉네임·설정 검증(400)이 BCrypt 보다 먼저
         User user = new User(email, "", InputText.required(request.nickname(), "nickname"));

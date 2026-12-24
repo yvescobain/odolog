@@ -84,7 +84,7 @@ class UserServiceTransactionTest {
     void signUpHashesOutsideTransaction() throws Exception {
         signUpTokenRepository.save(new SignUpToken("signup@odolog.com", sha256("raw-token"), LocalDateTime.now().plusHours(1)));
 
-        signUpService.complete(new SignUpRequest("raw-token", "password1234", "가입자", null, null, null, null));
+        signUpService.complete(new SignUpRequest("raw-token", "garage-2741", "가입자", null, null, null, null));
 
         assertThat(inTransaction).containsExactly(false);
         assertThat(userRepository.findByEmail("signup@odolog.com")).isPresent();

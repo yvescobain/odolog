@@ -7,6 +7,7 @@ import com.odolog.app.common.exception.type.InvalidRequestException;
 import com.odolog.app.common.validation.InputText;
 import com.odolog.app.user.domain.CompanionColor;
 import com.odolog.app.user.domain.CompanionShape;
+import com.odolog.app.user.domain.CommonPasswords;
 import com.odolog.app.user.domain.Language;
 import com.odolog.app.user.domain.UnitSystem;
 import com.odolog.app.user.domain.User;
@@ -184,6 +185,7 @@ public class UserService {
         if (passwordEncoder.matches(request.newPassword(), verifiedHash)) {
             throw new InvalidRequestException(ErrorCode.SAME_PASSWORD, "새 비밀번호가 현재 비밀번호와 같습니다.");
         }
+        CommonPasswords.reject(request.newPassword(), "newPassword");
         String newHash = passwordEncoder.encode(request.newPassword());
 
         transactionTemplate.executeWithoutResult(status -> {

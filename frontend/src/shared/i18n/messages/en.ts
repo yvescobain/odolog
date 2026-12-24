@@ -96,6 +96,7 @@ export const en: Messages = {
       UNSUPPORTED_TIME_ZONE: 'That time zone isn’t supported.',
       UNSUPPORTED_CURRENCY: 'That currency isn’t supported.',
       SAME_PASSWORD: 'Your new password is the same as the current one.',
+      COMMON_PASSWORD: 'That password is too common. Please choose another one.',
       SAME_EMAIL: 'That’s already your email.',
       IMPORT_TOO_LARGE: 'That file is too large. One import can hold up to 50 vehicles, 5,000 service and 5,000 fuel records per vehicle, and 20,000 records in total.',
       PHOTO_INVALID: 'That photo format isn’t supported.',

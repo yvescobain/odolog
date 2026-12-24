@@ -202,6 +202,22 @@ class UserServiceTest {
     }
 
     @Test
+    @DisplayName("새 비밀번호가 흔하면 400 이고 그대로다")
+    void changePasswordRejectsCommon() {
+        String original = new BCryptPasswordEncoder().encode("oldpassword");
+        User user = new User("test@odolog.com", original, "닉네임");
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+
+        assertThatThrownBy(() -> userService.changePassword(1L,
+                new ChangePasswordRequest("oldpassword", "qwer1234!")))
+                .isInstanceOfSatisfying(InvalidRequestException.class,
+                        e -> assertThat(e.getCode()).isEqualTo(ErrorCode.COMMON_PASSWORD));
+
+        assertThat(user.getPassword()).isEqualTo(original);
+        verify(userRepository, never()).findLockedById(any());
+    }
+
+    @Test
     @DisplayName("현재 비밀번호가 틀리면 401이고 비밀번호는 그대로다")
     void changePasswordWrongCurrentFails() {
         BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
