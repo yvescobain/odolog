@@ -2,6 +2,7 @@ package com.odolog.app;
 
 import com.odolog.app.fuel.domain.Energy;
 import com.odolog.app.user.domain.Language;
+import com.odolog.app.user.domain.SocialProvider;
 import com.odolog.app.user.domain.UnitSystem;
 import com.odolog.app.vehicle.domain.FuelType;
 import com.odolog.app.vehicle.domain.Powertrain;
@@ -22,7 +23,7 @@ class EnumConvertersTest {
     }
 
     @Test
-    @DisplayName("여섯 변환기 모두 값마다 이름으로 왕복하고, null 은 null 이며, 모르는 이름은 받지 않는다")
+    @DisplayName("일곱 변환기 모두 값마다 이름으로 왕복하고, null 은 null 이며, 모르는 이름은 받지 않는다")
     void roundTrip() {
         List<Case<?>> cases = List.of(
                 new Case<>(new Energy.Converter(), Energy.values()),
@@ -30,7 +31,8 @@ class EnumConvertersTest {
                 new Case<>(new UnitSystem.Converter(), UnitSystem.values()),
                 new Case<>(new FuelType.Converter(), FuelType.values()),
                 new Case<>(new Powertrain.Converter(), Powertrain.values()),
-                new Case<>(new VehicleColor.Converter(), VehicleColor.values()));
+                new Case<>(new VehicleColor.Converter(), VehicleColor.values()),
+                new Case<>(new SocialProvider.Converter(), SocialProvider.values()));
 
         for (Case<?> c : cases) {
             check(c);

@@ -32,7 +32,7 @@
 [서버]      Spring Boot (src/)
      │  JPA
      ▼
-[DB]        MariaDB — 표 열다섯 + 로그인 세션 표
+[DB]        MariaDB — 표 열여섯 + 로그인 세션 표
 ```
 
 - 화면과 서버는 **완전히 다른 프로그램**이다. 각자 따로 실행한다.
@@ -67,7 +67,7 @@ DB     fuel_records 표에 한 줄 추가
 
 ---
 
-## 4. 데이터 — 표 열다섯
+## 4. 데이터 — 표 열여섯
 
 ```
 users ─┬─ vehicles ─┬─ maintenance_records   정비 이력
@@ -80,7 +80,8 @@ users ─┬─ vehicles ─┬─ maintenance_records   정비 이력
        │               record_photos         영수증 사진(정비·주유·지출 중 한 기록에 붙고, 기록과 함께 지워짐)
        ├─ custom_service_types               내가 만든 정비 종류(모든 차 공통, 정비 이력이 가리킴)
        ├─ password_reset_tokens              비밀번호 재설정 링크
-       └─ email_change_tokens                이메일 주소 변경 링크(새 주소로 보냄)
+       ├─ email_change_tokens                이메일 주소 변경 링크(새 주소로 보냄)
+       └─ social_accounts                    카카오 로그인 연결(그쪽 회원번호. 계정과 함께 지워짐)
 signup_tokens                                가입 링크(계정이 생기기 전이라 users 와 안 이어짐)
 mail_send_counts                             시간마다 보낸 메일 수(하루 한도를 넘지 않게)
 ```

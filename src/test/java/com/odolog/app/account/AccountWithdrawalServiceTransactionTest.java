@@ -175,7 +175,7 @@ class AccountWithdrawalServiceTransactionTest {
     }
 
     @Test
-    @DisplayName("사용자·차량을 가리키는 자식 테이블은 위 탈퇴 테스트가 채우는 아홉과 DB 가 함께 지우는 공유 셋뿐이다 — 새 표가 생기면 탈퇴와 위 테스트에 더할 것")
+    @DisplayName("사용자·차량을 가리키는 자식 테이블은 위 탈퇴 테스트가 채우는 아홉과 DB 가 함께 지우는 넷(공유 셋·외부 로그인)뿐이다 — 새 표가 생기면 탈퇴와 위 테스트에 더할 것")
     void childTablesAreAllCovered() {
         List<String> children = jdbcTemplate.queryForList("""
                 SELECT CONCAT(TABLE_NAME, ' -> ', REFERENCED_TABLE_NAME)
@@ -197,6 +197,8 @@ class AccountWithdrawalServiceTransactionTest {
                 // ON DELETE CASCADE. VehicleShareFlowTest 가 탈퇴·차량 삭제로 지워지는 것을 봄
                 "vehicle_members -> vehicles",
                 "vehicle_members -> users",
-                "vehicle_invitations -> vehicles");
+                "vehicle_invitations -> vehicles",
+                // ON DELETE CASCADE. SocialAccountRepositoryTest 가 봄
+                "social_accounts -> users");
     }
 }
