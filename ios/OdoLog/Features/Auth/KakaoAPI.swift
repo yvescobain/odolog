@@ -1,6 +1,5 @@
-import AuthenticationServices
 import CryptoKit
-import SwiftUI
+import UIKit
 
 nonisolated struct KakaoStatus: Decodable {
     let enabled: Bool
@@ -86,7 +85,7 @@ enum KakaoWindow {
         case failed
     }
 
-    static func open(_ session: WebAuthenticationSession) async -> Result {
+    static func open() async -> Result {
         // 교환권이 다른 앱으로 새도 이 값 없이는 못 씀
         let verifier = SymmetricKey(size: .bits256).withUnsafeBytes { hex($0) }
         let challenge = hex(SHA256.hash(data: Data(verifier.utf8)))
@@ -99,8 +98,8 @@ enum KakaoWindow {
             try? await Task.sleep(for: .milliseconds(400))
         }
 
-        do {
-            let back = try await session.authenticate(using: start, callbackURLScheme: "odolog")
+        switch await WebLoginWindow.shared.open(start, callbackScheme: "odolog") {
+        case let .success(back):
             let query = URLComponents(url: back, resolvingAgainstBaseURL: false)?.queryItems ?? []
             if let ticket = query.first(where: { $0.name == "ticket" })?.value {
                 return .ticket(KakaoTicket(ticket: ticket, verifier: verifier))
@@ -110,8 +109,8 @@ enum KakaoWindow {
             case "busy": return .busy
             default: return .failed
             }
-        } catch {
-            return (error as? ASWebAuthenticationSessionError)?.code == .canceledLogin ? .cancelled : .failed
+        case .failure(.cancelled): return .cancelled
+        case .failure(.failed): return .failed
         }
     }
 

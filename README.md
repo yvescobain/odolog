@@ -33,7 +33,7 @@
 | 백엔드 | Java 17 · Spring Boot 4.2 · JPA · MariaDB · Flyway — API 59개 |
 | 프론트엔드 | React 19 · TypeScript · Tailwind CSS · TanStack Query |
 | iOS 앱 | Swift 6 · SwiftUI · 위젯 · Siri — 앱 스토어에는 아직 없음 |
-| 테스트 | 백엔드 1051 · 프론트 850 · 실제 브라우저 40 · iOS 화면 9 |
+| 테스트 | 백엔드 1051 · 프론트 850 · 실제 브라우저 40 · iOS 화면 10 |
 | 운영 | AWS 서버 한 대 · nginx · systemd · 매일 DB 백업 · 실패하면 되돌리는 배포 스크립트 |
 
 ## 신경 쓴 것 세 가지

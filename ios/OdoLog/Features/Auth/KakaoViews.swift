@@ -5,7 +5,6 @@ struct KakaoLoginButton: View {
     let title: LocalizedStringKey
 
     @Environment(AuthStore.self) private var auth
-    @Environment(\.webAuthenticationSession) private var webSession
 
     @State private var working = false
     @State private var choosingNickname = false
@@ -49,12 +48,11 @@ struct KakaoLoginButton: View {
         }
     }
 
+    /// 창이 떠 있는 동안은 버튼을 끄지 않음. 시스템이 닫혔다고 알려 주지 않으면 영영 못 누름
     private func start() {
-        working = true
         errorMessage = nil
         Task {
-            defer { working = false }
-            switch await KakaoWindow.open(webSession) {
+            switch await KakaoWindow.open() {
             case let .ticket(ticket): await finish(ticket)
             // 스스로 닫은 창이라 알리지 않음
             case .cancelled: break
@@ -65,6 +63,8 @@ struct KakaoLoginButton: View {
     }
 
     private func finish(_ ticket: KakaoTicket) async {
+        working = true
+        defer { working = false }
         do throws(APIError) {
             let response = try await KakaoAPI.login(ticket)
             switch (response.outcome, response.user) {
@@ -150,7 +150,6 @@ private struct KakaoSignUpView: View {
 struct KakaoLinkView: View {
     let user: UserResponse
 
-    @Environment(\.webAuthenticationSession) private var webSession
 
     /// nil 이면 아직 모름
     @State private var linked: Bool?
@@ -228,8 +227,11 @@ struct KakaoLinkView: View {
     private func link() {
         run { () async throws(APIError) in
             try await KakaoAPI.confirmPassword(password)
-            switch await KakaoWindow.open(webSession) {
+            // 창이 떠 있는 동안은 버튼을 끄지 않음(KakaoLoginButton 과 같은 이유)
+            working = false
+            switch await KakaoWindow.open() {
             case let .ticket(ticket):
+                working = true
                 switch try await KakaoAPI.link(ticket).outcome {
                 case "LINKED":
                     linked = true

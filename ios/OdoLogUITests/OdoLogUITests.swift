@@ -19,7 +19,7 @@ final class OdoLogUITests: XCTestCase {
 
     /// 끝난 자리의 화면. 실패했을 때 무엇이 떠 있었는지 보려고
     override func tearDown() async throws {
-        if app != nil { shot("end-\(name.contains("test1") ? 1 : name.contains("test2") ? 2 : name.contains("test3") ? 3 : name.contains("test4") ? 4 : name.contains("test5") ? 5 : name.contains("test6") ? 6 : 7)") }
+        if app != nil { shot("end-\(name.contains("test1") ? 1 : name.contains("test2") ? 2 : name.contains("test3") ? 3 : name.contains("test4") ? 4 : name.contains("test5") ? 5 : name.contains("test6") ? 6 : name.contains("test7") ? 7 : 8)") }
     }
 
     // MARK: 도우미
@@ -313,6 +313,27 @@ final class OdoLogUITests: XCTestCase {
         tap(kakao, "카카오 로그인")
         allowKakaoWindow()
         wait(app.tabBars.buttons["홈"], "두 번째부터는 바로 로그인", timeout: 15)
+    }
+
+    func test8_카카오_창을_취소해도_다시_열린다() {
+        app.launch()
+        if app.tabBars.buttons["내 정보"].waitForExistence(timeout: 5) { logOut() }
+        let cancel = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["취소"]
+        for (screen, title) in [("로그인", "카카오 로그인"), ("회원가입", "카카오로 시작하기")] {
+            if screen == "회원가입" { tap(app.buttons["계정이 없으신가요? 회원가입"].firstMatch, "회원가입") }
+            for attempt in 1...3 {
+                tap(app.buttons[title].firstMatch, "\(title) 버튼")
+                wait(cancel, "\(screen) 화면에서 \(attempt)번째 누름에도 창이 떠야 함", timeout: 5)
+                cancel.tap()
+                XCTAssertTrue(cancel.waitForNonExistence(timeout: 5), "취소하면 창이 닫혀야 함")
+            }
+            // 닫히는 것을 기다리지 않고 바로 다시
+            for _ in 1...3 {
+                app.buttons[title].firstMatch.tap()
+                wait(cancel, "\(screen) 화면에서 바로 다시 눌러도 창이 떠야 함", timeout: 5)
+                cancel.tap()
+            }
+        }
     }
 
     /// "로그인하려고 합니다" 를 묻는 시스템 창. 대역이라 카카오 화면 없이 바로 돌아옴
