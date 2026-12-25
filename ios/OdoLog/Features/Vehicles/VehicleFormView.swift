@@ -21,6 +21,8 @@ struct VehicleFormView: View {
     @State private var color: String?
     @State private var powertrain = "COMBUSTION"
     @State private var fuelType: String?
+    /// 직접 고른 차 종류. nil 이면 모델명으로 짐작
+    @State private var bodyType: String?
     @State private var saving = false
     @State private var errorMessage: String?
 
@@ -41,6 +43,26 @@ struct VehicleFormView: View {
                     NumberField(title: "연식", text: $year, prompt: "2020")
                 }
 
+                // 모델명 바로 아래. 적거나 종류·색을 고르면 바뀌는 것이 보이게 셋을 붙여 둠
+                Section {
+                    carPreview
+                    Picker("차 종류", selection: $bodyType) {
+                        Text(verbatim: BodyType.autoLabel(guess)).tag(String?.none)
+                        ForEach(BodyTypeGuess.all, id: \.self) { name in
+                            Text(verbatim: BodyType.label(name)).tag(String?.some(name))
+                        }
+                    }
+                } footer: {
+                    Text("차 그림의\u{00A0}모양입니다.\n자동이면 모델명을 보고\u{00A0}고릅니다.")
+                }
+
+                Section {
+                    PaintPicker(selection: $color)
+                        .listRowInsets(EdgeInsets(top: 14, leading: 16, bottom: 14, trailing: 16))
+                } header: {
+                    Text("차 색")
+                }
+
                 Section {
                     Picker("동력", selection: $powertrain) {
                         ForEach(Powertrain.all, id: \.self) { name in
@@ -52,13 +74,6 @@ struct VehicleFormView: View {
                     }
                 } footer: {
                     Text("전기차는 충전, 플러그인 하이브리드는 주유와 충전을 함께\u{00A0}적습니다.\n일반 하이브리드는 연료입니다.")
-                }
-
-                Section {
-                    PaintPicker(selection: $color)
-                        .listRowInsets(EdgeInsets(top: 14, leading: 16, bottom: 14, trailing: 16))
-                } header: {
-                    Text("차 색")
                 }
 
                 if original == nil {
@@ -88,6 +103,23 @@ struct VehicleFormView: View {
         }
     }
 
+    private var guess: String? { BodyTypeGuess.shared(modelName, manufacturer: manufacturer) }
+
+    /// 적는 동안 차가 나타나도 아래 칸이 밀리지 않게 자리를 미리 잡음
+    private var carPreview: some View {
+        Group {
+            if let shown = bodyType ?? guess {
+                CarStage(bodyType: shown, color: color, height: 200)
+            } else {
+                Text(modelName.trimmed.isEmpty ? "모델명을 적으면 차가\u{00A0}나타납니다." : "모델명으로는 어떤 차인지 알 수\u{00A0}없습니다.\n아래에서 차 종류를 골라\u{00A0}주세요.")
+                    .type(.caption)
+                    .foregroundStyle(Odo.muted)
+                    .multilineTextAlignment(.center)
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: 200)
+    }
+
     private func fill() {
         guard let vehicle = original, plate.isEmpty else { return }
         plate = vehicle.plateNumber
@@ -97,6 +129,7 @@ struct VehicleFormView: View {
         color = vehicle.color
         powertrain = vehicle.powertrain ?? "COMBUSTION"
         fuelType = vehicle.fuelType
+        bodyType = BodyType.known(vehicle.bodyType)
     }
 
     private func validate() -> (year: Int?, km: Int)? {
@@ -152,6 +185,9 @@ struct VehicleFormView: View {
                     if powertrain != "ELECTRIC", fuelType != vehicle.fuelType {
                         if let fuelType { request.fuelType = fuelType } else { request.clearFuelType = true }
                     }
+                    if bodyType != BodyType.known(vehicle.bodyType) {
+                        if let bodyType { request.bodyType = bodyType } else { request.clearBodyType = true }
+                    }
                     saved = try await VehiclesAPI.update(vehicle.id, request)
                 } else {
                     saved = try await VehiclesAPI.register(.init(
@@ -162,7 +198,8 @@ struct VehicleFormView: View {
                         odometer: valid.km,
                         color: color,
                         powertrain: powertrain,
-                        fuelType: powertrain == "ELECTRIC" ? nil : fuelType
+                        fuelType: powertrain == "ELECTRIC" ? nil : fuelType,
+                        bodyType: bodyType
                     ))
                 }
                 dismiss()
@@ -194,7 +231,7 @@ struct PaintPicker: View {
             Text(label(selection))
                 .type(.body)
                 .foregroundStyle(Odo.strong)
-            Text("차량 목록에서 이름 앞에\u{00A0}표시됩니다.")
+            Text("차 그림과 차량 목록에\u{00A0}쓰입니다.")
                 .type(.caption)
                 .foregroundStyle(Odo.muted)
                 .fixedSize(horizontal: false, vertical: true)

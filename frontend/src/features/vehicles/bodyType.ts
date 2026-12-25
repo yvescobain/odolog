@@ -10,7 +10,7 @@ interface Name {
 }
 
 /** 소문자, 전각 → 반각, 악센트 제거, 하이픈·점은 띄어쓰기, 글자 종류가 바뀌는 자리(k5하이브리드)도 띄움 */
-function normalize(text: string): string {
+export function normalize(text: string): string {
   return text
     .normalize('NFKC')
     .toLowerCase()

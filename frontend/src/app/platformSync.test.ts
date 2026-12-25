@@ -7,6 +7,7 @@ import iosFormat from '../../../ios/OdoLog/Shared/Format/Units.swift?raw'
 import iosExpenses from '../../../ios/OdoLog/Features/Expenses/ExpensesAPI.swift?raw'
 import iosMaintenance from '../../../ios/OdoLog/Features/Maintenance/MaintenanceAPI.swift?raw'
 import iosRenewals from '../../../ios/OdoLog/Features/Renewals/RenewalsAPI.swift?raw'
+import iosBodyTypes from '../../../ios/OdoLog/Features/Vehicles/Car/BodyTypeGuess.swift?raw'
 import iosVehicles from '../../../ios/OdoLog/Features/Vehicles/VehiclesAPI.swift?raw'
 import iosStrings from '../../../ios/OdoLog/Localizable.xcstrings?raw'
 import javaExpense from '../../../src/main/java/com/odolog/app/expense/domain/ExpenseCategory.java?raw'
@@ -61,9 +62,12 @@ describe('종류 목록', () => {
     expect(Object.keys(names).sort()).toEqual([...server].sort())
   })
 
-  it('차 종류는 서버·웹·사전이 같다. iOS 에는 아직 없음', () => {
+  it('차 종류는 서버·웹·사전·iOS 가 같다(그림의 값은 iosCar.test)', () => {
     expect([...BODY_TYPES].sort()).toEqual(javaEnum(javaBodyType).sort())
     expect(Object.keys(ko.vehicles.form.bodyTypes).sort()).toEqual(javaEnum(javaBodyType).sort())
+    const ios = /static let all = \[([^\]]+)\]/.exec(iosBodyTypes)?.[1] ?? ''
+    // 고르는 칸의 순서까지
+    expect([...ios.matchAll(/"([A-Z]+)"/g)].map(([, name]) => name)).toEqual([...BODY_TYPES])
   })
 
   it('유종·동력도 서버와 같다', () => {

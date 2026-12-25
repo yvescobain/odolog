@@ -42,6 +42,11 @@ final class OdoLogUITests: XCTestCase {
         element.tap()
     }
 
+    /// 탭 바 밑에 깔린 것도 누를 수 있다고 나와 탭 바가 눌림. 그 위로 올라올 때까지 내림
+    private func raise(_ element: XCUIElement) {
+        for _ in 0..<14 where !element.exists || element.frame.maxY > app.frame.maxY - 180 { app.swipeUp(velocity: .slow) }
+    }
+
     /// 이름(이름표나 안내 글자)이 이 말로 시작하는 입력칸
     private func field(_ name: String) -> XCUIElement {
         app.textFields.matching(NSPredicate(format: "label BEGINSWITH %@ OR placeholderValue BEGINSWITH %@", name, name)).firstMatch
@@ -103,6 +108,9 @@ final class OdoLogUITests: XCTestCase {
         fill(field("차량 번호"), "12가3456")
         fill(field("제조사"), "기아")
         fill(field("모델명"), "카니발")
+        wait(app.images["car-stage"], "모델명을 적으면 차가 나타나야 함")
+        XCTAssertEqual(app.images["car-stage"].label, "승합차", "카니발은 승합차")
+        shot("vehicle-form-car")
         fill(field("연식"), "2020")
         tap(app.buttons.matching(NSPredicate(format: "label CONTAINS '유종'")).firstMatch, "유종 고르기")
         tap(app.buttons["경유"].firstMatch, "경유")
@@ -138,6 +146,13 @@ final class OdoLogUITests: XCTestCase {
         wait(text("31,000"), "주행거리가 따라 올라야 함")
         for _ in 0..<2 { app.swipeDown() }
         shot("vehicle-top")
+        // 옆으로 끌면 돌고, 위아래로 밀면 화면이 스크롤됨
+        let car = app.images["car-stage"]
+        wait(car, "상세 맨 위의 차 그림")
+        let before = car.screenshot().pngRepresentation
+        car.swipeLeft()
+        XCTAssertNotEqual(car.screenshot().pngRepresentation, before, "옆으로 끌면 돌아야 함")
+        shot("vehicle-turned")
 
         tap(app.buttons["정비 기록하기"].firstMatch, "정비 기록하기")
         wait(app.navigationBars.buttons["저장"], "정비 폼")
@@ -163,6 +178,9 @@ final class OdoLogUITests: XCTestCase {
         app.launchArguments += ["-odolog-theme", "dark"]
         launchLoggedIn()
         openVehicle()
+        wait(app.images["car-stage"], "차 그림")
+        sleep(1)
+        shot("vehicle-dark")
         let row = app.buttons.matching(NSPredicate(format: "label CONTAINS '31,000' AND label CONTAINS '40'")).firstMatch
         tap(app.buttons.matching(NSPredicate(format: "label CONTAINS '전체' AND label CONTAINS '보기'")).element(boundBy: 1), "전체 보기")
         wait(row, "목록의 줄")
@@ -220,20 +238,21 @@ final class OdoLogUITests: XCTestCase {
         app.navigationBars.buttons["저장"].tap()
         XCTAssertTrue(app.navigationBars["지출 기록"].waitForNonExistence(timeout: 10), "저장하면 닫혀야 함")
 
+        raise(app.buttons["일정 추가"].firstMatch)
         tap(app.buttons["일정 추가"].firstMatch, "일정 추가")
         wait(app.navigationBars["일정 추가"], "일정 폼")
         shot("renewal-form")
         app.navigationBars.buttons["저장"].tap()
         XCTAssertTrue(app.navigationBars["일정 추가"].waitForNonExistence(timeout: 10), "저장하면 닫혀야 함")
         wait(text("보험 만기"), "일정이 생겨야 함")
+        raise(app.buttons["했음"].firstMatch)
         tap(app.buttons["했음"].firstMatch, "했음")
         // 기본 종류는 보험 만기, 12개월마다. 오늘 마감이 한 해 뒤로
         let year = Calendar(identifier: .gregorian).component(.year, from: Date()) + 1
         wait(text("마감 \(year)."), "다음 마감으로 넘어가야 함")
         shot("renewal-done")
-        // 탭 바 밑에 깔린 줄도 누를 수 있다고 나와 탭 바가 눌림. 위로 올린 뒤에
         let expense = text("12,000원")
-        for _ in 0..<14 where !expense.exists || expense.frame.maxY > app.frame.maxY - 180 { app.swipeUp(velocity: .slow) }
+        raise(expense)
         tap(expense, "지출 줄")
         wait(app.navigationBars["지출 기록 수정"], "누르면 수정 폼")
         app.navigationBars.buttons["취소"].tap()

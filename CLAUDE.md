@@ -615,7 +615,8 @@
 - **차 그림**(`features/vehicles/components/CarStage` + `car/`)은 외부 라이브러리·3D 파일 없이 직접 그린다(WebGL2, 지연 조각 gzip 9kB). 차량 상세 맨 위와 등록 폼에만.
   치수는 `carShapes.ts`(종류마다 한 묶음, m 단위), 그물은 `carMesh.ts`, 램프·문 틈·유리는 `carShader.ts` 가 자리로 계산해 그린다. **셰이더 문자열 안에 주석을 적지 않는다** — 배포본에 그대로 나간다.
   **바뀔 때만 한 번 그린다**(끌기·화살표·색·크기). 캐릭터처럼 쉬지 않고 그리게 하지 않는다. WebGL2 가 없으면 자리째 사라진다. 떠날 때 GPU 자리를 돌려주므로 캔버스는 붙을 때마다 새로 만든다.
-  종류는 `bodyTypeOf`(고른 값 > `bodyType.ts` 의 모델명 짐작 > 없음). 짐작은 저장하지 않는다(규칙 18). 이름 목록은 `bodyTypeModels.ts`(국산·해외 3,200개쯤, 네 언어 표기) — 이름만 쉼표로 적으면 되고 **가장 긴 이름이 이겨** 순서는 상관없다. 숫자뿐인 이름은 제조사를 붙여 적는다(`푸조 308`). 이름마다 제 종류로 나오는지와 두 종류에 겹치지 않는지는 시험이 본다. 특정 회사 차를 본뜨지 않는다(2026-12-26, 사용자가 제네시스 닮은 시안을 물림). iOS 에는 아직 없다
+  종류는 `bodyTypeOf`(고른 값 > `bodyType.ts` 의 모델명 짐작 > 없음). 짐작은 저장하지 않는다(규칙 18). 이름 목록은 `bodyTypeModels.ts`(국산·해외 3,200개쯤, 네 언어 표기) — 이름만 쉼표로 적으면 되고 **가장 긴 이름이 이겨** 순서는 상관없다. 숫자뿐인 이름은 제조사를 붙여 적는다(`푸조 308`). 이름마다 제 종류로 나오는지와 두 종류에 겹치지 않는지는 시험이 본다. 특정 회사 차를 본뜨지 않는다(2026-12-26, 사용자가 제네시스 닮은 시안을 물림).
+  **치수·이름 목록·셰이더를 고치면 `frontend` 에서 `node tools/ios-car.mjs`** — iOS 의 `Resources/car.json` 을 다시 뽑는다. 안 하면 `iosCar.test.ts` 가 실패한다. `carMesh.ts`·`carRenderer.ts`(그물·카메라)와 `bodyType.ts`(찾는 순서)는 iOS 에 사본이 있어 손으로 같이 고친다
 - 차 색은 목록·고르는 칸의 견본(`PaintChip`)과 차 그림의 차체뿐이다. 값은 `index.css` 의 `--swatch-*`, iOS `Tokens.swift` 와 같은지 `paint.test.ts` 가 본다
 - **검색 노출**: 문서 제목·설명·`canonical`·`hreflang`·`noindex` 는 `app/usePageHead` 하나가 정한다. 검색에 올릴 화면을 더하면 `INDEXED_PATHS`·`public/sitemap.xml`·`tools/prerender.mjs`·nginx 를 같이.
   - **공개 화면은 빌드가 본문까지 그려 둔다**(`tools/prerender.mjs`, `npm run build` 끝에서 jsdom 으로). `index.html`(한국어 소개)·`en`·`ja`·`zh`·`privacy`·`terms`.html, 나머지 화면은 빈 껍데기 `app.html`.
@@ -649,7 +650,7 @@
 
 **서버·웹·iOS 가 따로 가진 같은 값**(종류 목록·입력 상한·환산 숫자·오류 코드, iOS 문구의 네 언어)은 `app/platformSync.test.ts` 가 대조한다 — 한쪽만 고치면 실패한다.
 
-테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 902개(파일 109개) — 순수 함수, 사전 누락,
+테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 903개(파일 110개) — 순수 함수, 사전 누락,
 의존 방향, `cn` 토큰 인식, 그리고 `renderWithProviders` 로 그려 보는 `MaintenanceSection`·`MaintenanceForm`·`FuelSection`·`FuelForm`·`GettingStartedCard`·`DateInput`(드럼 휠)·`ResetPasswordPage`·`SignUpCompletePage`·`EmailChangeConfirmPage`·`OdometerForm`·`MonthlyCostChart`·`ScreenErrorBoundary`·`DialogProvider`, 화면 단위로 로그인·가입·재설정 요청·내 정보 폼·카드(언어/단위·알림 메일·내보내기·설치)·공유 셋·차량 목록·등록·정보 폼·차량 상세(주인/공유받은 사람)·보호 라우트·홈 갈림·홈 대시보드·헤더,
 카드 단위로 다음 정비·연비/전비·일정·지출·내 정비 종류, 그리고 `AuthProvider`(세션 복구·401·늦게 온 응답)·테마·사진 다시 그리기·차 색 견본·주행선·차 그림(그물·모델명 짐작·정리)·약관 화면, 사전 네 벌의 문장 함수를 전부 불러 보는 `messages.test.ts`(빈칸·undefined 가 섞이면 실패).
 API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E 가 본다.
@@ -705,6 +706,9 @@ API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E �
   고를 차는 서버에 묻지 않고 App Group 의 `Garage`(앱이 홈 요약을 받을 때마다 `QuickActions.update` 가 씀, 로그아웃이면 비움)에서 읽는다. 차를 안 골랐으면 한 대일 때만 그 차, 여러 대면 Siri 가 묻고, 0대면 `odolog://vehicles`(차량 탭).
   Siri 문장은 `OdoLog/AppShortcuts.xcstrings`(`${applicationName}` 이 들어가야 한다). 인텐트 문구(제목·매개변수·종류 이름)는 **앱과 위젯 두 사전 모두**에 있어야 한다 — 실행되는 쪽 사전에서 찾는다.
   `@Parameter` 가 있는 인텐트에는 `nonisolated` 를 붙이지 못한다(저장 속성이 가변)
+- **차 그림**(`Features/Vehicles/Car`): 웹과 같은 그림을 Metal 로. 치수·이름 목록·빛 계산은 웹에서 뽑은 `Resources/car.json` 이라 **손으로 고치지 않는다**(`node tools/ios-car.mjs`). `CarMesh`·`BodyTypeGuess` 는 웹 `carMesh.ts`·`bodyType.ts` 의 사본.
+  셰이더는 글로 들어 있어 앱이 처음 쓸 때 기기에서 만든다(`CarLibrary`, 메인 밖) — `.metal` 파일로 두면 빌드하는 맥마다 Metal 도구를 따로 받아야 한다. `CarShader.Uniforms` 는 Swift 와 Metal 의 칸 순서가 같아야 한다.
+  바뀌거나 도는 동안만 그린다. `CarView.gestureRecognizerShouldBegin` 은 바깥 스크롤의 손짓에도 불리므로 우리 것(`pan`)만 판단한다 — 다 막으면 차 위에서 화면이 스크롤되지 않는다
 - **영수증 사진**(`Features/Photos`): 기록 수정 폼의 구역(`RecordPhotosSection`)이 고르는 즉시 올리고 지운다(기록 저장과 따로). `PhotosPicker` 로 고르고 `PhotoEncoder` 가 긴 변 2000px JPEG(2MB 이하)로 다시 그린다 — HEIC 도 여기서 JPEG 가 된다.
   등록 폼에서는 안내만(붙일 기록 id 가 아직 없다). 목록 행의 카메라 표시는 차량의 사진 목록 한 번으로 센다(`PhotosAPI.counts`)
 - **오프라인 저장**(`Features/Outbox`): 연결 없이 적은 **새** 주유·정비·지출만 기기의 줄(`outbox.json`)에 두고 연결되면 적은 순서대로 보낸다. 고치기·지우기·빠른 정비는 넣지 않는다.

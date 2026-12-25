@@ -25,10 +25,47 @@ nonisolated struct VehicleResponse: Codable, Identifiable, Hashable {
     var currency: String? = nil
     /// 새 주유 기록의 기본 유종. 모르거나 전기차·옛 서버면 없음
     var fuelType: String? = nil
+    /// 직접 고른 차 종류. 안 골랐거나 옛 서버면 없음(모델명으로 짐작)
+    var bodyType: String? = nil
 
     var displayName: String { "\(manufacturer) \(modelName)" }
     /// 공유받은 차. 차량 정보·주기·삭제·공유는 주인만
     var isShared: Bool { role == "MEMBER" }
+}
+
+extension VehicleResponse {
+    /// 그림으로 보여 줄 종류. 직접 고른 값이 먼저, 없으면 이름으로. 모르면 nil(그림 없음)
+    var shownBodyType: String? { BodyType.shown(bodyType, modelName: modelName, manufacturer: manufacturer) }
+}
+
+/// 차 종류. 차 그림의 모양(웹 BODY_TYPES)
+enum BodyType {
+    static func known(_ name: String?) -> String? {
+        name.flatMap { BodyTypeGuess.all.contains($0) ? $0 : nil }
+    }
+
+    static func shown(_ chosen: String?, modelName: String, manufacturer: String) -> String? {
+        known(chosen) ?? BodyTypeGuess.shared(modelName, manufacturer: manufacturer)
+    }
+
+    static func label(_ name: String) -> String {
+        switch name {
+        case "COMPACT": return String(localized: "경차", bundle: .app)
+        case "HATCHBACK": return String(localized: "해치백", bundle: .app)
+        case "SEDAN": return String(localized: "세단", bundle: .app)
+        case "COUPE": return String(localized: "쿠페", bundle: .app)
+        case "SUV": return "SUV"
+        case "VAN": return String(localized: "승합차", bundle: .app)
+        case "PICKUP": return String(localized: "픽업", bundle: .app)
+        case "TRUCK": return String(localized: "트럭", bundle: .app)
+        default: return name
+        }
+    }
+
+    /// 자동으로 뒀을 때의 이름. 짐작한 종류를 괄호로
+    static func autoLabel(_ guess: String?) -> String {
+        guess.map { String(localized: "자동 (\(label($0)))", bundle: .app) } ?? String(localized: "자동", bundle: .app)
+    }
 }
 
 /// 동력에 따라 달라지는 것. 모르는 값은 연료처럼
@@ -93,6 +130,7 @@ nonisolated struct VehicleRegisterRequest: Encodable {
     let color: String?
     let powertrain: String
     let fuelType: String?
+    let bodyType: String?
 }
 
 /// 부분 수정. 보낸 칸만
@@ -108,6 +146,8 @@ nonisolated struct VehicleUpdateRequest: Encodable {
     var powertrain: String?
     var fuelType: String?
     var clearFuelType: Bool?
+    var bodyType: String?
+    var clearBodyType: Bool?
 }
 
 nonisolated struct UpdateOdometerRequest: Encodable {
