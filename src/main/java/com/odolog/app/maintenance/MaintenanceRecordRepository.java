@@ -31,6 +31,10 @@ public interface MaintenanceRecordRepository extends JpaRepository<MaintenanceRe
     @EntityGraph(attributePaths = "customType")
     Optional<MaintenanceRecord> findByPublicIdAndVehicleId(String publicId, Long vehicleId);
 
+    /** 다시 온 같은 요청인지. 차량 행을 잠근 뒤에 불러야 앞선 저장이 보임 */
+    @EntityGraph(attributePaths = "customType")
+    Optional<MaintenanceRecord> findByClientKeyAndVehicleId(String clientKey, Long vehicleId);
+
     /** 종류별 최신 1건용 전체 조회. 종류마다 조회 시 15쿼리 */
     @EntityGraph(attributePaths = "customType")
     List<MaintenanceRecord> findByVehicleIdOrderByServiceDateDescIdDesc(Long vehicleId);

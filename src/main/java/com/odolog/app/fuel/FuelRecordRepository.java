@@ -20,6 +20,9 @@ public interface FuelRecordRepository extends JpaRepository<FuelRecord, Long> {
     /** 타 차량 소속 기록 차단(404) */
     Optional<FuelRecord> findByPublicIdAndVehicleId(String publicId, Long vehicleId);
 
+    /** 다시 온 같은 요청인지. 차량 행을 잠근 뒤에 불러야 앞선 저장이 보임 */
+    Optional<FuelRecord> findByClientKeyAndVehicleId(String clientKey, Long vehicleId);
+
     /** (주행거리, id) 순서의 바로 앞 = 같은 에너지의 직전 기록. 목록·연비 계산과 같은 정렬 */
     @Query("""
             select f from FuelRecord f

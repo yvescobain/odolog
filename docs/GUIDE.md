@@ -154,6 +154,7 @@ erDiagram
     maintenance_records {
         bigint id PK
         varchar public_id UK
+        varchar client_key "화면이 붙인 번호, 차마다 유니크. 없으면 null"
         bigint vehicle_id FK
         varchar type "ENGINE_OIL 등 15종"
         bigint custom_type_id FK "만든 종류면 type 은 OTHER"
@@ -166,6 +167,7 @@ erDiagram
     fuel_records {
         bigint id PK
         varchar public_id UK
+        varchar client_key "화면이 붙인 번호, 차마다 유니크. 없으면 null"
         bigint vehicle_id FK
         varchar energy "FUEL·ELECTRIC, 만든 뒤 안 바뀜"
         varchar fuel_type "GASOLINE·PREMIUM_GASOLINE·DIESEL·LPG, 모르면·충전이면 null"
@@ -182,6 +184,7 @@ erDiagram
     expenses {
         bigint id PK
         varchar public_id UK
+        varchar client_key "화면이 붙인 번호, 차마다 유니크. 없으면 null"
         bigint vehicle_id FK
         varchar category "INSURANCE 등 열 종류"
         date expense_date

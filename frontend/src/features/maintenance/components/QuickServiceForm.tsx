@@ -7,6 +7,7 @@ import { ErrorText } from '@/shared/ui/state'
 import { DateInput } from '@/shared/ui/form/date-input'
 import { monthsAgo } from '@/shared/ui/form/date-parts'
 import { FormActions } from '@/shared/ui/layout/page'
+import { useSaveKeys } from '@/shared/lib/hooks/useSaveKeys'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import { useDialog } from '@/shared/ui/dialog/dialog-context'
 import { errorMessage } from '@/shared/i18n/errorMessage'
@@ -54,6 +55,7 @@ export function QuickServiceForm({
 }) {
   const { t, f, unitSystem, timeZone } = useI18n()
   const dialog = useDialog()
+  const { keyFor, saved: forgetKey } = useSaveKeys()
   const today = todayString(timeZone)
 
   const [rows, setRows] = useState<Record<ServiceType, Row>>(
@@ -108,12 +110,14 @@ export function QuickServiceForm({
       // 순서대로. 동시에 보내면 서버의 차량 주행거리 갱신이 서로 겹침
       for (const type of picked) {
         const row = rows[type]
-        await registerRecord(vehicleId, {
+        const request = {
           type,
           serviceDate: dateOf(row),
           serviceOdometer: row.odometer === '' ? null : toKm(unitSystem, Number(row.odometer)),
           cost: null,
-        })
+        }
+        await registerRecord(vehicleId, request, keyFor(request))
+        forgetKey(request)
         // 저장된 줄은 모름으로 되돌림. 중간에 실패해 다시 눌러도 같은 기록이 두 번 들어가지 않게
         update(type, { choice: 'unknown', odometer: '' })
         saved += 1

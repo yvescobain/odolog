@@ -87,8 +87,8 @@ enum ExpensesAPI {
         try await APIClient.shared.get("\(base(vehicleId))?page=\(page)&size=\(size)")
     }
 
-    static func register(_ vehicleId: String, _ request: ExpenseRegisterRequest) async throws(APIError) -> ExpenseResponse {
-        try await APIClient.shared.post(base(vehicleId), body: request)
+    static func register(_ vehicleId: String, _ request: ExpenseRegisterRequest, saveKey: String) async throws(APIError) -> ExpenseResponse {
+        try await APIClient.shared.post(base(vehicleId), body: request, saveKey: saveKey)
     }
 
     static func update(_ vehicleId: String, _ expenseId: String, _ request: ExpenseUpdateRequest) async throws(APIError) -> ExpenseResponse {

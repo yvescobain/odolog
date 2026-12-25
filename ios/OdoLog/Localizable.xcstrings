@@ -227,6 +227,62 @@
         }
       }
     },
+    "%@ 기록부터 %@ 기록까지" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From the %@ record to the %@ record"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@の記録から%@の記録まで"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 기록부터 %@ 기록까지"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从 %@ 的记录到 %@ 的记录"
+          }
+        }
+      }
+    },
+    "%@ 기준입니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As of %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@時点です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 기준입니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "截至 %@。"
+          }
+        }
+      }
+    },
     "%@ 남음" : {
       "localizations" : {
         "en" : {
@@ -647,6 +703,34 @@
         }
       }
     },
+    "%@년 차량 리포트" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ vehicle report"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@年 車両レポート"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@년 차량 리포트"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 年车辆报告"
+          }
+        }
+      }
+    },
     "%@년식" : {
       "localizations" : {
         "en" : {
@@ -671,6 +755,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@年款"
+          }
+        }
+      }
+    },
+    "%@년에 적은 기록이 없습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No records in %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@年の記録はありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@년에 적은 기록이 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 年没有记录。"
           }
         }
       }
@@ -727,6 +839,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "共 %@ 步，已完成 %@ 步"
+          }
+        }
+      }
+    },
+    "%@당 단가" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Price per %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@あたりの単価"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@당 단가"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每%@单价"
+          }
+        }
+      }
+    },
+    "%@당 비용" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cost per %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1%@あたりの費用"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@당 비용"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每 %@ 费用"
           }
         }
       }
@@ -4175,6 +4343,34 @@
         }
       }
     },
+    "다음에 해야 할 정비" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcoming service"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次に必要な整備"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음에 해야 할 정비"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接下来的保养"
+          }
+        }
+      }
+    },
     "다크 모드" : {
       "localizations" : {
         "en" : {
@@ -5011,6 +5207,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "请登录后再次打开邮件中的链接。\n没有账户请先注册。"
+          }
+        }
+      }
+    },
+    "리포트 보기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open report"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レポートを見る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "리포트 보기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看报告"
           }
         }
       }
@@ -8235,6 +8459,34 @@
         }
       }
     },
+    "양·금액·단가 중 둘을 적으면 나머지를 계산합니다.\n단가는 저장하지 않습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fill in any two of quantity, amount and price, and we’ll work out the third.\nThe price isn’t saved."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "量・金額・単価のうち2つを入力すると、残りを計算します。\n単価は保存されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "양·금액·단가 중 둘을 적으면 나머지를 계산합니다.\n단가는 저장하지 않습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数量、金额、单价填写任意两项，即可算出第三项。\n单价不会保存。"
+          }
+        }
+      }
+    },
     "언어" : {
       "localizations" : {
         "en" : {
@@ -8431,6 +8683,34 @@
         }
       }
     },
+    "연간 리포트" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annual report"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "年間レポート"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연간 리포트"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "年度报告"
+          }
+        }
+      }
+    },
     "연결 끊기" : {
       "localizations" : {
         "en" : {
@@ -8567,6 +8847,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "关联后，也可以用 Kakao 按钮登录此账户。\nKakao 账户的邮箱不同也没关系。"
+          }
+        }
+      }
+    },
+    "연도" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Year"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "年"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연도"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "年份"
           }
         }
       }
@@ -9663,6 +9971,34 @@
         }
       }
     },
+    "월별 유지비" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cost by month"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "月別の維持費"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "월별 유지비"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每月费用"
+          }
+        }
+      }
+    },
     "유종" : {
       "localizations" : {
         "en" : {
@@ -10219,6 +10555,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "该 Kakao 账户已关联其他 OdoLog 账户。"
+          }
+        }
+      }
+    },
+    "이 해에 적은 정비가 없습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No service recorded this year."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この年の整備の記録はありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 해에 적은 정비가 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这一年没有保养记录。"
           }
         }
       }
@@ -12575,6 +12939,34 @@
         }
       }
     },
+    "정비를 적으면 다음 시점을 계산합니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a service record and we’ll work out when it’s due next."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "整備を記録すると、次の時期を計算します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정비를 적으면 다음 시점을 계산합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加保养记录后，会计算下次时间。"
+          }
+        }
+      }
+    },
     "정비를 적으면 다음 정비가 이 길 위에 섭니다." : {
       "localizations" : {
         "en" : {
@@ -13696,6 +14088,34 @@
         }
       }
     },
+    "주행 거리" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance driven"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "走行距離"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주행 거리"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "行驶里程"
+          }
+        }
+      }
+    },
     "주행거리" : {
       "localizations" : {
         "en" : {
@@ -13748,6 +14168,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "更新里程"
+          }
+        }
+      }
+    },
+    "주행거리 기록이 모자라거나 값이 줄어 계산할 수 없습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can’t be calculated: too few odometer readings, or the reading went down."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "走行距離の記録が足りないか、値が減っているため計算できません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주행거리 기록이 모자라거나 값이 줄어 계산할 수 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "里程记录不足或读数减小，无法计算。"
           }
         }
       }
@@ -15629,6 +16077,34 @@
         }
       }
     },
+    "총 유지비" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total cost"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "維持費の合計"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "총 유지비"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "总费用"
+          }
+        }
+      }
+    },
     "총 주유·충전비" : {
       "localizations" : {
         "en" : {
@@ -17221,6 +17697,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "这是一次性事项，标为已完成后会从列表中消失。"
+          }
+        }
+      }
+    },
+    "한 해의 유지비, 주행 거리, 정비를 모아 봅니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A year of costs, distance and service in one place."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1年の維持費・走行距離・整備をまとめて確認できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한 해의 유지비, 주행 거리, 정비를 모아 봅니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "汇总一年的用车费用、行驶里程和保养。"
           }
         }
       }

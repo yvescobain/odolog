@@ -122,11 +122,12 @@ struct ExpenseFormView: View {
                     _ = try await ExpensesAPI.update(vehicle.id, record.id, request)
                 } else {
                     let request = ExpenseRegisterRequest(category: category.rawValue, amount: minor, expenseDate: day, memo: note)
+                    let id = UUID()
                     do throws(APIError) {
-                        _ = try await ExpensesAPI.register(vehicle.id, request)
-                    } catch .offline where auth.user != nil {
-                        // 기기를 떠나지 못한 요청만. 연결되면 보냄
-                        Outbox.shared.add(.expense(request), vehicle: vehicle, user: auth.user!)
+                        _ = try await ExpensesAPI.register(vehicle.id, request, saveKey: id.uuidString)
+                    } catch where error.isConnectionProblem && auth.user != nil {
+                        // 답을 못 받은 요청도. 서버에 닿았어도 번호가 같아 두 건이 되지 않음
+                        Outbox.shared.add(.expense(request), id: id, vehicle: vehicle, user: auth.user!)
                     }
                 }
                 dismiss()

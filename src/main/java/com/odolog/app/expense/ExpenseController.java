@@ -1,5 +1,6 @@
 package com.odolog.app.expense;
 
+import com.odolog.app.common.domain.IdempotencyKey;
 import com.odolog.app.common.auth.LoginUser;
 import com.odolog.app.common.dto.response.PageResponse;
 import com.odolog.app.expense.dto.request.ExpenseRegisterRequest;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -34,9 +36,11 @@ public class ExpenseController {
     @PostMapping
     public ResponseEntity<ExpenseResponse> register(@PathVariable String vehicleId,
                                                     @Valid @RequestBody ExpenseRegisterRequest request,
-                                                    @LoginUser Long requesterId) {
+                                                    @LoginUser Long requesterId,
+                                                    @RequestHeader(name = IdempotencyKey.HEADER, required = false) String clientKey) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ExpenseResponse.from(expenseService.register(requesterId, vehicleId, request)));
+                .body(ExpenseResponse.from(expenseService.register(requesterId, vehicleId, request,
+                IdempotencyKey.normalize(clientKey))));
     }
 
     @GetMapping

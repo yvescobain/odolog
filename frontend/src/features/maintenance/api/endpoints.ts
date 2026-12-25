@@ -31,8 +31,8 @@ export function fetchRecords(
   return api.get<PageResponse<MaintenanceRecordResponse>>(`${basePath(vehicleId)}?${query}`)
 }
 
-export function registerRecord(vehicleId: string, request: MaintenanceRecordRegisterRequest) {
-  return api.post<MaintenanceRecordResponse>(basePath(vehicleId), request)
+export function registerRecord(vehicleId: string, request: MaintenanceRecordRegisterRequest, saveKey?: string) {
+  return api.post<MaintenanceRecordResponse>(basePath(vehicleId), request, saveKey)
 }
 
 export function updateRecord(

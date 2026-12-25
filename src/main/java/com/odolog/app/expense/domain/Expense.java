@@ -1,6 +1,7 @@
 package com.odolog.app.expense.domain;
 
 import com.odolog.app.common.domain.BaseTimeEntity;
+import com.odolog.app.common.domain.IdempotencyKey;
 import com.odolog.app.common.domain.PublicId;
 import com.odolog.app.vehicle.domain.Vehicle;
 import jakarta.persistence.Column;
@@ -25,7 +26,10 @@ import java.time.LocalDate;
 @Entity
 @Table(
         name = "expenses",
-        uniqueConstraints = @UniqueConstraint(name = "uk_expenses_public_id", columnNames = "public_id"))
+        uniqueConstraints = {
+                @UniqueConstraint(name = "uk_expenses_public_id", columnNames = "public_id"),
+                @UniqueConstraint(name = "uk_expenses_client_key", columnNames = {"client_key", "vehicle_id"})
+        })
 public class Expense extends BaseTimeEntity {
 
     @Id
@@ -36,6 +40,10 @@ public class Expense extends BaseTimeEntity {
     @Column(name = "public_id", nullable = false, updatable = false, length = PublicId.LENGTH,
             columnDefinition = PublicId.COLUMN_DEFINITION)
     private String publicId;
+
+    /** 화면이 붙인 번호. 다시 보낸 요청을 알아보는 용도라 응답·내보내기에 싣지 않음 */
+    @Column(name = IdempotencyKey.COLUMN, updatable = false, length = IdempotencyKey.LENGTH)
+    private String clientKey;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(
@@ -77,6 +85,11 @@ public class Expense extends BaseTimeEntity {
         this.currency = currency;
         this.expenseDate = expenseDate;
         this.memo = memo;
+    }
+
+    /** 저장 전에만. 번호는 만든 뒤 바뀌지 않음 */
+    public void identifyBy(String clientKey) {
+        this.clientKey = clientKey;
     }
 
     public Long getId() {

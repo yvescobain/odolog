@@ -271,6 +271,15 @@ struct VehicleDetailView: View {
                         expenseCard(detail, vehicle: vehicle)
                     }
 
+                    Card(title: "연간 리포트", description: "한 해의 유지비, 주행 거리, 정비를 모아\u{00A0}봅니다.") {
+                        NavigationLink {
+                            AnnualReportView(vehicle: vehicle)
+                        } label: {
+                            MoreLink(text: String(localized: "리포트 보기", bundle: .app))
+                        }
+                        .buttonStyle(.row)
+                    }
+
                     VStack(alignment: .leading, spacing: 8) {
                         if let owner = vehicle.ownerNickname, vehicle.isShared {
                             Button("공유 그만두기", role: .destructive) { confirmLeave = true }

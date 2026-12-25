@@ -10,6 +10,7 @@ import { Input } from '@/shared/ui/base/input'
 import { DateInput } from '@/shared/ui/form/date-input'
 import { Textarea } from '@/shared/ui/base/textarea'
 import { ErrorText } from '@/shared/ui/state'
+import { useSaveKeys } from '@/shared/lib/hooks/useSaveKeys'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import { useDialog } from '@/shared/ui/dialog/dialog-context'
 import { errorMessage } from '@/shared/i18n/errorMessage'
@@ -45,6 +46,7 @@ interface Props {
 export function MaintenanceForm({ vehicleId, currency: vehicleCurrency, record, defaultOdometer, onSaved, onCancel }: Props) {
   const { t, f, unitSystem, timeZone, currency: userCurrency } = useI18n()
   const dialog = useDialog()
+  const { keyFor, saved } = useSaveKeys()
 
   // 판정 기준(km). 열어 둔 사이 차량 값이 바뀌면 아래에서 칸과 함께 따라감
   const [baseOdometer, setBaseOdometer] = useState(defaultOdometer)
@@ -143,13 +145,15 @@ export function MaintenanceForm({ vehicleId, currency: vehicleCurrency, record, 
 
     try {
       if (record === null) {
-        await registerRecord(vehicleId, {
+        const request = {
           ...splitChoice(type),
           description,
           cost: costMinor,
           serviceOdometer: odometerKm,
           serviceDate,
-        })
+        }
+        await registerRecord(vehicleId, request, keyFor(request))
+        saved(request)
       } else {
         // 바뀐 필드만
         const request: MaintenanceRecordUpdateRequest = {}

@@ -215,8 +215,8 @@ enum MaintenanceAPI {
         return try await APIClient.shared.get("\(base(vehicleId))?page=\(page)&size=\(size)\(filter)")
     }
 
-    static func register(_ vehicleId: String, _ request: MaintenanceRecordRegisterRequest) async throws(APIError) -> MaintenanceRecordResponse {
-        try await APIClient.shared.post(base(vehicleId), body: request)
+    static func register(_ vehicleId: String, _ request: MaintenanceRecordRegisterRequest, saveKey: String) async throws(APIError) -> MaintenanceRecordResponse {
+        try await APIClient.shared.post(base(vehicleId), body: request, saveKey: saveKey)
     }
 
     static func update(_ vehicleId: String, _ recordId: String, _ request: MaintenanceRecordUpdateRequest) async throws(APIError) -> MaintenanceRecordResponse {

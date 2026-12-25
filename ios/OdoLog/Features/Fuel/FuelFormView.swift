@@ -12,8 +12,8 @@ struct FuelFormView: View {
 
     @State private var date = Date()
     @State private var odometer = ""
-    @State private var liters = ""
-    @State private var cost = ""
+    /// 양·금액·단가. 둘을 적으면 나머지 한 칸을 계산
+    @State private var cells = PriceCells()
     @State private var fullTank = true
     /// FUEL · ELECTRIC. 새 기록은 동력의 기본(전기차는 충전)
     @State private var energy = "FUEL"
@@ -33,6 +33,13 @@ struct FuelFormView: View {
     }
 
     private var isCharge: Bool { energy == "ELECTRIC" }
+    private var liters: String { cells.volume }
+    private var cost: String { cells.cost }
+    private var amountUnit: String { isCharge ? "kWh" : f.units.volumeUnit }
+
+    private func cell(_ cell: PriceCells.Cell) -> Binding<String> {
+        Binding(get: { cells[cell] }, set: { cells.edit(cell, $0, digits: .init(currency: currency, isCharge: isCharge)) })
+    }
 
     var body: some View {
         NavigationStack {
@@ -55,8 +62,14 @@ struct FuelFormView: View {
 
                 Section {
                     if !isCharge { FuelTypePicker(selection: $fuelType) }
-                    NumberField(title: isCharge ? "충전량" : "주유량", text: $liters, unit: isCharge ? "kWh" : f.units.volumeUnit, decimal: true, prompt: String(localized: "모름", bundle: .app))
-                    NumberField(title: "결제 금액", text: $cost, unit: currency, decimal: Money.fractionDigits(currency) > 0, prompt: String(localized: "모름", bundle: .app))
+                    NumberField(title: isCharge ? "충전량" : "주유량", text: cell(.volume), unit: amountUnit, decimal: true, prompt: String(localized: "모름", bundle: .app))
+                    NumberField(title: "결제 금액", text: cell(.cost), unit: currency, decimal: Money.fractionDigits(currency) > 0, prompt: String(localized: "모름", bundle: .app))
+                    NumberField(title: "\(amountUnit)당 단가", text: cell(.price), unit: currency, decimal: true, prompt: String(localized: "모름", bundle: .app))
+                } footer: {
+                    Text("양·금액·단가 중 둘을 적으면 나머지를\u{00A0}계산합니다.\n단가는 저장하지\u{00A0}않습니다.")
+                }
+
+                Section {
                     Toggle(isCharge ? "완충" : "가득 채움", isOn: $fullTank)
                 } footer: {
                     if isCharge {
@@ -120,10 +133,11 @@ struct FuelFormView: View {
             energy = record.isCharge ? "ELECTRIC" : "FUEL"
             date = DateOnly.date(from: record.fueledAt, timeZone: f.timeZone) ?? Date()
             odometer = NumberInput.text(Units.fromKm(Double(record.odometer), f.units), digits: 0)
-            liters = record.isCharge
+            let digits = PriceCells.Digits(currency: currency, isCharge: record.isCharge)
+            cells.edit(.volume, record.isCharge
                 ? record.kwh.map { NumberInput.text($0, digits: 2) } ?? ""
-                : record.liters.map { NumberInput.text(Units.fromLiters($0, f.units), digits: 2) } ?? ""
-            cost = record.totalCost.map { NumberInput.text(Money.fromMinor($0, record.currency), digits: Money.fractionDigits(record.currency)) } ?? ""
+                : record.liters.map { NumberInput.text(Units.fromLiters($0, f.units), digits: 2) } ?? "", digits: digits)
+            cells.edit(.cost, record.totalCost.map { NumberInput.text(Money.fromMinor($0, record.currency), digits: Money.fractionDigits(record.currency)) } ?? "", digits: digits)
             fullTank = record.fullTank
             memo = record.memo ?? ""
             fuelType = record.fuelType
@@ -227,11 +241,12 @@ struct FuelFormView: View {
                         totalCost: costValue, memo: note, fullTank: fullTank,
                         fuelType: isCharge ? nil : fuelType
                     )
+                    let id = UUID()
                     do throws(APIError) {
-                        _ = try await FuelAPI.register(vehicle.id, request)
-                    } catch .offline where auth.user != nil {
-                        // 기기를 떠나지 못한 요청만. 연결되면 보냄
-                        Outbox.shared.add(.fuel(request), vehicle: vehicle, user: auth.user!)
+                        _ = try await FuelAPI.register(vehicle.id, request, saveKey: id.uuidString)
+                    } catch where error.isConnectionProblem && auth.user != nil {
+                        // 답을 못 받은 요청도. 서버에 닿았어도 번호가 같아 두 건이 되지 않음
+                        Outbox.shared.add(.fuel(request), id: id, vehicle: vehicle, user: auth.user!)
                     }
                 }
                 dismiss()

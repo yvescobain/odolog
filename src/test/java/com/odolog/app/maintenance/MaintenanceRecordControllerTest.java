@@ -103,7 +103,7 @@ class MaintenanceRecordControllerTest {
         // 판정은 사용자 시간대를 아는 서비스. 여기서는 400 과 문구 전달만
         MaintenanceRecordRegisterRequest request = new MaintenanceRecordRegisterRequest(
                 ServiceType.ENGINE_OIL, "정기 교체", 50000, 40000, LocalDate.of(2026, 9, 30));
-        when(maintenanceRecordService.register(anyLong(), anyString(), any(MaintenanceRecordRegisterRequest.class)))
+        when(maintenanceRecordService.register(anyLong(), anyString(), any(MaintenanceRecordRegisterRequest.class), any()))
                 .thenThrow(new InvalidRequestException(ErrorCode.FUTURE_DATE, "serviceDate: 오늘 이후 날짜는 입력할 수 없습니다."));
 
         mockMvc.perform(post("/api/vehicles/10/maintenance-records")
@@ -119,7 +119,7 @@ class MaintenanceRecordControllerTest {
         MaintenanceRecordRegisterRequest request = new MaintenanceRecordRegisterRequest(
                 ServiceType.ENGINE_OIL, "정기 교체", 50000, 40000, LocalDate.now());
 
-        when(maintenanceRecordService.register(anyLong(), anyString(), any(MaintenanceRecordRegisterRequest.class)))
+        when(maintenanceRecordService.register(anyLong(), anyString(), any(MaintenanceRecordRegisterRequest.class), any()))
                 .thenReturn(new MaintenanceRecord(null, ServiceType.ENGINE_OIL, "정기 교체",
                         50000, "KRW", 40000, LocalDate.now()));
 
@@ -144,7 +144,7 @@ class MaintenanceRecordControllerTest {
     @Test
     @DisplayName("존재하지 않는 차량에 정비 이력을 등록하려 하면 404")
     void registerVehicleNotFound() throws Exception {
-        when(maintenanceRecordService.register(anyLong(), anyString(), any(MaintenanceRecordRegisterRequest.class)))
+        when(maintenanceRecordService.register(anyLong(), anyString(), any(MaintenanceRecordRegisterRequest.class), any()))
                 .thenThrow(new ResourceNotFoundException(ErrorCode.VEHICLE_NOT_FOUND, "존재하지 않는 차량입니다: 999"));
 
         MaintenanceRecordRegisterRequest request = new MaintenanceRecordRegisterRequest(
@@ -160,7 +160,7 @@ class MaintenanceRecordControllerTest {
     @Test
     @DisplayName("비용·주행거리를 빼고 보내면 0 이 아니라 비운 채 저장된다 — 기억 안 나는 값")
     void registerWithoutCostAndOdometer() throws Exception {
-        when(maintenanceRecordService.register(eq(1L), eq("10"), any(MaintenanceRecordRegisterRequest.class)))
+        when(maintenanceRecordService.register(eq(1L), eq("10"), any(MaintenanceRecordRegisterRequest.class), any()))
                 .thenReturn(new MaintenanceRecord(null, ServiceType.ENGINE_OIL, null,
                         null, "KRW", null, LocalDate.of(2026, 9, 1)));
 

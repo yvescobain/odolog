@@ -30,6 +30,7 @@ struct QuickServiceView: View {
     @State private var rows: [ServiceType: Row] = Dictionary(uniqueKeysWithValues: QuickServiceView.types.map { ($0, Row()) })
     @State private var saving = false
     @State private var errorMessage: String?
+    @State private var saveKeys = SaveKeys()
     @State private var pendingJump: OdometerJump?
     /// 앞선 시도까지 저장된 건수. 닫을 때 부모 재조회, 실패 문구에 누적으로 밝힘
     @State private var savedCount = 0
@@ -170,13 +171,15 @@ struct QuickServiceView: View {
                 // 순서대로. 동시에 보내면 서버의 차량 주행거리 갱신이 서로 겹침
                 for type in picked {
                     guard let row = rows[type] else { continue }
-                    _ = try await MaintenanceAPI.register(vehicle.id, .init(
+                    let request = MaintenanceRecordRegisterRequest(
                         type: type.rawValue,
                         description: nil,
                         cost: nil,
                         serviceOdometer: kms[type],
                         serviceDate: dateString(row)
-                    ))
+                    )
+                    // 실패한 줄을 그대로 다시 누르면 같은 번호
+                    _ = try await MaintenanceAPI.register(vehicle.id, request, saveKey: saveKeys.key(for: request))
                     // 저장된 줄은 모름으로. 중간에 실패해 다시 눌러도 같은 기록이 두 번 들어가지 않게
                     rows[type] = Row()
                     savedCount += 1

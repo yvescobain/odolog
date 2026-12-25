@@ -392,15 +392,42 @@ describe('FuelForm 세부', () => {
     expect(request.memo).toBeUndefined()
   })
 
-  it('양과 금액을 적으면 단가를 보이고, 0 이면 보이지 않는다', () => {
+  it('양과 금액을 적으면 단가를 채우고, 양이 0 이면 비워 둔다', () => {
     renderForm()
+    const price = screen.getByLabelText('L당 단가')
 
     fireEvent.change(screen.getByLabelText(/KRW/), { target: { value: '50000' } })
-    expect(document.body.textContent).not.toContain('L당 약')
+    expect(price).toHaveProperty('value', '')
     fireEvent.change(screen.getByLabelText(/주유량/), { target: { value: '0' } })
-    expect(document.body.textContent).not.toContain('L당 약')
+    expect(price).toHaveProperty('value', '')
     fireEvent.change(screen.getByLabelText(/주유량/), { target: { value: '25' } })
-    expect(document.body.textContent).toContain('L당 약 2,000원')
+    expect(price).toHaveProperty('value', '2000')
+  })
+
+  it('금액과 단가만 적으면 주유량을 계산해 보낸다. 못 보냈다 다시 눌러도 같은 번호, 고치면 새 번호', async () => {
+    vi.mocked(registerFuelRecord).mockReset().mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockRejectedValueOnce(new TypeError('Failed to fetch')).mockResolvedValue(RECORD)
+    const { onSaved } = renderForm()
+    fireEvent.change(screen.getByLabelText(/주행거리/), { target: { value: '20500' } })
+    fireEvent.change(screen.getByLabelText(/KRW/), { target: { value: '50000' } })
+    fireEvent.change(screen.getByLabelText('L당 단가'), { target: { value: '1650' } })
+    expect(screen.getByLabelText(/주유량/)).toHaveProperty('value', '30.3')
+
+    fireEvent.click(screen.getByRole('button', { name: '등록' }))
+    await screen.findByRole('alert')
+    fireEvent.click(screen.getByRole('button', { name: '등록' }))
+    await vi.waitFor(() => expect(registerFuelRecord).toHaveBeenCalledTimes(2))
+    await screen.findByRole('alert')
+    fireEvent.change(screen.getByLabelText(/메모/), { target: { value: '셀프' } })
+    fireEvent.click(screen.getByRole('button', { name: '등록' }))
+    await vi.waitFor(() => expect(onSaved).toHaveBeenCalled())
+
+    const calls = vi.mocked(registerFuelRecord).mock.calls
+    expect(calls[0][1]).toMatchObject({ liters: 30.3, totalCost: 50000 })
+    expect(calls[0][1]).not.toHaveProperty('price')
+    expect(calls[0][2]).toMatch(/^[0-9a-f-]{36}$/)
+    expect(calls[1][2]).toBe(calls[0][2])
+    expect(calls[2][2]).not.toBe(calls[0][2])
   })
 
   it('가득 채움을 끄면 도움말이 덜 채운 쪽으로, 충전은 완충 문구로', () => {
@@ -444,14 +471,14 @@ describe('FuelForm 세부', () => {
   it('미국 단위는 마일·갤런(소수 셋째 자리)로 보이고 바꾼 칸만 km·L 로 되돌려 보낸다', async () => {
     const { onSaved } = renderForm({ record: { ...RECORD, currency: 'USD', totalCost: 4500 } }, US)
 
-    expect(screen.getByLabelText(/gal/)).toHaveProperty('placeholder', '9.87')
-    expect(screen.getByLabelText(/gal/)).toHaveProperty('step', '0.001')
-    expect(screen.getByLabelText(/gal/)).toHaveProperty('min', '0.002')
+    expect(screen.getByLabelText(/\(gal\)/)).toHaveProperty('placeholder', '9.87')
+    expect(screen.getByLabelText(/\(gal\)/)).toHaveProperty('step', '0.001')
+    expect(screen.getByLabelText(/\(gal\)/)).toHaveProperty('min', '0.002')
     // 32.45L = 8.572gal
-    expect(screen.getByLabelText(/gal/)).toHaveProperty('value', '8.572')
+    expect(screen.getByLabelText(/\(gal\)/)).toHaveProperty('value', '8.572')
     expect(screen.getByLabelText(/USD/)).toHaveProperty('value', '45')
 
-    fireEvent.change(screen.getByLabelText(/gal/), { target: { value: '10' } })
+    fireEvent.change(screen.getByLabelText(/\(gal\)/), { target: { value: '10' } })
     fireEvent.click(screen.getByRole('button', { name: /Save|저장/ }))
 
     await vi.waitFor(() => expect(onSaved).toHaveBeenCalled())

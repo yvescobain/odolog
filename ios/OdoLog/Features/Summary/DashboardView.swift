@@ -298,11 +298,16 @@ private struct StatTiles: View {
 }
 
 /// 홈 합계의 주유 단어. 전기차만이면 충전, 충전하는 차가 섞이면 주유·충전(웹 energyWord, 서버가 주유비에 충전비를 합침)
-private enum GarageEnergy {
+/// 합계의 주유 단어. 홈과 연간 리포트 공용
+enum GarageEnergy {
     case fuel, electric, mixed
 
     init(_ vehicles: [HomeSummary.VehicleLine]) {
-        let kinds = Set(vehicles.map { $0.powertrain ?? "COMBUSTION" })
+        self.init(powertrains: vehicles.map { $0.powertrain ?? "COMBUSTION" })
+    }
+
+    init(powertrains: [String]) {
+        let kinds = Set(powertrains)
         if kinds == ["ELECTRIC"] { self = .electric }
         else if kinds.contains("ELECTRIC") || kinds.contains("PLUG_IN_HYBRID") { self = .mixed }
         else { self = .fuel }
@@ -360,10 +365,14 @@ private enum GarageEnergy {
 
 // MARK: - 월별 유지비
 
-private struct MonthlyCostCard: View {
+/// 홈은 지난 12개월, 연간 리포트는 그 해 1~12월
+struct MonthlyCostCard: View {
     let monthly: [HomeSummary.MonthlyCost]
     let currency: String
     let energy: GarageEnergy
+    var title: LocalizedStringKey = "지난 12개월 유지비"
+    /// 합계가 바로 위 카드에 있으면 끔
+    var showsTotal = true
     @Environment(\.formatter) private var f
     @State private var showsTable = false
 
@@ -374,10 +383,12 @@ private struct MonthlyCostCard: View {
         let ceiling = niceMax(Money.fromMinor(peak, currency))
         let peakIndex = peak > 0 ? monthly.firstIndex { $0.cost == peak } : nil
 
-        Card(title: "지난 12개월 유지비", description: energy.monthlyDescription) {
+        Card(title: title, description: energy.monthlyDescription) {
             VStack(alignment: .leading, spacing: 28) {
                 // 히어로 숫자. 맞출 상대가 없어 고정폭 숫자 미사용
-                HeroNumber(value: Double(total), text: hero.value, unit: hero.unit, size: 48)
+                if showsTotal {
+                    HeroNumber(value: Double(total), text: hero.value, unit: hero.unit, size: 48)
+                }
 
                 ZStack(alignment: .topLeading) {
                     // 눈금선 셋(꼭대기·절반·0). 전부 0원이면 0 눈금만 표기

@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 @Service
@@ -71,9 +72,22 @@ public class MaintenanceRecordService {
                 });
     }
 
+    /** 번호 없이. 다시 와도 새 기록 */
     @Transactional
     public MaintenanceRecord register(Long requesterId, String vehicleId, MaintenanceRecordRegisterRequest request) {
+        return register(requesterId, vehicleId, request, null);
+    }
+
+    /** clientKey 가 이미 있으면 저장하지 않고 처음 기록. 그 사이 고친 값도 그대로 */
+    @Transactional
+    public MaintenanceRecord register(Long requesterId, String vehicleId, MaintenanceRecordRegisterRequest request,
+                                      String clientKey) {
         Vehicle vehicle = vehicleService.findAccessibleVehicleForUpdate(requesterId, vehicleId);
+        Optional<MaintenanceRecord> already = clientKey == null
+                ? Optional.empty() : maintenanceRecordRepository.findByClientKeyAndVehicleId(clientKey, vehicle.getId());
+        if (already.isPresent()) {
+            return already.get();
+        }
         userToday.rejectOutOfRange(requesterId, request.serviceDate(), "serviceDate");
 
         // 만든 종류는 차 주인의 것. 공유받은 사람도 주인의 종류로 적음
@@ -84,6 +98,7 @@ public class MaintenanceRecordService {
                 InputText.optional(request.description()),
                 request.cost(), vehicle.getOwner().getCurrency(),
                 request.serviceOdometer(), request.serviceDate());
+        record.identifyBy(clientKey);
 
         // 정비 시점 주행거리가 더 크면 차량도 갱신. 주유와 같은 규칙
         if (request.serviceOdometer() != null) {

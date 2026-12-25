@@ -93,7 +93,16 @@ function isSessionExpired(method: Method, path: string, body: Partial<ErrorRespo
 /** 응답 본문 해석. 사진 내용만 blob */
 type ResponseKind = 'json' | 'blob'
 
-async function request<T>(method: Method, path: string, body?: unknown, responseKind: ResponseKind = 'json'): Promise<T> {
+/** 새 기록의 번호(백엔드 IdempotencyKey). 다시 보내도 한 건 */
+const IDEMPOTENCY_HEADER = 'Idempotency-Key'
+
+async function request<T>(
+  method: Method,
+  path: string,
+  body?: unknown,
+  responseKind: ResponseKind = 'json',
+  saveKey?: string,
+): Promise<T> {
   const hasBody = body !== undefined
   // Blob 은 바이트 그대로(사진). 형식은 Blob 의 type
   const rawBody = body instanceof Blob
@@ -101,6 +110,10 @@ async function request<T>(method: Method, path: string, body?: unknown, response
   const headers: Record<string, string> = {}
   if (hasBody) {
     headers['Content-Type'] = rawBody ? body.type : 'application/json'
+  }
+
+  if (saveKey !== undefined) {
+    headers[IDEMPOTENCY_HEADER] = saveKey
   }
 
   // GET 에도 붙임. 무해
@@ -155,7 +168,8 @@ async function readErrorBody(response: Response): Promise<Partial<ErrorResponse>
 
 export const api = {
   get: <T>(path: string) => request<T>('GET', path),
-  post: <T>(path: string, body?: unknown) => request<T>('POST', path, body),
+  /** saveKey 는 새 기록의 번호(useSaveKeys) */
+  post: <T>(path: string, body?: unknown, saveKey?: string) => request<T>('POST', path, body, 'json', saveKey),
   patch: <T>(path: string, body?: unknown) => request<T>('PATCH', path, body),
   // 본문 있는 DELETE. 탈퇴 비밀번호용
   del: <T = void>(path: string, body?: unknown) => request<T>('DELETE', path, body),

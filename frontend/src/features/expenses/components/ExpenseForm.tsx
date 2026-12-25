@@ -9,6 +9,7 @@ import { Textarea } from '@/shared/ui/base/textarea'
 import { controlClassName } from '@/shared/ui/form/control'
 import { FormActions } from '@/shared/ui/layout/page'
 import { ErrorText } from '@/shared/ui/state'
+import { useSaveKeys } from '@/shared/lib/hooks/useSaveKeys'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import { errorMessage } from '@/shared/i18n/errorMessage'
 import { todayString } from '@/shared/lib/format'
@@ -35,6 +36,7 @@ export function ExpenseForm({
   onCancel: () => void
 }) {
   const { t, timeZone, currency: userCurrency } = useI18n()
+  const { keyFor, saved } = useSaveKeys()
 
   // 수정은 기록의 통화 그대로(서버도 바꾸지 않음), 등록은 차 주인의 통화
   const currency = record?.currency ?? vehicleCurrency ?? userCurrency
@@ -57,12 +59,14 @@ export function ExpenseForm({
 
     try {
       if (record === null) {
-        await registerExpense(vehicleId, {
+        const request = {
           category,
           amount: amountMinor,
           expenseDate,
           memo: memo === '' ? undefined : memo,
-        })
+        }
+        await registerExpense(vehicleId, request, keyFor(request))
+        saved(request)
       } else {
         // 바뀐 칸만
         const request = {

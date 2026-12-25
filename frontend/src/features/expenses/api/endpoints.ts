@@ -16,8 +16,8 @@ export function fetchExpenses(vehicleId: string, page: number, size = 10) {
   return api.get<PageResponse<ExpenseResponse>>(`${base(vehicleId)}?page=${page}&size=${size}`)
 }
 
-export function registerExpense(vehicleId: string, request: ExpenseRegisterRequest) {
-  return api.post<ExpenseResponse>(base(vehicleId), request)
+export function registerExpense(vehicleId: string, request: ExpenseRegisterRequest, saveKey?: string) {
+  return api.post<ExpenseResponse>(base(vehicleId), request, saveKey)
 }
 
 export function updateExpense(vehicleId: string, expenseId: string, request: ExpenseUpdateRequest) {

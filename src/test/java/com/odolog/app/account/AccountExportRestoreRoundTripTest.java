@@ -306,7 +306,9 @@ class AccountExportRestoreRoundTripTest {
     void everyColumnIsExportedOrDeliberatelyLeftOut() {
         // 어느 표에나 있는 것. 번호와 소유 관계는 새 계정에서 새로 생김
         Set<String> notData = Set.of("id", "public_id", "version", "user_id", "owner_id", "vehicle_id",
-                "created_at", "updated_at");
+                "created_at", "updated_at",
+                // 다시 보낸 요청을 알아보는 번호. 가져온 기록은 새로 만든 것
+                "client_key");
         Map<String, Set<String>> exported = Map.of(
                 "vehicles", Set.of("plate_number", "manufacturer", "model_name", "model_year", "odometer", "color",
                         "powertrain", "fuel_type"),

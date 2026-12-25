@@ -16,6 +16,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Optional;
 import java.util.Set;
 
 @Service
@@ -35,15 +36,29 @@ public class ExpenseService {
         this.userToday = userToday;
     }
 
+    /** 번호 없이. 다시 와도 새 기록 */
     @Transactional
     public Expense register(Long requesterId, String vehicleId, ExpenseRegisterRequest request) {
+        return register(requesterId, vehicleId, request, null);
+    }
+
+    /** clientKey 가 이미 있으면 저장하지 않고 처음 기록. 그 사이 고친 값도 그대로 */
+    @Transactional
+    public Expense register(Long requesterId, String vehicleId, ExpenseRegisterRequest request, String clientKey) {
         // 차량 행 잠금. 삭제 중인 차에 기록이 끼어들면 차량 DELETE 가 FK 로 500
         Vehicle vehicle = vehicleService.findAccessibleVehicleForUpdate(requesterId, vehicleId);
+        Optional<Expense> already = clientKey == null
+                ? Optional.empty() : expenseRepository.findByClientKeyAndVehicleId(clientKey, vehicle.getId());
+        if (already.isPresent()) {
+            return already.get();
+        }
         userToday.rejectOutOfRange(requesterId, request.expenseDate(), "expenseDate");
 
         // 통화는 기록 시점의 사용자 설정
-        return expenseRepository.save(new Expense(vehicle, request.category(), request.amount(),
-                vehicle.getOwner().getCurrency(), request.expenseDate(), InputText.optional(request.memo())));
+        Expense expense = new Expense(vehicle, request.category(), request.amount(),
+                vehicle.getOwner().getCurrency(), request.expenseDate(), InputText.optional(request.memo()));
+        expense.identifyBy(clientKey);
+        return expenseRepository.save(expense);
     }
 
     public Page<Expense> findByVehicle(Long requesterId, String vehicleId, Pageable pageable) {

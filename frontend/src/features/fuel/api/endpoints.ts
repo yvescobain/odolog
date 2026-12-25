@@ -21,8 +21,8 @@ export function fetchFuelSummary(vehicleId: string) {
   return api.get<FuelSummaryResponse>(`${base(vehicleId)}/summary`)
 }
 
-export function registerFuelRecord(vehicleId: string, request: FuelRecordRegisterRequest) {
-  return api.post<FuelRecordResponse>(base(vehicleId), request)
+export function registerFuelRecord(vehicleId: string, request: FuelRecordRegisterRequest, saveKey?: string) {
+  return api.post<FuelRecordResponse>(base(vehicleId), request, saveKey)
 }
 
 export function updateFuelRecord(

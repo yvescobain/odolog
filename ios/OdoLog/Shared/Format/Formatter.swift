@@ -137,6 +137,11 @@ struct Formatter {
             .formatted(.currency(code: code).locale(locale).precision(.fractionLength(digits)))
     }
 
+    /// 1km 에 든 최소 단위 금액 → 화면 거리 단위당 금액. 마일이면 1마일에 든 금액
+    func costPerDistance(_ minorPerKm: Double, currency code: String? = nil) -> String {
+        money(Units.clampedInt(minorPerKm / Units.fromKm(1, units)), currency: code)
+    }
+
     /// 히어로 숫자와 작은 단위를 따로 그릴 때
     func moneyParts(_ minor: Int, currency code: String? = nil) -> (value: String, unit: String) {
         let code = code ?? currency

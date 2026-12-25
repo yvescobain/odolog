@@ -33,6 +33,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 @Service
@@ -56,11 +57,23 @@ public class FuelRecordService {
         this.userToday = userToday;
     }
 
+    /** 번호 없이. 다시 와도 새 기록 */
+    @Transactional
+    public FuelRecordResponse register(Long requesterId, String vehicleId, FuelRecordRegisterRequest request) {
+        return register(requesterId, vehicleId, request, null);
+    }
+
+    /** clientKey 가 이미 있으면 저장하지 않고 처음 기록. 그 사이 고친 값도 그대로 */
     @Transactional
     public FuelRecordResponse register(Long requesterId, String vehicleId,
-                                       FuelRecordRegisterRequest request) {
+                                       FuelRecordRegisterRequest request, String clientKey) {
         Vehicle vehicle = vehicleService.findAccessibleVehicleForUpdate(requesterId, vehicleId);
         Long id = vehicle.getId();
+        Optional<FuelRecord> already = clientKey == null
+                ? Optional.empty() : fuelRecordRepository.findByClientKeyAndVehicleId(clientKey, id);
+        if (already.isPresent()) {
+            return rowsOf(id).of(already.get(), findPrevious(id, already.get()));
+        }
         userToday.rejectOutOfRange(requesterId, request.fueledAt(), "fueledAt");
 
         // 안 보내면 동력의 기본. 동력이 받지 않는 기록은 400(전기차에 주유)
@@ -78,6 +91,7 @@ public class FuelRecordService {
         // 덜 채웠다고 밝힌 경우만. 안 보내면 가득. 저장 전에 정해 INSERT 한 번
         record.changeFullTank(!Boolean.FALSE.equals(request.fullTank()));
         changeFuelType(record, request.fuelType());
+        record.identifyBy(clientKey);
         record = fuelRecordRepository.save(record);
 
         // 계기판 값이 더 크면 차량 주행거리도 갱신

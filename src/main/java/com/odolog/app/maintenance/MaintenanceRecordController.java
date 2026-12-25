@@ -1,5 +1,6 @@
 package com.odolog.app.maintenance;
 
+import com.odolog.app.common.domain.IdempotencyKey;
 import com.odolog.app.common.auth.LoginUser;
 import com.odolog.app.common.dto.response.PageResponse;
 import com.odolog.app.maintenance.domain.MaintenanceRecord;
@@ -22,6 +23,7 @@ import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -42,8 +44,10 @@ public class MaintenanceRecordController {
     @PostMapping
     public ResponseEntity<MaintenanceRecordResponse> register(@PathVariable String vehicleId,
                                                                 @Valid @RequestBody MaintenanceRecordRegisterRequest request,
-                                                                @LoginUser Long requesterId) {
-        MaintenanceRecord record = maintenanceRecordService.register(requesterId, vehicleId, request);
+                                                                @LoginUser Long requesterId,
+                                                                @RequestHeader(name = IdempotencyKey.HEADER, required = false) String clientKey) {
+        MaintenanceRecord record = maintenanceRecordService.register(requesterId, vehicleId, request,
+                IdempotencyKey.normalize(clientKey));
         return ResponseEntity.status(HttpStatus.CREATED).body(MaintenanceRecordResponse.from(record));
     }
 

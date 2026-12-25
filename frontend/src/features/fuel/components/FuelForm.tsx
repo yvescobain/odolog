@@ -9,17 +9,20 @@ import { DateInput } from '@/shared/ui/form/date-input'
 import { Textarea } from '@/shared/ui/base/textarea'
 import { FormActions } from '@/shared/ui/layout/page'
 import { ErrorText } from '@/shared/ui/state'
+import { useSaveKeys } from '@/shared/lib/hooks/useSaveKeys'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import { useDialog } from '@/shared/ui/dialog/dialog-context'
 import { errorMessage } from '@/shared/i18n/errorMessage'
 import { todayString } from '@/shared/lib/format'
 import { MAX_KWH, MAX_LITERS, MAX_MEMO_LENGTH, MAX_ODOMETER } from '@/shared/lib/limits'
-import { fromMinor, inputStep, maxMajor, toMinor } from '@/shared/lib/money'
+import { fractionDigits, fromMinor, inputStep, maxMajor, toMinor } from '@/shared/lib/money'
 import { looksBigJump, looksPast } from '@/shared/lib/odometer'
 import { fromKm, fromLiters, toKm, toLiters } from '@/shared/lib/units'
 import { registerFuelRecord, updateFuelRecord } from '@/features/fuel/api/endpoints'
 import { ENERGIES } from '@/features/fuel/api/types'
 import type { Energy, FuelRecordResponse, FuelType, VehiclePowertrain } from '@/features/fuel/api/types'
+import { editCell, startCells } from '@/features/fuel/components/priceCells'
+import type { PriceCell } from '@/features/fuel/components/priceCells'
 import { FuelTypeSelect } from '@/features/fuel/components/FuelTypeSelect'
 import { RecordPhotos } from '@/features/photos/components/RecordPhotos'
 
@@ -49,6 +52,7 @@ export function FuelForm({
 }) {
   const { t, f, unitSystem, timeZone, currency: userCurrency } = useI18n()
   const dialog = useDialog()
+  const { keyFor, saved } = useSaveKeys()
 
   // 판정 기준(km). 열어 둔 사이 차량 값이 바뀌면 아래에서 칸과 함께 따라감
   const [baseOdometer, setBaseOdometer] = useState(defaultOdometer)
@@ -83,8 +87,17 @@ export function FuelForm({
 
   const [fueledAt, setFueledAt] = useState(record?.fueledAt ?? todayString(timeZone))
   const [odometer, setOdometer] = useState(initial.odometer)
-  const [volume, setVolume] = useState(initial.volume)
-  const [totalCost, setTotalCost] = useState(initial.cost)
+  // 양·금액·단가. 둘을 적으면 나머지 한 칸을 계산. 단가는 보내지 않음
+  const costDigits = fractionDigits(currency)
+  const cellDigits = {
+    volume: volumeDecimals,
+    cost: costDigits,
+    // 충전 단가는 원화도 소수(324.4원), 달러는 센트보다 한 자리 더(3.459)
+    price: costDigits > 0 || electric ? costDigits + 1 : 0,
+  }
+  const [cells, setCells] = useState(() => startCells(initial.volume, initial.cost, cellDigits))
+  const { volume, cost: totalCost, price } = cells
+  const edit = (cell: PriceCell, text: string) => setCells((current) => editCell(current, cell, text, cellDigits))
   const [memo, setMemo] = useState(record?.memo ?? '')
   // 대부분은 가득. 덜 채웠을 때만 끔
   const [fullTank, setFullTank] = useState(record?.fullTank ?? true)
@@ -121,11 +134,6 @@ export function FuelForm({
       : totalCost === initial.cost
         ? (record?.totalCost ?? null)
         : toMinor(Number(totalCost), currency)
-
-  // 입력 중 단가(화면 부피 단위당). 영수증 대조용
-  const volumeValue = volume === '' ? null : Number(volume)
-  const pricePerUnit =
-    volumeValue !== null && costMinor !== null && volumeValue > 0 ? Math.round(costMinor / volumeValue) : null
 
   // 주행거리 판정 규칙은 shared/lib/odometer. 막지 않고 안내만
   const past = odometer !== '' && looksPast(odometerKm, baseOdometer)
@@ -168,7 +176,7 @@ export function FuelForm({
 
     try {
       if (record === null) {
-        await registerFuelRecord(vehicleId, {
+        const request = {
           fueledAt,
           odometer: odometerKm,
           energy,
@@ -178,7 +186,9 @@ export function FuelForm({
           memo: memo === '' ? undefined : memo,
           fullTank,
           fuelType: electric ? null : fuelType,
-        })
+        }
+        await registerFuelRecord(vehicleId, request, keyFor(request))
+        saved(request)
       } else {
         // 바뀐 필드만. 비움은 clear 플래그
         const request = {
@@ -281,20 +291,14 @@ export function FuelForm({
             className="tabular-nums"
             placeholder={electric ? '42.80' : f.volumeUnit === 'gal' ? '9.87' : '32.45'}
             value={volume}
-            onChange={(event) => setVolume(event.target.value)}
+            onChange={(event) => edit('volume', event.target.value)}
           />
         </Field>
 
         <Field
           label={t.fuel.form.cost(currency)}
           htmlFor="fuel-cost"
-          hint={
-            pricePerUnit !== null
-              ? t.fuel.form.pricePer(f.money(pricePerUnit, currency), amountUnit)
-              : totalCost === ''
-                ? (electric ? t.charge.form : t.fuel.form).costEmpty
-                : undefined
-          }
+          hint={totalCost === '' ? (electric ? t.charge.form : t.fuel.form).costEmpty : undefined}
         >
           <Input
             id="fuel-cost"
@@ -304,7 +308,20 @@ export function FuelForm({
             step={inputStep(currency)}
             className="tabular-nums"
             value={totalCost}
-            onChange={(event) => setTotalCost(event.target.value)}
+            onChange={(event) => edit('cost', event.target.value)}
+          />
+        </Field>
+
+        <Field label={t.fuel.form.price(amountUnit)} htmlFor="fuel-price" hint={t.fuel.form.priceHint}>
+          <Input
+            id="fuel-price"
+            type="number"
+            min={0}
+            // 리터당 1,659.5원처럼 자리 수를 정할 수 없음. 저장하지 않는 값
+            step="any"
+            className="tabular-nums"
+            value={price}
+            onChange={(event) => edit('price', event.target.value)}
           />
         </Field>
       </div>

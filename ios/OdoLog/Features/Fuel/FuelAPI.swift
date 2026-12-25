@@ -112,8 +112,8 @@ enum FuelAPI {
         try await APIClient.shared.get("\(base(vehicleId))/summary")
     }
 
-    static func register(_ vehicleId: String, _ request: FuelRecordRegisterRequest) async throws(APIError) -> FuelRecordResponse {
-        try await APIClient.shared.post(base(vehicleId), body: request)
+    static func register(_ vehicleId: String, _ request: FuelRecordRegisterRequest, saveKey: String) async throws(APIError) -> FuelRecordResponse {
+        try await APIClient.shared.post(base(vehicleId), body: request, saveKey: saveKey)
     }
 
     static func update(_ vehicleId: String, _ recordId: String, _ request: FuelRecordUpdateRequest) async throws(APIError) -> FuelRecordResponse {

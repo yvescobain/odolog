@@ -69,7 +69,7 @@ class ExpenseControllerTest {
     @Test
     @DisplayName("등록 성공은 201")
     void registerCreated() throws Exception {
-        when(expenseService.register(eq(1L), eq("V10"), any(ExpenseRegisterRequest.class)))
+        when(expenseService.register(eq(1L), eq("V10"), any(ExpenseRegisterRequest.class), any()))
                 .thenReturn(new Expense(null, ExpenseCategory.TOLL, 3200, "KRW", LocalDate.of(2026, 3, 1), null));
 
         mockMvc.perform(post("/api/vehicles/V10/expenses").session(loginSessionOf(1L))
@@ -78,6 +78,26 @@ class ExpenseControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.category").value("TOLL"))
                 .andExpect(jsonPath("$.memo").doesNotExist());
+    }
+
+    @Test
+    @DisplayName("다시 보낸 요청을 알아볼 번호는 소문자로 맞춰 넘기고, UUID 가 아니면 400")
+    void idempotencyKey() throws Exception {
+        when(expenseService.register(any(), any(), any(), any()))
+                .thenReturn(new Expense(null, ExpenseCategory.TOLL, 3200, "KRW", LocalDate.of(2026, 3, 1), null));
+        String body = "{\"category\":\"TOLL\",\"amount\":3200,\"expenseDate\":\"2026-03-01\"}";
+
+        mockMvc.perform(post("/api/vehicles/V10/expenses").session(loginSessionOf(1L))
+                        .header("Idempotency-Key", "0F8FAD5B-D9CB-469F-A165-70867728950E")
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isCreated());
+        verify(expenseService).register(eq(1L), eq("V10"), any(), eq("0f8fad5b-d9cb-469f-a165-70867728950e"));
+
+        mockMvc.perform(post("/api/vehicles/V10/expenses").session(loginSessionOf(1L))
+                        .header("Idempotency-Key", "1")
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_PARAMETER"));
     }
 
     @Test

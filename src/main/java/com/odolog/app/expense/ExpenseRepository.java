@@ -17,6 +17,9 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
 
     Optional<Expense> findByPublicIdAndVehicleId(String publicId, Long vehicleId);
 
+    /** 다시 온 같은 요청인지. 차량 행을 잠근 뒤에 불러야 앞선 저장이 보임 */
+    Optional<Expense> findByClientKeyAndVehicleId(String clientKey, Long vehicleId);
+
     /** 한 차량 전부. 가져오기의 중복 판정용 */
     List<Expense> findByVehicleId(Long vehicleId);
 

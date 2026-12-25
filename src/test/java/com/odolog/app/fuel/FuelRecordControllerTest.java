@@ -69,7 +69,7 @@ class FuelRecordControllerTest {
     @Test
     @DisplayName("주유 기록 등록 성공 시 201과 연비를 함께 반환한다")
     void registerSuccess() throws Exception {
-        when(fuelRecordService.register(eq(1L), eq("10"), any())).thenReturn(response());
+        when(fuelRecordService.register(eq(1L), eq("10"), any(), any())).thenReturn(response());
 
         mockMvc.perform(post("/api/vehicles/10/fuel-records")
                         .session(loginSessionOf(1L))
@@ -109,7 +109,7 @@ class FuelRecordControllerTest {
     @DisplayName("주유량과 결제 금액은 빠뜨려도 201 — 비워 두는 것이 정상적인 사용이다")
     void registerWithoutLitersAndCost() throws Exception {
         // 영수증 분실·계기판만 기록하는 경우
-        when(fuelRecordService.register(eq(1L), eq("10"), any())).thenReturn(response());
+        when(fuelRecordService.register(eq(1L), eq("10"), any(), any())).thenReturn(response());
 
         mockMvc.perform(post("/api/vehicles/10/fuel-records")
                         .session(loginSessionOf(1L))
@@ -171,7 +171,7 @@ class FuelRecordControllerTest {
     void registerFutureDateRejected() throws Exception {
         // 판정은 사용자 시간대를 아는 서비스. 여기서는 400 과 문구 전달만
         String tomorrow = LocalDate.of(2026, 9, 30).toString();
-        when(fuelRecordService.register(anyLong(), anyString(), any(FuelRecordRegisterRequest.class)))
+        when(fuelRecordService.register(anyLong(), anyString(), any(FuelRecordRegisterRequest.class), any()))
                 .thenThrow(new InvalidRequestException(ErrorCode.FUTURE_DATE, "fueledAt: 오늘 이후 날짜는 입력할 수 없습니다."));
 
         mockMvc.perform(post("/api/vehicles/10/fuel-records")

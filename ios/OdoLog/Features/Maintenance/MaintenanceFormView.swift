@@ -196,12 +196,13 @@ struct MaintenanceFormView: View {
                     let request = MaintenanceRecordRegisterRequest(
                         type: type.type, customTypeId: type.customTypeId, description: note, cost: minor, serviceOdometer: km, serviceDate: day
                     )
+                    let id = UUID()
                     do throws(APIError) {
-                        _ = try await MaintenanceAPI.register(vehicle.id, request)
-                    } catch .offline where auth.user != nil {
-                        // 기기를 떠나지 못한 요청만. 연결되면 보냄
+                        _ = try await MaintenanceAPI.register(vehicle.id, request, saveKey: id.uuidString)
+                    } catch where error.isConnectionProblem && auth.user != nil {
+                        // 답을 못 받은 요청도. 서버에 닿았어도 번호가 같아 두 건이 되지 않음
                         let customName = customOptions.first { $0.id == type.customTypeId }?.name
-                        Outbox.shared.add(.maintenance(request, customName: customName), vehicle: vehicle, user: auth.user!)
+                        Outbox.shared.add(.maintenance(request, customName: customName), id: id, vehicle: vehicle, user: auth.user!)
                     }
                 }
                 dismiss()

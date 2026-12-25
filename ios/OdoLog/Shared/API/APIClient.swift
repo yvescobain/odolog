@@ -29,6 +29,8 @@ final class APIClient {
 
     private static let csrfCookie = "XSRF-TOKEN"
     private static let csrfHeader = "X-XSRF-TOKEN"
+    /// 백엔드 IdempotencyKey
+    private static let saveKeyHeader = "Idempotency-Key"
 
     /// 세션 만료가 아닌 401 을 내는 요청. 웹 client.ts 와 같은 목록
     private static let ownUnauthorized: Set<String> = [
@@ -75,8 +77,9 @@ final class APIClient {
         try decode(await send("GET", path, body: nil))
     }
 
-    func post<T: Decodable>(_ path: String, body: (any Encodable)? = nil) async throws(APIError) -> T {
-        try decode(await send("POST", path, body: try encode(body)))
+    /// saveKey 는 새 기록의 번호. 같은 번호로 다시 보내도 서버에 한 건
+    func post<T: Decodable>(_ path: String, body: (any Encodable)? = nil, saveKey: String? = nil) async throws(APIError) -> T {
+        try decode(await send("POST", path, body: try encode(body), saveKey: saveKey))
     }
 
     func patch<T: Decodable>(_ path: String, body: (any Encodable)? = nil) async throws(APIError) -> T {
@@ -113,13 +116,14 @@ final class APIClient {
     // MARK: - 내부
 
     private func send(_ method: String, _ path: String, body: Data?,
-                      contentType: String = "application/json", accept: String = "application/json") async throws(APIError) -> Data {
+                      contentType: String = "application/json", accept: String = "application/json",
+                      saveKey: String? = nil) async throws(APIError) -> Data {
         do {
-            return try await sendOnce(method, path, body: body, contentType: contentType, accept: accept)
+            return try await sendOnce(method, path, body: body, contentType: contentType, accept: accept, saveKey: saveKey)
         } catch .server(403, let error) where error?.code == "CSRF_REJECTED" && method != "GET" {
             // 첫 쓰기 요청엔 토큰 쿠키가 없음. 거절 응답이 쿠키를 발급하므로 한 번만 재시도
             do {
-                return try await sendOnce(method, path, body: body, contentType: contentType, accept: accept)
+                return try await sendOnce(method, path, body: body, contentType: contentType, accept: accept, saveKey: saveKey)
             } catch .server(403, let retried) where retried?.code == "CSRF_REJECTED" {
                 #if DEBUG
                 // http 개발 서버가 Secure 쿠키를 주면 URLSession 이 쿠키를 안 실어 보냄
@@ -131,7 +135,7 @@ final class APIClient {
     }
 
     private func sendOnce(_ method: String, _ path: String, body: Data?,
-                          contentType: String, accept: String) async throws(APIError) -> Data {
+                          contentType: String, accept: String, saveKey: String?) async throws(APIError) -> Data {
         // appending(path:) 는 ? 를 %3F 로 바꿔 쿼리가 깨짐. 문자열로 이어 붙임
         guard let url = URL(string: APIConfig.baseURL.absoluteString + path) else {
             throw .server(status: 400, body: nil)
@@ -145,6 +149,10 @@ final class APIClient {
         if let body {
             request.setValue(contentType, forHTTPHeaderField: "Content-Type")
             request.httpBody = body
+        }
+
+        if let saveKey {
+            request.setValue(saveKey, forHTTPHeaderField: Self.saveKeyHeader)
         }
 
         if let token = csrfToken() {
@@ -218,7 +226,7 @@ final class APIClient {
     }
 
     /// 금방 끊긴 요청만 한 번 더. 앱을 막 켰거나 다른 앱에 다녀온 직후에는 쥐고 있던 연결이 죽어 있을 수 있음
-    /// 두 번 닿아도 괜찮은 요청에만. 새 기록 저장에 쓰면 두 건이 됨
+    /// 두 번 닿아도 괜찮은 요청에만
     func retryingOnce<T>(_ request: () async throws(APIError) -> T) async throws(APIError) -> T {
         let started = ContinuousClock.now
         do {

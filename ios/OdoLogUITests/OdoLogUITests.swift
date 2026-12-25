@@ -122,8 +122,16 @@ final class OdoLogUITests: XCTestCase {
             // 지우지 않고 그대로 침. 적힌 값이 통째로 골라져 있어야 함
             field("주행거리").tap()
             app.typeText(odometer)
-            fill(field("주유량"), liters)
             fill(field("결제 금액"), "60000")
+            if odometer == "31000" {
+                // 단가만 알아도 됨. 60,000 ÷ 1,500
+                fill(field("L당 단가"), "1500")
+                XCTAssertEqual(field("주유량").value as? String, liters, "주유량을 계산해야 함")
+                shot("fuel-price")
+            } else {
+                fill(field("주유량"), liters)
+                XCTAssertEqual(field("L당 단가").value as? String, "1500", "단가를 계산해야 함")
+            }
             app.navigationBars.buttons["저장"].tap()
             XCTAssertTrue(app.navigationBars["주유 기록"].waitForNonExistence(timeout: 10), "저장하면 폼이 닫혀야 함")
         }
@@ -229,6 +237,19 @@ final class OdoLogUITests: XCTestCase {
         tap(expense, "지출 줄")
         wait(app.navigationBars["지출 기록 수정"], "누르면 수정 폼")
         app.navigationBars.buttons["취소"].tap()
+    }
+
+    func test5_연간_리포트를_본다() {
+        launchLoggedIn()
+        openVehicle()
+        tap(app.buttons.matching(NSPredicate(format: "label CONTAINS '리포트 보기'")).firstMatch, "리포트 보기")
+        wait(text("년 차량 리포트"), "리포트 화면")
+        wait(text("엔진오일"), "그 해의 정비")
+        sleep(1)
+        shot("report-top")
+        app.swipeUp()
+        sleep(1)
+        shot("report-bottom")
     }
 
     func test5_카카오를_연결하고_끊는다() {
