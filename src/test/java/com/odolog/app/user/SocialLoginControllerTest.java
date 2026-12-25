@@ -1,12 +1,15 @@
 package com.odolog.app.user;
 
 import com.odolog.app.common.auth.LoginAttemptLimiter;
+import com.odolog.app.common.auth.SessionConst;
 import com.odolog.app.common.exception.ErrorCode;
 import com.odolog.app.common.exception.type.AuthenticationFailedException;
+import com.odolog.app.common.exception.type.ResourceNotFoundException;
 import com.odolog.app.user.KakaoClient.KakaoProfile;
 import com.odolog.app.user.SocialLoginService.Outcome;
 import com.odolog.app.user.SocialLoginService.Result;
 import com.odolog.app.user.domain.User;
+import com.odolog.app.user.dto.request.SocialLinkRequest;
 import com.odolog.app.user.dto.request.SocialSignUpRequest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -39,7 +42,7 @@ class SocialLoginControllerTest {
     private final SocialLoginService service = mock(SocialLoginService.class);
     private final LoginService loginService = mock(LoginService.class);
     private final SocialLoginController controller = new SocialLoginController(kakaoClient, service, loginService,
-            new LoginAttemptLimiter(1), "https://odolog.dev", true, Clock.fixed(NOW, ZoneOffset.UTC));
+            mock(UserService.class), new LoginAttemptLimiter(1), "https://odolog.dev", true, Clock.fixed(NOW, ZoneOffset.UTC));
 
     private String callback() {
         return controller.callback("c", "s", null, "s", new MockHttpServletRequest())
@@ -96,6 +99,28 @@ class SocialLoginControllerTest {
                 .isInstanceOfSatisfying(AuthenticationFailedException.class,
                         e -> assertThat(e.getCode()).isEqualTo(ErrorCode.SIGNUP_LINK_INVALID));
         verifyNoInteractions(service);
+    }
+
+    @Test
+    @DisplayName("비밀번호를 확인한 연결도 10분이 지나면 쓸 수 없다")
+    void linkExpires() {
+        when(kakaoClient.fetchProfile("c")).thenReturn(Optional.of(PROFILE));
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.getSession().setAttribute(SessionConst.LOGIN_USER_ID, 7L);
+        request.getSession().setAttribute(SocialLoginController.LINK_STATE, "link.s");
+        request.getSession().setAttribute(SocialLoginController.LINK_PASSWORD, "f");
+        request.getSession().setAttribute(SocialLoginController.LINK_EXPIRES_AT, NOW.toEpochMilli());
+
+        assertThat(controller.callback("c", "link.s", null, "link.s", request).getHeaders().getFirst("Location"))
+                .isEqualTo("https://odolog.dev/me?kakao=failed");
+        verifyNoInteractions(service);
+    }
+
+    @Test
+    @DisplayName("키가 없으면 연결은 404")
+    void linkDisabled() {
+        assertThatThrownBy(() -> controller.startLink(7L, new SocialLinkRequest("p"), new MockHttpServletRequest()))
+                .isInstanceOf(ResourceNotFoundException.class);
     }
 
     @Test

@@ -7,6 +7,8 @@ import type { QueryClient } from '@tanstack/react-query'
 export const queryKeys = {
   /** 카카오 로그인을 쓸 수 있는지. 사용자와 무관 */
   kakaoStatus: () => ['kakao-status'] as const,
+  /** 내 계정의 카카오 연결 */
+  kakaoLink: () => ['kakao-link'] as const,
   /** 모든 차량의 캐시. 화면 밖에서 기록·설정이 바뀌었을 때 통째로 버림 */
   allVehicles: () => ['vehicles'] as const,
   vehicle: (vehicleId: string) => ['vehicles', vehicleId] as const,

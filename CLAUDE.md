@@ -307,6 +307,8 @@
     - **카카오 로그인**(`user/SocialLogin*`·`KakaoClient`)은 카카오가 본인 확인한 이메일(`is_email_valid`·`is_email_verified` 둘 다)일 때만 같은 주소의 계정에 연결하고,
       연결 뒤에는 이메일이 아니라 카카오 회원번호로 찾는다. 처음 온 사람은 닉네임을 정한 뒤에 계정이 생긴다 — 그 사이 회원번호·이메일은 화면이 아니라 세션에 10분.
       `state` 쿠키가 안 맞으면 카카오에 묻지 않는다. 토큰은 저장하지 않는다. 카카오로 가입한 계정의 비밀번호는 아무도 모르는 값의 BCrypt 해시(정하려면 재설정 메일).
+      로그인한 채로 붙이는 연결(내 정보, `POST /api/auth/kakao/link`)은 이메일을 보지 않는 대신 현재 비밀번호를 확인한다 — 잠깐 열린 화면에서 남이 자기 카카오를 붙이지 못하게.
+      어느 계정에 붙일지는 세션에 두고(`state` 앞머리 `link.`), 돌아왔을 때 비밀번호가 그대로인지 다시 본다. 결과는 `/me?kakao=` 로.
       **비밀번호 재설정은 카카오 연결도 끊는다** — 메일함을 잠깐 가졌던 사람이 연결해 둔 카카오가 남지 않게. `KAKAO_CLIENT_ID`·`KAKAO_CLIENT_SECRET` 이 비면 이 기능만 꺼진다
 16. **오류는 코드로 말한다.** 우리 예외는 전부 `ApiException` 을 이어받고
     생성자가 `ErrorCode` 를 **필수로** 받는다. 응답은 `{ code, message, field?, retryAfterMinutes? }` 이고
@@ -500,7 +502,7 @@
 테스트 쪽에서 DB 주소 한 줄만 빠져도 테스트(create-drop)가 운영 DB 에 붙는다.
 대가로 세션·쿠키·페이지 상한처럼 양쪽이 같아야 하는 키는 두 번 적고 **`ConfigParityTest` 가 같은지 본다.**
 
-테스트 종류 (`./gradlew test`, 1033개):
+테스트 종류 (`./gradlew test`, 1041개):
 
 - Mockito 단위 테스트 · `@WebMvcTest`(서비스는 `@MockitoBean`) · `@DataJpaTest`(`@Import(JpaAuditingConfig.class)`)
 - **`@SpringBootTest` 열일곱** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는
@@ -527,7 +529,7 @@
                     landingPaths(소개 화면의 언어별 주소), NotFoundPage, usePageHead(문서 제목·canonical·hreflang·noindex), layout/(Header·Footer·AuthLayout·LanguageMenu)
     features/
       auth/         로그인·가입(주소 → 메일 링크 → /signup/complete)·재설정·주소 변경 확정(/email-change/confirm, 로그인 무관)·알림 메일 끄기(/reminders/unsubscribe, 로그인 무관, 버튼을 눌러야)·카카오 가입(/signup/kakao, 닉네임만) 화면, 카카오 버튼(`KakaoLoginButton` — 서버에 키가 없으면 안 그림. 돌아갈 자리는 `kakaoReturn` 이 sessionStorage 에), AuthContext(세션 복구·로그인·가입 완료·로그아웃·탈퇴·401)
-      account/      프로필 화면(/me)과 그 구역 — 계정·이메일 주소·비밀번호·홈 화면 설치(설치할 길이 있을 때만)·언어/단위·알림 메일(고르는 즉시 저장)·화면·캐릭터·내 정비 종류(maintenance 의 CustomServiceTypes)·내보내기/가져오기·탈퇴
+      account/      프로필 화면(/me)과 그 구역 — 계정·이메일 주소·비밀번호·카카오 연결(서버에 키가 있을 때만)·홈 화면 설치(설치할 길이 있을 때만)·언어/단위·알림 메일(고르는 즉시 저장)·화면·캐릭터·내 정비 종류(maintenance 의 CustomServiceTypes)·내보내기/가져오기·탈퇴
       vehicles/     목록·등록·상세. 상세가 정비·주유·지출·일정·공유 카드를 얹는다. OdometerHero·OdometerForm·VehicleInfoForm·GettingStartedCard
       maintenance/  정비 이력 목록·폼·빠른 정비·다음 정비 카드·주행선·내 정비 종류(자기 라우트 없음). 종류 선택값은 `ServiceType | 'custom:공개 id'`(`serviceTypeName.ts`)
       fuel/         주유·충전 목록·폼·연비/전비 카드(자기 라우트 없음). sort 를 보내지 않는다. 동력은 vehicles 를 import 하지 않으려고 `VehiclePowertrain` 을 따로 둔다
@@ -633,7 +635,7 @@
 
 **서버·웹·iOS 가 따로 가진 같은 값**(종류 목록·입력 상한·환산 숫자·오류 코드, iOS 문구의 네 언어)은 `app/platformSync.test.ts` 가 대조한다 — 한쪽만 고치면 실패한다.
 
-테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 834개(파일 102개) — 순수 함수, 사전 누락,
+테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 844개(파일 103개) — 순수 함수, 사전 누락,
 의존 방향, `cn` 토큰 인식, 그리고 `renderWithProviders` 로 그려 보는 `MaintenanceSection`·`MaintenanceForm`·`FuelSection`·`FuelForm`·`GettingStartedCard`·`DateInput`(드럼 휠)·`ResetPasswordPage`·`SignUpCompletePage`·`EmailChangeConfirmPage`·`OdometerForm`·`MonthlyCostChart`·`ScreenErrorBoundary`·`DialogProvider`, 화면 단위로 로그인·가입·재설정 요청·내 정보 폼·카드(언어/단위·알림 메일·내보내기·설치)·공유 셋·차량 목록·등록·정보 폼·차량 상세(주인/공유받은 사람)·보호 라우트·홈 갈림·홈 대시보드·헤더,
 카드 단위로 다음 정비·연비/전비·일정·지출·내 정비 종류, 그리고 `AuthProvider`(세션 복구·401·늦게 온 응답)·테마·사진 다시 그리기·차 색 견본·주행선·약관 화면, 사전 네 벌의 문장 함수를 전부 불러 보는 `messages.test.ts`(빈칸·undefined 가 섞이면 실패).
 API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E 가 본다.

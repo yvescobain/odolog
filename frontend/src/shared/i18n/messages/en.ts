@@ -329,6 +329,18 @@ export const en: Messages = {
       changed: 'Password changed.',
       failed: 'Couldn’t change your password.',
     },
+    kakao: {
+      title: 'Kakao login',
+      description: 'Link Kakao to log in to this account with the Kakao button too. Your Kakao email can be different.',
+      linked: 'Your Kakao account is linked.',
+      submit: 'Link Kakao',
+      submitting: 'Going to Kakao…',
+      justLinked: 'Kakao is linked. You can use the Kakao button to log in from now on.',
+      cancelled: 'Linking Kakao was cancelled.',
+      taken: 'This Kakao account is already linked to another OdoLog account.',
+      another: 'Your account is already linked to a different Kakao account.',
+      failed: 'Couldn’t link Kakao. Please try again.',
+    },
     region: {
       title: 'Language & units',
       description:
@@ -1160,7 +1172,7 @@ export const en: Messages = {
           heading: 'What we collect',
           body: [
             'Account: email, name, and password (stored only as a one-way hash).',
-            'If you log in with Kakao: we receive your Kakao member number and email, and link the number to your account. We don’t receive your Kakao name, profile photo, or friends, and we don’t store the login tokens Kakao issues.',
+            'If you log in with Kakao or link it to your account: we receive your Kakao member number and email, and link the number to your account. We don’t receive your Kakao name, profile photo, or friends, and we don’t store the login tokens Kakao issues.',
             'Settings: language, time zone, currency, units, whether you want reminder emails, and your character’s shape and color.',
             'Vehicles: plate, make, model, year, odometer, powertrain, fuel type, and color.',
             'Records: service, fill-ups and charging, other expenses, deadlines, service types you create, and any notes you add.',

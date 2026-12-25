@@ -14,6 +14,7 @@ vi.mock('@/shared/lib/hooks/useInstallState', () => ({ useInstallState: () => in
 vi.mock('@/features/account/components/ProfileForm', () => ({ ProfileForm: () => <p>ProfileForm</p> }))
 vi.mock('@/features/account/components/EmailForm', () => ({ EmailForm: () => <p>EmailForm</p> }))
 vi.mock('@/features/account/components/PasswordForm', () => ({ PasswordForm: () => <p>PasswordForm</p> }))
+vi.mock('@/features/account/components/KakaoSection', () => ({ KakaoSection: () => <p>KakaoSection</p> }))
 vi.mock('@/features/account/components/RegionForm', () => ({ RegionForm: () => <p>RegionForm</p> }))
 vi.mock('@/features/account/components/ReminderCard', () => ({ ReminderCard: () => <p>ReminderCard</p> }))
 vi.mock('@/features/account/components/AppearanceCard', () => ({ AppearanceCard: () => <p>AppearanceCard</p> }))
@@ -40,11 +41,11 @@ describe('ProfilePage', () => {
     expect(container.textContent).toBe('')
   })
 
-  it('계정 → 주소 → 비밀번호 → 언어/단위 → 알림 → 화면 → 정비 종류 → 기록 → 탈퇴 순서', () => {
+  it('계정 → 주소 → 비밀번호 → 카카오 → 언어/단위 → 알림 → 화면 → 정비 종류 → 기록 → 탈퇴 순서', () => {
     renderWithProviders(<ProfilePage />)
     const order = [...document.querySelectorAll('p')].map((p) => p.textContent).filter((text) => /^[A-Z]\w+$/.test(text ?? ''))
     expect(order).toEqual([
-      'ProfileForm', 'EmailForm', 'PasswordForm', 'RegionForm', 'ReminderCard', 'AppearanceCard',
+      'ProfileForm', 'EmailForm', 'PasswordForm', 'KakaoSection', 'RegionForm', 'ReminderCard', 'AppearanceCard',
       'CompanionForm',
       'CustomServiceTypes', 'ExportCard', 'WithdrawCard',
     ])

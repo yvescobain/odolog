@@ -34,6 +34,17 @@ public class SocialLoginService {
         LINKED_TO_ANOTHER
     }
 
+    /** 내 정보에서 시작한 연결의 결과 */
+    public enum LinkOutcome {
+        LINKED,
+        /** 그 카카오계정이 이미 다른 오도로그 계정의 것 */
+        TAKEN,
+        /** 내 계정에 이미 다른 카카오계정이 연결됨 */
+        LINKED_TO_ANOTHER,
+        /** 카카오에 다녀온 사이 비밀번호가 바뀜 */
+        PASSWORD_CHANGED
+    }
+
     /** user 는 LOGGED_IN 일 때만 */
     public record Result(Outcome outcome, User user) {
     }
@@ -87,6 +98,38 @@ public class SocialLoginService {
     public boolean isLinked(Long userId, String kakaoId) {
         return socialAccountRepository.existsByUserIdAndProviderAndProviderUserId(
                 userId, SocialProvider.KAKAO, kakaoId);
+    }
+
+    public boolean hasKakao(Long userId) {
+        return socialAccountRepository.existsByUserIdAndProvider(userId, SocialProvider.KAKAO);
+    }
+
+    /**
+     * 로그인한 계정에 연결. 본인이 비밀번호로 확인했으므로 카카오 이메일은 보지 않음
+     * 첫 조회가 사용자 행 잠금. 그 사이 끝난 재설정이 끊어 둔 연결을 되살리지 않게
+     */
+    @Transactional
+    public LinkOutcome link(Long userId, String passwordFingerprint, String kakaoId) {
+        Optional<User> user = userRepository.findLockedById(userId);
+        if (user.isEmpty() || !fingerprint(user.get().getPassword()).equals(passwordFingerprint)) {
+            return LinkOutcome.PASSWORD_CHANGED;
+        }
+
+        Optional<SocialAccount> existing =
+                socialAccountRepository.findByProviderAndProviderUserId(SocialProvider.KAKAO, kakaoId);
+        if (existing.isPresent()) {
+            return existing.get().getUser().getId().equals(userId) ? LinkOutcome.LINKED : LinkOutcome.TAKEN;
+        }
+        if (hasKakao(userId)) {
+            return LinkOutcome.LINKED_TO_ANOTHER;
+        }
+        socialAccountRepository.save(new SocialAccount(user.get(), SocialProvider.KAKAO, kakaoId));
+        return LinkOutcome.LINKED;
+    }
+
+    /** 비밀번호가 그대로인지 맞춰 볼 값. 해시 자체를 세션에 두지 않으려고 한 번 더 해시 */
+    static String fingerprint(String passwordHash) {
+        return LinkToken.hash(passwordHash);
     }
 
     /**

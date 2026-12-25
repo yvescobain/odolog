@@ -2,12 +2,18 @@ package com.odolog.app.user;
 
 import com.odolog.app.common.auth.ClientIp;
 import com.odolog.app.common.auth.LoginAttemptLimiter;
+import com.odolog.app.common.auth.LoginUser;
+import com.odolog.app.common.auth.SessionConst;
 import com.odolog.app.common.exception.ErrorCode;
 import com.odolog.app.common.exception.type.AuthenticationFailedException;
+import com.odolog.app.common.exception.type.ResourceNotFoundException;
 import com.odolog.app.common.exception.type.TooManyRequestsException;
 import com.odolog.app.user.KakaoClient.KakaoProfile;
 import com.odolog.app.user.domain.User;
+import com.odolog.app.user.dto.request.SocialLinkRequest;
 import com.odolog.app.user.dto.request.SocialSignUpRequest;
+import com.odolog.app.user.dto.response.SocialLinkStartResponse;
+import com.odolog.app.user.dto.response.SocialLinkStatusResponse;
 import com.odolog.app.user.dto.response.SocialLoginStatusResponse;
 import com.odolog.app.user.dto.response.UserResponse;
 import jakarta.servlet.http.HttpServletRequest;
@@ -41,7 +47,7 @@ import java.util.Optional;
 
 /**
  * 카카오 로그인. start·callback 은 화면이 fetch 하지 않고 브라우저가 직접 여는 주소라
- * JSON 이 아니라 언제나 화면으로 돌려보냄. 실패 이유는 /login?social= 로
+ * JSON 이 아니라 언제나 화면으로 돌려보냄. 로그인 실패는 /login?social=, 내 정보의 연결 결과는 /me?kakao= 로
  */
 @RestController
 @RequestMapping("/api/auth/kakao")
@@ -61,9 +67,18 @@ public class SocialLoginController {
     static final String PENDING_EMAIL = "kakaoSignUpEmail";
     static final String PENDING_EXPIRES_AT = "kakaoSignUpExpiresAt";
 
+    /** 내 정보에서 시작한 연결의 state 앞머리. 세션이 사라져도 로그인·가입으로 흘러가지 않게 */
+    private static final String LINK_STATE_PREFIX = "link.";
+
+    /** 비밀번호를 확인한 연결 시도. state 까지 같아야 그 시도 */
+    static final String LINK_STATE = "kakaoLinkState";
+    static final String LINK_PASSWORD = "kakaoLinkPassword";
+    static final String LINK_EXPIRES_AT = "kakaoLinkExpiresAt";
+
     private final KakaoClient kakaoClient;
     private final SocialLoginService socialLoginService;
     private final LoginService loginService;
+    private final UserService userService;
     private final LoginAttemptLimiter attemptLimiter;
     private final String baseUrl;
     private final boolean secureCookie;
@@ -72,19 +87,22 @@ public class SocialLoginController {
     // 스프링이 쓸 생성자 지정. 아래 생성자는 테스트의 시계 주입용
     @Autowired
     public SocialLoginController(KakaoClient kakaoClient, SocialLoginService socialLoginService,
-                                 LoginService loginService, LoginAttemptLimiter attemptLimiter,
+                                 LoginService loginService, UserService userService,
+                                 LoginAttemptLimiter attemptLimiter,
                                  @Value("${odolog.app.base-url}") String baseUrl,
                                  @Value("${server.servlet.session.cookie.secure:false}") boolean secureCookie) {
-        this(kakaoClient, socialLoginService, loginService, attemptLimiter, baseUrl, secureCookie,
+        this(kakaoClient, socialLoginService, loginService, userService, attemptLimiter, baseUrl, secureCookie,
                 Clock.systemDefaultZone());
     }
 
     SocialLoginController(KakaoClient kakaoClient, SocialLoginService socialLoginService,
-                          LoginService loginService, LoginAttemptLimiter attemptLimiter,
+                          LoginService loginService, UserService userService,
+                          LoginAttemptLimiter attemptLimiter,
                           String baseUrl, boolean secureCookie, Clock clock) {
         this.kakaoClient = kakaoClient;
         this.socialLoginService = socialLoginService;
         this.loginService = loginService;
+        this.userService = userService;
         this.attemptLimiter = attemptLimiter;
         this.baseUrl = baseUrl;
         this.secureCookie = secureCookie;
@@ -107,6 +125,31 @@ public class SocialLoginController {
         return redirect(kakaoClient.authorizeUri(state), stateCookie(state, VALID));
     }
 
+    @GetMapping("/link")
+    public SocialLinkStatusResponse linkStatus(@LoginUser Long userId) {
+        return new SocialLinkStatusResponse(socialLoginService.hasKakao(userId));
+    }
+
+    /** 로그인한 계정에 연결 시작. 비밀번호를 확인하고 카카오 주소를 돌려줌 */
+    @PostMapping("/link")
+    public ResponseEntity<SocialLinkStartResponse> startLink(@LoginUser Long userId,
+                                                             @Valid @RequestBody SocialLinkRequest request,
+                                                             HttpServletRequest httpRequest) {
+        if (!kakaoClient.isEnabled()) {
+            throw new ResourceNotFoundException(ErrorCode.NOT_FOUND, "카카오 로그인이 꺼져 있습니다.");
+        }
+        String verifiedHash = userService.verifyPassword(userId, request.currentPassword());
+
+        String state = LINK_STATE_PREFIX + LinkToken.generate();
+        HttpSession session = httpRequest.getSession();
+        session.setAttribute(LINK_STATE, state);
+        session.setAttribute(LINK_PASSWORD, SocialLoginService.fingerprint(verifiedHash));
+        session.setAttribute(LINK_EXPIRES_AT, clock.millis() + VALID.toMillis());
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, stateCookie(state, VALID).toString())
+                .body(new SocialLinkStartResponse(kakaoClient.authorizeUri(state).toString()));
+    }
+
     /** 카카오가 돌려보낸 자리 */
     @GetMapping("/callback")
     public ResponseEntity<Void> callback(@RequestParam(required = false) String code,
@@ -114,14 +157,15 @@ public class SocialLoginController {
                                          @RequestParam(required = false) String error,
                                          @CookieValue(name = STATE_COOKIE, required = false) String expectedState,
                                          HttpServletRequest httpRequest) {
+        boolean linking = state != null && state.startsWith(LINK_STATE_PREFIX);
         if (!sameState(expectedState, state)) {
-            return toLogin("failed");
+            return back(linking, "failed");
         }
         if (error != null) {
-            return toLogin("access_denied".equals(error) ? "cancelled" : "failed");
+            return back(linking, "access_denied".equals(error) ? "cancelled" : "failed");
         }
         if (code == null || code.isBlank()) {
-            return toLogin("failed");
+            return back(linking, "failed");
         }
 
         try {
@@ -129,20 +173,42 @@ public class SocialLoginController {
             attemptLimiter.acquireShared(IP_KEY_PREFIX + ClientIp.of(httpRequest),
                     ErrorCode.TOO_MANY_LOGIN_ATTEMPTS, "로그인 시도가 너무 많습니다.");
         } catch (TooManyRequestsException e) {
-            return toLogin("busy");
+            return back(linking, "busy");
         }
 
         Optional<KakaoProfile> profile = kakaoClient.fetchProfile(code);
         if (profile.isEmpty()) {
-            return toLogin("failed");
+            return back(linking, "failed");
         }
         try {
-            return enter(profile.get(), httpRequest);
+            return linking ? link(state, profile.get(), httpRequest) : enter(profile.get(), httpRequest);
         } catch (ConcurrencyFailureException | DataIntegrityViolationException e) {
             // 두 탭에서 동시에 연결한 경우. 다시 누르면 이미 연결된 계정으로 들어감
             log.warn("카카오 연결이 다른 요청과 겹침: {}", e.getClass().getSimpleName());
-            return toLogin("failed");
+            return back(linking, "failed");
         }
+    }
+
+    private ResponseEntity<Void> link(String state, KakaoProfile profile, HttpServletRequest httpRequest) {
+        HttpSession session = httpRequest.getSession(false);
+        if (session == null
+                || !(session.getAttribute(SessionConst.LOGIN_USER_ID) instanceof Long userId)
+                || !state.equals(session.getAttribute(LINK_STATE))
+                || !(session.getAttribute(LINK_PASSWORD) instanceof String passwordFingerprint)
+                || !(session.getAttribute(LINK_EXPIRES_AT) instanceof Long expiresAt)
+                || expiresAt <= clock.millis()) {
+            return back(true, "failed");
+        }
+        session.removeAttribute(LINK_STATE);
+        session.removeAttribute(LINK_PASSWORD);
+        session.removeAttribute(LINK_EXPIRES_AT);
+
+        return back(true, switch (socialLoginService.link(userId, passwordFingerprint, profile.id())) {
+            case LINKED -> "linked";
+            case TAKEN -> "taken";
+            case LINKED_TO_ANOTHER -> "another";
+            case PASSWORD_CHANGED -> "failed";
+        });
     }
 
     private ResponseEntity<Void> enter(KakaoProfile profile, HttpServletRequest httpRequest) {
@@ -201,6 +267,11 @@ public class SocialLoginController {
         return expected != null && actual != null && !expected.isBlank()
                 && MessageDigest.isEqual(expected.getBytes(StandardCharsets.UTF_8),
                         actual.getBytes(StandardCharsets.UTF_8));
+    }
+
+    /** 시작한 화면으로 결과를 들고 */
+    private ResponseEntity<Void> back(boolean linking, String reason) {
+        return linking ? toScreen("/me?kakao=" + reason) : toLogin(reason);
     }
 
     private ResponseEntity<Void> toLogin(String reason) {

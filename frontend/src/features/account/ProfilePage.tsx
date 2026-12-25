@@ -6,6 +6,7 @@ import { RegionForm } from '@/features/account/components/RegionForm'
 import { ReminderCard } from '@/features/account/components/ReminderCard'
 import { AppearanceCard } from '@/features/account/components/AppearanceCard'
 import { CompanionForm } from '@/features/account/components/CompanionForm'
+import { KakaoSection } from '@/features/account/components/KakaoSection'
 import { InstallCard } from '@/features/account/components/InstallCard'
 import { ExportCard } from '@/features/account/components/ExportCard'
 import { WithdrawCard } from '@/features/account/components/WithdrawCard'
@@ -40,6 +41,9 @@ export function ProfilePage() {
       <Section title={t.profile.password.title} description={t.profile.password.description}>
         <PasswordForm />
       </Section>
+
+      {/* 서버에 카카오 키가 있을 때만. 구역째 스스로 숨음 */}
+      <KakaoSection />
 
       {/* 저장하면 화면 언어·단위가 바로 바뀜 */}
       <Section title={t.profile.region.title} description={t.profile.region.description}>

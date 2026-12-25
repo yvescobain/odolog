@@ -316,6 +316,18 @@ export const zh: Messages = {
       changed: '密码已更改。',
       failed: '更改密码失败。',
     },
+    kakao: {
+      title: 'Kakao 登录',
+      description: '关联后，也可以用 Kakao 按钮登录此账户。Kakao 账户的邮箱不同也没关系。',
+      linked: '已关联 Kakao 账户。',
+      submit: '关联 Kakao',
+      submitting: '正在前往 Kakao…',
+      justLinked: '已关联 Kakao。下次起可以用 Kakao 按钮登录。',
+      cancelled: '已取消关联 Kakao。',
+      taken: '该 Kakao 账户已关联其他 OdoLog 账户。',
+      another: '此账户已关联其他 Kakao 账户。',
+      failed: '无法关联 Kakao。请重试。',
+    },
     region: {
       title: '语言和单位',
       description: '设置显示语言、距离和燃油单位、货币、时区。"今天"和保养时间按此时区判断。',
@@ -1132,7 +1144,7 @@ export const zh: Messages = {
           heading: '收集的信息',
           body: [
             '账户：邮箱、昵称、密码（仅以无法还原的哈希保存）。',
-            '使用 Kakao 登录时：我们会从 Kakao 获取会员编号和邮箱，并将会员编号关联到账户。不获取 Kakao 的姓名、头像和好友列表，也不保存 Kakao 签发的登录令牌。',
+            '使用 Kakao 登录或将 Kakao 关联到账户时：我们会从 Kakao 获取会员编号和邮箱，并将会员编号关联到账户。不获取 Kakao 的姓名、头像和好友列表，也不保存 Kakao 签发的登录令牌。',
             '设置：语言、时区、货币、单位、是否接收提醒邮件、角色的形状和颜色。',
             '车辆：车牌号、品牌、车型、年款、里程、动力类型、燃油种类、车身颜色。',
             '记录：保养、加油和充电、其他支出、日程、自定义保养类型，以及记录中的备注。',
