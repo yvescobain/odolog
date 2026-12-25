@@ -1,4 +1,5 @@
 import AuthenticationServices
+import OSLog
 import UIKit
 
 /// 시스템 로그인 창 하나. SwiftUI 의 webAuthenticationSession 대신 직접 관리
@@ -15,20 +16,38 @@ final class WebLoginWindow: NSObject, ASWebAuthenticationPresentationContextProv
     private var waiting: CheckedContinuation<Result<URL, Failure>, Never>?
     /// 지금 창의 번호. 정리한 창의 늦은 답을 거르려고
     private var current = 0
+    private var openedAt = ContinuousClock.now
+    private let log = Logger(subsystem: "app.odolog.ios", category: "WebLogin")
+
+    /// 확인 창이 뜨기까지 걸리는 시간. 그 사이 또 누른 것은 같은 누름으로 봄
+    private static let opening = Duration.seconds(2)
+    /// 앞의 창이 다 닫히기를 기다리는 시간. 닫히는 중에 새로 열면 새 창까지 함께 닫힘
+    private static let closing = Duration.milliseconds(800)
 
     func open(_ url: URL, callbackScheme: String) async -> Result<URL, Failure> {
+        if waiting != nil, ContinuousClock.now - openedAt < Self.opening { return .failure(.cancelled) }
+
         let old = session
         finish(current, .failure(.cancelled))
-        old?.cancel()
-
         current += 1
         let number = current
+        openedAt = .now
+        if let old {
+            log.notice("끝나지 않은 앞의 창을 닫고 새로 엶")
+            old.cancel()
+            try? await Task.sleep(for: Self.closing)
+            // 기다리는 사이 또 눌렀으면 그쪽이 엶
+            guard number == current else { return .failure(.cancelled) }
+        }
+
         return await withCheckedContinuation { continuation in
             waiting = continuation
             // 시스템이 다른 스레드에서 부를 수 있음. 기본 격리를 물려받으면 그 자리에서 앱이 멈춤
             let session = ASWebAuthenticationSession(url: url, callback: .customScheme(callbackScheme)) { @Sendable back, error in
+                let code = (error as? NSError)?.code
                 let cancelled = (error as? ASWebAuthenticationSessionError)?.code == .canceledLogin
                 Task { @MainActor in
+                    WebLoginWindow.shared.log.notice("창 \(number) 끝남. 돌아옴 \(back != nil), 오류 \(code ?? 0)")
                     WebLoginWindow.shared.finish(number, back.map { .success($0) } ?? .failure(cancelled ? .cancelled : .failed))
                 }
             }
@@ -48,6 +67,7 @@ final class WebLoginWindow: NSObject, ASWebAuthenticationPresentationContextProv
     func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
         let scene = scenes.first { $0.activationState == .foregroundActive } ?? scenes.first
-        return scene?.keyWindow ?? scene.map(ASPresentationAnchor.init(windowScene:)) ?? ASPresentationAnchor()
+        // 새로 만든 창을 주면 붙잡는 곳이 없어 곧 사라지고 로그인 창도 함께 닫힘. 화면에 있는 것부터
+        return scene?.keyWindow ?? scene?.windows.first ?? ASPresentationAnchor()
     }
 }

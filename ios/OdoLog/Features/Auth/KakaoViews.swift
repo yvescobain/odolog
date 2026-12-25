@@ -7,6 +7,8 @@ struct KakaoLoginButton: View {
     @Environment(AuthStore.self) private var auth
 
     @State private var working = false
+    /// 누른 뒤 창이 뜨기까지의 표시. 버튼을 끄지는 않음
+    @State private var opening = false
     @State private var choosingNickname = false
     @State private var errorMessage: String?
 
@@ -41,6 +43,7 @@ struct KakaoLoginButton: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .opacity(opening || working ? 0.6 : 1)
             .disabled(working)
         }
         .sheet(isPresented: $choosingNickname) {
@@ -51,6 +54,11 @@ struct KakaoLoginButton: View {
     /// 창이 떠 있는 동안은 버튼을 끄지 않음. 시스템이 닫혔다고 알려 주지 않으면 영영 못 누름
     private func start() {
         errorMessage = nil
+        opening = true
+        Task {
+            try? await Task.sleep(for: .seconds(2))
+            opening = false
+        }
         Task {
             switch await KakaoWindow.open() {
             case let .ticket(ticket): await finish(ticket)
