@@ -19,11 +19,13 @@ import { MAX_MANUFACTURER_LENGTH, MAX_MODEL_NAME_LENGTH, MAX_PLATE_LENGTH } from
 import { isPaintColor } from '@/shared/lib/paint'
 import type { PaintColor } from '@/shared/lib/paint'
 import { PaintChip } from '@/shared/ui/paint-chip'
+import { BodyTypeSelect } from '@/features/vehicles/components/BodyTypeSelect'
 import { PaintPicker } from '@/features/vehicles/components/PaintPicker'
 import { PowertrainSelect } from '@/features/vehicles/components/PowertrainSelect'
 import { FuelTypeSelect } from '@/features/fuel/components/FuelTypeSelect'
 import type { FuelType } from '@/features/fuel/api/types'
-import type { Powertrain } from '@/features/vehicles/api/types'
+import type { BodyType, Powertrain } from '@/features/vehicles/api/types'
+import { guessBodyType, isBodyType } from '@/features/vehicles/bodyType'
 
 /**
  * 차량 정보(번호판·제조사·모델·연식) 수정. 주행거리 제외
@@ -37,6 +39,7 @@ export function VehicleInfoForm({
   onUpdated: (vehicle: VehicleResponse) => void
 }) {
   const { t } = useI18n()
+  const guess = guessBodyType(vehicle.modelName)
   const [open, setOpen] = useState(false)
   // 닫으면 포커스를 다시 생긴 수정 버튼으로. 폼과 함께 사라져 body 로 떨어지지 않게
   const editButtonRef = useRef<HTMLButtonElement>(null)
@@ -76,6 +79,14 @@ export function VehicleInfoForm({
             <InfoRow
               label={t.vehicles.form.modelYear}
               value={vehicle.modelYear === null ? t.vehicles.info.unknown : t.vehicles.info.year(vehicle.modelYear)}
+            />
+            <InfoRow
+              label={t.vehicles.form.bodyType}
+              value={
+                isBodyType(vehicle.bodyType)
+                  ? t.vehicles.form.bodyTypes[vehicle.bodyType]
+                  : t.vehicles.form.bodyTypeAuto(guess === null ? null : t.vehicles.form.bodyTypes[guess])
+              }
             />
             <InfoRow label={t.vehicles.form.powertrain} value={t.vehicles.form.powertrains[vehicle.powertrain]} />
             {vehicle.powertrain !== 'ELECTRIC' && (
@@ -130,6 +141,8 @@ function EditForm({
   // 이 화면이 모르는 색(새 서버의 새 값)은 고른 것 없음으로 보이되, 손대지 않으면 보내지 않음
   const originalColor: PaintColor | null = isPaintColor(vehicle.color) ? vehicle.color : null
   const [color, setColor] = useState<PaintColor | null>(originalColor)
+  const originalBodyType: BodyType | null = isBodyType(vehicle.bodyType) ? vehicle.bodyType : null
+  const [bodyType, setBodyType] = useState<BodyType | null>(originalBodyType)
   const [powertrain, setPowertrain] = useState<Powertrain>(vehicle.powertrain)
   const [fuelType, setFuelType] = useState<FuelType | null>(vehicle.fuelType)
   const [error, setError] = useState<string | null>(null)
@@ -150,6 +163,10 @@ function EditForm({
     if (color !== originalColor) {
       if (color === null) request.clearColor = true
       else request.color = color
+    }
+    if (bodyType !== originalBodyType) {
+      if (bodyType === null) request.clearBodyType = true
+      else request.bodyType = bodyType
     }
     if (powertrain !== vehicle.powertrain) request.powertrain = powertrain
     // 전기차에는 유종이 없음. 동력을 전기로 바꾸면 서버가 비움
@@ -224,6 +241,8 @@ function EditForm({
           onChange={(event) => setModelYear(event.target.value)}
         />
       </Field>
+
+      <BodyTypeSelect id="edit-body-type" value={bodyType} modelName={modelName} onChange={setBodyType} />
 
       <PowertrainSelect id="edit-powertrain" value={powertrain} onChange={setPowertrain} />
 

@@ -1,6 +1,7 @@
 package com.odolog.app.vehicle.dto.request;
 
 import com.odolog.app.common.validation.InputLimits;
+import com.odolog.app.vehicle.domain.BodyType;
 import com.odolog.app.vehicle.domain.FuelType;
 import com.odolog.app.vehicle.domain.Powertrain;
 import com.odolog.app.vehicle.domain.VehicleColor;
@@ -48,8 +49,22 @@ public record VehicleUpdateRequest(
         FuelType fuelType,
 
         /** 유종 지우기(모름으로) */
-        Boolean clearFuelType
+        Boolean clearFuelType,
+
+        /** 차 종류. null 이면 유지 */
+        BodyType bodyType,
+
+        /** 차 종류 지우기(모델명으로 짐작) */
+        Boolean clearBodyType
 ) {
+
+    /** 차 종류 칸이 생기기 전의 생성자 */
+    public VehicleUpdateRequest(String plateNumber, String manufacturer, String modelName, Integer modelYear,
+                                VehicleColor color, Boolean clearColor, Powertrain powertrain,
+                                FuelType fuelType, Boolean clearFuelType) {
+        this(plateNumber, manufacturer, modelName, modelYear, color, clearColor, powertrain,
+                fuelType, clearFuelType, null, null);
+    }
 
     /** 유종 칸이 생기기 전의 생성자 */
     public VehicleUpdateRequest(String plateNumber, String manufacturer, String modelName, Integer modelYear,
@@ -70,6 +85,10 @@ public record VehicleUpdateRequest(
 
     public boolean clearsFuelType() {
         return Boolean.TRUE.equals(clearFuelType);
+    }
+
+    public boolean clearsBodyType() {
+        return Boolean.TRUE.equals(clearBodyType);
     }
 
     public boolean clearsColor() {

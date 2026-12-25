@@ -10,6 +10,7 @@ import com.odolog.app.common.exception.type.ResourceNotFoundException;
 import com.odolog.app.user.UserRepository;
 import com.odolog.app.user.domain.User;
 import com.odolog.app.vehicle.domain.Vehicle;
+import com.odolog.app.vehicle.domain.BodyType;
 import com.odolog.app.vehicle.domain.VehicleColor;
 import com.odolog.app.vehicle.dto.request.UpdateOdometerRequest;
 import com.odolog.app.vehicle.dto.request.VehicleRegisterRequest;
@@ -183,6 +184,27 @@ class VehicleServiceTest {
         assertThat(vehicle.getPlateNumber()).isEqualTo("12가3456");
         assertThat(vehicle.getModelName()).isEqualTo("아반떼");
         assertThat(vehicle.getModelYear()).isEqualTo(2023);
+    }
+
+    @Test
+    @DisplayName("차 종류는 보내면 바뀌고, 안 보내면 그대로, clearBodyType 이면 지워진다")
+    void updateBodyType() {
+        User owner = createOwner(1L);
+        Vehicle vehicle = createVehicle(10L, owner);
+        when(vehicleRepository.findLockedByPublicId("V10")).thenReturn(Optional.of(vehicle));
+
+        vehicleService.update(1L, "V10", bodyTypeRequest(BodyType.VAN, null));
+        assertThat(vehicle.getBodyType()).isEqualTo(BodyType.VAN);
+
+        vehicleService.update(1L, "V10", new VehicleUpdateRequest(null, null, "새 모델", null));
+        assertThat(vehicle.getBodyType()).isEqualTo(BodyType.VAN);
+
+        vehicleService.update(1L, "V10", bodyTypeRequest(null, true));
+        assertThat(vehicle.getBodyType()).isNull();
+    }
+
+    private static VehicleUpdateRequest bodyTypeRequest(BodyType bodyType, Boolean clear) {
+        return new VehicleUpdateRequest(null, null, null, null, null, null, null, null, null, bodyType, clear);
     }
 
     @Test

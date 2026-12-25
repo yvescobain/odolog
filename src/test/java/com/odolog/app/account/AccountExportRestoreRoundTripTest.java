@@ -4,6 +4,7 @@ import java.util.Map;
 import java.util.Set;
 import org.springframework.jdbc.core.JdbcTemplate;
 import com.odolog.app.account.dto.response.AccountExportResponse;
+import com.odolog.app.vehicle.domain.BodyType;
 import com.odolog.app.vehicle.domain.VehicleColor;
 import tools.jackson.databind.ObjectMapper;
 import com.odolog.app.account.dto.request.AccountRestoreRequest;
@@ -265,6 +266,7 @@ class AccountExportRestoreRoundTripTest {
         vehicle.changeColor(VehicleColor.BLUE);
         vehicle.changePowertrain(Powertrain.PLUG_IN_HYBRID);
         vehicle.changeFuelType(FuelType.DIESEL);
+        vehicle.changeBodyType(BodyType.SUV);
         vehicleRepository.save(vehicle);
         CustomServiceType dashcam = customServiceTypeRepository.save(
                 new CustomServiceType(source, "블랙박스 점검", 20000, 12));
@@ -311,7 +313,7 @@ class AccountExportRestoreRoundTripTest {
                 "client_key");
         Map<String, Set<String>> exported = Map.of(
                 "vehicles", Set.of("plate_number", "manufacturer", "model_name", "model_year", "odometer", "color",
-                        "powertrain", "fuel_type"),
+                        "powertrain", "fuel_type", "body_type"),
                 "maintenance_records", Set.of("type", "custom_type_id", "description", "cost", "currency",
                         "service_odometer", "service_date"),
                 "fuel_records", Set.of("fueled_at", "odometer", "liters", "total_cost", "currency", "memo",

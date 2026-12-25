@@ -2,6 +2,7 @@ package com.odolog.app.account.dto.request;
 
 import com.odolog.app.common.validation.InputLimits;
 import com.odolog.app.fuel.domain.Energy;
+import com.odolog.app.vehicle.domain.BodyType;
 import com.odolog.app.vehicle.domain.FuelType;
 import com.odolog.app.vehicle.domain.Powertrain;
 import com.odolog.app.vehicle.domain.VehicleColor;
@@ -95,7 +96,10 @@ public record AccountRestoreRequest(
             Powertrain powertrain,
 
             /** 기본 유종. 옛 파일에는 없어 null 이면 모름 */
-            FuelType fuelType
+            FuelType fuelType,
+
+            /** 직접 고른 차 종류. 옛 파일에는 없어 null 허용 */
+            BodyType bodyType
     ) {
 
         /** 유종 칸이 생기기 전의 생성자 */
@@ -104,7 +108,7 @@ public record AccountRestoreRequest(
                            List<ExpenseData> expenses, List<IntervalData> serviceIntervals, VehicleColor color,
                            List<RenewalData> renewals, Powertrain powertrain) {
             this(plateNumber, manufacturer, modelName, modelYear, odometer, maintenanceRecords, fuelRecords,
-                    expenses, serviceIntervals, color, renewals, powertrain, null);
+                    expenses, serviceIntervals, color, renewals, powertrain, null, null);
         }
 
         /** 지출 칸이 생기기 전의 모양. 테스트가 씀 */
@@ -112,7 +116,7 @@ public record AccountRestoreRequest(
                            Integer odometer, List<MaintenanceData> maintenanceRecords,
                            List<FuelData> fuelRecords, List<IntervalData> serviceIntervals) {
             this(plateNumber, manufacturer, modelName, modelYear, odometer, maintenanceRecords, fuelRecords,
-                    null, serviceIntervals, null, null, null, null);
+                    null, serviceIntervals, null, null, null, null, null);
         }
 
         /** 옛 파일 대비 빈 목록 반환 */

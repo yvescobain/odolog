@@ -56,6 +56,7 @@ public class VehicleService {
             vehicle.changePowertrain(request.powertrain());
         }
         changeFuelType(vehicle, request.fuelType());
+        vehicle.changeBodyType(request.bodyType());
 
         return vehicleRepository.save(vehicle);
     }
@@ -96,6 +97,12 @@ public class VehicleService {
             vehicle.changeFuelType(null);
         } else {
             changeFuelType(vehicle, request.fuelType());
+        }
+
+        if (request.clearsBodyType()) {
+            vehicle.changeBodyType(null);
+        } else if (request.bodyType() != null) {
+            vehicle.changeBodyType(request.bodyType());
         }
 
         // save() 불필요. dirty checking

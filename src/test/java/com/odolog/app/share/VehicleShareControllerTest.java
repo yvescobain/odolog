@@ -199,7 +199,7 @@ class VehicleShareControllerTest {
     @DisplayName("수락은 세션 사용자와 본문 토큰으로 하고 받은 차량을 MEMBER 로 돌려준다")
     void accept() throws Exception {
         when(shareService.accept(1L, "tok")).thenReturn(new VehicleResponse("CAR000000001", "12가3456", "현대", "아반떼",
-                2023, 1000, null, "COMBUSTION", null, null, null, VehicleResponse.MEMBER, "주인", "KRW"));
+                2023, 1000, null, "COMBUSTION", null, null, null, null, VehicleResponse.MEMBER, "주인", "KRW"));
 
         mockMvc.perform(post("/api/vehicle-invitations/accept").session(session)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"token\":\"tok\"}"))

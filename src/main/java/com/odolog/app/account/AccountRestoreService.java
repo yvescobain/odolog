@@ -178,6 +178,7 @@ public class AccountRestoreService {
             if (vehicle.getPowertrain() != Powertrain.ELECTRIC) {
                 vehicle.changeFuelType(data.fuelType());
             }
+            vehicle.changeBodyType(data.bodyType());
             tally.addedVehicles++;
         }
 

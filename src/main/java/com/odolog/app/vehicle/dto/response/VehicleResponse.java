@@ -16,6 +16,8 @@ public record VehicleResponse(
         String powertrain,
         /** 새 주유 기록의 기본 유종. 모르거나 전기차면 null */
         String fuelType,
+        /** 직접 고른 차 종류. null 이면 화면이 모델명으로 짐작 */
+        String bodyType,
         /**
          * 권장 주기가 지난 정비 종류 수
          * 목록 조회에서만 채움. 그 밖에서는 null(0 은 지난 것 없음이라는 뜻)
@@ -53,6 +55,7 @@ public record VehicleResponse(
                 vehicle.getColor() == null ? null : vehicle.getColor().name(),
                 vehicle.getPowertrain().name(),
                 vehicle.getFuelType() == null ? null : vehicle.getFuelType().name(),
+                vehicle.getBodyType() == null ? null : vehicle.getBodyType().name(),
                 overdueServiceCount,
                 dueSoonServiceCount,
                 mine ? OWNER : MEMBER,

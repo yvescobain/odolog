@@ -50,6 +50,10 @@ vi.mock('@/features/fuel/components/FuelSummaryCard', () => ({
 vi.mock('@/features/reports/components/AnnualReportCard', () => ({
   AnnualReportCard: ({ vehicleId }: { vehicleId: string }) => <p>리포트 카드 {vehicleId}</p>,
 }))
+// 그림은 자기 시험과 E2E 가 봄. 여기서는 어떤 종류·색으로 놓이는지만
+vi.mock('@/features/vehicles/components/CarStage', () => ({
+  CarStage: ({ bodyType, color }: { bodyType: string; color: string | null }) => <p>차 그림 {bodyType} {String(color)}</p>,
+}))
 vi.mock('@/features/maintenance/components/DistanceRoad', () => ({ DistanceRoad: () => null }))
 vi.mock('@/features/maintenance/components/NextServiceCard', () => ({
   NextServiceCard: ({ canEditIntervals }: { canEditIntervals: boolean }) => <p>다음 정비 {String(canEditIntervals)}</p>,
@@ -93,6 +97,7 @@ const vehicle: VehicleResponse = {
   color: null,
   powertrain: 'COMBUSTION',
   fuelType: null,
+  bodyType: null,
   overdueServiceCount: 0,
   dueSoonServiceCount: 0,
   role: 'OWNER',
@@ -121,6 +126,23 @@ describe('VehicleDetailPage', () => {
     vi.mocked(fetchVehicle).mockReset()
     vi.mocked(deleteVehicle).mockReset()
     window.matchMedia = vi.fn(() => ({ matches: true, addEventListener() {}, removeEventListener() {} })) as never
+  })
+
+  it('차 그림은 고른 종류로, 안 골랐으면 모델명으로, 모르면 없다', async () => {
+    vi.mocked(fetchVehicle).mockResolvedValue({ ...vehicle, bodyType: 'COUPE', color: 'RED' })
+    renderPage()
+    expect(await screen.findByText('차 그림 COUPE RED')).toBeTruthy()
+    cleanup()
+
+    vi.mocked(fetchVehicle).mockResolvedValue(vehicle)
+    renderPage()
+    expect(await screen.findByText('차 그림 SEDAN null')).toBeTruthy()
+    cleanup()
+
+    vi.mocked(fetchVehicle).mockResolvedValue({ ...vehicle, modelName: '붕붕이' })
+    renderPage()
+    await screen.findByRole('heading', { level: 1 })
+    expect(screen.queryByText(/^차 그림 [A-Z]/)).toBeNull()
   })
 
   it('머리말은 제조사·모델, 위에 번호판, 설명은 연식', async () => {

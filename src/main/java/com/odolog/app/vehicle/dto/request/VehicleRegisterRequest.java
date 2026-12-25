@@ -1,6 +1,7 @@
 package com.odolog.app.vehicle.dto.request;
 
 import com.odolog.app.common.validation.InputLimits;
+import com.odolog.app.vehicle.domain.BodyType;
 import com.odolog.app.vehicle.domain.FuelType;
 import com.odolog.app.vehicle.domain.Powertrain;
 import com.odolog.app.vehicle.domain.VehicleColor;
@@ -48,8 +49,17 @@ public record VehicleRegisterRequest(
         Powertrain powertrain,
 
         // 유종. 선택. 전기차면 400
-        FuelType fuelType
+        FuelType fuelType,
+
+        // 차 종류. 선택. 안 보내면 화면이 모델명으로 짐작
+        BodyType bodyType
 ) {
+
+    /** 차 종류 칸이 생기기 전의 생성자 */
+    public VehicleRegisterRequest(String plateNumber, String manufacturer, String modelName, Integer modelYear,
+                                  Integer odometer, VehicleColor color, Powertrain powertrain, FuelType fuelType) {
+        this(plateNumber, manufacturer, modelName, modelYear, odometer, color, powertrain, fuelType, null);
+    }
 
     /** 유종 칸이 생기기 전의 생성자 */
     public VehicleRegisterRequest(String plateNumber, String manufacturer, String modelName, Integer modelYear,

@@ -10,6 +10,10 @@ import { pickOnWheel, renderWithProviders } from '@/shared/lib/renderWithProvide
 import { en } from '@/shared/i18n/messages/en'
 
 vi.mock('@/features/vehicles/api/endpoints', () => ({ registerVehicle: vi.fn() }))
+// 그림은 자기 시험과 E2E 가 봄. 여기서는 어떤 종류·색으로 놓이는지만
+vi.mock('@/features/vehicles/components/CarStage', () => ({
+  CarStage: ({ bodyType, color }: { bodyType: string; color: string | null }) => <p>차 그림 {bodyType} {String(color)}</p>,
+}))
 const { registerVehicle } = await import('@/features/vehicles/api/endpoints')
 
 function Where() {
@@ -59,7 +63,32 @@ describe('VehicleNewPage', () => {
       color: null,
       powertrain: 'COMBUSTION',
       fuelType: null,
+      bodyType: null,
     })
+  })
+
+  it('모델명을 적으면 짐작한 종류의 차가 나타나고, 모르는 이름이면 고르라고 말한다', () => {
+    renderPage()
+    expect(screen.getByText('모델명을 적으면 차가 나타납니다.')).toBeTruthy()
+    fillKorean()
+    expect(screen.getByText('차 그림 SEDAN null')).toBeTruthy()
+    expect(screen.getByLabelText('차 종류').textContent).toContain('자동 (세단)')
+    fireEvent.change(screen.getByLabelText('모델명'), { target: { value: '붕붕이' } })
+    expect(screen.queryByText(/^차 그림 [A-Z]/)).toBeNull()
+    expect(screen.getByText(/모델명으로는 어떤 차인지 알 수 없습니다/)).toBeTruthy()
+  })
+
+  it('직접 고른 종류가 짐작을 이기고, 그 값과 색으로 그리고 보낸다', async () => {
+    vi.mocked(registerVehicle).mockResolvedValue({ id: 'VEH000000001' } as VehicleResponse)
+    renderPage()
+    fillKorean()
+    pickOnWheel('차 종류', '해치백')
+    fireEvent.click(screen.getByLabelText('파랑'))
+    expect(screen.getByText('차 그림 HATCHBACK BLUE')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '등록' }))
+
+    await waitFor(() => expect(registerVehicle).toHaveBeenCalled())
+    expect(vi.mocked(registerVehicle).mock.calls[0][0].bodyType).toBe('HATCHBACK')
   })
 
   it('고른 동력과 색을 함께 보낸다', async () => {

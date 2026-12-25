@@ -82,6 +82,11 @@ public class Vehicle extends BaseTimeEntity {
     @Column(length = 10)
     private VehicleColor color;
 
+    /** 직접 고른 차 종류. null 이면 화면이 모델명으로 짐작 */
+    @Convert(converter = BodyType.Converter.class)
+    @Column(name = "body_type", length = 20)
+    private BodyType bodyType;
+
     /**
      * 낙관적 잠금. 행 전체를 다시 쓰므로 동시 수정 시 늦게 커밋한 쪽이 올라간 주행거리를 되돌림
      * 기본값 0 은 스키마(V1)와 맞춤
@@ -171,6 +176,15 @@ public class Vehicle extends BaseTimeEntity {
     /** null 이면 색 없음(모노톤) */
     public void changeColor(VehicleColor color) {
         this.color = color;
+    }
+
+    /** null 이면 모델명으로 짐작 */
+    public void changeBodyType(BodyType bodyType) {
+        this.bodyType = bodyType;
+    }
+
+    public BodyType getBodyType() {
+        return bodyType;
     }
 
     public Long getId() {

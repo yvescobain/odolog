@@ -408,7 +408,7 @@
     user/          회원가입(SignUpService — 메일 링크 → 계정)·로그인(LoginService)·프로필·설정 넷(언어·시간대·통화·단위)·비밀번호 변경·재설정·UserToday.
                    이메일 주소 변경(EmailChangeService — 비밀번호 확인 → 새 주소 링크 → 버튼으로 확정).
                    메일 링크 토큰(256비트·SHA-256)은 재설정·가입·주소 변경이 LinkToken 하나를 쓴다
-    vehicle/       차량 등록·조회·수정·주행거리·동력(Powertrain — 연료·전기·플러그인)·유종(FuelType — 새 주유 기록의 기본값, 전기차가 되면 비움). user 밖의 기능을 모른다. Vehicle 에 @Version(동시 수정 409).
+    vehicle/       차량 등록·조회·수정·주행거리·동력(Powertrain — 연료·전기·플러그인)·유종(FuelType — 새 주유 기록의 기본값, 전기차가 되면 비움)·차 종류(BodyType — 직접 고른 것만 저장, null 이면 화면이 모델명으로 짐작). user 밖의 기능을 모른다. Vehicle 에 @Version(동시 수정 409).
                    공유받은 사람(VehicleMember)도 여기 — 권한 검사(주인만 / 주인 + 공유받은 사람)가 VehicleService 한 곳이라.
                    목록·홈은 공유받은 차까지(findAccessibleBy), 응답에 role·ownerNickname·currency(주인 통화 — 기록이 그 통화로 저장된다)
     maintenance/   정비 이력 · 정비 종류 15종(ServiceType) · 차량별 권장 주기(ServiceInterval) · 다음 정비/지남/곧(NextService) ·
@@ -504,7 +504,7 @@
                                              APP_BASE_URL 은 https:// 로 시작하고 / 로 끝나지 않아야 한다
     src/main/resources/db/migration/         V1 기준점 · V2 정비 종류 CHECK 삭제(표 단위 — 운영에선 효과 없음) · V3 세션 표 ·
                                              V4 정비 종류 CHECK 삭제(컬럼 단위, 실제로 지움) · V5 공개 id 대소문자 구분
-                                             (utf8mb4_bin)·만료 토큰 인덱스 · V6 주유 가득 여부(full_tank) · V7 가입 토큰(signup_tokens) · V8 기타 지출(expenses) · V9 차체 색(vehicles.color) · V10 일정(renewals) · V11 만든 정비 종류(custom_service_types, maintenance_records.custom_type_id) · V12 전기차 충전(vehicles.powertrain, fuel_records.energy·kwh) · V13 영수증 사진(record_photos) · V14 주소 변경 토큰(email_change_tokens) · V15 차량 공유(vehicle_members·vehicle_invitations) · V16 알림 메일(users.reminder_email·reminder_token·reminder_sent_on) · V17 캐릭터(users.companion_shape·companion_color) · V18 시간별 메일 수(mail_send_counts) · V19 유종(vehicles.fuel_type, fuel_records.fuel_type) · V20 외부 로그인 연결(social_accounts) · V21 비밀번호를 정했는지(users.password_set) · V22 새 기록의 번호(세 기록 표의 client_key). 다음은 V23
+                                             (utf8mb4_bin)·만료 토큰 인덱스 · V6 주유 가득 여부(full_tank) · V7 가입 토큰(signup_tokens) · V8 기타 지출(expenses) · V9 차체 색(vehicles.color) · V10 일정(renewals) · V11 만든 정비 종류(custom_service_types, maintenance_records.custom_type_id) · V12 전기차 충전(vehicles.powertrain, fuel_records.energy·kwh) · V13 영수증 사진(record_photos) · V14 주소 변경 토큰(email_change_tokens) · V15 차량 공유(vehicle_members·vehicle_invitations) · V16 알림 메일(users.reminder_email·reminder_token·reminder_sent_on) · V17 캐릭터(users.companion_shape·companion_color) · V18 시간별 메일 수(mail_send_counts) · V19 유종(vehicles.fuel_type, fuel_records.fuel_type) · V20 외부 로그인 연결(social_accounts) · V21 비밀번호를 정했는지(users.password_set) · V22 새 기록의 번호(세 기록 표의 client_key). V23 차 종류(vehicles.body_type). 다음은 V24
     src/test/resources/application.yml       odolog_test, create-drop, Flyway 끔(세션 표만 V3 를 sql.init 으로), CSRF 끔
 
 **테스트 설정은 운영 `application.yml` 을 통째로 가린다** — 테스트가 운영 DB 에 붙을 길을 아예 없애려고 일부러 그랬다.
@@ -512,7 +512,7 @@
 테스트 쪽에서 DB 주소 한 줄만 빠져도 테스트(create-drop)가 운영 DB 에 붙는다.
 대가로 세션·쿠키·페이지 상한처럼 양쪽이 같아야 하는 키는 두 번 적고 **`ConfigParityTest` 가 같은지 본다.**
 
-테스트 종류 (`./gradlew test`, 1055개):
+테스트 종류 (`./gradlew test`, 1056개):
 
 - Mockito 단위 테스트 · `@WebMvcTest`(서비스는 `@MockitoBean`) · `@DataJpaTest`(`@Import(JpaAuditingConfig.class)`)
 - **`@SpringBootTest` 열일곱** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는
@@ -612,7 +612,11 @@
   모양·색은 계정에 저장(`CompanionShape`·`CompanionColor`, `PATCH /api/users/me`). 값을 더하면 백엔드 enum·웹 `shared/ui/companion-look.ts`·iOS `Shared/Design/Companion`·사전 네 벌을 같이. 기능은 사용자를 모르므로 `app/CompanionLookProvider` 가 context 로 넣어 준다. 모자·안경은 iOS 키트에 없어 넣지 않는다.
   고르는 칸은 내 정보와 소개 화면이 `shared/ui/companion-picker` 를 함께 쓴다. 로그인 전에 고른 것은 `localStorage` 의 `odolog-companion` 에 두었다가 가입 완료 요청(`SignUpRequest`)에 싣고 지운다
   홈의 "방금 적고 왔다" 는 `queryKeys.seenRecordCount`(지난번 홈의 기록 수)와 비교해 안다. 규칙은 docs/DESIGN.md 8-2
-- 차 색은 목록·고르는 칸의 견본(`PaintChip`)뿐이다. 값은 `index.css` 의 `--swatch-*`, iOS `Tokens.swift` 와 같은지 `paint.test.ts` 가 본다
+- **차 그림**(`features/vehicles/components/CarStage` + `car/`)은 외부 라이브러리·3D 파일 없이 직접 그린다(WebGL2, 지연 조각 gzip 9kB). 차량 상세 맨 위와 등록 폼에만.
+  치수는 `carShapes.ts`(종류마다 한 묶음, m 단위), 그물은 `carMesh.ts`, 램프·문 틈·유리는 `carShader.ts` 가 자리로 계산해 그린다. **셰이더 문자열 안에 주석을 적지 않는다** — 배포본에 그대로 나간다.
+  **바뀔 때만 한 번 그린다**(끌기·화살표·색·크기). 캐릭터처럼 쉬지 않고 그리게 하지 않는다. WebGL2 가 없으면 자리째 사라진다. 떠날 때 GPU 자리를 돌려주므로 캔버스는 붙을 때마다 새로 만든다.
+  종류는 `bodyTypeOf`(고른 값 > `bodyType.ts` 의 모델명 짐작 > 없음). 짐작은 저장하지 않는다(규칙 18). 짐작 표는 확실한 이름만, 위에서부터 처음 맞는 것이라 **순서가 뜻을 가진다**. 특정 회사 차를 본뜨지 않는다(2026-12-26, 사용자가 제네시스 닮은 시안을 물림). iOS 에는 아직 없다
+- 차 색은 목록·고르는 칸의 견본(`PaintChip`)과 차 그림의 차체뿐이다. 값은 `index.css` 의 `--swatch-*`, iOS `Tokens.swift` 와 같은지 `paint.test.ts` 가 본다
 - **검색 노출**: 문서 제목·설명·`canonical`·`hreflang`·`noindex` 는 `app/usePageHead` 하나가 정한다. 검색에 올릴 화면을 더하면 `INDEXED_PATHS`·`public/sitemap.xml`·`tools/prerender.mjs`·nginx 를 같이.
   - **공개 화면은 빌드가 본문까지 그려 둔다**(`tools/prerender.mjs`, `npm run build` 끝에서 jsdom 으로). `index.html`(한국어 소개)·`en`·`ja`·`zh`·`privacy`·`terms`.html, 나머지 화면은 빈 껍데기 `app.html`.
     `style` 속성은 지운다(운영 CSP 가 막음) — 자리를 잡는 크기는 클래스로 준다. 이어받는 첫 그림에서 본문이 비면 안 된다(`isPrerendered`, `main.tsx` 가 사전을 먼저 받음)
@@ -645,13 +649,13 @@
 
 **서버·웹·iOS 가 따로 가진 같은 값**(종류 목록·입력 상한·환산 숫자·오류 코드, iOS 문구의 네 언어)은 `app/platformSync.test.ts` 가 대조한다 — 한쪽만 고치면 실패한다.
 
-테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 860개(파일 106개) — 순수 함수, 사전 누락,
+테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 889개(파일 109개) — 순수 함수, 사전 누락,
 의존 방향, `cn` 토큰 인식, 그리고 `renderWithProviders` 로 그려 보는 `MaintenanceSection`·`MaintenanceForm`·`FuelSection`·`FuelForm`·`GettingStartedCard`·`DateInput`(드럼 휠)·`ResetPasswordPage`·`SignUpCompletePage`·`EmailChangeConfirmPage`·`OdometerForm`·`MonthlyCostChart`·`ScreenErrorBoundary`·`DialogProvider`, 화면 단위로 로그인·가입·재설정 요청·내 정보 폼·카드(언어/단위·알림 메일·내보내기·설치)·공유 셋·차량 목록·등록·정보 폼·차량 상세(주인/공유받은 사람)·보호 라우트·홈 갈림·홈 대시보드·헤더,
-카드 단위로 다음 정비·연비/전비·일정·지출·내 정비 종류, 그리고 `AuthProvider`(세션 복구·401·늦게 온 응답)·테마·사진 다시 그리기·차 색 견본·주행선·약관 화면, 사전 네 벌의 문장 함수를 전부 불러 보는 `messages.test.ts`(빈칸·undefined 가 섞이면 실패).
+카드 단위로 다음 정비·연비/전비·일정·지출·내 정비 종류, 그리고 `AuthProvider`(세션 복구·401·늦게 온 응답)·테마·사진 다시 그리기·차 색 견본·주행선·차 그림(그물·모델명 짐작·정리)·약관 화면, 사전 네 벌의 문장 함수를 전부 불러 보는 `messages.test.ts`(빈칸·undefined 가 섞이면 실패).
 API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E 가 본다.
 `beforeEach(() => mock.mockReset())` 처럼 값을 돌려주는 화살표를 쓰지 않는다 — vitest 가 돌려받은 함수를 뒷정리로 불러 모의 함수가 한 번 더 돈다(중괄호로 감싼다).
 확인 창이 뜨는 시험은 `answerDialog('삭제')` 로 버튼을 누른다(`renderWithProviders` 옆). E2E 는 `errorGuard` 가 확인 창의 맨 끝 버튼을 자동으로 누르고, 문구를 보는 시험만 `answerDialogsByHand` 로 끈다
-실제 브라우저 E2E 는 `frontend/e2e`(`npm run e2e`, 40개, Playwright) — 이미 떠 있는 서버를 재사용하지 않는다(평소 서버는 개발 DB 라서).
+실제 브라우저 E2E 는 `frontend/e2e`(`npm run e2e`, 41개, Playwright) — 이미 떠 있는 서버를 재사용하지 않는다(평소 서버는 개발 DB 라서).
 콘솔 오류가 하나라도 나면 실패한다.
 
 ### iOS 앱 (`ios/`)

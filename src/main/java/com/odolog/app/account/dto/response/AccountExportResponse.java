@@ -64,6 +64,8 @@ public record AccountExportResponse(
             String powertrain,
             /** 기본 유종. 모르면 null */
             String fuelType,
+            /** 직접 고른 차 종류. 안 골랐으면 null */
+            String bodyType,
             OffsetDateTime createdAt,
             List<MaintenanceData> maintenanceRecords,
             List<FuelData> fuelRecords,
@@ -206,6 +208,7 @@ public record AccountExportResponse(
                         vehicle.getColor() == null ? null : vehicle.getColor().name(),
                         vehicle.getPowertrain().name(),
                         vehicle.getFuelType() == null ? null : vehicle.getFuelType().name(),
+                        vehicle.getBodyType() == null ? null : vehicle.getBodyType().name(),
                         at(vehicle.getCreatedAt(), zone),
                         maintenanceByVehicle.getOrDefault(vehicle.getId(), List.of()).stream()
                                 .map(record -> MaintenanceData.from(record, zone))

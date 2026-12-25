@@ -6,7 +6,7 @@ import { Page } from '@/shared/ui/layout/page'
 import { Section } from '@/shared/ui/layout/section'
 
 /** 문서 내용을 고치면 함께 갱신 */
-const UPDATED = '2026-12-25'
+const UPDATED = '2026-12-26'
 
 /**
  * 개인정보처리방침·이용약관. 문구는 사전(t.legal)에서

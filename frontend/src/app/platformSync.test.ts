@@ -15,12 +15,13 @@ import javaRenewal from '../../../src/main/java/com/odolog/app/renewal/domain/Re
 import javaUnit from '../../../src/main/java/com/odolog/app/user/domain/UnitSystem.java?raw'
 import javaLimits from '../../../src/main/java/com/odolog/app/common/validation/InputLimits.java?raw'
 import javaFuelType from '../../../src/main/java/com/odolog/app/vehicle/domain/FuelType.java?raw'
+import javaBodyType from '../../../src/main/java/com/odolog/app/vehicle/domain/BodyType.java?raw'
 import javaPowertrain from '../../../src/main/java/com/odolog/app/vehicle/domain/Powertrain.java?raw'
 import { EXPENSE_CATEGORIES } from '@/features/expenses/api/types'
 import { FUEL_TYPES } from '@/features/fuel/api/types'
 import { SERVICE_TYPES } from '@/features/maintenance/api/types'
 import { RENEWAL_KINDS } from '@/features/renewals/api/types'
-import { POWERTRAINS } from '@/features/vehicles/api/types'
+import { BODY_TYPES, POWERTRAINS } from '@/features/vehicles/api/types'
 import { ERROR_CODES } from '@/shared/api/types'
 import { ko } from '@/shared/i18n/messages/ko'
 import * as limits from '@/shared/lib/limits'
@@ -58,6 +59,11 @@ describe('종류 목록', () => {
     expect([...web].sort()).toEqual([...server].sort())
     expect([...ios].sort()).toEqual([...server].sort())
     expect(Object.keys(names).sort()).toEqual([...server].sort())
+  })
+
+  it('차 종류는 서버·웹·사전이 같다. iOS 에는 아직 없음', () => {
+    expect([...BODY_TYPES].sort()).toEqual(javaEnum(javaBodyType).sort())
+    expect(Object.keys(ko.vehicles.form.bodyTypes).sort()).toEqual(javaEnum(javaBodyType).sort())
   })
 
   it('유종·동력도 서버와 같다', () => {

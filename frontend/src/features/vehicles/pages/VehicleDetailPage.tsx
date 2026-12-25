@@ -9,6 +9,7 @@ import { ALL_MAINTENANCE } from '@/features/maintenance/components/maintenanceVi
 import type { MaintenanceView } from '@/features/maintenance/components/maintenanceView'
 import { DistanceRoad } from '@/features/maintenance/components/DistanceRoad'
 import { NextServiceCard } from '@/features/maintenance/components/NextServiceCard'
+import { CarStage } from '@/features/vehicles/components/CarStage'
 import { VehicleInfoForm } from '@/features/vehicles/components/VehicleInfoForm'
 import { GettingStartedCard } from '@/features/vehicles/components/GettingStartedCard'
 import { OdometerHero } from '@/features/vehicles/components/OdometerHero'
@@ -31,6 +32,8 @@ import { useI18n } from '@/shared/i18n/I18nContext'
 import { useDialog } from '@/shared/ui/dialog/dialog-context'
 import { errorMessage } from '@/shared/i18n/errorMessage'
 import { deleteVehicle, fetchVehicle } from '@/features/vehicles/api/endpoints'
+import { bodyTypeOf } from '@/features/vehicles/bodyType'
+import { isPaintColor } from '@/shared/lib/paint'
 import type { VehicleResponse } from '@/features/vehicles/api/types'
 import type { RecordListHandle } from '@/shared/lib/hooks/useRecordList'
 import { useMediaQuery } from '@/shared/lib/hooks/useMediaQuery'
@@ -123,6 +126,8 @@ export function VehicleDetailPage() {
   function clearOdometerConflict() {
     setOdometerConflict(null)
   }
+
+  const bodyType = bodyTypeOf(vehicle.bodyType, vehicle.modelName)
 
   // 공유받은 차는 기록만. 차량 정보·주기·삭제·공유는 주인만(서버 403)
   const isOwner = vehicle.role !== 'MEMBER'
@@ -218,6 +223,15 @@ export function VehicleDetailPage() {
       }
     >
       {error !== null && <ErrorText message={errorMessage(error, t, t.vehicles.detail.loadFailed)} />}
+
+      {/* 종류를 모르는 차는 그림 없이. 차량 정보에서 고르면 나타남 */}
+      {bodyType !== null && (
+        <CarStage
+          bodyType={bodyType}
+          color={isPaintColor(vehicle.color) ? vehicle.color : null}
+          className="h-52 w-full sm:h-72"
+        />
+      )}
 
       {/* 이 차의 지금과 앞길 한 장. 두 열보다 먼저, 화면 폭 전체로 */}
       <DistanceRoad vehicleId={vehicle.id} odometer={vehicle.odometer} />

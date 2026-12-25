@@ -19,6 +19,7 @@ const vehicle: VehicleResponse = {
   color: 'RED',
   powertrain: 'COMBUSTION',
   fuelType: null,
+  bodyType: null,
   overdueServiceCount: 0,
   dueSoonServiceCount: 0,
   role: 'OWNER',
@@ -84,6 +85,24 @@ describe('VehicleInfoForm', () => {
     expect(screen.queryByLabelText('유종')).toBeNull()
     save()
     await waitFor(() => expect(updateVehicle).toHaveBeenLastCalledWith(vehicle.id, { powertrain: 'ELECTRIC' }))
+  })
+
+  it('차 종류는 고른 값·자동으로 되돌림을 갈라 보내고, 닫힌 동안 자동이면 짐작을 보여 준다', async () => {
+    vi.mocked(updateVehicle).mockResolvedValue(vehicle)
+    renderWithProviders(<VehicleInfoForm vehicle={vehicle} onUpdated={() => {}} />)
+    expect(screen.getByText('자동 (세단)')).toBeTruthy()
+    cleanup()
+
+    openForm()
+    pickOnWheel('차 종류', '해치백')
+    save()
+    await waitFor(() => expect(updateVehicle).toHaveBeenLastCalledWith(vehicle.id, { bodyType: 'HATCHBACK' }))
+    cleanup()
+
+    openForm({ ...vehicle, bodyType: 'HATCHBACK' })
+    pickOnWheel('차 종류', '자동 (세단)')
+    save()
+    await waitFor(() => expect(updateVehicle).toHaveBeenLastCalledWith(vehicle.id, { clearBodyType: true }))
   })
 
   it('바꾼 칸만 보낸다', async () => {

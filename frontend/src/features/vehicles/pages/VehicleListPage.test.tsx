@@ -24,6 +24,7 @@ function vehicle(partial: Partial<VehicleResponse> = {}): VehicleResponse {
     color: null,
     powertrain: 'COMBUSTION',
     fuelType: null,
+  bodyType: null,
     overdueServiceCount: 0,
     dueSoonServiceCount: 0,
     role: 'OWNER',

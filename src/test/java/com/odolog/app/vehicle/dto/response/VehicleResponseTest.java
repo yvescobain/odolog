@@ -44,6 +44,9 @@ class VehicleResponseTest {
         assertThat(VehicleResponse.of(vehicle, 1L).color()).isNull();
         assertThat(VehicleResponse.of(vehicle, 1L).powertrain()).isEqualTo("COMBUSTION");
 
+        assertThat(VehicleResponse.of(vehicle, 1L).bodyType()).isNull();
+        vehicle.changeBodyType(com.odolog.app.vehicle.domain.BodyType.SUV);
+        assertThat(VehicleResponse.of(vehicle, 1L).bodyType()).isEqualTo("SUV");
         vehicle.changeColor(VehicleColor.RED);
         assertThat(VehicleResponse.of(vehicle, 1L).color()).isEqualTo("RED");
     }

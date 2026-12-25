@@ -6,6 +6,10 @@ import type { FuelType } from '@/features/fuel/api/types'
 export const POWERTRAINS = ['COMBUSTION', 'ELECTRIC', 'PLUG_IN_HYBRID'] as const
 export type Powertrain = (typeof POWERTRAINS)[number]
 
+/** 차 종류(서버 BodyType). 차 그림의 모양. 순서가 고르는 칸의 순서 */
+export const BODY_TYPES = ['COMPACT', 'HATCHBACK', 'SEDAN', 'COUPE', 'SUV', 'VAN', 'PICKUP', 'TRUCK'] as const
+export type BodyType = (typeof BODY_TYPES)[number]
+
 export interface VehicleRegisterRequest {
   plateNumber: string
   manufacturer: string
@@ -19,6 +23,8 @@ export interface VehicleRegisterRequest {
   powertrain?: Powertrain
   /** 모르면 null. 전기차에는 없음 */
   fuelType?: FuelType | null
+  /** 직접 고른 차 종류. null 이면 화면이 모델명으로 짐작 */
+  bodyType?: BodyType | null
 }
 
 /** 부분 수정. 주행거리는 전용 엔드포인트 */
@@ -34,6 +40,8 @@ export interface VehicleUpdateRequest {
   powertrain?: Powertrain
   fuelType?: FuelType
   clearFuelType?: boolean
+  bodyType?: BodyType
+  clearBodyType?: boolean
 }
 
 export interface UpdateOdometerRequest {
@@ -56,6 +64,8 @@ export interface VehicleResponse {
   powertrain: Powertrain
   /** 새 주유 기록의 기본 유종. 모르거나 전기차면 null */
   fuelType: FuelType | null
+  /** 직접 고른 차 종류. 안 골랐거나 이 화면이 모르는 값이면 모델명으로 짐작(bodyType.ts) */
+  bodyType: string | null
   /** 권장 주기가 지난 정비 종류 수. 목록 조회에서만 채움, 그 밖에는 null */
   overdueServiceCount: number | null
   /** 곧 해야 할 정비 종류 수(지난 것 제외). 목록에서만 */
