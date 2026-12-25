@@ -40,7 +40,8 @@ final class WebLoginWindow: NSObject, ASWebAuthenticationPresentationContextProv
             guard number == current else { return .failure(.cancelled) }
         }
 
-        return await withCheckedContinuation { continuation in
+        let shownBefore = presentedCount
+        let result = await withCheckedContinuation { continuation in
             waiting = continuation
             // 시스템이 다른 스레드에서 부를 수 있음. 기본 격리를 물려받으면 그 자리에서 앱이 멈춤
             let session = ASWebAuthenticationSession(url: url, callback: .customScheme(callbackScheme)) { @Sendable back, error in
@@ -55,6 +56,28 @@ final class WebLoginWindow: NSObject, ASWebAuthenticationPresentationContextProv
             self.session = session
             if !session.start() { finish(number, .failure(.failed)) }
         }
+        await waitUntilClosed(shownBefore)
+        return result
+    }
+
+    /// 답은 창이 닫히는 중에 먼저 옴. 그때 닉네임 시트를 띄우면 iOS 가 거절하고 다시 띄우지 않음
+    private func waitUntilClosed(_ shownBefore: Int) async {
+        let started = ContinuousClock.now
+        while presentedCount > shownBefore, ContinuousClock.now - started < .seconds(3) {
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+        log.notice("창이 닫히기까지 \((ContinuousClock.now - started).formatted(.units(allowed: [.milliseconds]))), 남은 화면 \(self.presentedCount - shownBefore)")
+    }
+
+    /// 앱 화면 위에 떠 있는 시트·창의 수
+    private var presentedCount: Int {
+        var top = anchorWindow?.rootViewController
+        var count = 0
+        while let next = top?.presentedViewController {
+            top = next
+            count += 1
+        }
+        return count
     }
 
     private func finish(_ number: Int, _ result: Result<URL, Failure>) {
@@ -65,9 +88,13 @@ final class WebLoginWindow: NSObject, ASWebAuthenticationPresentationContextProv
     }
 
     func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
+        // 새로 만든 창을 주면 붙잡는 곳이 없어 곧 사라지고 로그인 창도 함께 닫힘. 화면에 있는 것부터
+        anchorWindow ?? ASPresentationAnchor()
+    }
+
+    private var anchorWindow: UIWindow? {
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
         let scene = scenes.first { $0.activationState == .foregroundActive } ?? scenes.first
-        // 새로 만든 창을 주면 붙잡는 곳이 없어 곧 사라지고 로그인 창도 함께 닫힘. 화면에 있는 것부터
-        return scene?.keyWindow ?? scene?.windows.first ?? ASPresentationAnchor()
+        return scene?.keyWindow ?? scene?.windows.first
     }
 }

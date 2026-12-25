@@ -54,6 +54,8 @@ struct KakaoLoginButton: View {
     /// 창이 떠 있는 동안은 버튼을 끄지 않음. 시스템이 닫혔다고 알려 주지 않으면 영영 못 누름
     private func start() {
         errorMessage = nil
+        // 시트가 거절돼 값만 켜져 있으면 다시 켜도 안 뜸
+        choosingNickname = false
         opening = true
         Task {
             try? await Task.sleep(for: .seconds(2))
