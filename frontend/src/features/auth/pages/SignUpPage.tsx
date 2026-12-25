@@ -2,6 +2,8 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, Navigate } from 'react-router'
 
+import { AgreementLine } from '@/features/auth/components/AgreementLine'
+import { KakaoLoginButton } from '@/features/auth/components/KakaoLoginButton'
 import { useAuth } from '@/features/auth/context/AuthContext'
 import { Button } from '@/shared/ui/base/button'
 import { Card, CardContent } from '@/shared/ui/base/card'
@@ -92,11 +94,10 @@ export function SignUpPage() {
                 </FormActions>
 
                 {/* 가입 전에 읽을 수 있게 버튼 바로 아래 */}
-                <p className="text-caption leading-relaxed text-muted-foreground">
-                  <AgreementLine />
-                </p>
+                <AgreementLine />
               </form>
             )}
+            {sentTo === null && <KakaoLoginButton label={t.kakao.start} />}
           </CardContent>
         </Card>
 
@@ -111,27 +112,5 @@ export function SignUpPage() {
         </p>
       </div>
     </Page>
-  )
-}
-
-/** 문장 속 두 링크. 어순이 언어마다 달라 자리표시자로 쪼갬 */
-function AgreementLine() {
-  const { t } = useI18n()
-  const [before, middle, after] = t.signUp.agreement('{terms}', '{privacy}').split(/\{terms\}|\{privacy\}/)
-
-  const linkClass = 'text-strong underline-offset-4 hover:underline'
-
-  return (
-    <>
-      {before}
-      <Link to="/terms" className={linkClass}>
-        {t.footer.terms}
-      </Link>
-      {middle}
-      <Link to="/privacy" className={linkClass}>
-        {t.footer.privacy}
-      </Link>
-      {after}
-    </>
   )
 }

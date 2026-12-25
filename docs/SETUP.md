@@ -93,7 +93,7 @@ npm run dev     # http://localhost:5173
 
 ```
 ./gradlew test                  # 백엔드 1033개
-cd frontend && npm run test     # 프론트 818개 (vitest)
+cd frontend && npm run test     # 프론트 834개 (vitest)
 cd frontend && npm run e2e      # 실제 브라우저 40개 (Playwright). 처음엔 npx playwright install chromium
 cd frontend && npm run lint     # oxlint
 ./scripts/ios-test.sh           # iOS 앱을 시뮬레이터에서 눌러 봄 6개 (약 5분). 접고 펴는 시험 하나는 iPhone Duo 에서만

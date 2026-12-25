@@ -129,6 +129,8 @@
 
   /* 유일한 예외 색. 실패 표시용 */
   --color-destructive: var(--destructive);
+  --color-kakao: var(--kakao);
+  --color-kakao-foreground: var(--kakao-foreground);
 
   /*
     반경 척도. 바깥 것일수록 크게(카드 > 카드 안 상자 > 입력칸 > 말풍선 > 막대 끝)
@@ -194,6 +196,9 @@
   --secondary: rgba(0, 0, 0, 0.06);
   --muted: rgba(0, 0, 0, 0.05);
   --accent: rgba(0, 0, 0, 0.06);
+  /* 카카오가 정한 버튼 색. 라이트·다크 같음, 카카오 버튼에만 */
+  --kakao: #fee500;
+  --kakao-foreground: rgba(0, 0, 0, 0.85);
   --destructive: #c7362f;
 
   --shimmer: rgba(0, 0, 0, 0.05);

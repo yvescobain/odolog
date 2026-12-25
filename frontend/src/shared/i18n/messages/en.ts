@@ -237,6 +237,22 @@ export const en: Messages = {
     failed: 'Couldn’t finish signing up.',
   },
 
+  kakao: {
+    or: 'or',
+    login: 'Log in with Kakao',
+    start: 'Continue with Kakao',
+    signUpTitle: 'Almost there',
+    signUpDescription: 'Choose a nickname and you’re in.',
+    passwordHint: 'No password needed. If you ever want one, use “Forgot your password?” on the login page.',
+    expired: 'Your Kakao confirmation expired. Please log in with Kakao again.',
+    again: 'Back to login',
+    cancelled: 'Kakao login was cancelled.',
+    failed: 'Couldn’t log in with Kakao. Please try again in a little while.',
+    emailRequired: 'Your Kakao account has no verified email. Verify one with Kakao, or sign up with your email instead.',
+    linkedToAnother: 'The account with this email is already linked to a different Kakao account. Log in with your email and password.',
+    busy: 'Too many login attempts. Please try again in 10 minutes.',
+  },
+
   reminderUnsubscribe: {
     title: 'Turn off reminder emails',
     description: 'Press the button to stop service and reminder emails.',
@@ -1144,6 +1160,7 @@ export const en: Messages = {
           heading: 'What we collect',
           body: [
             'Account: email, name, and password (stored only as a one-way hash).',
+            'If you log in with Kakao: we receive your Kakao member number and email, and link the number to your account. We don’t receive your Kakao name, profile photo, or friends, and we don’t store the login tokens Kakao issues.',
             'Settings: language, time zone, currency, units, whether you want reminder emails, and your character’s shape and color.',
             'Vehicles: plate, make, model, year, odometer, powertrain, fuel type, and color.',
             'Records: service, fill-ups and charging, other expenses, deadlines, service types you create, and any notes you add.',
@@ -1174,7 +1191,7 @@ export const en: Messages = {
         {
           heading: 'Cookies and data on your device',
           body: [
-            'We use two cookies: a session cookie to keep you logged in and one to block forged requests. Both are strictly necessary. No tracking or advertising cookies.',
+            'We use three cookies: a session cookie to keep you logged in, one to block forged requests, and one that confirms a Kakao login and lasts at most 10 minutes. All are strictly necessary. No tracking or advertising cookies.',
             'Your browser remembers your appearance setting, language, any tips you’ve closed, and the character you made before signing up.',
             'The iPhone app keeps some account and vehicle details on the device for widgets and offline use, along with records that haven’t been sent yet.',
           ],
@@ -1189,7 +1206,7 @@ export const en: Messages = {
         {
           heading: 'Retention and deletion',
           body: [
-            'Deleting your account immediately removes your account, your vehicles, and all of their records and photos. This can’t be undone.',
+            'Deleting your account immediately removes your account, your vehicles, and all of their records and photos. This can’t be undone. Your Kakao link is deleted too; to remove the connection on Kakao’s side, use the connected services page in your Kakao account.',
             'Records you added to a vehicle shared with you belong to that vehicle, so they stay after you leave or delete your account. We don’t store who added them.',
             'An invited person’s email is removed when they accept, when you cancel the invitation, or when you delete the vehicle.',
             'Backups kept in case of failure may hold deleted data for about two weeks before they are erased in turn.',

@@ -4,6 +4,9 @@ import type { ErrorCode, ErrorResponse } from '@/shared/api/types'
 // 없으면 빈 문자열 = 같은 출처 상대 경로. undefined 가 주소에 섞이는 문제 방지
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? ''
 
+/** fetch 가 아니라 브라우저가 직접 여는 주소(카카오 로그인)용 */
+export const apiUrl = (path: string) => `${BASE_URL}${path}`
+
 /**
  * 서버에 닿지 못한 요청의 status. 어떤 HTTP 상태와도 겹치지 않는 0
  * 서버 다운이 입력 오류 문구로 보이는 문제 방지
@@ -57,7 +60,7 @@ export function setUnauthorizedHandler(handler: () => void) {
 
 // 전역 401 처리 제외 목록. 세션 만료가 아닌 401
 // POST /login: 비밀번호 오류 · GET /me: 비로그인 확인 · DELETE /me: 탈퇴 비밀번호 오류 · PATCH /me/password: 현재 비밀번호 오류
-// PATCH /password-reset · POST /users(가입 완료) · POST /email-change/confirm: 만료·사용된 링크(로그인 상태와 무관)
+// PATCH /password-reset · POST /users(가입 완료) · POST /email-change/confirm · POST /auth/kakao/signup: 만료·사용된 링크(로그인 상태와 무관)
 // POST /me/email-change: 현재 비밀번호 오류
 // 메서드까지 비교. PATCH /me 의 세션 만료는 전역 처리 대상
 // GET /me 를 뺀 나머지는 코드가 LOGIN_REQUIRED 면 진짜 세션 만료라 전역 처리
@@ -70,6 +73,7 @@ const SKIP_UNAUTHORIZED_HANDLER = [
   'POST /api/users',
   'POST /api/users/me/email-change',
   'POST /api/users/email-change/confirm',
+  'POST /api/auth/kakao/signup',
 ]
 
 // 늦게 온 첫 /me 가 그 사이의 로그인을 지우지 않게 항상 제외

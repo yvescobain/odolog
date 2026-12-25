@@ -18,6 +18,9 @@ export interface SignUpRequest extends Preferences {
   companionColor?: string
 }
 
+/** 카카오로 처음 온 사람의 가입. 이메일은 서버가 카카오에서 받은 것 */
+export type KakaoSignUpRequest = Omit<SignUpRequest, 'token' | 'password'>
+
 export interface LoginRequest {
   email: string
   password: string

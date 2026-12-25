@@ -11,7 +11,9 @@ import {
   signUp as requestSignUp,
   withdraw as requestWithdraw,
 } from '@/features/auth/api/endpoints'
+import { signUpWithKakao } from '@/features/auth/api/kakao'
 import type {
+  KakaoSignUpRequest,
   LoginRequest,
   SignUpRequest,
   UserResponse,
@@ -87,6 +89,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     adopt(await requestSignUp(request))
   }, [adopt])
 
+  const completeKakaoSignUp = useCallback(async (request: KakaoSignUpRequest) => {
+    adopt(await signUpWithKakao(request))
+  }, [adopt])
+
   // 서버 세션이 남았을 수 있으면(네트워크 등) 던지고 로그인 상태 유지. 화면만 비우면 새로고침 때 다시 로그인된 채
   // 401 은 이미 끊긴 세션이라 성공으로 봄
   // 이동과 상태 지우기는 탈퇴와 같은 transition. 따로면 보호 라우트가 지금 주소를 from 으로 남김
@@ -139,12 +145,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       endedEmail,
       login,
       completeSignUp,
+      completeKakaoSignUp,
       logout,
       withdraw,
       acknowledgeSessionEnded,
       replaceUser: setUser,
     }),
-    [user, loading, sessionEnded, endedEmail, login, completeSignUp, logout, withdraw, acknowledgeSessionEnded],
+    [user, loading, sessionEnded, endedEmail, login, completeSignUp, completeKakaoSignUp, logout, withdraw, acknowledgeSessionEnded],
   )
 
   return <AuthContext value={value}>{children}</AuthContext>

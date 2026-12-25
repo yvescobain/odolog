@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, Navigate, useLocation, useNavigate } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router'
 
+import { KakaoLoginButton } from '@/features/auth/components/KakaoLoginButton'
+import { keepKakaoReturn, readKakaoReturn } from '@/features/auth/kakaoReturn'
 import { useAuth } from '@/features/auth/context/AuthContext'
 import { Button } from '@/shared/ui/base/button'
 import { Card, CardContent } from '@/shared/ui/base/card'
@@ -11,6 +13,7 @@ import { FormActions, Page } from '@/shared/ui/layout/page'
 import { ErrorText, LoadingText, NoticeText } from '@/shared/ui/state'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import { errorMessage } from '@/shared/i18n/errorMessage'
+import type { Messages } from '@/shared/i18n/messages/ko'
 
 export function LoginPage() {
   const { user, loading, login, acknowledgeSessionEnded } = useAuth()
@@ -25,18 +28,25 @@ export function LoginPage() {
 
   // 이전 화면이 남긴 목적지(from)·안내(notice). 이번 이동에만 존재
   // notice 는 문장이 아니라 키. 언어는 이 화면이 정함
-  const state = location.state as {
+  const locationState = location.state as {
     from?: string
     notice?: keyof typeof t.login.notices
     /** from 이 누구의 주소였는지(세션이 끊긴 계정의 이메일) */
     owner?: string
   } | null
+  // 카카오에 다녀오면 history.state 가 없어 떠나기 전에 남긴 자리로
+  const [kakaoReturn] = useState(readKakaoReturn)
+  const state: typeof locationState = locationState ?? kakaoReturn
+  // 카카오에서 못 들어온 이유(백엔드 SocialLoginController). 주소에서는 바로 지움
+  const [params, setParams] = useSearchParams()
+  const [social] = useState(() => params.get('social'))
   // 다른 계정으로 로그인하면 앞 계정의 차량 주소는 404. 그때는 목록으로
   const [submittedEmail, setSubmittedEmail] = useState<string | null>(null)
+  const enteredEmail = submittedEmail ?? user?.email ?? null
   const otherAccount =
     state?.owner !== undefined &&
-    submittedEmail !== null &&
-    submittedEmail.trim().toLowerCase() !== state.owner.toLowerCase()
+    enteredEmail !== null &&
+    enteredEmail.trim().toLowerCase() !== state.owner.toLowerCase()
   const from = otherAccount ? '/vehicles' : (state?.from ?? '/vehicles')
   // 첫 렌더의 안내만 붙잡아 둠. history.state 는 새로고침에도 남기 때문
   const [noticeKey] = useState(state?.notice)
@@ -52,6 +62,15 @@ export function LoginPage() {
       })
     }
   }, [state, location.pathname, navigate, acknowledgeSessionEnded])
+
+  useEffect(() => {
+    if (params.has('social')) setParams({}, { replace: true })
+  }, [params, setParams])
+
+  // 들어왔으면 남긴 자리는 다 씀
+  useEffect(() => {
+    if (user !== null) keepKakaoReturn(null)
+  }, [user])
 
   // 세션 복구 전 판단 금지. 폼이 잠깐 보이고 비밀번호 관리자가 채움
   if (loading) {
@@ -114,6 +133,10 @@ export function LoginPage() {
               {/* 실패가 있으면 실패만 표시 */}
               {error !== null ? (
                 <ErrorText message={error} />
+              ) : social === 'cancelled' ? (
+                <NoticeText message={t.kakao.cancelled} />
+              ) : social !== null ? (
+                <ErrorText message={kakaoFailure(social, t)} />
               ) : (
                 notice !== null && <NoticeText message={notice} />
               )}
@@ -124,6 +147,10 @@ export function LoginPage() {
                 </Button>
               </FormActions>
             </form>
+            <KakaoLoginButton
+              label={t.kakao.login}
+              returnTo={state?.from === undefined ? null : { from: state.from, owner: state.owner }}
+            />
           </CardContent>
         </Card>
 
@@ -148,4 +175,12 @@ export function LoginPage() {
       </div>
     </Page>
   )
+}
+
+/** 모르는 이유(새 백엔드 + 옛 화면)는 일반 실패로 */
+function kakaoFailure(reason: string, t: Messages) {
+  if (reason === 'email') return t.kakao.emailRequired
+  if (reason === 'linked') return t.kakao.linkedToAnother
+  if (reason === 'busy') return t.kakao.busy
+  return t.kakao.failed
 }

@@ -155,7 +155,8 @@ public class SocialLoginController {
                     yield toLogin("failed");
                 }
                 clearPending(session);
-                yield toScreen("/");
+                // 로그인 화면이 떠나기 전에 보던 주소로 보내 줌
+                yield toScreen("/login");
             }
             case SIGNUP_REQUIRED -> {
                 HttpSession session = httpRequest.getSession();

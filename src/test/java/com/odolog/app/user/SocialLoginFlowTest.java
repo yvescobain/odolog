@@ -151,7 +151,7 @@ class SocialLoginFlowTest {
         kakaoSays("Minsu@Example.com");
 
         MockHttpServletResponse first = callback("code=c");
-        assertThat(location(first)).isEqualTo(SCREEN + "/");
+        assertThat(location(first)).isEqualTo(SCREEN + "/login");
         assertThat(me(first)).contains("minsu@example.com");
         assertThat(cookie(first, SocialLoginController.STATE_COOKIE)).isEmpty();
         assertThat(socialAccountRepository.existsByUserIdAndProvider(user.getId(), SocialProvider.KAKAO)).isTrue();
@@ -210,7 +210,7 @@ class SocialLoginFlowTest {
         // 한 번 쓴 확인으로 다시 가입하지 못함
         assertThat(signUp(session(done), "{\"nickname\":\"또\"}").getStatus()).isEqualTo(401);
         // 다음부터는 바로 들어감
-        assertThat(location(callback("code=c"))).isEqualTo(SCREEN + "/");
+        assertThat(location(callback("code=c"))).isEqualTo(SCREEN + "/login");
     }
 
     @Test
