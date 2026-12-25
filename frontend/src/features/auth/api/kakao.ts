@@ -21,6 +21,11 @@ export function startKakaoLink(currentPassword: string) {
   return api.post<{ authorizeUrl: string }>('/api/auth/kakao/link', { currentPassword })
 }
 
+/** 204. 이 화면 말고 다른 기기의 로그인도 함께 끊김 */
+export function unlinkKakao(currentPassword: string) {
+  return api.del('/api/auth/kakao/link', { currentPassword })
+}
+
 /** 사이트를 떠남. 시험이 가로채는 자리 */
 export function leaveTo(url: string) {
   window.location.assign(url)

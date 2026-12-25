@@ -6,6 +6,7 @@ import type { UserResponse } from '@/features/auth/api/types'
 import { keepKakaoReturn, readKakaoReturn } from '@/features/auth/kakaoReturn'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { SignUpPage } from '@/features/auth/pages/SignUpPage'
+import { ApiError } from '@/shared/api/client'
 import { renderWithProviders } from '@/shared/lib/renderWithProviders'
 
 const auth = { user: null as UserResponse | null, loading: false, login: vi.fn(), acknowledgeSessionEnded: vi.fn() }
@@ -77,6 +78,28 @@ describe('카카오 로그인 — 로그인·가입 화면', () => {
     expect(screen.getByRole('alert').textContent).toBe(message)
     await waitFor(() => expect(where()).toBe('/login'))
     expect(screen.getByRole('alert').textContent).toBe(message)
+  })
+
+  it('비밀번호가 틀리면 카카오로 가입했을 수 있다고 누구에게나 알린다. 다른 실패나 카카오가 꺼졌을 때는 없음', async () => {
+    const hint = '카카오로 가입했다면 카카오 버튼으로 로그인해 주세요.'
+    async function fail(code: 'LOGIN_FAILED' | 'TOO_MANY_LOGIN_ATTEMPTS') {
+      auth.login.mockReset().mockRejectedValue(new ApiError(401, 'x', { code }))
+      open('/login')
+      await waitFor(() => expect(fetchKakaoStatus).toHaveBeenCalled())
+      fireEvent.change(screen.getByLabelText('이메일'), { target: { value: 'a@odolog.com' } })
+      fireEvent.change(screen.getByLabelText('비밀번호'), { target: { value: 'wrong' } })
+      fireEvent.click(screen.getByRole('button', { name: '로그인' }))
+      await screen.findByRole('alert')
+    }
+    await fail('LOGIN_FAILED')
+    expect(await screen.findByText(hint)).toBeTruthy()
+    cleanup()
+    await fail('TOO_MANY_LOGIN_ATTEMPTS')
+    expect(screen.queryByText(hint)).toBeNull()
+    cleanup()
+    vi.mocked(fetchKakaoStatus).mockResolvedValue({ enabled: false })
+    await fail('LOGIN_FAILED')
+    expect(screen.queryByText(hint)).toBeNull()
   })
 
   it('취소는 오류가 아니라 안내로', () => {

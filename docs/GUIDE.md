@@ -58,7 +58,7 @@ flowchart LR
   둘은 HTTP 로 JSON 을 주고받을 뿐 서로의 빌드에 관여하지 않는다
 - **로그인 상태는 서버의 세션에 있다.** 브라우저는 `JSESSIONID` 쿠키만 들고 다니고, 서버는 그 쿠키로 DB 의 세션 표를 찾아
   "이 요청은 사용자 7번"을 안다. 그래서 서버를 재시작해도 로그인이 유지된다
-- **스키마는 Flyway 가 만든다.** `src/main/resources/db/migration/V1…V20` 을 순서대로 실행해 표를 만들고, Hibernate 는 엔티티와 표가 맞는지 확인만 한다
+- **스키마는 Flyway 가 만든다.** `src/main/resources/db/migration/V1…V21` 을 순서대로 실행해 표를 만들고, Hibernate 는 엔티티와 표가 맞는지 확인만 한다
 - 그림은 개발 환경이다. 운영(<https://odolog.dev>)은 앞에 nginx 가 서서 화면 파일과 `/api` 를 **같은 주소**로 내고, Spring Boot 는 서버 안(127.0.0.1)에서만 받는다 — `docs/DEPLOY.md`
 - 화면이 보여 주는 숫자(연비, 다음 정비, 홈 통계)는 **전부 서버가 계산**해서 준다. 화면은 단위·통화 표기만 바꾼다
 
@@ -125,6 +125,7 @@ erDiagram
         bigint id PK
         varchar email UK "로그인 아이디, ASCII 만"
         varchar password "BCrypt 해시"
+        bit password_set "카카오로만 가입했으면 0"
         varchar nickname
         varchar language "KO·EN·JA·ZH"
         varchar time_zone "오늘 판정 기준"
@@ -497,7 +498,7 @@ flowchart TB
 | 하는 일 | 가입(메일 링크 확인), 로그인, 내 정보·설정(언어·시간대·통화·단위, 알림 메일, 캐릭터) 조회·수정, 비밀번호 변경, 비밀번호 재설정, 이메일 주소 변경(새 주소의 링크 확인) |
 | 엔티티 | `User`, `PasswordResetToken`, `SignUpToken`, `EmailChangeToken`, `SocialAccount`(외부 로그인 연결). enum `Language`·`UnitSystem`·`CompanionShape`·`CompanionColor`·`SocialProvider` 는 `@Convert` 로 문자열 저장 |
 | 주요 파일 | `SignUpService`·`SignUpMailer`(가입 링크 → 계정 생성), `UserService`(로그인 검증·변경), `LoginService`(세션 만들기), `PasswordResetService`·`PasswordResetMailer`(재설정), `EmailChangeService`·`EmailChangeMailer`(주소 변경), `KakaoClient`(카카오와 통신)·`SocialLoginService`(계정 찾기·연결·가입)·`SocialLoginController`, `UserToday`(사용자 시간대의 오늘) |
-| API | `POST /api/users/signup-verification`, `POST /api/users`, `POST /api/users/login`·`logout`, `GET·PATCH /api/users/me`, `PATCH /api/users/me/password`, `POST·PATCH /api/users/password-reset`, `POST /api/users/me/email-change`, `POST /api/users/email-change/confirm`, `GET /api/auth/kakao`·`/start`·`/callback`, `POST /api/auth/kakao/signup`, `GET·POST /api/auth/kakao/link` |
+| API | `POST /api/users/signup-verification`, `POST /api/users`, `POST /api/users/login`·`logout`, `GET·PATCH /api/users/me`, `PATCH /api/users/me/password`, `POST·PATCH /api/users/password-reset`, `POST /api/users/me/email-change`, `POST /api/users/email-change/confirm`, `GET /api/auth/kakao`·`/start`·`/callback`, `POST /api/auth/kakao/signup`, `GET·POST·DELETE /api/auth/kakao/link` |
 
 지키는 규칙:
 - **BCrypt 는 트랜잭션 밖에서 돌린다.** 한 번에 수십 ms 걸리는데 그동안 DB 커넥션(풀 10개)을 쥐고 있으면 틀린 로그인 몇 개로 다른 API 가 멈춘다
@@ -785,7 +786,7 @@ vitest + Testing Library · **Playwright**(E2E) · 린터는 ESLint 가 아니�
 | 비밀번호 변경 | `PATCH /api/users/me/password` |
 | 비밀번호 재설정 요청/확정 | `POST`, `PATCH /api/users/password-reset` |
 | 이메일 주소 변경 요청 / 확정 | `POST /api/users/me/email-change`(새 주소 + 현재 비밀번호, 늘 204) · `POST /api/users/email-change/confirm`(링크의 토큰, 로그인 불필요, 204) |
-| 카카오 로그인 | `GET /api/auth/kakao`(쓸 수 있는지) · `GET …/start`(카카오로 보냄) · `GET …/callback`(카카오가 돌려보낸 자리, 늘 화면으로 302) · `POST …/signup`(처음 온 사람의 닉네임, 201) · `GET …/link`(내 계정에 연결돼 있는지) · `POST …/link`(현재 비밀번호 확인 → 카카오 주소, 결과는 `/me?kakao=`) |
+| 카카오 로그인 | `GET /api/auth/kakao`(쓸 수 있는지) · `GET …/start`(카카오로 보냄) · `GET …/callback`(카카오가 돌려보낸 자리, 늘 화면으로 302) · `POST …/signup`(처음 온 사람의 닉네임, 201) · `GET …/link`(내 계정에 연결돼 있는지) · `POST …/link`(현재 비밀번호 확인 → 카카오 주소, 결과는 `/me?kakao=`) · `DELETE …/link`(끊기, 현재 비밀번호) |
 | 내 기록 내보내기 / 가져오기 | `GET /api/users/me/export` · `POST /api/users/me/restore` |
 | 회원 탈퇴 | `DELETE /api/users/me` |
 | 살아 있는지 확인(감시용) | `GET /api/health` — 로그인 불필요. 앱과 DB 가 정상이면 200, DB 에 닿지 못하면 503 |

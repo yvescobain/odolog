@@ -43,6 +43,8 @@ export interface UserResponse {
   /** 캐릭터 모양(NONE 은 숨김)·색. 모르는 값은 기본으로(companionLook) */
   companionShape?: string
   companionColor?: string
+  /** false 면 카카오로만 가입해 비밀번호가 없음. 옛 백엔드는 안 보냄(있는 것으로) */
+  passwordSet?: boolean
 }
 
 /** 재설정 링크 요청. 가입 여부와 무관하게 같은 응답 */

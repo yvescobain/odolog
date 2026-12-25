@@ -22,4 +22,9 @@ public interface SocialAccountRepository extends JpaRepository<SocialAccount, Lo
     @Modifying
     @Query("delete from SocialAccount s where s.user.id = :userId")
     int deleteByUserId(@Param("userId") Long userId);
+
+    /** 내 정보의 연결 끊기 */
+    @Modifying
+    @Query("delete from SocialAccount s where s.user.id = :userId and s.provider = :provider")
+    int deleteByUserIdAndProvider(@Param("userId") Long userId, @Param("provider") SocialProvider provider);
 }

@@ -1,6 +1,7 @@
 package com.odolog.app.user;
 
 import com.odolog.app.common.auth.LoginAttemptLimiter;
+import com.odolog.app.common.auth.LoginSessionRegistry;
 import com.odolog.app.common.auth.SessionConst;
 import com.odolog.app.common.exception.ErrorCode;
 import com.odolog.app.common.exception.type.AuthenticationFailedException;
@@ -42,7 +43,8 @@ class SocialLoginControllerTest {
     private final SocialLoginService service = mock(SocialLoginService.class);
     private final LoginService loginService = mock(LoginService.class);
     private final SocialLoginController controller = new SocialLoginController(kakaoClient, service, loginService,
-            mock(UserService.class), new LoginAttemptLimiter(1), "https://odolog.dev", true, Clock.fixed(NOW, ZoneOffset.UTC));
+            mock(UserService.class), new LoginAttemptLimiter(1), mock(LoginSessionRegistry.class),
+            "https://odolog.dev", true, Clock.fixed(NOW, ZoneOffset.UTC));
 
     private String callback() {
         return controller.callback("c", "s", null, "s", new MockHttpServletRequest())

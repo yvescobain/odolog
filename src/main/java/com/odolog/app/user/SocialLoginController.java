@@ -2,6 +2,7 @@ package com.odolog.app.user;
 
 import com.odolog.app.common.auth.ClientIp;
 import com.odolog.app.common.auth.LoginAttemptLimiter;
+import com.odolog.app.common.auth.LoginSessionRegistry;
 import com.odolog.app.common.auth.LoginUser;
 import com.odolog.app.common.auth.SessionConst;
 import com.odolog.app.common.exception.ErrorCode;
@@ -31,6 +32,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CookieValue;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -80,6 +82,7 @@ public class SocialLoginController {
     private final LoginService loginService;
     private final UserService userService;
     private final LoginAttemptLimiter attemptLimiter;
+    private final LoginSessionRegistry sessionRegistry;
     private final String baseUrl;
     private final boolean secureCookie;
     private final Clock clock;
@@ -88,22 +91,23 @@ public class SocialLoginController {
     @Autowired
     public SocialLoginController(KakaoClient kakaoClient, SocialLoginService socialLoginService,
                                  LoginService loginService, UserService userService,
-                                 LoginAttemptLimiter attemptLimiter,
+                                 LoginAttemptLimiter attemptLimiter, LoginSessionRegistry sessionRegistry,
                                  @Value("${odolog.app.base-url}") String baseUrl,
                                  @Value("${server.servlet.session.cookie.secure:false}") boolean secureCookie) {
-        this(kakaoClient, socialLoginService, loginService, userService, attemptLimiter, baseUrl, secureCookie,
+        this(kakaoClient, socialLoginService, loginService, userService, attemptLimiter, sessionRegistry, baseUrl, secureCookie,
                 Clock.systemDefaultZone());
     }
 
     SocialLoginController(KakaoClient kakaoClient, SocialLoginService socialLoginService,
                           LoginService loginService, UserService userService,
-                          LoginAttemptLimiter attemptLimiter,
+                          LoginAttemptLimiter attemptLimiter, LoginSessionRegistry sessionRegistry,
                           String baseUrl, boolean secureCookie, Clock clock) {
         this.kakaoClient = kakaoClient;
         this.socialLoginService = socialLoginService;
         this.loginService = loginService;
         this.userService = userService;
         this.attemptLimiter = attemptLimiter;
+        this.sessionRegistry = sessionRegistry;
         this.baseUrl = baseUrl;
         this.secureCookie = secureCookie;
         this.clock = clock;
@@ -148,6 +152,16 @@ public class SocialLoginController {
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, stateCookie(state, VALID).toString())
                 .body(new SocialLinkStartResponse(kakaoClient.authorizeUri(state).toString()));
+    }
+
+    /** 연결 끊기. 남이 붙인 카카오일 수 있어 그 카카오로 들어온 다른 세션도 함께 종료 */
+    @DeleteMapping("/link")
+    public ResponseEntity<Void> unlink(@LoginUser Long userId, @Valid @RequestBody SocialLinkRequest request,
+                                       HttpServletRequest httpRequest) {
+        userService.verifyPassword(userId, request.currentPassword());
+        socialLoginService.unlink(userId);
+        sessionRegistry.invalidateOthers(userId, httpRequest.getSession(false));
+        return ResponseEntity.noContent().build();
     }
 
     /** 카카오가 돌려보낸 자리 */

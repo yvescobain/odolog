@@ -10,20 +10,21 @@ vi.mock('@/features/auth/api/kakao', () => ({
   fetchKakaoStatus: vi.fn(),
   fetchKakaoLink: vi.fn(),
   startKakaoLink: vi.fn(),
+  unlinkKakao: vi.fn(),
   leaveTo: vi.fn(),
 }))
-const { fetchKakaoStatus, fetchKakaoLink, startKakaoLink, leaveTo } = await import('@/features/auth/api/kakao')
+const { fetchKakaoStatus, fetchKakaoLink, startKakaoLink, unlinkKakao, leaveTo } = await import('@/features/auth/api/kakao')
 
 function Where() {
   const { pathname, search } = useLocation()
   return <i data-testid="where">{pathname + search}</i>
 }
 
-function open(entry = '/me') {
+function open(entry = '/me', passwordSet = true) {
   renderWithProviders(
     <MemoryRouter initialEntries={[entry]}>
       <Where />
-      <KakaoSection />
+      <KakaoSection passwordSet={passwordSet} />
     </MemoryRouter>,
   )
 }
@@ -40,6 +41,7 @@ describe('KakaoSection', () => {
     vi.mocked(fetchKakaoLink).mockReset().mockResolvedValue({ linked: false })
     vi.mocked(startKakaoLink).mockReset()
     vi.mocked(leaveTo).mockReset()
+    vi.mocked(unlinkKakao).mockReset()
   })
 
   it('비밀번호가 맞으면 카카오로 떠나고, 칸은 비운다', async () => {
@@ -91,6 +93,31 @@ describe('KakaoSection', () => {
     open('/me?kakao=cancelled')
     expect(await screen.findByText('카카오 연결을 취소했습니다.')).toBeTruthy()
     expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('비밀번호를 넣고 끊으면 다시 연결하는 폼과 안내가 나온다. 틀리면 그대로', async () => {
+    vi.mocked(fetchKakaoLink).mockResolvedValue({ linked: true })
+    vi.mocked(unlinkKakao)
+      .mockRejectedValueOnce(new ApiError(401, '틀림', { code: 'WRONG_PASSWORD' }))
+      .mockResolvedValueOnce(undefined)
+    open()
+    fireEvent.click(await screen.findByRole('button', { name: '연결 끊기' }))
+    const password = screen.getByLabelText('현재 비밀번호')
+    fireEvent.change(password, { target: { value: 'secret' } })
+    fireEvent.click(screen.getByRole('button', { name: '연결 끊기' }))
+    expect((await screen.findByRole('alert')).textContent).toBe('현재 비밀번호가 올바르지 않습니다.')
+
+    fireEvent.click(screen.getByRole('button', { name: '연결 끊기' }))
+    expect(await screen.findByText(/카카오 연결을 끊었습니다/)).toBeTruthy()
+    expect(unlinkKakao).toHaveBeenLastCalledWith('secret')
+    expect(screen.getByRole('button', { name: '카카오 연결하기' })).toBeTruthy()
+  })
+
+  it('비밀번호가 없으면 끊기 버튼 대신 이유를', async () => {
+    vi.mocked(fetchKakaoLink).mockResolvedValue({ linked: true })
+    open('/me', false)
+    expect(await screen.findByText(/카카오로만 로그인할 수 있습니다/)).toBeTruthy()
+    expect(screen.queryByRole('button', { name: '연결 끊기' })).toBeNull()
   })
 
   it('서버에 키가 없으면 구역째 없다', async () => {

@@ -9,6 +9,7 @@ import { CompanionForm } from '@/features/account/components/CompanionForm'
 import { KakaoSection } from '@/features/account/components/KakaoSection'
 import { InstallCard } from '@/features/account/components/InstallCard'
 import { ExportCard } from '@/features/account/components/ExportCard'
+import { PasswordNeeded, SetPasswordCard } from '@/features/account/components/SetPasswordCard'
 import { WithdrawCard } from '@/features/account/components/WithdrawCard'
 import { CustomServiceTypes } from '@/features/maintenance/components/CustomServiceTypes'
 import { Page } from '@/shared/ui/layout/page'
@@ -27,6 +28,9 @@ export function ProfilePage() {
     return null
   }
 
+  // 카카오로만 가입했으면 비밀번호를 묻는 폼을 낼 수 없음. 먼저 정하는 길로
+  const passwordSet = user.passwordSet !== false
+
   return (
     <Page eyebrow={t.eyebrows.account} title={t.profile.title}>
       <Section title={t.profile.account.title} description={t.profile.account.description}>
@@ -34,16 +38,16 @@ export function ProfilePage() {
       </Section>
 
       <Section title={t.profile.email.title} description={t.profile.email.description}>
-        <EmailForm />
+        {passwordSet ? <EmailForm /> : <PasswordNeeded />}
       </Section>
 
       {/* 계정 성격이라 화면 설정보다 앞 */}
-      <Section title={t.profile.password.title} description={t.profile.password.description}>
-        <PasswordForm />
+      <Section title={t.profile.password.title} description={passwordSet ? t.profile.password.description : undefined}>
+        {passwordSet ? <PasswordForm /> : <SetPasswordCard email={user.email} />}
       </Section>
 
       {/* 서버에 카카오 키가 있을 때만. 구역째 스스로 숨음 */}
-      <KakaoSection />
+      <KakaoSection passwordSet={passwordSet} />
 
       {/* 저장하면 화면 언어·단위가 바로 바뀜 */}
       <Section title={t.profile.region.title} description={t.profile.region.description}>
@@ -83,7 +87,7 @@ export function ProfilePage() {
 
       {/* 되돌릴 수 없는 동작은 맨 아래 */}
       <Section title={t.profile.withdraw.title} description={t.profile.withdraw.description}>
-        <WithdrawCard />
+        {passwordSet ? <WithdrawCard /> : <PasswordNeeded />}
       </Section>
     </Page>
   )

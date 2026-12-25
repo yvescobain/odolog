@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useSearchParams } from 'react-router'
 
 import { fetchKakaoLink, fetchKakaoStatus, leaveTo, startKakaoLink } from '@/features/auth/api/kakao'
+import { KakaoUnlink } from '@/features/account/components/KakaoUnlink'
 import { Button } from '@/shared/ui/base/button'
 import { Card, CardContent } from '@/shared/ui/base/card'
 import { Input } from '@/shared/ui/base/input'
@@ -17,8 +18,9 @@ import { errorMessage } from '@/shared/i18n/errorMessage'
 import type { Messages } from '@/shared/i18n/messages/ko'
 
 /** 카카오 연결 구역. 서버에 키가 없거나 상태를 못 받으면 구역째 없음 */
-export function KakaoSection() {
+export function KakaoSection({ passwordSet }: { passwordSet: boolean }) {
   const { t } = useI18n()
+  const queryClient = useQueryClient()
   const status = useQuery({ queryKey: queryKeys.kakaoStatus(), queryFn: fetchKakaoStatus, staleTime: Infinity })
   const link = useQuery({ queryKey: queryKeys.kakaoLink(), queryFn: fetchKakaoLink })
 
@@ -64,6 +66,16 @@ export function KakaoSection() {
               <p className="text-body">{t.profile.kakao.linked}</p>
               {result === 'linked' && <NoticeText message={t.profile.kakao.justLinked} />}
               {result === 'another' && <ErrorText message={t.profile.kakao.another} />}
+              {passwordSet ? (
+                <KakaoUnlink
+                  onUnlinked={() => {
+                    queryClient.setQueryData(queryKeys.kakaoLink(), { linked: false })
+                    setResult('unlinked')
+                  }}
+                />
+              ) : (
+                <p className="text-caption text-muted-foreground">{t.profile.kakao.onlyWay}</p>
+              )}
             </div>
           ) : (
             <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
@@ -82,6 +94,8 @@ export function KakaoSection() {
                 <ErrorText message={errorMessage(failure.caught, t, t.profile.kakao.failed)} />
               ) : result === 'cancelled' ? (
                 <NoticeText message={t.profile.kakao.cancelled} />
+              ) : result === 'unlinked' ? (
+                <NoticeText message={t.profile.kakao.unlinked} />
               ) : (
                 result !== null && <ErrorText message={linkFailure(result, t)} />
               )}

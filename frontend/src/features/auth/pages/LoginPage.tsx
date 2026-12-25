@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router'
 
+import { fetchKakaoStatus } from '@/features/auth/api/kakao'
 import { KakaoLoginButton } from '@/features/auth/components/KakaoLoginButton'
 import { keepKakaoReturn, readKakaoReturn } from '@/features/auth/kakaoReturn'
 import { useAuth } from '@/features/auth/context/AuthContext'
@@ -11,6 +13,8 @@ import { Field } from '@/shared/ui/form/field'
 import { Input } from '@/shared/ui/base/input'
 import { FormActions, Page } from '@/shared/ui/layout/page'
 import { ErrorText, LoadingText, NoticeText } from '@/shared/ui/state'
+import { ApiError } from '@/shared/api/client'
+import { queryKeys } from '@/shared/api/queryKeys'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import { errorMessage } from '@/shared/i18n/errorMessage'
 import type { Messages } from '@/shared/i18n/messages/ko'
@@ -25,6 +29,9 @@ export function LoginPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
+  // 비밀번호가 틀렸을 때 누구에게나 같은 카카오 안내. 가입 방법을 가려 말하면 계정이 있다는 것까지 알려 줌
+  const [loginFailed, setLoginFailed] = useState(false)
+  const kakao = useQuery({ queryKey: queryKeys.kakaoStatus(), queryFn: fetchKakaoStatus, staleTime: Infinity })
 
   // 이전 화면이 남긴 목적지(from)·안내(notice). 이번 이동에만 존재
   // notice 는 문장이 아니라 키. 언어는 이 화면이 정함
@@ -85,6 +92,7 @@ export function LoginPage() {
     // 기본 제출(새로고침) 차단
     event.preventDefault()
     setError(null)
+    setLoginFailed(false)
     setPending(true)
 
     try {
@@ -95,6 +103,7 @@ export function LoginPage() {
     } catch (caught) {
       // 401 사유는 서버가 통일
       setError(errorMessage(caught, t, t.login.failed))
+      setLoginFailed(caught instanceof ApiError && caught.code === 'LOGIN_FAILED')
     } finally {
       setPending(false)
     }
@@ -132,7 +141,12 @@ export function LoginPage() {
 
               {/* 실패가 있으면 실패만 표시 */}
               {error !== null ? (
-                <ErrorText message={error} />
+                <div className="flex flex-col gap-2">
+                  <ErrorText message={error} />
+                  {loginFailed && kakao.data?.enabled === true && (
+                    <p className="text-caption text-muted-foreground">{t.kakao.loginFailedHint}</p>
+                  )}
+                </div>
               ) : social === 'cancelled' ? (
                 <NoticeText message={t.kakao.cancelled} />
               ) : social !== null ? (

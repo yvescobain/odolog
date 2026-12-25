@@ -37,6 +37,11 @@ public class User extends BaseTimeEntity {
     @Column(nullable = false, length = 255)
     private String password;
 
+    /** 사용자가 정한 비밀번호인지. 카카오로만 가입했으면 false */
+    @ColumnDefault("true")
+    @Column(name = "password_set", nullable = false)
+    private boolean passwordSet = true;
+
     @Column(nullable = false, length = 30)
     private String nickname;
 
@@ -104,6 +109,10 @@ public class User extends BaseTimeEntity {
 
     public String getPassword() {
         return password;
+    }
+
+    public boolean isPasswordSet() {
+        return passwordSet;
     }
 
     public String getNickname() {
@@ -206,5 +215,12 @@ public class User extends BaseTimeEntity {
     /** 암호화된 문자열만 받음. 엔티티의 스프링 시큐리티 의존 방지 */
     public void changePassword(String encodedPassword) {
         this.password = encodedPassword;
+        this.passwordSet = true;
+    }
+
+    /** 카카오 가입. 아무도 모르는 값의 해시라 정한 비밀번호로 치지 않음 */
+    public void useUnknownPassword(String encodedPassword) {
+        this.password = encodedPassword;
+        this.passwordSet = false;
     }
 }

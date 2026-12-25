@@ -99,6 +99,32 @@ class FlywayMigrationTest {
         assertThat(ddl).doesNotContainIgnoringCase("check");
     }
 
+    @Test
+    @DisplayName("V21: 전에 카카오로 가입한 계정만 비밀번호 없음으로, 나중에 연결한 계정은 그대로")
+    void marksOldKakaoSignUpsAsWithoutPassword() {
+        JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+        Flyway clean = Flyway.configure().dataSource(dataSource).cleanDisabled(false).load();
+        clean.clean();
+        try {
+            Flyway.configure().dataSource(dataSource).target("20").load().migrate();
+            for (String name : List.of("kakao", "linked", "plain")) {
+                jdbc.update("insert into users (email, password, nickname, created_at, updated_at)"
+                        + " values (?, 'h', 'n', '2026-12-25 10:00:00', '2026-12-25 10:00:00')", name);
+            }
+            String link = "insert into social_accounts (user_id, provider, provider_user_id, created_at, updated_at)"
+                    + " select id, 'KAKAO', email, ?, ? from users where email = ?";
+            jdbc.update(link, "2026-12-25 10:00:00", "2026-12-25 10:00:00", "kakao");
+            jdbc.update(link, "2026-12-25 10:05:00", "2026-12-25 10:05:00", "linked");
+            clean.migrate();
+
+            assertThat(jdbc.queryForList("select email from users where password_set = 0", String.class))
+                    .containsExactly("kakao");
+        } finally {
+            clean.clean();
+            clean.migrate();
+        }
+    }
+
     private static int migrationFileCount() {
         try {
             return new PathMatchingResourcePatternResolver().getResources("classpath:db/migration/V*__*.sql").length;

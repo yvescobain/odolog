@@ -127,6 +127,12 @@ public class SocialLoginService {
         return LinkOutcome.LINKED;
     }
 
+    /** 연결 끊기. 부르는 쪽이 비밀번호를 확인한 뒤라 들어올 길이 남아 있는 계정뿐 */
+    @Transactional
+    public void unlink(Long userId) {
+        socialAccountRepository.deleteByUserIdAndProvider(userId, SocialProvider.KAKAO);
+    }
+
     /** 비밀번호가 그대로인지 맞춰 볼 값. 해시 자체를 세션에 두지 않으려고 한 번 더 해시 */
     static String fingerprint(String passwordHash) {
         return LinkToken.hash(passwordHash);
@@ -145,7 +151,7 @@ public class SocialLoginService {
         // 이미 있는 주소는 BCrypt 전에 거절. 저장 직전의 경합은 유니크 제약이 막음
         rejectTakenEmail(email);
         // 진짜 BCrypt 해시여야 함. 다른 모양이면 비밀번호 로그인이 바로 실패해 응답 시간으로 구별됨
-        user.changePassword(passwordEncoder.encode(LinkToken.generate()));
+        user.useUnknownPassword(passwordEncoder.encode(LinkToken.generate()));
 
         return transactionTemplate.execute(status -> {
             rejectTakenEmail(email);

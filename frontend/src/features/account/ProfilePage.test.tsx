@@ -15,6 +15,10 @@ vi.mock('@/features/account/components/ProfileForm', () => ({ ProfileForm: () =>
 vi.mock('@/features/account/components/EmailForm', () => ({ EmailForm: () => <p>EmailForm</p> }))
 vi.mock('@/features/account/components/PasswordForm', () => ({ PasswordForm: () => <p>PasswordForm</p> }))
 vi.mock('@/features/account/components/KakaoSection', () => ({ KakaoSection: () => <p>KakaoSection</p> }))
+vi.mock('@/features/account/components/SetPasswordCard', () => ({
+  SetPasswordCard: () => <p>SetPasswordCard</p>,
+  PasswordNeeded: () => <p>PasswordNeeded</p>,
+}))
 vi.mock('@/features/account/components/RegionForm', () => ({ RegionForm: () => <p>RegionForm</p> }))
 vi.mock('@/features/account/components/ReminderCard', () => ({ ReminderCard: () => <p>ReminderCard</p> }))
 vi.mock('@/features/account/components/AppearanceCard', () => ({ AppearanceCard: () => <p>AppearanceCard</p> }))
@@ -49,6 +53,14 @@ describe('ProfilePage', () => {
       'CompanionForm',
       'CustomServiceTypes', 'ExportCard', 'WithdrawCard',
     ])
+  })
+
+  it('카카오로만 가입했으면 비밀번호를 묻는 폼 셋 대신 정하는 길을', () => {
+    auth.user = { ...user, passwordSet: false }
+    renderWithProviders(<ProfilePage />)
+    expect(screen.getByText('SetPasswordCard')).toBeTruthy()
+    expect(screen.getAllByText('PasswordNeeded')).toHaveLength(2)
+    for (const form of ['EmailForm', 'PasswordForm', 'WithdrawCard']) expect(screen.queryByText(form)).toBeNull()
   })
 
   it('홈 화면 설치 구역은 설치할 길이 있을 때만 — 설치됐거나 못 하면 숨김', () => {

@@ -17,7 +17,9 @@ public record UserResponse(
         /** 주 1회 정비 알림 메일 */
         boolean reminderEmail,
         CompanionShape companionShape,
-        CompanionColor companionColor
+        CompanionColor companionColor,
+        /** false 면 카카오로만 가입. 비밀번호를 묻는 폼 대신 정하는 길을 안내 */
+        boolean passwordSet
 ) {
 
     public static UserResponse from(User user) {
@@ -30,7 +32,8 @@ public record UserResponse(
                 user.getUnitSystem(),
                 user.isReminderEmail(),
                 user.getCompanionShape(),
-                user.getCompanionColor()
+                user.getCompanionColor(),
+                user.isPasswordSet()
         );
     }
 }

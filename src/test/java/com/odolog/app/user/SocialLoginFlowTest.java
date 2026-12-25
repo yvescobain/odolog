@@ -35,6 +35,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
@@ -341,6 +342,44 @@ class SocialLoginFlowTest {
                 .cookie(session, new Cookie(SocialLoginController.STATE_COOKIE, "s")));
         assertThat(location(response)).isEqualTo(SCREEN + "/signup/kakao");
         assertThat(socialAccountRepository.count()).isZero();
+    }
+
+    @Test
+    @DisplayName("연결을 끊으면 카카오로 들어온 다른 세션도 끊기고, 비밀번호가 틀리면 그대로다")
+    void unlink() throws Exception {
+        User user = owner("minsu@example.com");
+        Cookie session = login("minsu@example.com");
+        kakaoSays("minsu@example.com");
+        Cookie byKakao = session(callback("code=c"));
+
+        assertThat(unlink(session, "wrong")).isEqualTo(401);
+        assertThat(socialAccountRepository.count()).isEqualTo(1);
+
+        assertThat(unlink(session, "secret")).isEqualTo(204);
+        assertThat(socialAccountRepository.existsByUserIdAndProvider(user.getId(), SocialProvider.KAKAO)).isFalse();
+        assertThat(perform(get("/api/users/me").cookie(byKakao)).getStatus()).isEqualTo(401);
+        assertThat(perform(get("/api/users/me").cookie(session)).getStatus()).isEqualTo(200);
+    }
+
+    @Test
+    @DisplayName("카카오로만 가입한 계정은 비밀번호가 없다고 답하고, 재설정으로 정하면 있다고 답한다")
+    void passwordSet() throws Exception {
+        kakaoSays("new@example.com");
+        MockHttpServletResponse done = signUp(session(callback("code=c")), "{\"nickname\":\"새차주\"}");
+        assertThat(done.getContentAsString()).contains("\"passwordSet\":false");
+        assertThat(me(done)).contains("\"passwordSet\":false");
+
+        User user = userRepository.findByEmail("new@example.com").orElseThrow();
+        passwordResetTokenRepository.save(new PasswordResetToken(user, LinkToken.hash("raw"),
+                LocalDateTime.now().plusMinutes(10)));
+        passwordResetService.confirm(new PasswordResetConfirmRequest("raw", "brand-new-secret-9"));
+
+        assertThat(me(callback("code=c"))).contains("\"passwordSet\":true");
+    }
+
+    private int unlink(Cookie session, String password) throws Exception {
+        return perform(delete("/api/auth/kakao/link").cookie(session).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"currentPassword\":\"" + password + "\"}")).getStatus();
     }
 
     private User owner(String email) {
