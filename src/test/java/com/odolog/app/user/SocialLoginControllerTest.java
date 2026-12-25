@@ -1,0 +1,109 @@
+package com.odolog.app.user;
+
+import com.odolog.app.common.auth.LoginAttemptLimiter;
+import com.odolog.app.common.exception.ErrorCode;
+import com.odolog.app.common.exception.type.AuthenticationFailedException;
+import com.odolog.app.user.KakaoClient.KakaoProfile;
+import com.odolog.app.user.SocialLoginService.Outcome;
+import com.odolog.app.user.SocialLoginService.Result;
+import com.odolog.app.user.domain.User;
+import com.odolog.app.user.dto.request.SocialSignUpRequest;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.test.util.ReflectionTestUtils;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
+/** 실제 서버로 만들기 어려운 순간들. 평소 흐름은 SocialLoginFlowTest */
+class SocialLoginControllerTest {
+
+    private static final Instant NOW = Instant.parse("2026-12-25T00:00:00Z");
+    private static final KakaoProfile PROFILE = new KakaoProfile("1", "a@odolog.com");
+
+    private final KakaoClient kakaoClient = mock(KakaoClient.class);
+    private final SocialLoginService service = mock(SocialLoginService.class);
+    private final LoginService loginService = mock(LoginService.class);
+    private final SocialLoginController controller = new SocialLoginController(kakaoClient, service, loginService,
+            new LoginAttemptLimiter(1), "https://odolog.dev", true, Clock.fixed(NOW, ZoneOffset.UTC));
+
+    private String callback() {
+        return controller.callback("c", "s", null, "s", new MockHttpServletRequest())
+                .getHeaders().getFirst("Location");
+    }
+
+    @Test
+    @DisplayName("세션을 만드는 사이 탈퇴·재설정으로 연결이 끊겼으면 그 세션을 버린다")
+    void dropsSessionWhenUnlinkedMeanwhile() {
+        User user = new User("a@odolog.com", "hash", "차주");
+        ReflectionTestUtils.setField(user, "id", 7L);
+        MockHttpSession session = new MockHttpSession();
+        when(kakaoClient.fetchProfile("c")).thenReturn(Optional.of(PROFILE));
+        when(service.findOrLink(PROFILE)).thenReturn(new Result(Outcome.LOGGED_IN, user));
+        when(loginService.startSession(any(), any())).thenReturn(session);
+        when(service.isLinked(7L, "1")).thenReturn(false);
+
+        assertThat(callback()).isEqualTo("https://odolog.dev/login?social=failed");
+        assertThat(session.isInvalid()).isTrue();
+    }
+
+    @Test
+    @DisplayName("두 탭이 동시에 연결해 유니크 제약에 걸리면 500 이 아니라 다시 누르라고 돌려보낸다")
+    void concurrentLink() {
+        when(kakaoClient.fetchProfile("c")).thenReturn(Optional.of(PROFILE));
+        when(service.findOrLink(PROFILE)).thenThrow(new DataIntegrityViolationException("dup"));
+
+        assertThat(callback()).isEqualTo("https://odolog.dev/login?social=failed");
+    }
+
+    @Test
+    @DisplayName("한 곳에서 한도를 넘기면 카카오를 부르지 않는다")
+    void limitsPerIp() {
+        when(kakaoClient.fetchProfile("c")).thenReturn(Optional.empty());
+
+        // 한도 1 의 공유 키는 다섯 배
+        for (int i = 0; i < 5; i++) {
+            assertThat(callback()).endsWith("social=failed");
+        }
+        assertThat(callback()).endsWith("social=busy");
+        verify(kakaoClient, times(5)).fetchProfile("c");
+    }
+
+    @Test
+    @DisplayName("카카오 확인은 10분이 지나면 가입에 쓸 수 없다")
+    void pendingExpires() {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.getSession().setAttribute(SocialLoginController.PENDING_ID, "1");
+        request.getSession().setAttribute(SocialLoginController.PENDING_EMAIL, "a@odolog.com");
+        request.getSession().setAttribute(SocialLoginController.PENDING_EXPIRES_AT, NOW.toEpochMilli());
+
+        assertThatThrownBy(() -> controller.signUp(
+                new SocialSignUpRequest("차주", null, null, null, null, null, null), request))
+                .isInstanceOfSatisfying(AuthenticationFailedException.class,
+                        e -> assertThat(e.getCode()).isEqualTo(ErrorCode.SIGNUP_LINK_INVALID));
+        verifyNoInteractions(service);
+    }
+
+    @Test
+    @DisplayName("운영(https)에서는 state 쿠키에 Secure 가 붙는다")
+    void secureCookie() {
+        when(kakaoClient.isEnabled()).thenReturn(true);
+        when(kakaoClient.authorizeUri(any())).thenReturn(java.net.URI.create("https://kakao.test"));
+
+        assertThat(controller.start().getHeaders().getFirst("Set-Cookie")).contains("Secure");
+    }
+}

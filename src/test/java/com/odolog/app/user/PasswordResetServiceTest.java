@@ -60,6 +60,9 @@ class PasswordResetServiceTest {
     private EmailChangeTokenRepository emailChangeTokenRepository;
 
     @Mock
+    private SocialAccountRepository socialAccountRepository;
+
+    @Mock
     private PasswordResetMailer mailer;
 
     @Mock
@@ -82,7 +85,7 @@ class PasswordResetServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new PasswordResetService(userRepository, tokenRepository, emailChangeTokenRepository, mailer, rateLimiter, sessionRegistry,
+        service = new PasswordResetService(userRepository, tokenRepository, emailChangeTokenRepository, socialAccountRepository, mailer, rateLimiter, sessionRegistry,
                 scheduled::add, transactionManager, new BCryptPasswordEncoder(), Clock.fixed(FIXED, ZoneOffset.UTC));
 
         user = new User("me@odolog.com", "old-hash", "닉네임");
@@ -388,7 +391,7 @@ class PasswordResetServiceTest {
         java.util.List<Runnable> accepted = new java.util.ArrayList<>();
         int[] calls = {0};
         PasswordResetService rejecting = new PasswordResetService(userRepository, tokenRepository,
-                emailChangeTokenRepository, mailer, rateLimiter, sessionRegistry, task -> {
+                emailChangeTokenRepository, socialAccountRepository, mailer, rateLimiter, sessionRegistry, task -> {
                     if (calls[0]++ < PasswordResetService.MAX_PENDING) {
                         throw new TaskRejectedException("full");
                     }
