@@ -151,6 +151,11 @@
 밖의 감시 서비스가 `https://odolog.dev/api/health` 를 몇 분마다 부른다. 200 이 아니면(앱이 꺼짐 502, DB 끊김 503, 서버가 없어짐) 메일이 온다.
 서버 안에서 감시하면 서버가 통째로 멈췄을 때 알릴 수 없어서 밖에 둔다. 앱을 다시 켜는 배포 때도 몇십 초 멈추므로 메일이 올 수 있다.
 
+## 카카오 로그인
+
+`/etc/odolog/odolog.env` 의 `KAKAO_CLIENT_ID`·`KAKAO_CLIENT_SECRET` 으로 켠다. 문제가 생기면 두 줄을 지우고 `sudo systemctl restart odolog` — 카카오만 꺼지고 이메일 로그인은 그대로다.
+카카오 콘솔의 리다이렉트 URI 는 `https://odolog.dev/api/auth/kakao/callback`. 켜졌는지는 `curl -s https://odolog.dev/api/auth/kakao` 가 `{"enabled":true}` 인지로 본다.
+
 ## 메일 한도
 
 최근 24시간에 400통까지 보내고 멈춘다(Gmail 은 약 500통). 닿으면 로그에 `메일 …통을 보내 … 멈춥니다` 가 남는다. 지금 몇 통인지(서버 창):
