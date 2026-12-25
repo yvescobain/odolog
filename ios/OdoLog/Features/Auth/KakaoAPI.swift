@@ -44,7 +44,10 @@ enum KakaoAPI {
     }
 
     static func login(_ ticket: KakaoTicket) async throws(APIError) -> KakaoAppResponse {
-        try await APIClient.shared.post("/api/auth/kakao/app/login", body: ticket)
+        // 교환권은 한 번짜리라 두 번 닿아도 로그인이 겹치지 않음
+        try await APIClient.shared.retryingOnce { () async throws(APIError) in
+            try await APIClient.shared.post("/api/auth/kakao/app/login", body: ticket)
+        }
     }
 
     /// 처음 온 사람의 가입 완료. 서버가 세션까지 만듦
@@ -63,7 +66,9 @@ enum KakaoAPI {
     }
 
     static func link(_ ticket: KakaoTicket) async throws(APIError) -> KakaoAppResponse {
-        try await APIClient.shared.post("/api/auth/kakao/app/link", body: ticket)
+        try await APIClient.shared.retryingOnce { () async throws(APIError) in
+            try await APIClient.shared.post("/api/auth/kakao/app/link", body: ticket)
+        }
     }
 
     static func unlink(_ password: String) async throws(APIError) {

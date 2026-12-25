@@ -45,7 +45,8 @@ final class AuthStore {
     func restore() async {
         state = .checking
         do {
-            state = .loggedIn(try await AuthAPI.fetchMe())
+            let user = try await APIClient.shared.retryingOnce { () async throws(APIError) in try await AuthAPI.fetchMe() }
+            state = .loggedIn(user)
             provisional = false
         } catch .network, .offline {
             if let cached = OfflineCache.user {

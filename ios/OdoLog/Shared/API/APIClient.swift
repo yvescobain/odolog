@@ -217,6 +217,20 @@ final class APIClient {
             .value
     }
 
+    /// 금방 끊긴 요청만 한 번 더. 앱을 막 켰거나 다른 앱에 다녀온 직후에는 쥐고 있던 연결이 죽어 있을 수 있음
+    /// 두 번 닿아도 괜찮은 요청에만. 새 기록 저장에 쓰면 두 건이 됨
+    func retryingOnce<T>(_ request: () async throws(APIError) -> T) async throws(APIError) -> T {
+        let started = ContinuousClock.now
+        do {
+            return try await request()
+        } catch {
+            // 시간 초과(20초)까지 기다린 실패는 다시 기다리게 하지 않음
+            guard error.isConnectionProblem, ContinuousClock.now - started < .seconds(5) else { throw error }
+        }
+        try? await Task.sleep(for: .milliseconds(700))
+        return try await request()
+    }
+
     /// 로그아웃·탈퇴 뒤 남은 세션 쿠키 제거
     func clearSessionCookie() {
         cookies.cookies(for: APIConfig.baseURL)?
