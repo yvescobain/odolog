@@ -83,11 +83,13 @@ class KakaoClientTest {
             "{\"id\":1,\"kakao_account\":{\"email\":\"a@b.com\"}}",
             "{\"id\":1,\"kakao_account\":{\"email_needs_agreement\":true}}",
             "{\"id\":1}"})
-    void untrustedEmailIsDropped(String body) {
+    void untrustedEmailIsDropped(String body, CapturedOutput output) {
         tokenSucceeds();
         kakao.expect(requestTo(KakaoClient.USER_URL)).andRespond(withSuccess(body, MediaType.APPLICATION_JSON));
 
         assertThat(client.fetchProfile("the-code")).contains(new KakaoProfile("1", null));
+        // 이유는 남기되 주소는 남기지 않음
+        assertThat(output).contains("카카오 이메일을 쓸 수 없음").doesNotContain("a@b.com");
     }
 
     @Test

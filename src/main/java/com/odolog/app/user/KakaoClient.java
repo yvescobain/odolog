@@ -126,6 +126,12 @@ public class KakaoClient {
     private static String verifiedEmail(KakaoAccount account) {
         if (account == null || !Boolean.TRUE.equals(account.emailVerified())
                 || !Boolean.TRUE.equals(account.emailValid())) {
+            // 주소는 남기지 않음. 동의항목 설정 문제인지 카카오계정 문제인지 가르는 값만
+            log.warn("카카오 이메일을 쓸 수 없음: 계정정보={}, 이메일={}, 동의필요={}, 유효={}, 인증={}",
+                    account != null, account != null && account.email() != null,
+                    account == null ? null : account.emailNeedsAgreement(),
+                    account == null ? null : account.emailValid(),
+                    account == null ? null : account.emailVerified());
             return null;
         }
         return account.email();
@@ -154,6 +160,7 @@ public class KakaoClient {
     }
 
     private record KakaoAccount(String email,
+                                @JsonProperty("email_needs_agreement") Boolean emailNeedsAgreement,
                                 @JsonProperty("is_email_valid") Boolean emailValid,
                                 @JsonProperty("is_email_verified") Boolean emailVerified) {
     }
