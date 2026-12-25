@@ -25,7 +25,6 @@ export function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
 
-  const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
@@ -44,6 +43,8 @@ export function LoginPage() {
   // 카카오에 다녀오면 history.state 가 없어 떠나기 전에 남긴 자리로
   const [kakaoReturn] = useState(readKakaoReturn)
   const state: typeof locationState = locationState ?? kakaoReturn
+  // 방금 이 화면의 주인이 비밀번호를 정한 경우만 주소를 채움. 세션 끊김은 다른 사람이 볼 수도 있어 비움
+  const [email, setEmail] = useState(() => (state?.notice === 'passwordReset' ? (state.owner ?? '') : ''))
   // 카카오에서 못 들어온 이유(백엔드 SocialLoginController). 주소에서는 바로 지움
   const [params, setParams] = useSearchParams()
   const [social] = useState(() => params.get('social'))

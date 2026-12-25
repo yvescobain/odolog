@@ -87,6 +87,14 @@ describe('LoginPage', () => {
     expect(auth.acknowledgeSessionEnded).toHaveBeenCalled()
   })
 
+  it('비밀번호를 막 정했으면 그 주소를 채우고, 세션이 끊긴 경우에는 비워 둔다', () => {
+    renderLogin({ notice: 'passwordReset', owner: 'me@odolog.com' })
+    expect((screen.getByLabelText('이메일') as HTMLInputElement).value).toBe('me@odolog.com')
+    cleanup()
+    renderLogin({ from: '/', notice: 'sessionEnded', owner: 'me@odolog.com' })
+    expect((screen.getByLabelText('이메일') as HTMLInputElement).value).toBe('')
+  })
+
   it('재설정 뒤에 왔으면 새 비밀번호로 로그인하라고, 세션 표시는 건드리지 않는다', () => {
     renderLogin({ notice: 'passwordReset' })
     expect(screen.getByText('비밀번호를 바꿨습니다. 새 비밀번호로 로그인해 주세요.')).toBeTruthy()

@@ -297,6 +297,7 @@ struct SetPasswordView: View {
     /// 다른 일을 하려다 온 경우의 안내
     var isRequired = false
 
+    @Environment(AuthStore.self) private var auth
     @State private var sending = false
     @State private var sent = false
     @State private var errorMessage: String?
@@ -326,6 +327,14 @@ struct SetPasswordView: View {
             }
         }
         .navigationTitle("비밀번호 정하기")
+        // 링크를 PC 에서 열어 정해도 이 화면이 바로 따라가게. 앱이 뒤에 있는 동안은 멈춰 있다가 돌아오면 이어짐
+        .task(id: sent) {
+            guard sent else { return }
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(4))
+                if await auth.confirmPasswordSet(email: email) { return }
+            }
+        }
     }
 
     private func send() {

@@ -24,6 +24,8 @@ final class AuthStore {
         }
     }
     var notice: Notice?
+    /// 로그인 화면에 미리 채울 주소. 다른 기기에서 비밀번호를 정한 직후만
+    private(set) var emailHint: String?
     /// 연결 없이 마지막 계정으로 들어온 상태. 세션이 살아 있는지 아직 모름
     private(set) var provisional = false
 
@@ -86,6 +88,7 @@ final class AuthStore {
     /// 서버가 세션을 만들어 준 뒤. 카카오 로그인·가입도 여기로
     func enter(_ user: UserResponse) {
         notice = nil
+        emailHint = nil
         provisional = false
         state = .loggedIn(user)
     }
@@ -101,6 +104,19 @@ final class AuthStore {
         endLocally(notice: nil)
     }
 
+    /// 메일 링크로 비밀번호를 정했는지. 정하면 서버가 이 세션도 끊으므로 401 로 앎
+    func confirmPasswordSet(email: String) async -> Bool {
+        do {
+            _ = try await AuthAPI.fetchMe()
+            return false
+        } catch {
+            guard error.status == 401, user != nil else { return false }
+        }
+        endLocally(notice: .passwordReset)
+        emailHint = email
+        return true
+    }
+
     /// 탈퇴·재설정처럼 서버가 이미 세션을 끊은 경우
     func endLocally(notice: Notice?) {
         APIClient.shared.clearSessionCookie()
@@ -109,6 +125,7 @@ final class AuthStore {
         QuickActions.clear()
         OfflineCache.clear()
         provisional = false
+        emailHint = nil
         self.notice = notice
         state = .loggedOut
     }

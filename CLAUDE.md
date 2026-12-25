@@ -308,6 +308,7 @@
       연결 뒤에는 이메일이 아니라 카카오 회원번호로 찾는다. 처음 온 사람은 닉네임을 정한 뒤에 계정이 생긴다 — 그 사이 회원번호·이메일은 화면이 아니라 세션에 10분.
       `state` 쿠키가 안 맞으면 카카오에 묻지 않는다. 토큰은 저장하지 않는다. 카카오로 가입한 계정의 비밀번호는 아무도 모르는 값의 BCrypt 해시이고 `users.password_set` 이 false 다.
       화면은 그 값으로 비밀번호를 묻는 폼(이메일 변경·탈퇴·연결 끊기) 대신 재설정 메일로 정하는 길을 낸다. 비밀번호를 정하는 곳은 `changePassword()` 만 부른다(true 로 바뀜).
+      링크를 보낸 화면(웹 `SetPasswordCard`·iOS `SetPasswordView`)은 4초마다 `/me` 를 물어, 다른 기기에서 정해 401 이 오면 새 비밀번호로 로그인하는 화면으로 간다.
       로그인한 채로 붙이는 연결(내 정보, `POST /api/auth/kakao/link`)은 이메일을 보지 않는 대신 현재 비밀번호를 확인한다 — 잠깐 열린 화면에서 남이 자기 카카오를 붙이지 못하게.
       어느 계정에 붙일지는 세션에 두고(`state` 앞머리 `link.`), 돌아왔을 때 비밀번호가 그대로인지 다시 본다. 결과는 `/me?kakao=` 로. 끊기(`DELETE`)도 비밀번호를 확인하고 다른 세션을 끊는다.
       로그인 실패의 카카오 안내는 가입 여부와 무관하게 누구에게나 같다 — 가려서 말하면 계정이 있다는 것까지 알려 준다.
@@ -640,7 +641,7 @@
 
 **서버·웹·iOS 가 따로 가진 같은 값**(종류 목록·입력 상한·환산 숫자·오류 코드, iOS 문구의 네 언어)은 `app/platformSync.test.ts` 가 대조한다 — 한쪽만 고치면 실패한다.
 
-테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 850개(파일 104개) — 순수 함수, 사전 누락,
+테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 852개(파일 104개) — 순수 함수, 사전 누락,
 의존 방향, `cn` 토큰 인식, 그리고 `renderWithProviders` 로 그려 보는 `MaintenanceSection`·`MaintenanceForm`·`FuelSection`·`FuelForm`·`GettingStartedCard`·`DateInput`(드럼 휠)·`ResetPasswordPage`·`SignUpCompletePage`·`EmailChangeConfirmPage`·`OdometerForm`·`MonthlyCostChart`·`ScreenErrorBoundary`·`DialogProvider`, 화면 단위로 로그인·가입·재설정 요청·내 정보 폼·카드(언어/단위·알림 메일·내보내기·설치)·공유 셋·차량 목록·등록·정보 폼·차량 상세(주인/공유받은 사람)·보호 라우트·홈 갈림·홈 대시보드·헤더,
 카드 단위로 다음 정비·연비/전비·일정·지출·내 정비 종류, 그리고 `AuthProvider`(세션 복구·401·늦게 온 응답)·테마·사진 다시 그리기·차 색 견본·주행선·약관 화면, 사전 네 벌의 문장 함수를 전부 불러 보는 `messages.test.ts`(빈칸·undefined 가 섞이면 실패).
 API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E 가 본다.

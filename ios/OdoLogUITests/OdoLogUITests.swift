@@ -286,7 +286,7 @@ final class OdoLogUITests: XCTestCase {
         wait(text("탈퇴했습니다"), "로그인 화면에서 알려야 함")
     }
 
-    func test7_카카오로_가입하고_다시_들어온다() {
+    func test7_카카오로_가입하고_다시_들어온다() throws {
         app.launch()
         if app.tabBars.buttons["내 정보"].waitForExistence(timeout: 5) { logOut() }
         let kakao = app.buttons["카카오 로그인"].firstMatch
@@ -313,6 +313,56 @@ final class OdoLogUITests: XCTestCase {
         tap(kakao, "카카오 로그인")
         allowKakaoWindow()
         wait(app.tabBars.buttons["홈"], "두 번째부터는 바로 로그인", timeout: 15)
+
+        // 링크를 다른 기기에서 열어 비밀번호를 정함. 앱은 아무것도 누르지 않아도 로그인 화면으로
+        app.tabBars.buttons["내 정보"].tap()
+        tap(app.buttons["비밀번호 정하기"].firstMatch, "비밀번호 정하기")
+        tap(app.buttons["비밀번호 정하는 링크 받기"].firstMatch, "링크 받기")
+        wait(text("링크를 kakao-"), "보냈다고 알려야 함")
+        // 시험 함수를 async 로 만들면 실패했을 때 끝나지 않고 멈춰 있음
+        let done = expectation(description: "비밀번호 정함")
+        var status = 0
+        Task {
+            status = (try? await setPasswordElsewhere("brand-new-7305")) ?? 0
+            done.fulfill()
+        }
+        wait(for: [done], timeout: 20)
+        XCTAssertEqual(status, 204, "비밀번호가 정해져야 함")
+        wait(text("새 비밀번호로 로그인해"), "정한 것을 스스로 알아채야 함", timeout: 12)
+        XCTAssertEqual(app.textFields.firstMatch.value as? String, "kakao-\(email)", "주소가 채워져 있어야 함")
+        shot("kakao-password-set")
+        let secret = app.secureTextFields.firstMatch
+        secret.tap()
+        secret.typeText("brand-new-7305")
+        app.buttons["로그인"].firstMatch.tap()
+        let later = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["나중에"]
+        if later.waitForExistence(timeout: 3) { later.tap() }
+        wait(app.tabBars.buttons["홈"], "새 비밀번호로 들어가야 함", timeout: 15)
+    }
+
+    /// 서버 로그의 재설정 링크로 비밀번호를 정함. 앱과 쿠키를 나누지 않아 다른 기기와 같음
+    private func setPasswordElsewhere(_ newPassword: String) async throws -> Int {
+        let server = try XCTUnwrap(env["ODOLOG_TEST_SERVER"])
+        let log = try XCTUnwrap(env["ODOLOG_TEST_LOG"])
+        var token: String?
+        for _ in 0..<20 where token == nil {
+            try await Task.sleep(for: .milliseconds(500))
+            let line = try String(contentsOfFile: log, encoding: .utf8).split(separator: "\n").last { $0.contains("재설정 링크") }
+            token = line?.split(separator: "=").last.map(String.init)
+        }
+        let session = URLSession(configuration: .ephemeral)
+        var status = 0
+        // 첫 요청은 CSRF 쿠키를 받아 옴
+        for _ in 0..<2 {
+            var request = URLRequest(url: try XCTUnwrap(URL(string: server + "/api/users/password-reset")))
+            request.httpMethod = "PATCH"
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            let csrf = session.configuration.httpCookieStorage?.cookies?.first { $0.name == "XSRF-TOKEN" }
+            request.setValue(csrf?.value, forHTTPHeaderField: "X-XSRF-TOKEN")
+            request.httpBody = try JSONEncoder().encode(["token": XCTUnwrap(token), "newPassword": newPassword])
+            status = (try await session.data(for: request).1 as? HTTPURLResponse)?.statusCode ?? 0
+        }
+        return status
     }
 
     func test8_카카오_창을_취소해도_다시_열린다() {

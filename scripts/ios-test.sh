@@ -65,7 +65,7 @@ CODE=$(send /api/users "$BODY")
 
 echo "▶ 앱 시험 ($DEVICE)"
 rm -rf build/ios-test.xcresult
-TEST_RUNNER_ODOLOG_TEST_SERVER=$SERVER TEST_RUNNER_ODOLOG_TEST_EMAIL=$EMAIL TEST_RUNNER_ODOLOG_TEST_PASSWORD=$PASSWORD \
+TEST_RUNNER_ODOLOG_TEST_SERVER=$SERVER TEST_RUNNER_ODOLOG_TEST_LOG=$PWD/$LOG TEST_RUNNER_ODOLOG_TEST_EMAIL=$EMAIL TEST_RUNNER_ODOLOG_TEST_PASSWORD=$PASSWORD \
   xcodebuild test -project ios/OdoLog.xcodeproj -scheme OdoLog -destination "platform=iOS Simulator,name=$DEVICE" \
   -resultBundlePath build/ios-test.xcresult "$@" >"$WORK/test.log" 2>&1 && OK=1 || OK=0
 grep -E "Test Case.*(passed|failed)|error:|XCTAssert" "$WORK/test.log" | sed -E "s/^.*(Test Case '-\[OdoLogUITests\.OdoLogUITests )/  /" | sort -u || true

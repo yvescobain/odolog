@@ -91,6 +91,7 @@ struct LoginView: View {
             .scrollDismissesKeyboard(.interactively)
             .background(Odo.background)
             .toolbar(.hidden, for: .navigationBar)
+            .onAppear { if email.isEmpty, let hint = auth.emailHint { email = hint } }
             .task { showsKakao = await KakaoAPI.isAvailable() }
         }
     }
