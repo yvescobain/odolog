@@ -774,7 +774,7 @@ H-9 는 2026-10-16 19:24(서울)에 `Pacific/Kiritimati`(오늘이 이미 10/17)
 
 ### 2026-12-26 차 그림의 다음 단계
 
-- [ ] iOS 앱에도. 치수(`carShapes.ts`)와 짐작 표(`bodyType.ts`)를 옮기고 그리기는 Metal 로. 그때 `platformSync.test.ts` 의 차 종류 대조에 iOS 를 더한다
+- [ ] iOS 앱에도. 치수(`carShapes.ts`)와 짐작 표(`bodyTypeModels.ts`)를 옮기고 그리기는 Metal 로. 그때 `platformSync.test.ts` 의 차 종류 대조에 iOS 를 더한다
 - [ ] 내 차 사진 올리기. 사진이 있으면 그림 대신
 
 ### 2026-12-23 차 색을 직접 고르기

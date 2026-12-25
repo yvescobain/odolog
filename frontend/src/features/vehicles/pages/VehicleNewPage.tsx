@@ -40,7 +40,7 @@ export function VehicleNewPage() {
   const [fuelType, setFuelType] = useState<FuelType | null>(null)
   // 직접 고른 차 종류. null 이면 모델명으로 짐작
   const [bodyType, setBodyType] = useState<BodyType | null>(null)
-  const shownBodyType = bodyTypeOf(bodyType, modelName)
+  const shownBodyType = bodyTypeOf(bodyType, modelName, manufacturer)
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
 
@@ -136,7 +136,7 @@ export function VehicleNewPage() {
                 )}
               </div>
 
-              <BodyTypeSelect id="body-type" value={bodyType} modelName={modelName} onChange={setBodyType} />
+              <BodyTypeSelect id="body-type" value={bodyType} modelName={modelName} manufacturer={manufacturer} onChange={setBodyType} />
 
               <PaintPicker name="new-vehicle-color" value={color} onChange={setColor} />
 

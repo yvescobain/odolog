@@ -127,7 +127,7 @@ export function VehicleDetailPage() {
     setOdometerConflict(null)
   }
 
-  const bodyType = bodyTypeOf(vehicle.bodyType, vehicle.modelName)
+  const bodyType = bodyTypeOf(vehicle.bodyType, vehicle.modelName, vehicle.manufacturer)
 
   // 공유받은 차는 기록만. 차량 정보·주기·삭제·공유는 주인만(서버 403)
   const isOwner = vehicle.role !== 'MEMBER'

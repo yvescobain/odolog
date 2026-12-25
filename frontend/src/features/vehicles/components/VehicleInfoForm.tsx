@@ -39,7 +39,7 @@ export function VehicleInfoForm({
   onUpdated: (vehicle: VehicleResponse) => void
 }) {
   const { t } = useI18n()
-  const guess = guessBodyType(vehicle.modelName)
+  const guess = guessBodyType(vehicle.modelName, vehicle.manufacturer)
   const [open, setOpen] = useState(false)
   // 닫으면 포커스를 다시 생긴 수정 버튼으로. 폼과 함께 사라져 body 로 떨어지지 않게
   const editButtonRef = useRef<HTMLButtonElement>(null)
@@ -242,7 +242,13 @@ function EditForm({
         />
       </Field>
 
-      <BodyTypeSelect id="edit-body-type" value={bodyType} modelName={modelName} onChange={setBodyType} />
+      <BodyTypeSelect
+        id="edit-body-type"
+        value={bodyType}
+        modelName={modelName}
+        manufacturer={manufacturer}
+        onChange={setBodyType}
+      />
 
       <PowertrainSelect id="edit-powertrain" value={powertrain} onChange={setPowertrain} />
 

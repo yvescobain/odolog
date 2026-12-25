@@ -615,7 +615,7 @@
 - **차 그림**(`features/vehicles/components/CarStage` + `car/`)은 외부 라이브러리·3D 파일 없이 직접 그린다(WebGL2, 지연 조각 gzip 9kB). 차량 상세 맨 위와 등록 폼에만.
   치수는 `carShapes.ts`(종류마다 한 묶음, m 단위), 그물은 `carMesh.ts`, 램프·문 틈·유리는 `carShader.ts` 가 자리로 계산해 그린다. **셰이더 문자열 안에 주석을 적지 않는다** — 배포본에 그대로 나간다.
   **바뀔 때만 한 번 그린다**(끌기·화살표·색·크기). 캐릭터처럼 쉬지 않고 그리게 하지 않는다. WebGL2 가 없으면 자리째 사라진다. 떠날 때 GPU 자리를 돌려주므로 캔버스는 붙을 때마다 새로 만든다.
-  종류는 `bodyTypeOf`(고른 값 > `bodyType.ts` 의 모델명 짐작 > 없음). 짐작은 저장하지 않는다(규칙 18). 짐작 표는 확실한 이름만, 위에서부터 처음 맞는 것이라 **순서가 뜻을 가진다**. 특정 회사 차를 본뜨지 않는다(2026-12-26, 사용자가 제네시스 닮은 시안을 물림). iOS 에는 아직 없다
+  종류는 `bodyTypeOf`(고른 값 > `bodyType.ts` 의 모델명 짐작 > 없음). 짐작은 저장하지 않는다(규칙 18). 이름 목록은 `bodyTypeModels.ts`(국산·해외 3,200개쯤, 네 언어 표기) — 이름만 쉼표로 적으면 되고 **가장 긴 이름이 이겨** 순서는 상관없다. 숫자뿐인 이름은 제조사를 붙여 적는다(`푸조 308`). 이름마다 제 종류로 나오는지와 두 종류에 겹치지 않는지는 시험이 본다. 특정 회사 차를 본뜨지 않는다(2026-12-26, 사용자가 제네시스 닮은 시안을 물림). iOS 에는 아직 없다
 - 차 색은 목록·고르는 칸의 견본(`PaintChip`)과 차 그림의 차체뿐이다. 값은 `index.css` 의 `--swatch-*`, iOS `Tokens.swift` 와 같은지 `paint.test.ts` 가 본다
 - **검색 노출**: 문서 제목·설명·`canonical`·`hreflang`·`noindex` 는 `app/usePageHead` 하나가 정한다. 검색에 올릴 화면을 더하면 `INDEXED_PATHS`·`public/sitemap.xml`·`tools/prerender.mjs`·nginx 를 같이.
   - **공개 화면은 빌드가 본문까지 그려 둔다**(`tools/prerender.mjs`, `npm run build` 끝에서 jsdom 으로). `index.html`(한국어 소개)·`en`·`ja`·`zh`·`privacy`·`terms`.html, 나머지 화면은 빈 껍데기 `app.html`.
@@ -649,7 +649,7 @@
 
 **서버·웹·iOS 가 따로 가진 같은 값**(종류 목록·입력 상한·환산 숫자·오류 코드, iOS 문구의 네 언어)은 `app/platformSync.test.ts` 가 대조한다 — 한쪽만 고치면 실패한다.
 
-테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 889개(파일 109개) — 순수 함수, 사전 누락,
+테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 902개(파일 109개) — 순수 함수, 사전 누락,
 의존 방향, `cn` 토큰 인식, 그리고 `renderWithProviders` 로 그려 보는 `MaintenanceSection`·`MaintenanceForm`·`FuelSection`·`FuelForm`·`GettingStartedCard`·`DateInput`(드럼 휠)·`ResetPasswordPage`·`SignUpCompletePage`·`EmailChangeConfirmPage`·`OdometerForm`·`MonthlyCostChart`·`ScreenErrorBoundary`·`DialogProvider`, 화면 단위로 로그인·가입·재설정 요청·내 정보 폼·카드(언어/단위·알림 메일·내보내기·설치)·공유 셋·차량 목록·등록·정보 폼·차량 상세(주인/공유받은 사람)·보호 라우트·홈 갈림·홈 대시보드·헤더,
 카드 단위로 다음 정비·연비/전비·일정·지출·내 정비 종류, 그리고 `AuthProvider`(세션 복구·401·늦게 온 응답)·테마·사진 다시 그리기·차 색 견본·주행선·차 그림(그물·모델명 짐작·정리)·약관 화면, 사전 네 벌의 문장 함수를 전부 불러 보는 `messages.test.ts`(빈칸·undefined 가 섞이면 실패).
 API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E 가 본다.

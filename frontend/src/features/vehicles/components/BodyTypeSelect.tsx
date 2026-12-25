@@ -12,16 +12,19 @@ export function BodyTypeSelect({
   id,
   value,
   modelName,
+  manufacturer,
   onChange,
 }: {
   id: string
   /** 직접 고른 값. null 이면 자동 */
   value: BodyType | null
   modelName: string
+  /** 푸조 308 처럼 숫자뿐인 모델명을 알아보는 데 씀 */
+  manufacturer: string
   onChange: (value: BodyType | null) => void
 }) {
   const { t } = useI18n()
-  const guess = guessBodyType(modelName)
+  const guess = guessBodyType(modelName, manufacturer)
   return (
     <Field label={t.vehicles.form.bodyType} htmlFor={id} hint={t.vehicles.form.bodyTypeHint}>
       <WheelSelect<BodyType | typeof AUTO>
