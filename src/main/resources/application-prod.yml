@@ -31,3 +31,6 @@ odolog:
     allowed-origins: ${CORS_ALLOWED_ORIGINS}
   app:
     base-url: ${APP_BASE_URL}
+  # 화면과 API 가 같은 호스트
+  kakao:
+    redirect-uri: ${APP_BASE_URL}/api/auth/kakao/callback

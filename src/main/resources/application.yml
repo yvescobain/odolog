@@ -95,6 +95,11 @@ odolog:
     daily-limit: ${MAIL_DAILY_LIMIT:400}
     # 그중 비밀번호 재설정·주소 변경만 쓰는 마지막 몫
     daily-reserve: 100
+  # 카카오 로그인. 키가 비면 카카오 로그인만 꺼짐. 돌아올 주소는 카카오 콘솔에 등록한 것과 글자까지 같아야 함
+  kakao:
+    client-id: ${KAKAO_CLIENT_ID:}
+    client-secret: ${KAKAO_CLIENT_SECRET:}
+    redirect-uri: http://localhost:8080/api/auth/kakao/callback
 
 # API 문서 기본 끔. 인증 없이 엔드포인트 구조 노출 방지. dev 프로파일이 켬
 # Swagger UI 의 CSRF 헤더 전송은 켜질 때 대비
