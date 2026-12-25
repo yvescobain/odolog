@@ -154,7 +154,7 @@
 ## 카카오 로그인
 
 `/etc/odolog/odolog.env` 의 `KAKAO_CLIENT_ID`·`KAKAO_CLIENT_SECRET` 으로 켠다. 문제가 생기면 두 줄을 지우고 `sudo systemctl restart odolog` — 카카오만 꺼지고 이메일 로그인은 그대로다.
-카카오 콘솔의 리다이렉트 URI 는 `https://odolog.dev/api/auth/kakao/callback`. 켜졌는지는 `curl -s https://odolog.dev/api/auth/kakao` 가 `{"enabled":true}` 인지로 본다.
+카카오 콘솔의 리다이렉트 URI 는 `https://odolog.dev/api/auth/kakao/callback`. 켜졌는지는 `curl -s https://odolog.dev/api/auth/kakao` 가 `{"enabled":true,"app":true}` 인지로 본다(`app` 은 iOS 앱의 카카오 버튼이 보는 값).
 
 ## 메일 한도
 

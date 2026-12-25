@@ -312,6 +312,9 @@
       어느 계정에 붙일지는 세션에 두고(`state` 앞머리 `link.`), 돌아왔을 때 비밀번호가 그대로인지 다시 본다. 결과는 `/me?kakao=` 로. 끊기(`DELETE`)도 비밀번호를 확인하고 다른 세션을 끊는다.
       로그인 실패의 카카오 안내는 가입 여부와 무관하게 누구에게나 같다 — 가려서 말하면 계정이 있다는 것까지 알려 준다.
       **비밀번호 재설정은 카카오 연결도 끊는다** — 메일함을 잠깐 가졌던 사람이 연결해 둔 카카오가 남지 않게. `KAKAO_CLIENT_ID`·`KAKAO_CLIENT_SECRET` 이 비면 이 기능만 꺼진다
+      **iOS 앱**은 시스템 로그인 창에서 `start?app=<앱만 아는 값의 SHA-256>` 을 연다. 그 창은 앱과 쿠키를 나누지 않으므로 callback 은 세션을 만들지 않고 한 번짜리 교환권(`KakaoAppTickets`, 메모리·2분)만
+      `odolog://kakao?ticket=` 으로 넘기고, 앱이 원래 값과 함께 `POST …/app/login`(로그인)·`…/app/link`(연결, 앞서 `POST …/link` 로 비밀번호를 확인한 세션만)에 내야 자기 세션을 받는다.
+      교환권이 `odolog://` 를 가로챈 다른 앱에 새도 원래 값 없이는 못 쓴다. 결과는 예외가 아니라 `outcome` 문자열
 16. **오류는 코드로 말한다.** 우리 예외는 전부 `ApiException` 을 이어받고
     생성자가 `ErrorCode` 를 **필수로** 받는다. 응답은 `{ code, message, field?, retryAfterMinutes? }` 이고
     화면은 `code` 로 자기 언어의 문구를 고른다. `message` 는 로그·개발자용 한국어 원문이라
@@ -504,7 +507,7 @@
 테스트 쪽에서 DB 주소 한 줄만 빠져도 테스트(create-drop)가 운영 DB 에 붙는다.
 대가로 세션·쿠키·페이지 상한처럼 양쪽이 같아야 하는 키는 두 번 적고 **`ConfigParityTest` 가 같은지 본다.**
 
-테스트 종류 (`./gradlew test`, 1044개):
+테스트 종류 (`./gradlew test`, 1051개):
 
 - Mockito 단위 테스트 · `@WebMvcTest`(서비스는 `@MockitoBean`) · `@DataJpaTest`(`@Import(JpaAuditingConfig.class)`)
 - **`@SpringBootTest` 열일곱** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는
@@ -673,6 +676,8 @@ API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E �
 - 주행거리 급증(3배 이상이면서 1만km 이상)은 저장 전에 묻는다 — `OdometerCheck`(웹 `odometer.ts` 의 사본)와 `.odometerJumpConfirm`. 주행거리 갱신·정비·주유·빠른 정비 넷이 쓴다
 - **사전 점검**: 명령줄 빌드(`xcodebuild`)는 새 문구를 `Localizable.xcstrings` 에 넣지 않는다. 문구를 더하면 사전에 네 언어를 직접 넣고, 한글 리터럴이 전부 키로 있는지 대조한다(키는 `\(…)` 가 `%@`, 정수는 `%lld`)
 - **가져오기는 파일의 `vehicles` 를 원래 바이트로 잘라 보낸다**(`JSONSlice`). `JSONSerialization` 으로 다시 쓰면 40.1 이 40.100000000000001 이 되어 400
+- **카카오 로그인**(`Features/Auth/KakaoAPI`·`KakaoViews`): 카카오 SDK 없이 시스템 로그인 창(`webAuthenticationSession`). 서버의 상태 응답에 `app: true` 가 있을 때만 버튼을 보인다 — 옛 서버면 창이 웹 화면에 갇힌다.
+  `passwordSet` 이 false 면 비밀번호를 묻는 화면(이메일 변경·탈퇴) 자리에 `SetPasswordView`. **이 버튼이 있으면 앱 스토어 심사에 Sign in with Apple 같은 로그인이 하나 더 필요하다**(`docs/APPSTORE.md`)
 - 메일 링크: `odolog://signup/complete?token=`·`odolog://reset-password?token=`·`odolog://email-change/confirm?token=`·`odolog://vehicle-invitations/accept?token=`(공유 수락 시트)·`odolog://vehicles/{id}` 를 받는다. `?new=fuel`·`maintenance`·`services`(시작하기의 빠른 정비) 를 붙이면 그 차의 새 기록 폼까지 연다(다른 폼이 열려 있으면 열지 않음).
   **앱 아이콘 빠른 동작**(`App/QuickActions`)이 이 링크를 쓴다 — 홈 요약의 차량으로 위젯과 같은 때에 다시 만들고(한 대면 주유·정비, 여러 대면 차마다 주유, 넷까지), 로그아웃하면 지운다. 웹 https 링크도 같은 경로로 받게 돼 있어 Universal Links 만 붙이면 된다
 - **화면 문구는 `OdoLog/Localizable.xcstrings`**(원문 한국어 + en·ja·zh-Hans). 언어는 웹과 같은 순서 — 계정 언어 > 로그인 전에 고른 언어(`odolog-language`) > 기기 언어.
@@ -709,7 +714,7 @@ API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E �
   안 실어 보내고, 모든 쓰기가 403 `CSRF_REJECTED` 다. 웹은 브라우저가 `http://localhost` 를 안전한 곳으로 봐서 같은 설정에서도 돈다
 - 화면 문구는 `code` 로 고른다(규칙 16). 서버 enum 값(`language` 등)은 **문자열로 받는다** — 옛 앱이 새 값에 해독 실패하지 않게
 - **앱이 나가면 API 는 뒤로 호환되게만 바꾼다** — 옛 버전 앱이 남는다. 칸을 지우거나 이름을 바꾸지 않고 더한다
-- **화면 시험**: `./scripts/ios-test.sh`(XCUITest 6개, 약 5분) — 테스트 서버(18080)와 새 계정을 스스로 만들고, 로그인·등록·주유·정비·주기·삭제·언어·지출·일정·탈퇴를 누른다. 앞 시험의 기록을 뒤 시험이 쓰므로 순서대로 전부 돌린다. 화면 문구를 바꾸면 `OdoLogUITests` 도 본다. CI 에서는 빌드만 한다(서버가 필요해서)
+- **화면 시험**: `./scripts/ios-test.sh`(XCUITest 8개, 약 6분) — 테스트 서버(18080)와 새 계정을 스스로 만들고, 로그인·등록·주유·정비·주기·삭제·언어·지출·일정·카카오·탈퇴를 누른다. 카카오는 대역(`FakeKakaoClient`, `--odolog.fake-kakao=이메일`)이라 카카오 화면 없이 바로 돌아온다. 앞 시험의 기록을 뒤 시험이 쓰므로 순서대로 전부 돌린다. 화면 문구를 바꾸면 `OdoLogUITests` 도 본다. CI 에서는 빌드만 한다(서버가 필요해서)
 - **넓은 화면(펼친 iPhone Duo)**: 배치는 기기·방향·크기 등급이 아니라 **지금 쓸 수 있는 폭**으로 정한다(`Shared/Design/AdaptiveWidth`). 720pt 부터 홈·차량 상세가 두 열(`Screen(usesColumns: true)` + `AdaptiveColumns`), 나머지 화면과 `OdoForm`·`OdoList` 는 640pt 로 제한.
   두 열은 `if` 로 가르지 않고 `AnyLayout` 으로 바꾼다 — 다시 만들면 접고 펼 때 안쪽 상태가 사라진다. 안전 영역은 좌우가 다르다(세로 탭 바가 한쪽에만). `UIScreen.main`·기기 종류·방향으로 배치를 정하지 않는다.
   시험은 `ODOLOG_SIMULATOR="iPhone Duo" ./scripts/ios-test.sh -only-testing:OdoLogUITests/DuoUITests`(iOS 27.1 이상 시뮬레이터). 나머지 화면 시험은 가로 탭 바를 찾으므로 일반 아이폰에서 돌린다

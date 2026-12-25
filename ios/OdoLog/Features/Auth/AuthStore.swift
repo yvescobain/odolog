@@ -74,15 +74,16 @@ final class AuthStore {
     }
 
     func login(email: String, password: String) async throws(APIError) {
-        let user = try await AuthAPI.login(LoginRequest(email: email, password: password))
-        notice = nil
-        provisional = false
-        state = .loggedIn(user)
+        enter(try await AuthAPI.login(LoginRequest(email: email, password: password)))
     }
 
     /// 가입 완료. 서버가 세션까지 만듦
     func signUp(_ request: SignUpRequest) async throws(APIError) {
-        let user = try await AuthAPI.signUp(request)
+        enter(try await AuthAPI.signUp(request))
+    }
+
+    /// 서버가 세션을 만들어 준 뒤. 카카오 로그인·가입도 여기로
+    func enter(_ user: UserResponse) {
         notice = nil
         provisional = false
         state = .loggedIn(user)

@@ -53,11 +53,12 @@ class ApiAccessTest {
             "PATCH /api/users/password-reset",
             "POST /api/users/email-change/confirm",
             "POST /api/reminders/unsubscribe",
-            // 카카오 로그인. callback 은 state 쿠키, signup 은 세션에 둔 카카오의 답이 문지기
+            // 카카오 로그인. callback 은 state 쿠키, signup 은 세션에 둔 카카오의 답, app/login 은 교환권이 문지기
             "GET /api/auth/kakao",
             "GET /api/auth/kakao/start",
             "GET /api/auth/kakao/callback",
-            "POST /api/auth/kakao/signup");
+            "POST /api/auth/kakao/signup",
+            "POST /api/auth/kakao/app/login");
 
     private static final String NO_BODY = "";
 

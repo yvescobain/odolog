@@ -111,10 +111,10 @@ class SocialLoginFlowTest {
     @Test
     @DisplayName("키가 없으면 꺼져 있다고 답하고, 눌러도 카카오로 보내지 않는다")
     void disabled() throws Exception {
-        assertThat(perform(get("/api/auth/kakao")).getContentAsString()).isEqualTo("{\"enabled\":true}");
+        assertThat(perform(get("/api/auth/kakao")).getContentAsString()).isEqualTo("{\"enabled\":true,\"app\":true}");
 
         when(kakaoClient.isEnabled()).thenReturn(false);
-        assertThat(perform(get("/api/auth/kakao")).getContentAsString()).isEqualTo("{\"enabled\":false}");
+        assertThat(perform(get("/api/auth/kakao")).getContentAsString()).isEqualTo("{\"enabled\":false,\"app\":true}");
         assertThat(location(perform(get("/api/auth/kakao/start")))).isEqualTo(SCREEN + "/login?social=failed");
     }
 
@@ -260,6 +260,76 @@ class SocialLoginFlowTest {
     }
 
     @Test
+    @DisplayName("앱은 로그인 창에서 교환권만 받고, 자기만 아는 값과 함께 내야 로그인된다")
+    void appLogin() throws Exception {
+        owner("minsu@example.com");
+        kakaoSays("minsu@example.com");
+
+        String ticket = ticket("v1");
+        // 로그인 창의 쿠키함에는 세션도 연결도 만들지 않음
+        assertThat(sessions()).isZero();
+        assertThat(socialAccountRepository.count()).isZero();
+        assertThat(redeem("login", ticket, "guess", null).getContentAsString()).contains("\"FAILED\"");
+        assertThat(redeem("login", ticket, "v1", null).getContentAsString()).contains("\"FAILED\"");
+        assertThat(sessions()).isZero();
+
+        MockHttpServletResponse done = redeem("login", ticket("v2"), "v2", null);
+        assertThat(done.getContentAsString()).contains("\"LOGGED_IN\"").contains("minsu@example.com");
+        assertThat(me(done)).contains("minsu@example.com");
+
+        // 두 번째부터는 이메일이 아니라 연결 표에서 찾음. 그때도 사용자 정보가 실려야 함
+        MockHttpServletResponse again = redeem("login", ticket("v3"), "v3", null);
+        assertThat(again.getContentAsString()).contains("\"LOGGED_IN\"").contains("minsu@example.com");
+    }
+
+    @Test
+    @DisplayName("앱으로 처음 온 사람도 닉네임을 정하면 가입되고 그대로 로그인된다")
+    void appSignUp() throws Exception {
+        kakaoSays("new@example.com");
+        MockHttpServletResponse first = redeem("login", ticket("v"), "v", null);
+        assertThat(first.getContentAsString()).isEqualTo("{\"outcome\":\"SIGNUP_REQUIRED\",\"user\":null}");
+
+        MockHttpServletResponse done = signUp(session(first), "{\"nickname\":\"새차주\"}");
+        assertThat(done.getStatus()).isEqualTo(201);
+        assertThat(me(done)).contains("new@example.com").contains("\"passwordSet\":false");
+    }
+
+    @Test
+    @DisplayName("앱에서 시작했으면 취소·실패도 앱으로 돌려보내고, 모양이 틀린 시작은 카카오로 보내지 않는다")
+    void appFailures() throws Exception {
+        assertThat(appWindow("v", "error=access_denied")).isEqualTo("odolog://kakao?result=cancelled");
+        when(kakaoClient.fetchProfile("c")).thenReturn(Optional.empty());
+        assertThat(appWindow("v", "code=c")).isEqualTo("odolog://kakao?result=failed");
+        assertThat(location(perform(get("/api/auth/kakao/start?app=short")))).isEqualTo("odolog://kakao?result=failed");
+        // 남이 만든 state 로는 교환권이 나오지 않음
+        assertThat(location(perform(get("/api/auth/kakao/callback?code=c&state=app." + LinkToken.hash("v") + ".x"))))
+                .isEqualTo("odolog://kakao?result=failed");
+
+        kakaoSays(null);
+        assertThat(redeem("login", ticket("v"), "v", null).getContentAsString()).contains("\"EMAIL_REQUIRED\"");
+        when(kakaoClient.isEnabled()).thenReturn(false);
+        assertThat(location(perform(get("/api/auth/kakao/start?app=" + LinkToken.hash("v")))))
+                .isEqualTo("odolog://kakao?result=failed");
+    }
+
+    @Test
+    @DisplayName("앱에서 연결하려면 비밀번호를 먼저 확인한 세션이어야 하고, 확인은 한 번만 쓴다")
+    void appLink() throws Exception {
+        owner("minsu@example.com");
+        Cookie session = login("minsu@example.com");
+        kakaoSays(null);
+
+        assertThat(redeem("link", ticket("v"), "v", null).getStatus()).isEqualTo(401);
+        assertThat(redeem("link", ticket("v"), "v", session).getContentAsString()).contains("\"FAILED\"");
+        assertThat(linked(session)).isEqualTo("{\"linked\":false}");
+
+        assertThat(startLink(session, "secret").getStatus()).isEqualTo(200);
+        assertThat(redeem("link", ticket("v"), "v", session).getContentAsString()).contains("\"LINKED\"");
+        assertThat(linked(session)).isEqualTo("{\"linked\":true}");
+        assertThat(redeem("link", ticket("v"), "v", session).getContentAsString()).contains("\"FAILED\"");
+    }
+
+    @Test
     @DisplayName("내 정보에서 연결하면 카카오 이메일이 다르거나 없어도 내 계정에 붙고, 그 뒤 카카오로 들어온다")
     void linksFromProfile() throws Exception {
         owner("minsu@example.com");
@@ -389,6 +459,30 @@ class SocialLoginFlowTest {
     private Cookie login(String email) throws Exception {
         return session(perform(post("/api/users/login").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"email\":\"" + email + "\",\"password\":\"secret\"}")));
+    }
+
+    /** 앱의 로그인 창이 겪는 일. 시작 → 카카오 → 앱으로 돌아온 주소 */
+    private String appWindow(String verifier, String query) throws Exception {
+        MockHttpServletResponse started = perform(get("/api/auth/kakao/start?app=" + LinkToken.hash(verifier)));
+        String state = cookie(started, SocialLoginController.STATE_COOKIE);
+        assertThat(location(started)).endsWith("state=" + state);
+        MockHttpServletResponse back = perform(get("/api/auth/kakao/callback?" + query + "&state=" + state)
+                .cookie(new Cookie(SocialLoginController.STATE_COOKIE, state)));
+        assertThat(cookie(back, SocialLoginController.STATE_COOKIE)).isEmpty();
+        return location(back);
+    }
+
+    private String ticket(String verifier) throws Exception {
+        String prefix = SocialLoginController.APP_RETURN + "?ticket=";
+        String location = appWindow(verifier, "code=c");
+        assertThat(location).startsWith(prefix);
+        return location.substring(prefix.length());
+    }
+
+    private MockHttpServletResponse redeem(String path, String ticket, String verifier, Cookie session) throws Exception {
+        MockHttpServletRequestBuilder request = post("/api/auth/kakao/app/" + path).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"ticket\":\"" + ticket + "\",\"verifier\":\"" + verifier + "\"}");
+        return perform(session == null ? request : request.cookie(session));
     }
 
     private MockHttpServletResponse startLink(Cookie session, String password) throws Exception {

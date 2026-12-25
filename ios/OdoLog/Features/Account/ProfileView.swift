@@ -4,6 +4,7 @@ import UserNotifications
 /// 내 정보 탭. 계정·설정 넷·비밀번호·내보내기/가져오기·탈퇴
 struct ProfileView: View {
     @Environment(AuthStore.self) private var auth
+    @State private var showsKakao = false
 
     var body: some View {
         NavigationStack {
@@ -37,8 +38,17 @@ struct ProfileView: View {
                     }
 
                     Section("보안") {
-                        NavigationLink("이메일 주소 변경") { ChangeEmailView(currentEmail: user.email) }
-                        NavigationLink("비밀번호 변경") { ChangePasswordView() }
+                        // 카카오로만 가입했으면 넣을 비밀번호가 없어 정하는 화면으로
+                        if user.passwordSet == false {
+                            NavigationLink("이메일 주소 변경") { SetPasswordView(email: user.email, isRequired: true) }
+                            NavigationLink("비밀번호 정하기") { SetPasswordView(email: user.email) }
+                        } else {
+                            NavigationLink("이메일 주소 변경") { ChangeEmailView(currentEmail: user.email) }
+                            NavigationLink("비밀번호 변경") { ChangePasswordView() }
+                        }
+                        if showsKakao {
+                            NavigationLink("카카오 로그인") { KakaoLinkView(user: user) }
+                        }
                     }
 
                     DataTransferSection()
@@ -47,13 +57,20 @@ struct ProfileView: View {
 
                     Section {
                         Button("로그아웃") { Task { await auth.logout() } }
-                        NavigationLink("회원 탈퇴") { WithdrawView() }
-                            .foregroundStyle(Odo.destructive)
+                        NavigationLink("회원 탈퇴") {
+                            if user.passwordSet == false {
+                                SetPasswordView(email: user.email, isRequired: true)
+                            } else {
+                                WithdrawView()
+                            }
+                        }
+                        .foregroundStyle(Odo.destructive)
                     }
                 }
                 .navigationTitle("내 정보")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar(.hidden, for: .navigationBar)
+                .task { showsKakao = await KakaoAPI.isAvailable() }
             }
         }
     }

@@ -19,7 +19,7 @@ final class OdoLogUITests: XCTestCase {
 
     /// 끝난 자리의 화면. 실패했을 때 무엇이 떠 있었는지 보려고
     override func tearDown() async throws {
-        if app != nil { shot("end-\(name.contains("test1") ? 1 : name.contains("test2") ? 2 : name.contains("test3") ? 3 : name.contains("test4") ? 4 : name.contains("test5") ? 5 : 6)") }
+        if app != nil { shot("end-\(name.contains("test1") ? 1 : name.contains("test2") ? 2 : name.contains("test3") ? 3 : name.contains("test4") ? 4 : name.contains("test5") ? 5 : name.contains("test6") ? 6 : 7)") }
     }
 
     // MARK: 도우미
@@ -231,6 +231,33 @@ final class OdoLogUITests: XCTestCase {
         app.navigationBars.buttons["취소"].tap()
     }
 
+    func test5_카카오를_연결하고_끊는다() {
+        launchLoggedIn()
+        app.tabBars.buttons["내 정보"].tap()
+        tap(app.buttons["카카오 로그인"].firstMatch, "카카오 로그인")
+        let secret = app.secureTextFields.firstMatch
+        wait(secret, "연결 전에 비밀번호를 물어야 함")
+        shot("kakao-link")
+        secret.tap()
+        secret.typeText("wrong-password")
+        app.buttons["카카오 연결하기"].tap()
+        wait(text("현재 비밀번호가 올바르지"), "카카오에 가기 전에 틀린 비밀번호를 알려야 함")
+
+        secret.tap()
+        secret.typeText(password)
+        app.buttons["카카오 연결하기"].tap()
+        allowKakaoWindow()
+        wait(text("카카오를\u{00A0}연결했습니다"), "연결됐다고 알려야 함")
+        // 로그인 창과 키보드가 다 내려간 뒤
+        sleep(1)
+        shot("kakao-linked")
+
+        secret.tap()
+        secret.typeText(password)
+        app.buttons["연결 끊기"].tap()
+        wait(text("카카오 연결을\u{00A0}끊었습니다"), "끊었다고 알려야 함")
+    }
+
     func test6_차량을_지우고_탈퇴한다() {
         launchLoggedIn()
         openVehicle()
@@ -257,6 +284,41 @@ final class OdoLogUITests: XCTestCase {
         wait(ask, "다시 물어야 함")
         ask.buttons["탈퇴"].tap()
         wait(text("탈퇴했습니다"), "로그인 화면에서 알려야 함")
+    }
+
+    func test7_카카오로_가입하고_다시_들어온다() {
+        app.launch()
+        if app.tabBars.buttons["내 정보"].waitForExistence(timeout: 5) { logOut() }
+        let kakao = app.buttons["카카오 로그인"].firstMatch
+        wait(kakao, "로그인 화면의 카카오 버튼")
+        shot("kakao-login")
+        tap(kakao, "카카오 로그인")
+        allowKakaoWindow()
+        let nickname = app.textFields["닉네임"].firstMatch
+        wait(nickname, "처음 온 사람은 닉네임을 정해야 함")
+        shot("kakao-nickname")
+        nickname.tap()
+        nickname.typeText("카카오차주")
+        app.buttons["가입 완료"].tap()
+        wait(app.tabBars.buttons["홈"], "가입하면 바로 로그인", timeout: 15)
+
+        app.tabBars.buttons["내 정보"].tap()
+        tap(app.buttons["회원 탈퇴"].firstMatch, "회원 탈퇴")
+        wait(text("본인 확인에 비밀번호가"), "비밀번호가 없으면 정하는 길을 보여야 함")
+        shot("kakao-set-password")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        // 내려온 자리라 탭 바가 접혀 있음. logOut() 대신 보이는 버튼을 바로
+        tap(app.buttons["로그아웃"].firstMatch, "로그아웃")
+
+        tap(kakao, "카카오 로그인")
+        allowKakaoWindow()
+        wait(app.tabBars.buttons["홈"], "두 번째부터는 바로 로그인", timeout: 15)
+    }
+
+    /// "로그인하려고 합니다" 를 묻는 시스템 창. 대역이라 카카오 화면 없이 바로 돌아옴
+    private func allowKakaoWindow() {
+        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["계속"]
+        if allow.waitForExistence(timeout: 8) { allow.tap() }
     }
 
     private func openVehicle() {

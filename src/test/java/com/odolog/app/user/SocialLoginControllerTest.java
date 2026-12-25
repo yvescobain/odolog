@@ -44,7 +44,7 @@ class SocialLoginControllerTest {
     private final LoginService loginService = mock(LoginService.class);
     private final SocialLoginController controller = new SocialLoginController(kakaoClient, service, loginService,
             mock(UserService.class), new LoginAttemptLimiter(1), mock(LoginSessionRegistry.class),
-            "https://odolog.dev", true, Clock.fixed(NOW, ZoneOffset.UTC));
+            new KakaoAppTickets(), "https://odolog.dev", true, Clock.fixed(NOW, ZoneOffset.UTC));
 
     private String callback() {
         return controller.callback("c", "s", null, "s", new MockHttpServletRequest())
@@ -131,6 +131,6 @@ class SocialLoginControllerTest {
         when(kakaoClient.isEnabled()).thenReturn(true);
         when(kakaoClient.authorizeUri(any())).thenReturn(java.net.URI.create("https://kakao.test"));
 
-        assertThat(controller.start().getHeaders().getFirst("Set-Cookie")).contains("Secure");
+        assertThat(controller.start(null).getHeaders().getFirst("Set-Cookie")).contains("Secure");
     }
 }

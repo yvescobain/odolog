@@ -497,8 +497,8 @@ flowchart TB
 |---|---|
 | 하는 일 | 가입(메일 링크 확인), 로그인, 내 정보·설정(언어·시간대·통화·단위, 알림 메일, 캐릭터) 조회·수정, 비밀번호 변경, 비밀번호 재설정, 이메일 주소 변경(새 주소의 링크 확인) |
 | 엔티티 | `User`, `PasswordResetToken`, `SignUpToken`, `EmailChangeToken`, `SocialAccount`(외부 로그인 연결). enum `Language`·`UnitSystem`·`CompanionShape`·`CompanionColor`·`SocialProvider` 는 `@Convert` 로 문자열 저장 |
-| 주요 파일 | `SignUpService`·`SignUpMailer`(가입 링크 → 계정 생성), `UserService`(로그인 검증·변경), `LoginService`(세션 만들기), `PasswordResetService`·`PasswordResetMailer`(재설정), `EmailChangeService`·`EmailChangeMailer`(주소 변경), `KakaoClient`(카카오와 통신)·`SocialLoginService`(계정 찾기·연결·가입)·`SocialLoginController`, `UserToday`(사용자 시간대의 오늘) |
-| API | `POST /api/users/signup-verification`, `POST /api/users`, `POST /api/users/login`·`logout`, `GET·PATCH /api/users/me`, `PATCH /api/users/me/password`, `POST·PATCH /api/users/password-reset`, `POST /api/users/me/email-change`, `POST /api/users/email-change/confirm`, `GET /api/auth/kakao`·`/start`·`/callback`, `POST /api/auth/kakao/signup`, `GET·POST·DELETE /api/auth/kakao/link` |
+| 주요 파일 | `SignUpService`·`SignUpMailer`(가입 링크 → 계정 생성), `UserService`(로그인 검증·변경), `LoginService`(세션 만들기), `PasswordResetService`·`PasswordResetMailer`(재설정), `EmailChangeService`·`EmailChangeMailer`(주소 변경), `KakaoClient`(카카오와 통신)·`SocialLoginService`(계정 찾기·연결·가입)·`SocialLoginController`·`KakaoAppTickets`(iOS 앱에 주는 한 번짜리 교환권), `UserToday`(사용자 시간대의 오늘) |
+| API | `POST /api/users/signup-verification`, `POST /api/users`, `POST /api/users/login`·`logout`, `GET·PATCH /api/users/me`, `PATCH /api/users/me/password`, `POST·PATCH /api/users/password-reset`, `POST /api/users/me/email-change`, `POST /api/users/email-change/confirm`, `GET /api/auth/kakao`·`/start`·`/callback`, `POST /api/auth/kakao/signup`, `GET·POST·DELETE /api/auth/kakao/link`, `POST /api/auth/kakao/app/login`·`/app/link` |
 
 지키는 규칙:
 - **BCrypt 는 트랜잭션 밖에서 돌린다.** 한 번에 수십 ms 걸리는데 그동안 DB 커넥션(풀 10개)을 쥐고 있으면 틀린 로그인 몇 개로 다른 API 가 멈춘다
@@ -786,7 +786,7 @@ vitest + Testing Library · **Playwright**(E2E) · 린터는 ESLint 가 아니�
 | 비밀번호 변경 | `PATCH /api/users/me/password` |
 | 비밀번호 재설정 요청/확정 | `POST`, `PATCH /api/users/password-reset` |
 | 이메일 주소 변경 요청 / 확정 | `POST /api/users/me/email-change`(새 주소 + 현재 비밀번호, 늘 204) · `POST /api/users/email-change/confirm`(링크의 토큰, 로그인 불필요, 204) |
-| 카카오 로그인 | `GET /api/auth/kakao`(쓸 수 있는지) · `GET …/start`(카카오로 보냄) · `GET …/callback`(카카오가 돌려보낸 자리, 늘 화면으로 302) · `POST …/signup`(처음 온 사람의 닉네임, 201) · `GET …/link`(내 계정에 연결돼 있는지) · `POST …/link`(현재 비밀번호 확인 → 카카오 주소, 결과는 `/me?kakao=`) · `DELETE …/link`(끊기, 현재 비밀번호) |
+| 카카오 로그인 | `GET /api/auth/kakao`(쓸 수 있는지) · `GET …/start`(카카오로 보냄) · `GET …/callback`(카카오가 돌려보낸 자리, 늘 화면으로 302) · `POST …/signup`(처음 온 사람의 닉네임, 201) · `GET …/link`(내 계정에 연결돼 있는지) · `POST …/link`(현재 비밀번호 확인 → 카카오 주소, 결과는 `/me?kakao=`) · `DELETE …/link`(끊기, 현재 비밀번호) · `POST …/app/login`·`…/app/link`(iOS 앱이 `start?app=` 으로 다녀와 받은 교환권으로 로그인·연결) |
 | 내 기록 내보내기 / 가져오기 | `GET /api/users/me/export` · `POST /api/users/me/restore` |
 | 회원 탈퇴 | `DELETE /api/users/me` |
 | 살아 있는지 확인(감시용) | `GET /api/health` — 로그인 불필요. 앱과 DB 가 정상이면 200, DB 에 닿지 못하면 503 |

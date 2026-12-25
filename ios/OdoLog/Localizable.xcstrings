@@ -1375,6 +1375,34 @@
         }
       }
     },
+    "같은 이메일의 계정이 이미 다른 카카오계정과 연결되어 있습니다.\n이메일과 비밀번호로 로그인해 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The account with this email is already linked to a different Kakao account.\nLog in with your email and password."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同じメールアドレスのアカウントは、すでに別のカカオアカウントと連携しています。\nメールアドレスとパスワードでログインしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "같은 이메일의 계정이 이미 다른 카카오계정과 연결되어 있습니다.\n이메일과 비밀번호로 로그인해 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该邮箱的账户已关联其他 Kakao 账户。\n请使用邮箱和密码登录。"
+          }
+        }
+      }
+    },
     "개요" : {
       "localizations" : {
         "en" : {
@@ -3251,6 +3279,34 @@
         }
       }
     },
+    "끊으면 다른 기기의 로그인도 함께 끊깁니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlinking also logs you out on your other devices."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解除すると、ほかの端末のログインも解除されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "끊으면 다른 기기의 로그인도 함께 끊깁니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解除后，其他设备也会退出登录。"
+          }
+        }
+      }
+    },
     "날짜" : {
       "localizations" : {
         "en" : {
@@ -3751,6 +3807,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "昵称"
+          }
+        }
+      }
+    },
+    "닉네임만 정하면 바로 시작합니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a nickname and you’re in."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ニックネームを決めれば、すぐに始められます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "닉네임만 정하면 바로 시작합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置昵称后即可开始。"
           }
         }
       }
@@ -4595,6 +4679,34 @@
         }
       }
     },
+    "또는" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "or"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "または"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "또는"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "或"
+          }
+        }
+      }
+    },
     "라이트 모드" : {
       "localizations" : {
         "en" : {
@@ -4759,6 +4871,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "登录尝试次数过多。\n请在 %lld 分钟后重试。"
+          }
+        }
+      }
+    },
+    "로그인 시도가 너무 많습니다.\n10분 뒤 다시 시도해 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too many login attempts.\nPlease try again in 10 minutes."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログインの試行回数が多すぎます。\n10分後にもう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그인 시도가 너무 많습니다.\n10분 뒤 다시 시도해 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登录尝试次数过多。\n请 10 分钟后重试。"
           }
         }
       }
@@ -5095,6 +5235,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "备注"
+          }
+        }
+      }
+    },
+    "메일로 받은 링크에서 정합니다.\n정하고 나면 모든 기기에서 로그아웃되고 카카오 연결도 끊깁니다.\n카카오계정의 이메일이 같으면 다음 카카오 로그인 때 다시 연결됩니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set one from the link we email you.\nYou’ll then be logged out everywhere and Kakao will be unlinked.\nIf your Kakao email is the same, it links again the next time you log in with Kakao."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メールで届くリンクから設定します。\n設定すると、すべての端末でログアウトされ、カカオとの連携も解除されます。\nカカオアカウントのメールアドレスが同じなら、次にカカオでログインしたときに再び連携されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메일로 받은 링크에서 정합니다.\n정하고 나면 모든 기기에서 로그아웃되고 카카오 연결도 끊깁니다.\n카카오계정의 이메일이 같으면 다음 카카오 로그인 때 다시 연결됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请通过邮件中的链接设置。\n设置后，所有设备都会退出登录，Kakao 关联也会解除。\n如果 Kakao 账户的邮箱相同，下次使用 Kakao 登录时会重新关联。"
           }
         }
       }
@@ -5855,6 +6023,34 @@
         }
       }
     },
+    "본인 확인에 비밀번호가 필요합니다.\n먼저 비밀번호를 정해 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We need your password to confirm it’s you.\nSet one first."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本人確認にパスワードが必要です。\n先にパスワードを設定してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "본인 확인에 비밀번호가 필요합니다.\n먼저 비밀번호를 정해 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要密码来确认是你本人。\n请先设置密码。"
+          }
+        }
+      }
+    },
     "불러오는 중" : {
       "localizations" : {
         "en" : {
@@ -6107,6 +6303,62 @@
         }
       }
     },
+    "비밀번호 정하기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set a password"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスワードを設定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비밀번호 정하기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置密码"
+          }
+        }
+      }
+    },
+    "비밀번호 정하는 링크 받기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email me a link"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスワード設定リンクを受け取る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비밀번호 정하는 링크 받기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "获取设置密码的链接"
+          }
+        }
+      }
+    },
     "비밀번호 확인" : {
       "localizations" : {
         "en" : {
@@ -6159,6 +6411,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "密码过长 (%lld/%lld 字节，汉字每个 3 字节)"
+          }
+        }
+      }
+    },
+    "비밀번호가 없어 카카오로만 로그인할 수 있습니다.\n연결을 끊으려면 먼저 비밀번호를 정해 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have no password, so Kakao is your only way in.\nSet a password first to unlink it."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスワードがないため、カカオでのみログインできます。\n連携を解除するには、先にパスワードを設定してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비밀번호가 없어 카카오로만 로그인할 수 있습니다.\n연결을 끊으려면 먼저 비밀번호를 정해 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你没有密码，只能通过 Kakao 登录。\n如需解除关联，请先设置密码。"
+          }
+        }
+      }
+    },
+    "비밀번호는 만들지 않습니다.\n필요하면 가입한 뒤 내 정보에서 정할 수 있습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No password needed.\nIf you ever want one, you can set it later in My account."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスワードは作りません。\n必要になったら、登録後に「マイページ」で設定できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비밀번호는 만들지 않습니다.\n필요하면 가입한 뒤 내 정보에서 정할 수 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无需设置密码。\n如有需要，注册后可在“我的信息”中设置。"
           }
         }
       }
@@ -6271,6 +6579,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "忘记密码？"
+          }
+        }
+      }
+    },
+    "비밀번호를 정하는 링크를 %@ 주소로 보냈습니다.\n30분 안에 열어 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We sent a link to set your password to %@.\nOpen it within 30 minutes."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスワードを設定するリンクを %@ に送りました。\n30分以内に開いてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비밀번호를 정하는 링크를 %@ 주소로 보냈습니다.\n30분 안에 열어 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已将设置密码的链接发送至 %@。\n请在 30 分钟内打开。"
           }
         }
       }
@@ -8095,6 +8431,34 @@
         }
       }
     },
+    "연결 끊기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlink"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連携を解除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연결 끊기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解除关联"
+          }
+        }
+      }
+    },
     "연결되면 계산과 기록 목록이 보입니다" : {
       "localizations" : {
         "en" : {
@@ -8175,6 +8539,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "当前未联网,显示的是最后收到的信息。"
+          }
+        }
+      }
+    },
+    "연결하면 카카오 버튼으로도 이 계정에 로그인할 수 있습니다.\n카카오계정의 이메일이 달라도 됩니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link Kakao to log in to this account with the Kakao button too.\nYour Kakao email can be different."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連携すると、カカオのボタンでもこのアカウントにログインできます。\nカカオアカウントのメールアドレスが違っていても連携できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연결하면 카카오 버튼으로도 이 계정에 로그인할 수 있습니다.\n카카오계정의 이메일이 달라도 됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关联后，也可以用 Kakao 按钮登录此账户。\nKakao 账户的邮箱不同也没关系。"
           }
         }
       }
@@ -9355,6 +9747,34 @@
         }
       }
     },
+    "이 계정은 이미 다른 카카오계정과 연결되어 있습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your account is already linked to a different Kakao account."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアカウントは、すでに別のカカオアカウントと連携しています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 계정은 이미 다른 카카오계정과 연결되어 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此账户已关联其他 Kakao 账户。"
+          }
+        }
+      }
+    },
     "이 기록을 지울까요?" : {
       "localizations" : {
         "en" : {
@@ -9771,6 +10191,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "要删除这条充电记录吗？"
+          }
+        }
+      }
+    },
+    "이 카카오계정은 이미 다른 오도로그 계정과 연결되어 있습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This Kakao account is already linked to another OdoLog account."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このカカオアカウントは、すでに別の OdoLog アカウントと連携しています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 카카오계정은 이미 다른 오도로그 계정과 연결되어 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该 Kakao 账户已关联其他 OdoLog 账户。"
           }
         }
       }
@@ -15709,6 +16157,342 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "取消"
+          }
+        }
+      }
+    },
+    "카카오 로그인" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log in with Kakao"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カカオでログイン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "카카오 로그인"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 Kakao 登录"
+          }
+        }
+      }
+    },
+    "카카오 연결을 끊었습니다.\n이메일이 같은 카카오계정으로 로그인하면 다시 연결됩니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kakao is unlinked.\nLogging in with a Kakao account that has the same email links it again."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カカオとの連携を解除しました。\n同じメールアドレスのカカオアカウントでログインすると、再び連携されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "카카오 연결을 끊었습니다.\n이메일이 같은 카카오계정으로 로그인하면 다시 연결됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已解除 Kakao 关联。\n使用邮箱相同的 Kakao 账户登录时会重新关联。"
+          }
+        }
+      }
+    },
+    "카카오 연결하기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link Kakao"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カカオと連携する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "카카오 연결하기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关联 Kakao"
+          }
+        }
+      }
+    },
+    "카카오 확인이 만료되었습니다.\n이 창을 닫고 카카오 버튼을 다시 눌러 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Kakao confirmation expired.\nClose this window and tap the Kakao button again."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カカオでの確認の有効期限が切れました。\nこの画面を閉じて、もう一度カカオのボタンを押してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "카카오 확인이 만료되었습니다.\n이 창을 닫고 카카오 버튼을 다시 눌러 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kakao 验证已过期。\n请关闭此窗口，再次点按 Kakao 按钮。"
+          }
+        }
+      }
+    },
+    "카카오계정과 연결되어 있습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Kakao account is linked."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カカオアカウントと連携しています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "카카오계정과 연결되어 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已关联 Kakao 账户。"
+          }
+        }
+      }
+    },
+    "카카오계정에 인증된 이메일이 없어 로그인할 수 없습니다.\n카카오에서 이메일을 인증하거나 이메일로 가입해 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Kakao account has no verified email.\nVerify one with Kakao, or sign up with your email instead."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カカオアカウントに認証済みのメールアドレスがないため、ログインできません。\nカカオでメールアドレスを認証するか、メールアドレスで登録してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "카카오계정에 인증된 이메일이 없어 로그인할 수 없습니다.\n카카오에서 이메일을 인증하거나 이메일로 가입해 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 Kakao 账户没有已验证的邮箱，无法登录。\n请在 Kakao 中验证邮箱，或使用邮箱注册。"
+          }
+        }
+      }
+    },
+    "카카오로 가입해 아직 비밀번호가 없습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You signed up with Kakao, so you don’t have a password yet."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カカオで登録したため、まだパスワードがありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "카카오로 가입해 아직 비밀번호가 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你使用 Kakao 注册，还没有密码。"
+          }
+        }
+      }
+    },
+    "카카오로 가입했다면 카카오 버튼으로 로그인해 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you signed up with Kakao, use the Kakao button to log in."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カカオで登録した場合は、カカオのボタンでログインしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "카카오로 가입했다면 카카오 버튼으로 로그인해 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果你是用 Kakao 注册的，请使用 Kakao 按钮登录。"
+          }
+        }
+      }
+    },
+    "카카오로 로그인하지 못했습니다.\n잠시 뒤 다시 시도해 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t log in with Kakao.\nPlease try again in a little while."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カカオでログインできませんでした。\nしばらくしてからもう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "카카오로 로그인하지 못했습니다.\n잠시 뒤 다시 시도해 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法使用 Kakao 登录。\n请稍后重试。"
+          }
+        }
+      }
+    },
+    "카카오로 시작하기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue with Kakao"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カカオで始める"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "카카오로 시작하기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 Kakao 继续"
+          }
+        }
+      }
+    },
+    "카카오를 연결하지 못했습니다.\n다시 시도해 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t link Kakao.\nPlease try again."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カカオと連携できませんでした。\nもう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "카카오를 연결하지 못했습니다.\n다시 시도해 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法关联 Kakao。\n请重试。"
+          }
+        }
+      }
+    },
+    "카카오를 연결했습니다.\n다음부터 카카오 버튼으로 로그인할 수 있습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kakao is linked.\nYou can use the Kakao button to log in from now on."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カカオと連携しました。\n次回からカカオのボタンでログインできます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "카카오를 연결했습니다.\n다음부터 카카오 버튼으로 로그인할 수 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已关联 Kakao。\n下次起可以用 Kakao 按钮登录。"
           }
         }
       }

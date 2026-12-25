@@ -7,6 +7,7 @@ struct SignUpView: View {
     /// 링크를 보낸 주소. 보낸 뒤 칸을 고쳐도 안내는 보낸 주소로
     @State private var sentTo: String?
     @State private var errorMessage: String?
+    @State private var showsKakao = false
 
     var body: some View {
         OdoForm {
@@ -35,8 +36,17 @@ struct SignUpView: View {
             } footer: {
                 SignUpAgreement()
             }
+
+            if showsKakao {
+                Section {
+                    KakaoLoginButton(title: "카카오로 시작하기")
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets())
+                }
+            }
         }
         .navigationTitle("회원가입")
+        .task { showsKakao = await KakaoAPI.isAvailable() }
     }
 
     private func send() {

@@ -7,6 +7,7 @@ struct LoginView: View {
     @State private var password = ""
     @State private var submitting = false
     @State private var errorMessage: String?
+    @State private var showsKakao = false
 
     private var canSubmit: Bool {
         !email.trimmed.isEmpty && !password.isEmpty && !submitting
@@ -68,6 +69,11 @@ struct LoginView: View {
                         .buttonStyle(.primary(.regular, fullWidth: true))
                         .disabled(!canSubmit)
                         .padding(.top, 6)
+
+                        if showsKakao {
+                            KakaoLoginButton(title: "카카오 로그인")
+                                .padding(.top, 2)
+                        }
                     }
 
                     VStack(alignment: .leading, spacing: 4) {
@@ -85,6 +91,7 @@ struct LoginView: View {
             .scrollDismissesKeyboard(.interactively)
             .background(Odo.background)
             .toolbar(.hidden, for: .navigationBar)
+            .task { showsKakao = await KakaoAPI.isAvailable() }
         }
     }
 
@@ -109,7 +116,10 @@ struct LoginView: View {
             do throws(APIError) {
                 try await auth.login(email: email.trimmed, password: password)
             } catch {
-                errorMessage = error.displayMessage
+                // 가입 여부와 무관하게 같은 안내. 가려서 말하면 계정이 있다는 것까지 알려 줌
+                errorMessage = error.code == "LOGIN_FAILED" && showsKakao
+                    ? error.displayMessage + "\n" + String(localized: "카카오로 가입했다면 카카오 버튼으로 로그인해\u{00A0}주세요.", bundle: .app)
+                    : error.displayMessage
             }
         }
     }

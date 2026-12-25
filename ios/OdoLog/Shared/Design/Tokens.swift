@@ -33,6 +33,10 @@ enum Odo {
     /// 밀어서 나오는 삭제 버튼의 면. 시스템이 흰 글자를 얹어 두 모드 모두 진한 빨강. 안 주면 앱 tint(다크에선 흰색)를 물려받음
     static let destructiveFill = Color(UIColor(rgb: 0xC7362F))
 
+    // 카카오 버튼에만. 카카오가 정한 색이라 테마를 따라가지 않음(웹 --kakao)
+    static let kakao = Color(UIColor(rgb: 0xFEE500))
+    static let onKakao = Color.black.opacity(0.85)
+
     // 유리 위 테두리의 1px 빛. 카드도 같은 빛을 받음
     static let glassHighlight = dynamic(.white.withAlphaComponent(0.9), .white.withAlphaComponent(0.12))
 

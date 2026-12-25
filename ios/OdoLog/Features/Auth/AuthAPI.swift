@@ -14,6 +14,8 @@ nonisolated struct UserResponse: Codable, Equatable {
     /// 캐릭터 모양(NONE 은 숨김)·색. 옛 서버면 없음
     var companionShape: String? = nil
     var companionColor: String? = nil
+    /// 카카오로만 가입했으면 false. 옛 서버면 없음
+    var passwordSet: Bool? = nil
 }
 
 nonisolated struct LoginRequest: Encodable {
@@ -101,12 +103,24 @@ enum DevicePreferences {
         "AU": ("AUD", .lPer100km), "NZ": ("NZD", .lPer100km), "IE": ("EUR", .lPer100km),
     ]
 
+    private static var regional: (currency: String, units: UnitSystem)? {
+        Locale.current.region.flatMap { regions[$0.identifier] }
+    }
+
     static func signUp(token: String, password: String, nickname: String) -> SignUpRequest {
-        let region = Locale.current.region?.identifier
-        let regional = region.flatMap { regions[$0] }
-        return SignUpRequest(
+        SignUpRequest(
             token: token,
             password: password,
+            nickname: nickname,
+            language: AppLanguage.chosen.rawValue,
+            timeZone: TimeZone.current.identifier,
+            currency: regional?.currency,
+            unitSystem: regional?.units.rawValue
+        )
+    }
+
+    static func kakaoSignUp(nickname: String) -> KakaoSignUpRequest {
+        KakaoSignUpRequest(
             nickname: nickname,
             language: AppLanguage.chosen.rawValue,
             timeZone: TimeZone.current.identifier,
