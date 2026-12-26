@@ -263,12 +263,12 @@ struct GroupHeading: View {
 
 // MARK: - 숫자
 
-/// 히어로 숫자. 굵기 300, 값이 바뀔 때만 굴러감(열 때는 그대로)
+/// 대표 숫자. 굵은 고정폭, 값이 바뀔 때만 굴러감(열 때는 그대로)
 struct HeroNumber: View {
     let value: Double
     let text: String
     var unit: String?
-    var size: CGFloat = 56
+    var size: CGFloat = 40
 
     @ScaledMetric(relativeTo: .largeTitle) private var scale: CGFloat = 1
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -278,8 +278,9 @@ struct HeroNumber: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Text(text)
-                .font(.system(size: size * scale, weight: .light))
-                .tracking(-0.045 * size)
+                .font(.system(size: size * scale, weight: .semibold))
+                .monospacedDigit()
+                .tracking(-0.02 * size)
                 .foregroundStyle(Odo.strong)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
@@ -565,13 +566,13 @@ struct StatGrid<Content: View>: View {
     }
 }
 
-/// 격자 한 칸. 눈썹 + 큰 숫자(굵기 300) + 작은 단위 + 주석
+/// 격자 한 칸. 눈썹 + 큰 숫자(굵은 고정폭) + 작은 단위 + 주석
 struct StatTile: View {
     let label: String
     let value: String
     var unit: String?
     var note: String?
-    var size: CGFloat = 34
+    var size: CGFloat = 28
 
     @ScaledMetric(relativeTo: .largeTitle) private var scale: CGFloat = 1
 
@@ -580,8 +581,9 @@ struct StatTile: View {
             Eyebrow(label)
             HStack(alignment: .firstTextBaseline, spacing: 5) {
                 Text(value)
-                    .font(.system(size: size * scale, weight: .light))
-                    .tracking(-0.045 * size)
+                    .font(.system(size: size * scale, weight: .semibold))
+                    .monospacedDigit()
+                    .tracking(-0.02 * size)
                     .foregroundStyle(Odo.strong)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
@@ -620,7 +622,7 @@ struct SmallStat: View {
                 .foregroundStyle(Odo.muted)
             Text(value)
                 .type(.section)
-                .fontWeight(.regular)
+                .monospacedDigit()
                 .foregroundStyle(Odo.strong)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)

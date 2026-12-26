@@ -608,7 +608,7 @@ private struct OdometerHero: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Eyebrow(String(localized: "주행거리", bundle: .app))
-            HeroNumber(value: Double(odometer), text: f.distanceNumber(odometer), unit: f.units.distanceUnit, size: 64)
+            HeroNumber(value: Double(odometer), text: f.distanceNumber(odometer), unit: f.units.distanceUnit, size: 44)
             if let update {
                 Button("주행거리 갱신", action: update)
                     .buttonStyle(.glass(.small))

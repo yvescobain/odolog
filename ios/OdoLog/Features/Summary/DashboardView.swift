@@ -387,7 +387,7 @@ struct MonthlyCostCard: View {
             VStack(alignment: .leading, spacing: 28) {
                 // 히어로 숫자. 맞출 상대가 없어 고정폭 숫자 미사용
                 if showsTotal {
-                    HeroNumber(value: Double(total), text: hero.value, unit: hero.unit, size: 48)
+                    HeroNumber(value: Double(total), text: hero.value, unit: hero.unit, size: 36)
                 }
 
                 ZStack(alignment: .topLeading) {

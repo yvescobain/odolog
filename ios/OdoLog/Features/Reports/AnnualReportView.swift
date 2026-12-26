@@ -135,7 +135,7 @@ private struct ReportCostCard: View {
     var body: some View {
         let total = f.moneyParts(report.totalCost, currency: report.currency)
         Card(title: "총 유지비") {
-            HeroNumber(value: Double(report.totalCost), text: total.value, unit: total.unit, size: 48)
+            HeroNumber(value: Double(report.totalCost), text: total.value, unit: total.unit, size: 36)
             // 말없이 빼지 않음
             if report.otherCurrencyCount > 0 {
                 Text("통화가 \(report.currency) 가 아닌 기록 \(f.count(report.otherCurrencyCount))건은 금액 합계와 차트에서\u{00A0}뺐습니다.")

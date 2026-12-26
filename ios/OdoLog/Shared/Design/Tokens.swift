@@ -102,7 +102,7 @@ enum TypeStyle {
         case .eyebrow: return .caption2.weight(.medium)
         case .title: return .largeTitle.weight(.semibold)
         case .headline: return .title.weight(.semibold)
-        case .figure: return .title2
+        case .figure: return .title2.weight(.semibold)
         case .section: return .headline
         case .lede: return .callout
         case .body: return .subheadline
@@ -118,7 +118,7 @@ enum TypeStyle {
         case .eyebrow: return 0.66
         case .title: return -1.36
         case .headline: return -0.98
-        case .figure: return -0.66
+        case .figure: return -0.33
         case .section: return -0.37
         case .lede: return -0.18
         case .body: return -0.15

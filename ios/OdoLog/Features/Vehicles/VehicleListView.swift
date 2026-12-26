@@ -169,8 +169,8 @@ struct VehicleRow: View {
                 Spacer(minLength: 8)
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(f.distanceNumber(vehicle.odometer))
-                        .font(.system(size: 22, weight: .light))
-                        .tracking(-0.66)
+                        .font(.system(size: 22, weight: .semibold))
+                        .tracking(-0.33)
                         .foregroundStyle(Odo.strong)
                     Text(f.units.distanceUnit)
                         .type(.unit)
