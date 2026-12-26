@@ -1268,7 +1268,7 @@ export const ja: Messages = {
           heading: '委託先',
           body: [
             'サーバーとデータベースはAmazon Web Servicesのソウルリージョンにあります。',
-            '上記のメールはGoogleのGmailで送ります。このとき受信者のメールアドレスとメールの内容が渡され、米国など韓国国外にあるGoogleのサーバーで処理されることがあります。',
+            '上記のメールも、Amazon Web Servicesのソウルリージョンにあるメール送信サービス（Amazon SES）で送ります。このとき受信者のメールアドレスとメールの内容が渡されます。',
           ],
         },
         {

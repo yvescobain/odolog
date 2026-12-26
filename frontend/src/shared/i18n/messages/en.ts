@@ -1277,7 +1277,7 @@ export const en: Messages = {
           heading: 'Who processes it for us',
           body: [
             'The server and database are in the Seoul region of Amazon Web Services.',
-            'The emails above are sent with Google’s Gmail. Google receives the recipient’s address and the message, and may process them on servers outside Korea, including in the United States.',
+            'The emails above are also sent through Amazon Web Services, using its email service (Amazon SES) in the Seoul region. It receives the recipient’s address and the message.',
           ],
         },
         {

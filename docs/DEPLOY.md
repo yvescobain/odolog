@@ -173,9 +173,16 @@
 켜졌는지는 `curl -s https://odolog.dev/api/auth/google` 가 `{"enabled":true,"app":true}`. nginx 의 화면 주소 목록에 `/signup/google` 이 있어야 처음 온 사람이 닉네임 화면을 본다(없으면 404).
 콘솔의 앱 게시 상태가 `테스트` 면 등록한 사람만 들어온다. `프로덕션` 이어야 누구나 된다.
 
+## 메일 발송 (Amazon SES 서울)
+
+`/etc/odolog/odolog.env` 의 `MAIL_HOST=email-smtp.ap-northeast-2.amazonaws.com`·`MAIL_PORT=587`·`MAIL_USERNAME`·`MAIL_PASSWORD`·`MAIL_FROM=no-reply@odolog.dev`.
+사용자 이름과 비밀번호는 SES 콘솔의 `SMTP 설정` 에서 만든 것이고, 비밀번호는 만들 때 한 번만 보인다. 잃으면 새로 만들어 바꾸고 옛것은 IAM 에서 지운다.
+SES 의 한도는 하루 5만 통이지만 앱이 먼저 멈춘다(아래). 반송이 5%, 스팸 신고가 0.1% 를 넘으면 AWS 가 발송을 막을 수 있다 — SES 콘솔의 `평판 지표` 에서 본다.
+안 나가면 `sudo journalctl -u odolog --since '10 min ago' --no-pager | grep -E '메일 발송 실패|Caused by'`. `535` 는 사용자 이름·비밀번호, `554` 는 보내는 주소가 확인 안 된 것이다.
+
 ## 메일 한도
 
-최근 24시간에 400통까지 보내고 멈춘다(Gmail 은 약 500통). 닿으면 로그에 `메일 …통을 보내 … 멈춥니다` 가 남는다. 지금 몇 통인지(서버 창):
+최근 24시간에 400통까지 보내고 멈춘다(누가 가입 요청을 쏟아부어도 평판과 요금이 상하지 않게). 닿으면 로그에 `메일 …통을 보내 … 멈춥니다` 가 남는다. 지금 몇 통인지(서버 창):
 
     sudo mariadb odolog -e "SELECT COALESCE(SUM(sent),0) AS sent_24h FROM mail_send_counts WHERE hour_start > NOW() + INTERVAL 9 HOUR - INTERVAL 25 HOUR"
 

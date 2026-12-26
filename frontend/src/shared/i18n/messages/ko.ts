@@ -1282,7 +1282,7 @@ export const ko = {
           heading: '맡기는 곳',
           body: [
             '서버와 데이터베이스는 Amazon Web Services의 서울 리전에 있습니다.',
-            '위의 메일은 Google의 Gmail로 보냅니다. 이때 받는 사람의 이메일 주소와 메일 내용이 전달되고, 미국 등 해외에 있는 Google 서버에서 처리될 수 있습니다.',
+            '위의 메일도 Amazon Web Services의 서울 리전에 있는 메일 발송 서비스(Amazon SES)로 보냅니다. 이때 받는 사람의 이메일 주소와 메일 내용이 전달됩니다.',
           ],
         },
         {

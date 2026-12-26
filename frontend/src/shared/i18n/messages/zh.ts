@@ -1249,7 +1249,7 @@ export const zh: Messages = {
           heading: '委托处理',
           body: [
             '服务器和数据库位于 Amazon Web Services 的首尔区域。',
-            '上述邮件通过 Google 的 Gmail 发送。此时会传递收件人的邮箱地址和邮件内容，并可能在美国等韩国境外的 Google 服务器上处理。',
+            '上述邮件同样通过 Amazon Web Services 首尔区域的邮件发送服务（Amazon SES）发送。此时会传递收件人的邮箱地址和邮件内容。',
           ],
         },
         {

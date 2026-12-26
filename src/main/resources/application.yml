@@ -91,7 +91,7 @@ odolog:
     log-link-on-failure: false
     # 보내는 주소. SES·Postmark 처럼 로그인 이름이 주소가 아닌 서비스는 MAIL_FROM 필수
     from: ${MAIL_FROM:${MAIL_USERNAME:}}
-    # 최근 24시간에 보낼 수 있는 메일. Gmail 의 하루 한도(약 500통) 전에 스스로 멈춤. 발송 서비스를 바꾸면 MAIL_DAILY_LIMIT 로
+    # 최근 24시간에 보낼 수 있는 메일. 요청이 쏟아져도 평판·요금이 상하기 전에 스스로 멈춤. 늘릴 때는 MAIL_DAILY_LIMIT
     daily-limit: ${MAIL_DAILY_LIMIT:400}
     # 그중 비밀번호 재설정·주소 변경만 쓰는 마지막 몫
     daily-reserve: 100
