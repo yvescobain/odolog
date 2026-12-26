@@ -20,7 +20,7 @@ public interface SocialAccountRepository extends JpaRepository<SocialAccount, Lo
 
     boolean existsByUserIdAndProviderAndProviderUserId(Long userId, SocialProvider provider, String providerUserId);
 
-    /** 비밀번호 재설정 때. 메일함을 잠깐 가졌던 사람이 자기 카카오를 연결해 둔 것까지 끊음 */
+    /** 비밀번호 재설정 때. 메일함을 잠깐 가졌던 사람이 자기 외부 로그인을 연결해 둔 것까지 끊음 */
     @Modifying
     @Query("delete from SocialAccount s where s.user.id = :userId")
     int deleteByUserId(@Param("userId") Long userId);

@@ -304,7 +304,10 @@
       **비밀번호 변경·재설정·탈퇴는 진행 중인 주소 변경 링크를 지운다** — 요청 알림 메일이 "본인이 아니면 재설정하라"고 권하는 근거다.
       바뀌면 지금 세션만 남기고 끊고, 옛 주소로 보낸 재설정 링크도 지운다. 그 사이 새 주소로 다른 계정이 생겼으면 409 `EMAIL_DUPLICATE`
       세션 종료·잠금 해제는 **커밋 뒤**(`afterCommit`) — Spring Session JDBC 는 세션 표를 별도 트랜잭션으로 다룬다.
-    - **카카오 로그인**(`user/SocialLogin*`·`KakaoClient`)은 카카오가 본인 확인한 이메일(`is_email_valid`·`is_email_verified` 둘 다)일 때만 같은 주소의 계정에 연결하고,
+    - **외부 로그인의 틀은 한 벌이다**(2026-12-26). `/api/auth/{provider}` 를 `SocialLoginController`·`SocialLoginService` 가 받고, 곳마다 다른 것(주소·응답 모양·믿을 이메일의 조건)만 `SocialClient` 구현에 둔다.
+      더하는 순서: `SocialProvider` 값 → `XxxClient implements SocialClient` → `SocialClients` 의 `switch`(빠지면 컴파일 실패) → 설정 키. **보안 규칙을 구현마다 다시 적지 않는다.**
+      state 쿠키(`odolog-{provider}-state`)·IP 키(`{provider}-ip:`)·돌아갈 주소는 이름으로 만들고, 가입 대기·연결 시도·교환권은 어느 곳의 것인지 함께 적어 다른 곳에서 쓰면 거절한다. `path()` 는 콘솔에 등록한 주소와 짝이라 바꾸지 않는다
+    - **카카오 로그인**(`KakaoClient`)은 카카오가 본인 확인한 이메일(`is_email_valid`·`is_email_verified` 둘 다)일 때만 같은 주소의 계정에 연결하고,
       연결 뒤에는 이메일이 아니라 카카오 회원번호로 찾는다. 처음 온 사람은 닉네임을 정한 뒤에 계정이 생긴다 — 그 사이 회원번호·이메일은 화면이 아니라 세션에 10분.
       `state` 쿠키가 안 맞으면 카카오에 묻지 않는다. 토큰은 저장하지 않는다. 카카오로 가입한 계정의 비밀번호는 아무도 모르는 값의 BCrypt 해시이고 `users.password_set` 이 false 다.
       화면은 그 값으로 비밀번호를 묻는 폼(이메일 변경·탈퇴·연결 끊기) 대신 재설정 메일로 정하는 길을 낸다. 비밀번호를 정하는 곳은 `changePassword()` 만 부른다(true 로 바뀜).
@@ -313,7 +316,7 @@
       어느 계정에 붙일지는 세션에 두고(`state` 앞머리 `link.`), 돌아왔을 때 비밀번호가 그대로인지 다시 본다. 결과는 `/me?kakao=` 로. 끊기(`DELETE`)도 비밀번호를 확인하고 다른 세션을 끊는다.
       로그인 실패의 카카오 안내는 가입 여부와 무관하게 누구에게나 같다 — 가려서 말하면 계정이 있다는 것까지 알려 준다.
       **비밀번호 재설정은 카카오 연결도 끊는다** — 메일함을 잠깐 가졌던 사람이 연결해 둔 카카오가 남지 않게. `KAKAO_CLIENT_ID`·`KAKAO_CLIENT_SECRET` 이 비면 이 기능만 꺼진다
-      **iOS 앱**은 시스템 로그인 창에서 `start?app=<앱만 아는 값의 SHA-256>` 을 연다. 그 창은 앱과 쿠키를 나누지 않으므로 callback 은 세션을 만들지 않고 한 번짜리 교환권(`KakaoAppTickets`, 메모리·2분)만
+      **iOS 앱**은 시스템 로그인 창에서 `start?app=<앱만 아는 값의 SHA-256>` 을 연다. 그 창은 앱과 쿠키를 나누지 않으므로 callback 은 세션을 만들지 않고 한 번짜리 교환권(`SocialAppTickets`, 메모리·2분)만
       `odolog://kakao?ticket=` 으로 넘기고, 앱이 원래 값과 함께 `POST …/app/login`(로그인)·`…/app/link`(연결, 앞서 `POST …/link` 로 비밀번호를 확인한 세션만)에 내야 자기 세션을 받는다.
       교환권이 `odolog://` 를 가로챈 다른 앱에 새도 원래 값 없이는 못 쓴다. 결과는 예외가 아니라 `outcome` 문자열
 16. **오류는 코드로 말한다.** 우리 예외는 전부 `ApiException` 을 이어받고
@@ -512,7 +515,7 @@
 테스트 쪽에서 DB 주소 한 줄만 빠져도 테스트(create-drop)가 운영 DB 에 붙는다.
 대가로 세션·쿠키·페이지 상한처럼 양쪽이 같아야 하는 키는 두 번 적고 **`ConfigParityTest` 가 같은지 본다.**
 
-테스트 종류 (`./gradlew test`, 1065개):
+테스트 종류 (`./gradlew test`, 1068개):
 
 - Mockito 단위 테스트 · `@WebMvcTest`(서비스는 `@MockitoBean`) · `@DataJpaTest`(`@Import(JpaAuditingConfig.class)`)
 - **`@SpringBootTest` 열일곱** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는

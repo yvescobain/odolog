@@ -1,6 +1,6 @@
 package com.odolog.app.user;
 
-import com.odolog.app.user.KakaoClient.KakaoProfile;
+import com.odolog.app.user.domain.SocialProvider;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -71,7 +71,7 @@ class KakaoClientTest {
                 .andRespond(withSuccess(userJson("true", "true"), MediaType.APPLICATION_JSON));
 
         assertThat(client.fetchProfile("the-code"))
-                .contains(new KakaoProfile("4123456789", "minsu@example.com"));
+                .contains(new SocialProfile(SocialProvider.KAKAO, "4123456789", "minsu@example.com"));
         kakao.verify();
     }
 
@@ -87,7 +87,7 @@ class KakaoClientTest {
         tokenSucceeds();
         kakao.expect(requestTo(KakaoClient.USER_URL)).andRespond(withSuccess(body, MediaType.APPLICATION_JSON));
 
-        assertThat(client.fetchProfile("the-code")).contains(new KakaoProfile("1", null));
+        assertThat(client.fetchProfile("the-code")).contains(new SocialProfile(SocialProvider.KAKAO, "1", null));
         // 이유는 남기되 주소는 남기지 않음
         assertThat(output).contains("카카오 이메일을 쓸 수 없음").doesNotContain("a@b.com");
     }

@@ -9,7 +9,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-/** 카카오로 가입. 이메일·카카오 회원번호는 받지 않음, 세션에 둔 카카오의 답이 정함 */
+/** 외부 로그인으로 가입. 이메일·회원번호는 받지 않음, 세션에 둔 그쪽의 답이 정함 */
 public record SocialSignUpRequest(
 
         @NotBlank

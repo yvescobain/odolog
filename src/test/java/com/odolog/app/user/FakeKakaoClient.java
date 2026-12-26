@@ -1,5 +1,6 @@
 package com.odolog.app.user;
 
+import com.odolog.app.user.domain.SocialProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Primary;
@@ -30,7 +31,7 @@ class FakeKakaoClient extends KakaoClient {
     }
 
     @Override
-    public Optional<KakaoProfile> fetchProfile(String code) {
-        return Optional.of(new KakaoProfile("fake-kakao", email));
+    public Optional<SocialProfile> fetchProfile(String code) {
+        return Optional.of(new SocialProfile(SocialProvider.KAKAO, "fake-kakao", email));
     }
 }

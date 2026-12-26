@@ -502,7 +502,7 @@ flowchart TB
 |---|---|
 | 하는 일 | 가입(메일 링크 확인), 로그인, 내 정보·설정(언어·시간대·통화·단위, 알림 메일, 캐릭터) 조회·수정, 비밀번호 변경, 비밀번호 재설정, 이메일 주소 변경(새 주소의 링크 확인) |
 | 엔티티 | `User`, `PasswordResetToken`, `SignUpToken`, `EmailChangeToken`, `SocialAccount`(외부 로그인 연결). enum `Language`·`UnitSystem`·`CompanionShape`·`CompanionColor`·`SocialProvider` 는 `@Convert` 로 문자열 저장 |
-| 주요 파일 | `SignUpService`·`SignUpMailer`(가입 링크 → 계정 생성), `UserService`(로그인 검증·변경), `LoginService`(세션 만들기), `PasswordResetService`·`PasswordResetMailer`(재설정), `EmailChangeService`·`EmailChangeMailer`(주소 변경), `KakaoClient`(카카오와 통신)·`SocialLoginService`(계정 찾기·연결·가입)·`SocialLoginController`·`KakaoAppTickets`(iOS 앱에 주는 한 번짜리 교환권), `UserToday`(사용자 시간대의 오늘) |
+| 주요 파일 | `SignUpService`·`SignUpMailer`(가입 링크 → 계정 생성), `UserService`(로그인 검증·변경), `LoginService`(세션 만들기), `PasswordResetService`·`PasswordResetMailer`(재설정), `EmailChangeService`·`EmailChangeMailer`(주소 변경), `SocialClient`(외부 로그인과 통신하는 자리, 구현은 `KakaoClient`)·`SocialClients`(어디면 누구인지)·`SocialLoginService`(계정 찾기·연결·가입)·`SocialLoginController`·`SocialAppTickets`(iOS 앱에 주는 한 번짜리 교환권), `UserToday`(사용자 시간대의 오늘) |
 | API | `POST /api/users/signup-verification`, `POST /api/users`, `POST /api/users/login`·`logout`, `GET·PATCH /api/users/me`, `PATCH /api/users/me/password`, `POST·PATCH /api/users/password-reset`, `POST /api/users/me/email-change`, `POST /api/users/email-change/confirm`, `GET /api/auth/kakao`·`/start`·`/callback`, `POST /api/auth/kakao/signup`, `GET·POST·DELETE /api/auth/kakao/link`, `POST /api/auth/kakao/app/login`·`/app/link` |
 
 지키는 규칙:

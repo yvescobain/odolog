@@ -1,7 +1,6 @@
 package com.odolog.app.user;
 
 import com.odolog.app.common.auth.LoginAttemptLimiter;
-import com.odolog.app.user.KakaoClient.KakaoProfile;
 import com.odolog.app.user.domain.PasswordResetToken;
 import com.odolog.app.user.domain.SocialAccount;
 import com.odolog.app.user.domain.SocialProvider;
@@ -27,6 +26,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 
 import java.net.URI;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -48,6 +48,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 class SocialLoginFlowTest {
 
     private static final String SCREEN = "http://localhost:5173";
+    /** 화면·앱·카카오 콘솔과 맞춘 값이라 코드의 상수를 쓰지 않고 글자로 */
+    private static final String STATE_COOKIE = "odolog-kakao-state";
     private static final String KAKAO_ID = "4123456789";
 
     @Autowired
@@ -99,10 +101,10 @@ class SocialLoginFlowTest {
         MockHttpServletResponse response = perform(get("/api/auth/kakao/start"));
 
         assertThat(response.getStatus()).isEqualTo(302);
-        String state = cookie(response, SocialLoginController.STATE_COOKIE);
+        String state = cookie(response, STATE_COOKIE);
         assertThat(state).hasSize(43);
         assertThat(response.getHeader("Location")).isEqualTo("https://kakao.test/authorize?state=" + state);
-        assertThat(setCookie(response, SocialLoginController.STATE_COOKIE))
+        assertThat(setCookie(response, STATE_COOKIE))
                 .contains("HttpOnly").contains("SameSite=Lax").contains("Path=/api/auth/kakao");
         // 버튼을 누르는 것만으로 세션을 만들지 않음
         assertThat(sessions()).isZero();
@@ -123,9 +125,9 @@ class SocialLoginFlowTest {
     void rejectsForeignState() throws Exception {
         MockHttpServletRequestBuilder noCookie = get("/api/auth/kakao/callback?code=c&state=s");
         MockHttpServletRequestBuilder different = get("/api/auth/kakao/callback?code=c&state=s")
-                .cookie(new Cookie(SocialLoginController.STATE_COOKIE, "other"));
+                .cookie(new Cookie(STATE_COOKIE, "other"));
         MockHttpServletRequestBuilder missing = get("/api/auth/kakao/callback?code=c")
-                .cookie(new Cookie(SocialLoginController.STATE_COOKIE, "s"));
+                .cookie(new Cookie(STATE_COOKIE, "s"));
 
         for (MockHttpServletRequestBuilder request : new MockHttpServletRequestBuilder[] {noCookie, different, missing}) {
             assertThat(location(perform(request))).isEqualTo(SCREEN + "/login?social=failed");
@@ -158,7 +160,7 @@ class SocialLoginFlowTest {
         MockHttpServletResponse first = callback("code=c");
         assertThat(location(first)).isEqualTo(SCREEN + "/login");
         assertThat(me(first)).contains("minsu@example.com");
-        assertThat(cookie(first, SocialLoginController.STATE_COOKIE)).isEmpty();
+        assertThat(cookie(first, STATE_COOKIE)).isEmpty();
         assertThat(socialAccountRepository.existsByUserIdAndProvider(user.getId(), SocialProvider.KAKAO)).isTrue();
 
         kakaoSays(null);
@@ -352,7 +354,7 @@ class SocialLoginFlowTest {
 
         assertThat(wrong.getStatus()).isEqualTo(401);
         assertThat(wrong.getContentAsString()).contains("WRONG_PASSWORD");
-        assertThat(wrong.getHeaders("Set-Cookie")).noneMatch(v -> v.startsWith(SocialLoginController.STATE_COOKIE));
+        assertThat(wrong.getHeaders("Set-Cookie")).noneMatch(v -> v.startsWith(STATE_COOKIE));
         assertThat(perform(post("/api/auth/kakao/link").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"currentPassword\":\"secret\"}")).getStatus()).isEqualTo(401);
     }
@@ -402,14 +404,14 @@ class SocialLoginFlowTest {
     void abandonedLink() throws Exception {
         owner("minsu@example.com");
         Cookie session = login("minsu@example.com");
-        String state = cookie(startLink(session, "secret"), SocialLoginController.STATE_COOKIE);
+        String state = cookie(startLink(session, "secret"), STATE_COOKIE);
         assertThat(location(perform(get("/api/auth/kakao/callback?error=access_denied&state=" + state)
-                .cookie(session, new Cookie(SocialLoginController.STATE_COOKIE, state)))))
+                .cookie(session, new Cookie(STATE_COOKIE, state)))))
                 .isEqualTo(SCREEN + "/me?kakao=cancelled");
 
         kakaoSays("new@example.com");
         MockHttpServletResponse response = perform(get("/api/auth/kakao/callback?state=s&code=c")
-                .cookie(session, new Cookie(SocialLoginController.STATE_COOKIE, "s")));
+                .cookie(session, new Cookie(STATE_COOKIE, "s")));
         assertThat(location(response)).isEqualTo(SCREEN + "/signup/kakao");
         assertThat(socialAccountRepository.count()).isZero();
     }
@@ -447,6 +449,33 @@ class SocialLoginFlowTest {
         assertThat(me(callback("code=c"))).contains("\"passwordSet\":true");
     }
 
+    @Test
+    @DisplayName("없는 로그인 방법은 없는 주소와 같은 404 이고 쿠키도 만들지 않는다")
+    void unknownProvider() throws Exception {
+        owner("minsu@example.com");
+        Cookie session = login("minsu@example.com");
+        String link = "{\"currentPassword\":\"secret\"}";
+        String ticket = "{\"ticket\":\"t\",\"verifier\":\"v\"}";
+
+        for (MockHttpServletRequestBuilder request : List.of(
+                get("/api/auth/nope"), get("/api/auth/KAKAO"), get("/api/auth/nope/start"),
+                get("/api/auth/nope/callback?code=c&state=s"), get("/api/auth/nope/link").cookie(session),
+                json(post("/api/auth/nope/link").cookie(session), link),
+                json(delete("/api/auth/nope/link").cookie(session), link),
+                json(post("/api/auth/nope/signup"), "{\"nickname\":\"차주\"}"),
+                json(post("/api/auth/nope/app/login"), ticket),
+                json(post("/api/auth/nope/app/link").cookie(session), ticket))) {
+            MockHttpServletResponse response = perform(request);
+            assertThat(response.getStatus()).isEqualTo(404);
+            assertThat(response.getContentAsString()).contains("\"NOT_FOUND\"");
+            assertThat(response.getHeaders("Set-Cookie")).noneMatch(value -> value.contains("-state="));
+        }
+    }
+
+    private static MockHttpServletRequestBuilder json(MockHttpServletRequestBuilder request, String body) {
+        return request.contentType(MediaType.APPLICATION_JSON).content(body);
+    }
+
     private int unlink(Cookie session, String password) throws Exception {
         return perform(delete("/api/auth/kakao/link").cookie(session).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"currentPassword\":\"" + password + "\"}")).getStatus();
@@ -464,16 +493,16 @@ class SocialLoginFlowTest {
     /** 앱의 로그인 창이 겪는 일. 시작 → 카카오 → 앱으로 돌아온 주소 */
     private String appWindow(String verifier, String query) throws Exception {
         MockHttpServletResponse started = perform(get("/api/auth/kakao/start?app=" + LinkToken.hash(verifier)));
-        String state = cookie(started, SocialLoginController.STATE_COOKIE);
+        String state = cookie(started, STATE_COOKIE);
         assertThat(location(started)).endsWith("state=" + state);
         MockHttpServletResponse back = perform(get("/api/auth/kakao/callback?" + query + "&state=" + state)
-                .cookie(new Cookie(SocialLoginController.STATE_COOKIE, state)));
-        assertThat(cookie(back, SocialLoginController.STATE_COOKIE)).isEmpty();
+                .cookie(new Cookie(STATE_COOKIE, state)));
+        assertThat(cookie(back, STATE_COOKIE)).isEmpty();
         return location(back);
     }
 
     private String ticket(String verifier) throws Exception {
-        String prefix = SocialLoginController.APP_RETURN + "?ticket=";
+        String prefix = "odolog://kakao?ticket=";
         String location = appWindow(verifier, "code=c");
         assertThat(location).startsWith(prefix);
         return location.substring(prefix.length());
@@ -492,11 +521,11 @@ class SocialLoginFlowTest {
 
     /** 시작한 답의 주소와 쿠키 그대로 돌아온 콜백 */
     private MockHttpServletResponse linkCallback(MockHttpServletResponse started, Cookie session) throws Exception {
-        String state = cookie(started, SocialLoginController.STATE_COOKIE);
+        String state = cookie(started, STATE_COOKIE);
         assertThat(started.getContentAsString())
                 .isEqualTo("{\"authorizeUrl\":\"https://kakao.test/authorize?state=" + state + "\"}");
         MockHttpServletRequestBuilder request = get("/api/auth/kakao/callback?code=c&state=" + state)
-                .cookie(new Cookie(SocialLoginController.STATE_COOKIE, state));
+                .cookie(new Cookie(STATE_COOKIE, state));
         return perform(session == null ? request : request.cookie(session));
     }
 
@@ -505,13 +534,13 @@ class SocialLoginFlowTest {
     }
 
     private void kakaoSays(String email) {
-        when(kakaoClient.fetchProfile("c")).thenReturn(Optional.of(new KakaoProfile(KAKAO_ID, email)));
+        when(kakaoClient.fetchProfile("c")).thenReturn(Optional.of(new SocialProfile(SocialProvider.KAKAO, KAKAO_ID, email)));
     }
 
     /** 우리 화면에서 시작한 것처럼 state 를 맞춘 콜백 */
     private MockHttpServletResponse callback(String query) throws Exception {
         return perform(get("/api/auth/kakao/callback?state=s&" + query)
-                .cookie(new Cookie(SocialLoginController.STATE_COOKIE, "s")));
+                .cookie(new Cookie(STATE_COOKIE, "s")));
     }
 
     private MockHttpServletResponse signUp(Cookie session, String body) throws Exception {

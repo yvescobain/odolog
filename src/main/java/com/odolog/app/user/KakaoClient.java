@@ -1,6 +1,7 @@
 package com.odolog.app.user;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.odolog.app.user.domain.SocialProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,7 +28,7 @@ import java.util.regex.Pattern;
  * 받은 토큰은 저장하지 않음. 누구인지 한 번 확인하는 데만 씀
  */
 @Component
-public class KakaoClient {
+public class KakaoClient implements SocialClient {
 
     private static final Logger log = LoggerFactory.getLogger(KakaoClient.class);
 
@@ -60,12 +61,12 @@ public class KakaoClient {
         this.redirectUri = redirectUri;
     }
 
-    /** 키가 없으면 카카오 로그인만 꺼짐. 나머지는 그대로 동작 */
+    @Override
     public boolean isEnabled() {
         return !clientId.isBlank() && !clientSecret.isBlank();
     }
 
-    /** 사용자를 보낼 카카오 로그인 화면. state 는 돌아왔을 때 같은 브라우저인지 맞춰 볼 값 */
+    @Override
     public URI authorizeUri(String state) {
         return UriComponentsBuilder.fromUriString(AUTHORIZE_URL)
                 .queryParam("response_type", "code")
@@ -77,8 +78,8 @@ public class KakaoClient {
                 .toUri();
     }
 
-    /** 인가 코드로 누구인지 확인. 쓴 코드·만료·카카오 장애면 빈 값 */
-    public Optional<KakaoProfile> fetchProfile(String code) {
+    @Override
+    public Optional<SocialProfile> fetchProfile(String code) {
         try {
             TokenResponse token = requestToken(code);
             if (token == null || token.accessToken() == null) {
@@ -90,7 +91,8 @@ public class KakaoClient {
                 log.warn("카카오 사용자 응답에 id 없음");
                 return Optional.empty();
             }
-            return Optional.of(new KakaoProfile(user.id().toString(), verifiedEmail(user.account())));
+            return Optional.of(new SocialProfile(SocialProvider.KAKAO, user.id().toString(),
+                    verifiedEmail(user.account())));
         } catch (RestClientResponseException e) {
             // 본문은 남기지 않음. 오류 문구에 인가 코드가 섞여 옴
             log.warn("카카오 요청 실패: HTTP {} {}", e.getStatusCode().value(), kakaoErrorCode(e));
@@ -147,10 +149,6 @@ public class KakaoClient {
                 HttpClient.newBuilder().connectTimeout(TIMEOUT).build());
         factory.setReadTimeout(TIMEOUT);
         return factory;
-    }
-
-    /** 우리가 쓰는 것만. verifiedEmail 은 믿을 수 있는 주소가 없으면 null */
-    public record KakaoProfile(String id, String verifiedEmail) {
     }
 
     private record TokenResponse(@JsonProperty("access_token") String accessToken) {

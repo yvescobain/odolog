@@ -6,12 +6,13 @@ import com.odolog.app.common.auth.SessionConst;
 import com.odolog.app.common.exception.ErrorCode;
 import com.odolog.app.common.exception.type.AuthenticationFailedException;
 import com.odolog.app.common.exception.type.ResourceNotFoundException;
-import com.odolog.app.user.KakaoClient.KakaoProfile;
 import com.odolog.app.user.SocialLoginService.Outcome;
 import com.odolog.app.user.SocialLoginService.Result;
 import com.odolog.app.user.domain.User;
 import com.odolog.app.user.dto.request.SocialLinkRequest;
 import com.odolog.app.user.dto.request.SocialSignUpRequest;
+import com.odolog.app.user.domain.SocialProvider;
+import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -37,17 +38,20 @@ import static org.mockito.Mockito.when;
 class SocialLoginControllerTest {
 
     private static final Instant NOW = Instant.parse("2026-12-25T00:00:00Z");
-    private static final KakaoProfile PROFILE = new KakaoProfile("1", "a@odolog.com");
+    private static final SocialProfile PROFILE = new SocialProfile(SocialProvider.KAKAO, "1", "a@odolog.com");
 
     private final KakaoClient kakaoClient = mock(KakaoClient.class);
     private final SocialLoginService service = mock(SocialLoginService.class);
     private final LoginService loginService = mock(LoginService.class);
-    private final SocialLoginController controller = new SocialLoginController(kakaoClient, service, loginService,
+    private final SocialLoginController controller = new SocialLoginController(
+            new SocialClients(kakaoClient), service, loginService,
             mock(UserService.class), new LoginAttemptLimiter(1), mock(LoginSessionRegistry.class),
-            new KakaoAppTickets(), "https://odolog.dev", true, Clock.fixed(NOW, ZoneOffset.UTC));
+            new SocialAppTickets(), "https://odolog.dev", true, Clock.fixed(NOW, ZoneOffset.UTC));
 
     private String callback() {
-        return controller.callback("c", "s", null, "s", new MockHttpServletRequest())
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setCookies(new Cookie("odolog-kakao-state", "s"));
+        return controller.callback("kakao", "c", "s", null, request)
                 .getHeaders().getFirst("Location");
     }
 
@@ -60,7 +64,7 @@ class SocialLoginControllerTest {
         when(kakaoClient.fetchProfile("c")).thenReturn(Optional.of(PROFILE));
         when(service.findOrLink(PROFILE)).thenReturn(new Result(Outcome.LOGGED_IN, user));
         when(loginService.startSession(any(), any())).thenReturn(session);
-        when(service.isLinked(7L, "1")).thenReturn(false);
+        when(service.isLinked(7L, PROFILE)).thenReturn(false);
 
         assertThat(callback()).isEqualTo("https://odolog.dev/login?social=failed");
         assertThat(session.isInvalid()).isTrue();
@@ -92,11 +96,12 @@ class SocialLoginControllerTest {
     @DisplayName("카카오 확인은 10분이 지나면 가입에 쓸 수 없다")
     void pendingExpires() {
         MockHttpServletRequest request = new MockHttpServletRequest();
+        request.getSession().setAttribute(SocialLoginController.PENDING_PROVIDER, "KAKAO");
         request.getSession().setAttribute(SocialLoginController.PENDING_ID, "1");
         request.getSession().setAttribute(SocialLoginController.PENDING_EMAIL, "a@odolog.com");
         request.getSession().setAttribute(SocialLoginController.PENDING_EXPIRES_AT, NOW.toEpochMilli());
 
-        assertThatThrownBy(() -> controller.signUp(
+        assertThatThrownBy(() -> controller.signUp("kakao",
                 new SocialSignUpRequest("차주", null, null, null, null, null, null), request))
                 .isInstanceOfSatisfying(AuthenticationFailedException.class,
                         e -> assertThat(e.getCode()).isEqualTo(ErrorCode.SIGNUP_LINK_INVALID));
@@ -109,11 +114,45 @@ class SocialLoginControllerTest {
         when(kakaoClient.fetchProfile("c")).thenReturn(Optional.of(PROFILE));
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.getSession().setAttribute(SessionConst.LOGIN_USER_ID, 7L);
+        request.setCookies(new Cookie("odolog-kakao-state", "link.s"));
+        request.getSession().setAttribute(SocialLoginController.LINK_PROVIDER, "KAKAO");
         request.getSession().setAttribute(SocialLoginController.LINK_STATE, "link.s");
         request.getSession().setAttribute(SocialLoginController.LINK_PASSWORD, "f");
         request.getSession().setAttribute(SocialLoginController.LINK_EXPIRES_AT, NOW.toEpochMilli());
 
-        assertThat(controller.callback("c", "link.s", null, "link.s", request).getHeaders().getFirst("Location"))
+        assertThat(controller.callback("kakao", "c", "link.s", null, request).getHeaders().getFirst("Location"))
+                .isEqualTo("https://odolog.dev/me?kakao=failed");
+        verifyNoInteractions(service);
+    }
+
+    @Test
+    @DisplayName("다른 곳에서 확인받은 세션으로는 가입할 수 없다")
+    void pendingOfAnotherProvider() {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.getSession().setAttribute(SocialLoginController.PENDING_PROVIDER, "OTHER");
+        request.getSession().setAttribute(SocialLoginController.PENDING_ID, "1");
+        request.getSession().setAttribute(SocialLoginController.PENDING_EMAIL, "a@odolog.com");
+        request.getSession().setAttribute(SocialLoginController.PENDING_EXPIRES_AT, NOW.toEpochMilli() + 60_000);
+
+        assertThatThrownBy(() -> controller.signUp("kakao",
+                new SocialSignUpRequest("차주", null, null, null, null, null, null), request))
+                .isInstanceOf(AuthenticationFailedException.class);
+        verifyNoInteractions(service);
+    }
+
+    @Test
+    @DisplayName("다른 곳을 연결하려고 확인한 비밀번호로는 연결되지 않는다")
+    void linkOfAnotherProvider() {
+        when(kakaoClient.fetchProfile("c")).thenReturn(Optional.of(PROFILE));
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setCookies(new Cookie("odolog-kakao-state", "link.s"));
+        request.getSession().setAttribute(SessionConst.LOGIN_USER_ID, 7L);
+        request.getSession().setAttribute(SocialLoginController.LINK_PROVIDER, "OTHER");
+        request.getSession().setAttribute(SocialLoginController.LINK_STATE, "link.s");
+        request.getSession().setAttribute(SocialLoginController.LINK_PASSWORD, "f");
+        request.getSession().setAttribute(SocialLoginController.LINK_EXPIRES_AT, NOW.toEpochMilli() + 60_000);
+
+        assertThat(controller.callback("kakao", "c", "link.s", null, request).getHeaders().getFirst("Location"))
                 .isEqualTo("https://odolog.dev/me?kakao=failed");
         verifyNoInteractions(service);
     }
@@ -121,7 +160,7 @@ class SocialLoginControllerTest {
     @Test
     @DisplayName("키가 없으면 연결은 404")
     void linkDisabled() {
-        assertThatThrownBy(() -> controller.startLink(7L, new SocialLinkRequest("p"), new MockHttpServletRequest()))
+        assertThatThrownBy(() -> controller.startLink(7L, "kakao", new SocialLinkRequest("p"), new MockHttpServletRequest()))
                 .isInstanceOf(ResourceNotFoundException.class);
     }
 
@@ -131,6 +170,6 @@ class SocialLoginControllerTest {
         when(kakaoClient.isEnabled()).thenReturn(true);
         when(kakaoClient.authorizeUri(any())).thenReturn(java.net.URI.create("https://kakao.test"));
 
-        assertThat(controller.start(null).getHeaders().getFirst("Set-Cookie")).contains("Secure");
+        assertThat(controller.start("kakao", null).getHeaders().getFirst("Set-Cookie")).contains("Secure");
     }
 }
