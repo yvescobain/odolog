@@ -48,6 +48,17 @@
     sudo nginx -t && sudo systemctl reload nginx       # nginx 설정 확인 후 적용
     sudo ls -lh /var/backups/odolog                    # 백업 목록
 
+## 서버 재시작
+
+접속할 때 `System restart required` 가 보이면 보안 업데이트가 재시작을 기다리는 것이다. 2026-12-26 에 이 순서로 했고 저절로 다 켜졌다.
+
+    systemctl is-enabled odolog nginx mariadb tailscaled cron   # 다섯 줄 모두 enabled 여야 함. tailscaled 가 안 켜지면 못 들어감
+    sudo /opt/odolog/backup.sh
+    sudo reboot
+
+다시 들어가 `systemctl is-active …`, `systemctl --failed`, `curl -s https://odolog.dev/api/health` 를 본다. 켜진 직후의 502 는 앱이 아직 켜지는 중이다(1분쯤).
+`do-release-upgrade`(우분투 버전 올리기)는 하지 않는다.
+
 ## 새 버전 올리기
 
 맥 창에서 한 줄. Tailscale 이 켜져 있어야 한다.
