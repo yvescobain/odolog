@@ -60,6 +60,8 @@ public record AccountExportResponse(
             int odometer,
             /** 차체 색. 모르면 null */
             String color,
+            /** 직접 고른 색(#RRGGBB). 없으면 null */
+            String customColor,
             /** 동력 */
             String powertrain,
             /** 기본 유종. 모르면 null */
@@ -206,6 +208,7 @@ public record AccountExportResponse(
                         vehicle.getModelYear(),
                         vehicle.getOdometer(),
                         vehicle.getColor() == null ? null : vehicle.getColor().name(),
+                        vehicle.getCustomColor(),
                         vehicle.getPowertrain().name(),
                         vehicle.getFuelType() == null ? null : vehicle.getFuelType().name(),
                         vehicle.getBodyType() == null ? null : vehicle.getBodyType().name(),

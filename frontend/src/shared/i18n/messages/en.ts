@@ -500,6 +500,8 @@ export const en: Messages = {
       color: 'Car color',
       colorHint: 'Used for the car picture and in your vehicle list.',
       colorNone: 'None',
+      colorCustom: 'Custom color',
+      colorPick: 'Pick from a color palette',
       bodyType: 'Body type',
       bodyTypeHint: 'Sets the shape of the car picture. Auto picks it from the model name.',
       bodyTypeAuto: (guess: string | null) => (guess === null ? 'Auto' : `Auto (${guess})`),

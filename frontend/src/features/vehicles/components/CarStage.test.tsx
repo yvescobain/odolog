@@ -25,8 +25,17 @@ describe('CarStage', () => {
     renderStage(<CarStage bodyType="SUV" color="RED" />)
     expect(screen.getByRole('img').getAttribute('aria-label')).toBe('SUV, 빨강. 좌우 화살표 키로 돌려 볼 수 있습니다.')
     cleanup()
+    renderStage(<CarStage bodyType="SUV" color="#1F8A8C" />)
+    expect(screen.getByRole('img').getAttribute('aria-label')).toBe('SUV, 직접 고른 색. 좌우 화살표 키로 돌려 볼 수 있습니다.')
+    cleanup()
     renderStage(<CarStage bodyType="SUV" color={null} />)
     expect(screen.getByRole('img').getAttribute('aria-label')).toBe('SUV. 좌우 화살표 키로 돌려 볼 수 있습니다.')
+  })
+
+  it('직접 고른 색을 그대로 차체에', async () => {
+    renderStage(<CarStage bodyType="SUV" color="#1F8A8C" />)
+    await waitFor(() => expect(renderer.create).toHaveBeenCalled())
+    expect(renderer.create.mock.calls[0][1]).toMatchObject({ paint: '#1F8A8C' })
   })
 
   it('WebGL2 가 없으면 자리째 사라진다', async () => {

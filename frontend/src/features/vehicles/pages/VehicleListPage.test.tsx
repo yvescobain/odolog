@@ -22,6 +22,7 @@ function vehicle(partial: Partial<VehicleResponse> = {}): VehicleResponse {
     modelYear: 2023,
     odometer: 45000,
     color: null,
+    customColor: null,
     powertrain: 'COMBUSTION',
     fuelType: null,
   bodyType: null,
@@ -89,6 +90,15 @@ describe('VehicleListPage', () => {
     expect((await screen.findByText(/빨강/)).className).toBe('sr-only')
     const marks = screen.getAllByRole('link').filter((a) => a.getAttribute('href')?.startsWith('/vehicles/VEH')).map((a) => a.firstElementChild)
     expect(marks.map((mark) => mark?.getAttribute('aria-hidden'))).toEqual(['true', 'true'])
+  })
+
+  it('직접 고른 색도 견본과 이름', async () => {
+    vi.mocked(fetchVehicles).mockResolvedValue(page([vehicle({ customColor: '#1F8A8C' })]))
+    renderList()
+
+    expect((await screen.findByText(/직접 고른 색/)).className).toBe('sr-only')
+    const mark = screen.getByText('현대 아반떼').closest('a')?.firstElementChild as HTMLElement
+    expect(mark.style.backgroundColor).toBe('rgb(31, 138, 140)')
   })
 
   it('아무 차도 색이 없으면 견본 자리를 두지 않는다 — 모르는 색도', async () => {

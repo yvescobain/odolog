@@ -10,8 +10,10 @@ public record VehicleResponse(
         String modelName,
         Integer modelYear,
         int odometer,
-        /** 차체 색 이름. 모르면 null */
+        /** 차체 색 이름. 모르거나 직접 고른 색이면 null */
         String color,
+        /** 직접 고른 색(#RRGGBB). 없으면 null */
+        String customColor,
         /** 동력. COMBUSTION·ELECTRIC·PLUG_IN_HYBRID */
         String powertrain,
         /** 새 주유 기록의 기본 유종. 모르거나 전기차면 null */
@@ -53,6 +55,7 @@ public record VehicleResponse(
                 vehicle.getModelYear(),
                 vehicle.getOdometer(),
                 vehicle.getColor() == null ? null : vehicle.getColor().name(),
+                vehicle.getCustomColor(),
                 vehicle.getPowertrain().name(),
                 vehicle.getFuelType() == null ? null : vehicle.getFuelType().name(),
                 vehicle.getBodyType() == null ? null : vehicle.getBodyType().name(),

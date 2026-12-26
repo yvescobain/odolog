@@ -17,6 +17,7 @@ const vehicle: VehicleResponse = {
   modelYear: 2023,
   odometer: 45000,
   color: 'RED',
+  customColor: null,
   powertrain: 'COMBUSTION',
   fuelType: null,
   bodyType: null,
@@ -130,6 +131,43 @@ describe('VehicleInfoForm', () => {
     save()
 
     await waitFor(() => expect(updateVehicle).toHaveBeenCalledWith('VEH000000001', { clearColor: true }))
+  })
+
+  it('색상판에서 고른 색은 대문자로 customColor 에, 이름 색으로 갔다가 다시 누르면 돌아온다', async () => {
+    vi.mocked(updateVehicle).mockResolvedValue(vehicle)
+    openForm()
+    const palette = screen.getByLabelText<HTMLInputElement>('색상판에서 고르기')
+    fireEvent.change(palette, { target: { value: '#1f8a8c' } })
+    expect(screen.getByText('직접 고른 색 #1F8A8C')).toBeTruthy()
+    expect(screen.getAllByRole('radio').some((radio) => (radio as HTMLInputElement).checked)).toBe(false)
+
+    fireEvent.click(screen.getByLabelText('파랑'))
+    expect(screen.queryByText(/직접 고른 색/)).toBeNull()
+    fireEvent.click(palette)
+    save()
+
+    await waitFor(() => expect(updateVehicle).toHaveBeenCalledWith('VEH000000001', { customColor: '#1F8A8C' }))
+  })
+
+  it('직접 고른 색의 차 — 손대지 않으면 안 보내고, 이름 색으로 바꾸면 color, 없애면 비움 플래그', async () => {
+    const custom: VehicleResponse = { ...vehicle, color: null, customColor: '#1F8A8C' }
+    vi.mocked(updateVehicle).mockResolvedValue(custom)
+    openForm(custom)
+    save()
+    expect(updateVehicle).not.toHaveBeenCalled()
+    expect(screen.getByText('직접 고른 색')).toBeTruthy()
+    cleanup()
+
+    openForm(custom)
+    fireEvent.click(screen.getByLabelText('파랑'))
+    save()
+    await waitFor(() => expect(updateVehicle).toHaveBeenLastCalledWith('VEH000000001', { color: 'BLUE' }))
+    cleanup()
+
+    openForm(custom)
+    fireEvent.click(screen.getByLabelText('선택 안 함'))
+    save()
+    await waitFor(() => expect(updateVehicle).toHaveBeenLastCalledWith('VEH000000001', { clearColor: true }))
   })
 
   it('색·동력을 바꾸면 그 값으로', async () => {

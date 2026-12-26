@@ -20,6 +20,8 @@ import jakarta.persistence.UniqueConstraint;
 import jakarta.persistence.Version;
 import org.hibernate.annotations.ColumnDefault;
 
+import java.util.Locale;
+
 @Entity
 @Table(
         name = "vehicles",
@@ -77,10 +79,14 @@ public class Vehicle extends BaseTimeEntity {
     @Column(name = "fuel_type", length = 20)
     private FuelType fuelType;
 
-    /** 차체 색. 모르면 null */
+    /** 차체 색의 이름. 모르거나 직접 고른 색이 있으면 null */
     @Convert(converter = VehicleColor.Converter.class)
     @Column(length = 10)
     private VehicleColor color;
+
+    /** 색상판에서 직접 고른 색(#RRGGBB, 대문자). color 와 둘 중 하나만 */
+    @Column(name = "custom_color", length = 7)
+    private String customColor;
 
     /** 직접 고른 차 종류. null 이면 화면이 모델명으로 짐작 */
     @Convert(converter = BodyType.Converter.class)
@@ -173,9 +179,16 @@ public class Vehicle extends BaseTimeEntity {
         return powertrain;
     }
 
-    /** null 이면 색 없음(모노톤) */
+    /** null 이면 색 없음(모노톤). 직접 고른 색도 비움 */
     public void changeColor(VehicleColor color) {
         this.color = color;
+        this.customColor = null;
+    }
+
+    /** #RRGGBB. 이름 색은 비움. 대문자로 맞춰 같은 색이 두 모양으로 남지 않게 */
+    public void changeCustomColor(String customColor) {
+        this.customColor = customColor.toUpperCase(Locale.ROOT);
+        this.color = null;
     }
 
     /** null 이면 모델명으로 짐작 */
@@ -221,6 +234,10 @@ public class Vehicle extends BaseTimeEntity {
 
     public VehicleColor getColor() {
         return color;
+    }
+
+    public String getCustomColor() {
+        return customColor;
     }
 
 }

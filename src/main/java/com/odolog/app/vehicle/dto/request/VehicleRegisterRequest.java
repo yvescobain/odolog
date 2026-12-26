@@ -52,8 +52,19 @@ public record VehicleRegisterRequest(
         FuelType fuelType,
 
         // 차 종류. 선택. 안 보내면 화면이 모델명으로 짐작
-        BodyType bodyType
+        BodyType bodyType,
+
+        // 직접 고른 색. 선택. color 와 함께 오면 이쪽
+        @Pattern(regexp = InputLimits.CUSTOM_COLOR, message = "#RRGGBB 모양이어야 합니다")
+        String customColor
 ) {
+
+    /** 직접 고른 색 칸이 생기기 전의 생성자 */
+    public VehicleRegisterRequest(String plateNumber, String manufacturer, String modelName, Integer modelYear,
+                                  Integer odometer, VehicleColor color, Powertrain powertrain, FuelType fuelType,
+                                  BodyType bodyType) {
+        this(plateNumber, manufacturer, modelName, modelYear, odometer, color, powertrain, fuelType, bodyType, null);
+    }
 
     /** 차 종류 칸이 생기기 전의 생성자 */
     public VehicleRegisterRequest(String plateNumber, String manufacturer, String modelName, Integer modelYear,

@@ -33,6 +33,9 @@ public final class InputLimits {
      */
     public static final String SINGLE_LINE_TEXT = "[\\P{Cc}&&\\P{Zl}&&\\P{Zp}&&\\P{Cs}&&[\\P{Cf}\\u200D\\x{E0020}-\\x{E007F}]]*";
 
+    /** 직접 고른 차 색. # 뒤에 16진수 여섯. 투명도 없음 */
+    public static final String CUSTOM_COLOR = "#[0-9A-Fa-f]{6}";
+
     /** 영수증 사진 한 장 상한(바이트). 화면이 줄여서 보내므로 원본 사진은 닿지 않음. 화면 limits.ts 와 같은 값 */
     public static final int MAX_PHOTO_BYTES = 2 * 1024 * 1024;
 

@@ -27,7 +27,11 @@ nonisolated struct VehicleResponse: Codable, Identifiable, Hashable {
     var fuelType: String? = nil
     /// 직접 고른 차 종류. 안 골랐거나 옛 서버면 없음(모델명으로 짐작)
     var bodyType: String? = nil
+    /// 색상판에서 직접 고른 색(#RRGGBB). 있으면 color 는 nil. 옛 서버면 없음
+    var customColor: String? = nil
 
+    /// 두 색 칸을 하나로. 이름 또는 #RRGGBB
+    var paint: String? { customColor ?? color }
     var displayName: String { "\(manufacturer) \(modelName)" }
     /// 공유받은 차. 차량 정보·주기·삭제·공유는 주인만
     var isShared: Bool { role == "MEMBER" }
@@ -128,6 +132,8 @@ nonisolated struct VehicleRegisterRequest: Encodable {
     /// 지금 계기판 값(km)
     let odometer: Int
     let color: String?
+    /// 직접 고른 색. color 와 둘 중 하나만
+    let customColor: String?
     let powertrain: String
     let fuelType: String?
     let bodyType: String?
@@ -140,7 +146,9 @@ nonisolated struct VehicleUpdateRequest: Encodable {
     var modelName: String?
     var modelYear: Int?
     var color: String?
-    /// 색 지우기. nil 과 "안 보냄" 을 가르려고 따로
+    /// 직접 고른 색. 보내면 서버가 color 를 비움. 반대도 같음
+    var customColor: String?
+    /// 색 지우기(둘 다). nil 과 "안 보냄" 을 가르려고 따로
     var clearColor: Bool?
     /// 바꿔도 이미 적은 기록은 그대로
     var powertrain: String?

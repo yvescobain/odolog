@@ -111,6 +111,22 @@ final class OdoLogUITests: XCTestCase {
         wait(app.images["car-stage"], "모델명을 적으면 차가 나타나야 함")
         XCTAssertEqual(app.images["car-stage"].label, "승합차", "카니발은 승합차")
         shot("vehicle-form-car")
+        // 시스템 색상판에서 고른 색도 그림에. 다른 색을 골라 봤다가 다시 누르면 돌아옴
+        let palette = app.descendants(matching: .any)["color-palette"].firstMatch
+        for _ in 0..<4 where !palette.isHittable { app.swipeUp(velocity: .slow) }
+        tap(palette, "색상판")
+        tap(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH '빨간색 5'")).firstMatch, "격자의 빨강")
+        shot("color-palette")
+        app.buttons["닫기"].firstMatch.tap()
+        wait(text("직접 고른 색 #"), "고른 색의 값이 보여야 함")
+        tap(app.buttons["파랑"].firstMatch, "이름 색으로")
+        XCTAssertTrue(text("직접 고른 색 #").waitForNonExistence(timeout: 5), "이름 색으로 바뀌어야 함")
+        tap(app.buttons["직접 고른 색"].firstMatch, "직접 고른 색의 견본")
+        wait(text("직접 고른 색 #"), "다시 누르면 고른 색으로 돌아와야 함")
+        // 그림은 폼 위쪽. 화면 밖이면 목록이 치워 둠
+        for _ in 0..<4 where !app.images["car-stage"].exists || !app.images["car-stage"].isHittable { app.swipeDown(velocity: .slow) }
+        XCTAssertEqual(app.images["car-stage"].label, "승합차, 직접 고른 색")
+        shot("vehicle-form-custom")
         fill(field("연식"), "2020")
         tap(app.buttons.matching(NSPredicate(format: "label CONTAINS '유종'")).firstMatch, "유종 고르기")
         tap(app.buttons["경유"].firstMatch, "경유")
@@ -149,6 +165,7 @@ final class OdoLogUITests: XCTestCase {
         // 옆으로 끌면 돌고, 위아래로 밀면 화면이 스크롤됨
         let car = app.images["car-stage"]
         wait(car, "상세 맨 위의 차 그림")
+        XCTAssertEqual(car.label, "승합차, 직접 고른 색", "저장한 색으로 그려야 함")
         let before = car.screenshot().pngRepresentation
         car.swipeLeft()
         XCTAssertNotEqual(car.screenshot().pngRepresentation, before, "옆으로 끌면 돌아야 함")

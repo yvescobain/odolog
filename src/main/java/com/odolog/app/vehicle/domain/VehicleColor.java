@@ -3,8 +3,8 @@ package com.odolog.app.vehicle.domain;
 import jakarta.persistence.AttributeConverter;
 
 /**
- * 차체 색. 화면이 이 값으로 차량 머리말의 빛을 고름
- * 자유 색값이 아니라 목록인 이유: 두 테마에서 글자 대비를 미리 맞춰 둔 색만 쓰기 위해
+ * 차체 색의 이름 열 가지. 화면이 이름마다 견본 색을 정함
+ * 목록에 없는 색은 Vehicle 의 customColor
  */
 public enum VehicleColor {
 

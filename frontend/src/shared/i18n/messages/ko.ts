@@ -500,6 +500,8 @@ export const ko = {
       color: '차 색',
       colorHint: '차 그림과 차량 목록에 쓰입니다.',
       colorNone: '선택 안 함',
+      colorCustom: '직접 고른 색',
+      colorPick: '색상판에서 고르기',
       bodyType: '차 종류',
       bodyTypeHint: '차 그림의 모양입니다. 자동이면 모델명을 보고 고릅니다.',
       /** 짐작한 종류를 괄호로. 모르면 이름만 */

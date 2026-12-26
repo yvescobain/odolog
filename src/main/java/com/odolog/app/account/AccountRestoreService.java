@@ -171,6 +171,9 @@ public class AccountRestoreService {
                     InputText.required(data.modelName(), "modelName"),
                     data.modelYear()));
             vehicle.changeColor(data.color());
+            if (data.customColor() != null) {
+                vehicle.changeCustomColor(data.customColor());
+            }
             if (data.powertrain() != null) {
                 vehicle.changePowertrain(data.powertrain());
             }

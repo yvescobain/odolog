@@ -52,6 +52,9 @@ public class VehicleService {
         // 0 에서 시작하므로 감소 검사에 걸리지 않음
         vehicle.updateOdometer(request.odometer());
         vehicle.changeColor(request.color());
+        if (request.customColor() != null) {
+            vehicle.changeCustomColor(request.customColor());
+        }
         if (request.powertrain() != null) {
             vehicle.changePowertrain(request.powertrain());
         }
@@ -86,6 +89,8 @@ public class VehicleService {
         }
         if (request.clearsColor()) {
             vehicle.changeColor(null);
+        } else if (request.customColor() != null) {
+            vehicle.changeCustomColor(request.customColor());
         } else if (request.color() != null) {
             vehicle.changeColor(request.color());
         }

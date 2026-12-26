@@ -49,5 +49,9 @@ class VehicleResponseTest {
         assertThat(VehicleResponse.of(vehicle, 1L).bodyType()).isEqualTo("SUV");
         vehicle.changeColor(VehicleColor.RED);
         assertThat(VehicleResponse.of(vehicle, 1L).color()).isEqualTo("RED");
+        assertThat(VehicleResponse.of(vehicle, 1L).customColor()).isNull();
+        vehicle.changeCustomColor("#1F8A8C");
+        assertThat(VehicleResponse.of(vehicle, 1L).customColor()).isEqualTo("#1F8A8C");
+        assertThat(VehicleResponse.of(vehicle, 1L).color()).isNull();
     }
 }

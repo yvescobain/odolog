@@ -14,7 +14,9 @@ import { ErrorText, Skeleton } from '@/shared/ui/state'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import { errorMessage } from '@/shared/i18n/errorMessage'
 import { queryKeys } from '@/shared/api/queryKeys'
-import { isPaintColor } from '@/shared/lib/paint'
+import { paintName } from '@/features/vehicles/paintName'
+import { paintOf } from '@/shared/lib/paint'
+import type { Paint } from '@/shared/lib/paint'
 import { usePageInRange } from '@/shared/lib/hooks/usePageInRange'
 import { useShownPage } from '@/shared/lib/hooks/useShownPage'
 import { fetchVehicles } from '@/features/vehicles/api/endpoints'
@@ -56,7 +58,7 @@ export function VehicleListPage() {
   }
 
   // 색을 고른 차가 하나라도 있을 때만 견본 열을 둠
-  const showsPaint = shown.items.some((vehicle) => isPaintColor(vehicle.color))
+  const showsPaint = shown.items.some((vehicle) => paintOf(vehicle) !== null)
 
   return (
     <Page
@@ -84,16 +86,7 @@ export function VehicleListPage() {
                 // 호버는 둥근 면. before: 호버·포커스 때 왼쪽 안쪽의 3px 캡슐 표식. 포커스 외곽선 대신
                 className="group relative -mx-3 flex items-center rounded-xl outline-none gap-4 px-3 py-5 transition-colors duration-200 ease-apple sm:-mx-4 sm:gap-10 sm:px-4 sm:py-7 before:absolute before:top-4 before:bottom-4 before:left-0 before:w-[3px] before:rounded-full before:origin-top before:scale-y-0 before:bg-strong before:transition-transform before:duration-300 before:ease-apple hover:bg-wash hover:before:scale-y-100 focus-visible:before:scale-y-100"
               >
-                {/* 색을 안 고른 차는 빈 고리. 이름의 왼쪽 줄이 행마다 어긋나지 않게 */}
-                {showsPaint &&
-                  (isPaintColor(vehicle.color) ? (
-                    <PaintChip color={vehicle.color} className="size-6 sm:-mr-4 sm:size-7" />
-                  ) : (
-                    <span
-                      aria-hidden="true"
-                      className="size-6 shrink-0 rounded-full border border-border sm:-mr-4 sm:size-7"
-                    />
-                  ))}
+                {showsPaint && <RowPaint paint={paintOf(vehicle)} />}
 
                 <div className="flex min-w-0 flex-1 flex-col gap-2">
                   <p className="truncate text-eyebrow text-muted-foreground uppercase">
@@ -123,8 +116,8 @@ export function VehicleListPage() {
                     {/* 공유받은 차는 주인을 같이. 지울 수 없는 차라는 것을 목록에서 먼저 말함 */}
                     {vehicle.ownerNickname !== null && ` · ${t.shares.sharedBy(vehicle.ownerNickname)}`}
                     {/* 견본은 장식이라 색 이름을 낭독기에 따로 */}
-                    {isPaintColor(vehicle.color) && (
-                      <span className="sr-only">{` · ${t.vehicles.form.colors[vehicle.color]}`}</span>
+                    {paintOf(vehicle) !== null && (
+                      <span className="sr-only">{` · ${paintName(t, paintOf(vehicle))}`}</span>
                     )}
                   </p>
                 </div>
@@ -199,4 +192,10 @@ function EmptyGarage() {
       <Button render={<Link to="/vehicles/new" />}>{t.vehicles.list.registerFirst}</Button>
     </div>
   )
+}
+
+/** 행 맨 앞의 견본. 색을 안 고른 차는 빈 고리. 이름의 왼쪽 줄이 행마다 어긋나지 않게 */
+function RowPaint({ paint }: { paint: Paint | null }) {
+  if (paint !== null) return <PaintChip color={paint} className="size-6 sm:-mr-4 sm:size-7" />
+  return <span aria-hidden="true" className="size-6 shrink-0 rounded-full border border-border sm:-mr-4 sm:size-7" />
 }

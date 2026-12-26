@@ -61,6 +61,7 @@ describe('VehicleNewPage', () => {
       modelYear: 2023,
       odometer: 45000,
       color: null,
+      customColor: null,
       powertrain: 'COMBUSTION',
       fuelType: null,
       bodyType: null,
@@ -89,6 +90,18 @@ describe('VehicleNewPage', () => {
 
     await waitFor(() => expect(registerVehicle).toHaveBeenCalled())
     expect(vi.mocked(registerVehicle).mock.calls[0][0].bodyType).toBe('HATCHBACK')
+  })
+
+  it('직접 고른 색은 그림에 바로 입히고 customColor 로 보낸다', async () => {
+    vi.mocked(registerVehicle).mockResolvedValue({ id: 'VEH000000001' } as VehicleResponse)
+    renderPage()
+    fillKorean()
+    fireEvent.change(screen.getByLabelText('색상판에서 고르기'), { target: { value: '#1f8a8c' } })
+    expect(screen.getByText(/^차 그림 [A-Z]+ #1F8A8C$/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '등록' }))
+
+    await waitFor(() => expect(registerVehicle).toHaveBeenCalled())
+    expect(vi.mocked(registerVehicle).mock.calls[0][0]).toMatchObject({ color: null, customColor: '#1F8A8C' })
   })
 
   it('고른 동력과 색을 함께 보낸다', async () => {

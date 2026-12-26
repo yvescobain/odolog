@@ -16,8 +16,8 @@ import type {
   VehicleUpdateRequest,
 } from '@/features/vehicles/api/types'
 import { MAX_MANUFACTURER_LENGTH, MAX_MODEL_NAME_LENGTH, MAX_PLATE_LENGTH } from '@/shared/lib/limits'
-import { isPaintColor } from '@/shared/lib/paint'
-import type { PaintColor } from '@/shared/lib/paint'
+import { isCustomColor, paintOf } from '@/shared/lib/paint'
+import type { Paint } from '@/shared/lib/paint'
 import { PaintChip } from '@/shared/ui/paint-chip'
 import { BodyTypeSelect } from '@/features/vehicles/components/BodyTypeSelect'
 import { PaintPicker } from '@/features/vehicles/components/PaintPicker'
@@ -26,6 +26,7 @@ import { FuelTypeSelect } from '@/features/fuel/components/FuelTypeSelect'
 import type { FuelType } from '@/features/fuel/api/types'
 import type { BodyType, Powertrain } from '@/features/vehicles/api/types'
 import { guessBodyType, isBodyType } from '@/features/vehicles/bodyType'
+import { paintName } from '@/features/vehicles/paintName'
 
 /**
  * 차량 정보(번호판·제조사·모델·연식) 수정. 주행거리 제외
@@ -40,6 +41,7 @@ export function VehicleInfoForm({
 }) {
   const { t } = useI18n()
   const guess = guessBodyType(vehicle.modelName, vehicle.manufacturer)
+  const paint = paintOf(vehicle)
   const [open, setOpen] = useState(false)
   // 닫으면 포커스를 다시 생긴 수정 버튼으로. 폼과 함께 사라져 body 로 떨어지지 않게
   const editButtonRef = useRef<HTMLButtonElement>(null)
@@ -97,8 +99,8 @@ export function VehicleInfoForm({
             )}
             <InfoRow
               label={t.vehicles.form.color}
-              mark={isPaintColor(vehicle.color) && <PaintChip color={vehicle.color} className="mr-2 size-3.5 align-[-0.15em]" />}
-              value={isPaintColor(vehicle.color) ? t.vehicles.form.colors[vehicle.color] : t.vehicles.form.colorNone}
+              mark={paint !== null && <PaintChip color={paint} className="mr-2 size-3.5 align-[-0.15em]" />}
+              value={paintName(t, paint)}
             />
           </dl>
         )}
@@ -139,8 +141,8 @@ function EditForm({
     vehicle.modelYear === null ? '' : String(vehicle.modelYear),
   )
   // 이 화면이 모르는 색(새 서버의 새 값)은 고른 것 없음으로 보이되, 손대지 않으면 보내지 않음
-  const originalColor: PaintColor | null = isPaintColor(vehicle.color) ? vehicle.color : null
-  const [color, setColor] = useState<PaintColor | null>(originalColor)
+  const originalColor = paintOf(vehicle)
+  const [color, setColor] = useState<Paint | null>(originalColor)
   const originalBodyType: BodyType | null = isBodyType(vehicle.bodyType) ? vehicle.bodyType : null
   const [bodyType, setBodyType] = useState<BodyType | null>(originalBodyType)
   const [powertrain, setPowertrain] = useState<Powertrain>(vehicle.powertrain)
@@ -162,6 +164,7 @@ function EditForm({
     }
     if (color !== originalColor) {
       if (color === null) request.clearColor = true
+      else if (isCustomColor(color)) request.customColor = color
       else request.color = color
     }
     if (bodyType !== originalBodyType) {

@@ -208,6 +208,52 @@ class VehicleServiceTest {
     }
 
     @Test
+    @DisplayName("직접 고른 색과 이름 색은 하나만 남고, 안 보내면 그대로, clearColor 는 둘 다 지운다")
+    void updateCustomColor() {
+        Vehicle vehicle = createVehicle(10L, createOwner(1L));
+        vehicle.changeColor(VehicleColor.RED);
+        when(vehicleRepository.findLockedByPublicId("V10")).thenReturn(Optional.of(vehicle));
+
+        vehicleService.update(1L, "V10", customColorRequest(null, null, "#1f8a8c"));
+        assertThat(vehicle.getCustomColor()).isEqualTo("#1F8A8C");
+        assertThat(vehicle.getColor()).isNull();
+
+        // 색 칸을 모르는 옛 앱의 수정
+        vehicleService.update(1L, "V10", new VehicleUpdateRequest(null, "기아", null, null));
+        assertThat(vehicle.getCustomColor()).isEqualTo("#1F8A8C");
+
+        vehicleService.update(1L, "V10", customColorRequest(VehicleColor.BLUE, null, null));
+        assertThat(vehicle.getColor()).isEqualTo(VehicleColor.BLUE);
+        assertThat(vehicle.getCustomColor()).isNull();
+
+        // 둘이 함께 오면 직접 고른 쪽
+        vehicleService.update(1L, "V10", customColorRequest(VehicleColor.RED, null, "#ABCDEF"));
+        assertThat(vehicle.getColor()).isNull();
+        assertThat(vehicle.getCustomColor()).isEqualTo("#ABCDEF");
+
+        vehicleService.update(1L, "V10", customColorRequest(null, true, null));
+        assertThat(vehicle.getColor()).isNull();
+        assertThat(vehicle.getCustomColor()).isNull();
+    }
+
+    private static VehicleUpdateRequest customColorRequest(VehicleColor color, Boolean clear, String customColor) {
+        return new VehicleUpdateRequest(null, null, null, null, color, clear, null, null, null, null, null, customColor);
+    }
+
+    @Test
+    @DisplayName("직접 고른 색으로 등록")
+    void registerCustomColor() {
+        when(userRepository.findById(1L)).thenReturn(Optional.of(createOwner(1L)));
+        when(vehicleRepository.save(any(Vehicle.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Vehicle saved = vehicleService.register(1L, new VehicleRegisterRequest("12가3456", "현대", "아반떼", 2023,
+                0, null, null, null, null, "#1f8a8c"));
+
+        assertThat(saved.getCustomColor()).isEqualTo("#1F8A8C");
+        assertThat(saved.getColor()).isNull();
+    }
+
+    @Test
     @DisplayName("색은 보내면 바뀌고, 안 보내면 그대로, clearColor 면 지워진다")
     void updateColor() {
         Vehicle vehicle = createVehicle(10L, createOwner(1L));

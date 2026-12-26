@@ -484,6 +484,8 @@ export const zh: Messages = {
       color: '车身颜色',
       colorHint: '用于车辆图片和车辆列表。',
       colorNone: '不选择',
+      colorCustom: '自选颜色',
+      colorPick: '从调色板选择',
       bodyType: '车型',
       bodyTypeHint: '决定车辆图片的外形。选择自动时按型号名称判断。',
       bodyTypeAuto: (guess: string | null) => (guess === null ? '自动' : `自动（${guess}）`),

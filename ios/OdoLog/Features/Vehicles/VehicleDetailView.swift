@@ -205,7 +205,7 @@ struct VehicleDetailView: View {
             VStack(alignment: .leading, spacing: 40) {
                 // 종류를 모르는 차는 그림 없이. 차량 정보에서 고르면 나타남
                 if let bodyType = vehicle.shownBodyType {
-                    CarStage(bodyType: bodyType, color: vehicle.color)
+                    CarStage(bodyType: bodyType, color: vehicle.paint)
                 }
 
                 // 이 차의 지금과 앞길 한 장(웹과 같은 자리)

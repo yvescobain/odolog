@@ -268,6 +268,10 @@ class AccountExportRestoreRoundTripTest {
         vehicle.changeFuelType(FuelType.DIESEL);
         vehicle.changeBodyType(BodyType.SUV);
         vehicleRepository.save(vehicle);
+        // 이름 색과 직접 고른 색은 한 차에 함께 있을 수 없어 두 대로
+        Vehicle painted = new Vehicle(source, "34나5678", "현대", "아반떼", 2020);
+        painted.changeCustomColor("#1F8A8C");
+        vehicleRepository.save(painted);
         CustomServiceType dashcam = customServiceTypeRepository.save(
                 new CustomServiceType(source, "블랙박스 점검", 20000, 12));
         maintenanceRecordRepository.save(new MaintenanceRecord(vehicle, ServiceType.OTHER, dashcam, "메모", 0,
@@ -292,7 +296,7 @@ class AccountExportRestoreRoundTripTest {
 
         assertThat(exportedVehicles(target)).isEqualTo(first);
         // 비어 있는 채로 같은 것이 아닌지
-        assertThat(first).contains("BLUE", "DIESEL", "PLUG_IN_HYBRID", "블랙박스 점검", "INSPECTION", "PARKING", "TIRE");
+        assertThat(first).contains("BLUE", "#1F8A8C", "DIESEL", "PLUG_IN_HYBRID", "블랙박스 점검", "INSPECTION", "PARKING", "TIRE");
     }
 
     /** 차량과 만든 종류. 넣은 시각은 계정마다 달라 뺌 */
@@ -313,7 +317,7 @@ class AccountExportRestoreRoundTripTest {
                 "client_key");
         Map<String, Set<String>> exported = Map.of(
                 "vehicles", Set.of("plate_number", "manufacturer", "model_name", "model_year", "odometer", "color",
-                        "powertrain", "fuel_type", "body_type"),
+                        "custom_color", "powertrain", "fuel_type", "body_type"),
                 "maintenance_records", Set.of("type", "custom_type_id", "description", "cost", "currency",
                         "service_odometer", "service_date"),
                 "fuel_records", Set.of("fueled_at", "odometer", "liters", "total_cost", "currency", "memo",

@@ -11,6 +11,8 @@ import com.odolog.app.vehicle.dto.request.VehicleRegisterRequest;
 import com.odolog.app.vehicle.dto.request.VehicleUpdateRequest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.ParameterizedTest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
@@ -236,6 +238,25 @@ class VehicleControllerTest {
                                 new VehicleUpdateRequest(null, "기아", null, null))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.manufacturer").value("기아"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "red", "#12345", "#1234567", "#12345G", "123456", "#1f8a8c\\n"})
+    @DisplayName("직접 고른 색이 #RRGGBB 가 아니면 등록도 수정도 400")
+    void rejectMalformedCustomColor(String color) throws Exception {
+        String register = """
+                {"plateNumber": "12가3456", "manufacturer": "현대", "modelName": "아반떼", "modelYear": 2023,
+                 "odometer": 0, "customColor": "%s"}
+                """.formatted(color);
+        mockMvc.perform(post("/api/vehicles").session(loginSessionOf(1L))
+                        .contentType(MediaType.APPLICATION_JSON).content(register))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.field").value("customColor"));
+
+        mockMvc.perform(patch("/api/vehicles/10").session(loginSessionOf(1L))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"customColor\": \"%s\"}".formatted(color)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.field").value("customColor"));
     }
 
     @Test

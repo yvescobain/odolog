@@ -19,6 +19,8 @@ export interface VehicleRegisterRequest {
   odometer: number
   /** 차체 색(VehicleColor 이름). 고르지 않으면 null */
   color: string | null
+  /** 색상판에서 직접 고른 색(#RRGGBB). color 와 둘 중 하나만 */
+  customColor?: string | null
   /** 안 보내면 연료 */
   powertrain?: Powertrain
   /** 모르면 null. 전기차에는 없음 */
@@ -34,7 +36,9 @@ export interface VehicleUpdateRequest {
   modelName?: string
   modelYear?: number
   color?: string
-  /** 색 지우기. JSON 은 키 없음과 null 이 같아 따로(서버 규칙 8) */
+  /** 직접 고른 색(#RRGGBB). 보내면 서버가 color 를 비움. 반대도 같음 */
+  customColor?: string
+  /** 색 지우기(둘 다). JSON 은 키 없음과 null 이 같아 따로(서버 규칙 8) */
   clearColor?: boolean
   /** 바꿔도 이미 적은 기록은 그대로. 전기로 바꾸면 서버가 유종도 비움 */
   powertrain?: Powertrain
@@ -61,6 +65,8 @@ export interface VehicleResponse {
   odometer: number
   /** 차체 색 이름. 고르지 않았거나 이 화면이 모르는 값이면 견본 없음 */
   color: string | null
+  /** 직접 고른 색(#RRGGBB). 있으면 color 는 null. 두 칸은 paintOf 로 읽음 */
+  customColor: string | null
   powertrain: Powertrain
   /** 새 주유 기록의 기본 유종. 모르거나 전기차면 null */
   fuelType: FuelType | null

@@ -148,7 +148,8 @@ erDiagram
         int odometer "현재 주행거리 km"
         varchar powertrain "COMBUSTION·ELECTRIC·PLUG_IN_HYBRID"
         varchar fuel_type "새 주유 기록의 기본 유종, 모르면·전기차면 null"
-        varchar color "차 색, 안 고르면 null"
+        varchar color "차 색 이름, 안 고르면 null"
+        varchar custom_color "직접 고른 색 #RRGGBB. color 와 둘 중 하나만"
         varchar body_type "직접 고른 차 종류, 안 고르면 null(모델명으로 짐작)"
         bigint version "동시 수정 감지"
     }

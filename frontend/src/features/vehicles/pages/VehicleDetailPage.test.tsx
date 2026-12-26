@@ -95,6 +95,7 @@ const vehicle: VehicleResponse = {
   modelYear: 2023,
   odometer: 45000,
   color: null,
+  customColor: null,
   powertrain: 'COMBUSTION',
   fuelType: null,
   bodyType: null,

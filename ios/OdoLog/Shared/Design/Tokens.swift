@@ -129,13 +129,29 @@ extension View {
     }
 }
 
-/// 차체 색(서버 VehicleColor). 차를 구분하는 견본으로만. 화면 바탕·글자·버튼·상태에는 쓰지 않음(DESIGN 3)
+/// 차체 색. 이름(서버 VehicleColor) 또는 직접 고른 #RRGGBB 한 문자열. 차를 구분하는 견본으로만. 화면 바탕·글자·버튼·상태에는 쓰지 않음(DESIGN 3)
 enum CarPaint {
     static let all = ["WHITE", "SILVER", "GRAY", "BLACK", "RED", "BLUE", "GREEN", "YELLOW", "ORANGE", "BROWN"]
 
     /// 견본을 그릴 수 있는 색인지. 모르는 값(새 서버의 새 색)·null 은 견본 없음
     static func known(_ name: String?) -> String? {
-        name.flatMap { all.contains($0) ? $0 : nil }
+        name.flatMap { all.contains($0) || isCustom($0) ? $0 : nil }
+    }
+
+    /// 색상판에서 직접 고른 색인지
+    static func isCustom(_ name: String?) -> Bool {
+        name?.wholeMatch(of: /#[0-9A-Fa-f]{6}/) != nil
+    }
+
+    /// 다크 바닥에서 색 없음의 빈 고리로 보일 만큼 어두운 색
+    static func isNearBlack(_ name: String) -> Bool {
+        guard isCustom(name) else { return name == "BLACK" }
+        let value = rgb(name)
+        return max(value >> 16, (value >> 8) & 255, value & 255) < 64
+    }
+
+    private static func rgb(_ custom: String) -> UInt32 {
+        UInt32(custom.dropFirst(), radix: 16) ?? 0
     }
 
     /// 견본 색. 실제 차 색이라 테마와 무관. 웹 index.css 의 --swatch-* 와 같은 값(paint.test.ts 가 대조)
@@ -151,15 +167,21 @@ enum CarPaint {
         case "YELLOW": return Color(UIColor(rgb: 0xE2A91B))
         case "ORANGE": return Color(UIColor(rgb: 0xD65A22))
         case "BROWN": return Color(UIColor(rgb: 0x6E452D))
-        default: return .clear
+        default: return isCustom(name) ? Color(UIColor(rgb: rgb(name))) : .clear
         }
     }
 
     /// 견본 색의 #RRGGBB. 캐릭터처럼 색을 문자열로 받는 그림에
     static func hex(_ name: String) -> String {
+        hex(swatch(name))
+    }
+
+    /// 넓은 색 화면에서 고른 색은 0~1 을 벗어날 수 있어 잘라 냄
+    static func hex(_ color: Color) -> String {
         var (r, g, b, a): (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0)
-        UIColor(swatch(name)).getRed(&r, green: &g, blue: &b, alpha: &a)
-        return String(format: "#%02X%02X%02X", Int((r * 255).rounded()), Int((g * 255).rounded()), Int((b * 255).rounded()))
+        UIColor(color).getRed(&r, green: &g, blue: &b, alpha: &a)
+        let parts = [r, g, b].map { Int((min(max($0, 0), 1) * 255).rounded()) }
+        return String(format: "#%02X%02X%02X", parts[0], parts[1], parts[2])
     }
 
     static func label(_ name: String) -> String {
@@ -174,7 +196,7 @@ enum CarPaint {
         case "YELLOW": return String(localized: "노랑", bundle: .app)
         case "ORANGE": return String(localized: "주황", bundle: .app)
         case "BROWN": return String(localized: "갈색", bundle: .app)
-        default: return name
+        default: return isCustom(name) ? String(localized: "직접 고른 색", bundle: .app) : name
         }
     }
 }

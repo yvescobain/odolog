@@ -33,7 +33,7 @@ import { useDialog } from '@/shared/ui/dialog/dialog-context'
 import { errorMessage } from '@/shared/i18n/errorMessage'
 import { deleteVehicle, fetchVehicle } from '@/features/vehicles/api/endpoints'
 import { bodyTypeOf } from '@/features/vehicles/bodyType'
-import { isPaintColor } from '@/shared/lib/paint'
+import { paintOf } from '@/shared/lib/paint'
 import type { VehicleResponse } from '@/features/vehicles/api/types'
 import type { RecordListHandle } from '@/shared/lib/hooks/useRecordList'
 import { useMediaQuery } from '@/shared/lib/hooks/useMediaQuery'
@@ -228,7 +228,7 @@ export function VehicleDetailPage() {
       {bodyType !== null && (
         <CarStage
           bodyType={bodyType}
-          color={isPaintColor(vehicle.color) ? vehicle.color : null}
+          color={paintOf(vehicle)}
           className="h-52 w-full sm:h-72"
         />
       )}

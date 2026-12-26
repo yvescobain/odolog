@@ -39,7 +39,7 @@ public record VehicleUpdateRequest(
 
         VehicleColor color,
 
-        /** 색 지우기. JSON 은 키 없음과 null 이 같아 따로 둠(규칙 8) */
+        /** 색 지우기(이름 색·직접 고른 색 모두). JSON 은 키 없음과 null 이 같아 따로 둠(규칙 8) */
         Boolean clearColor,
 
         /** 동력. null 이면 유지. 바꿔도 이미 적은 기록은 그대로 */
@@ -55,8 +55,20 @@ public record VehicleUpdateRequest(
         BodyType bodyType,
 
         /** 차 종류 지우기(모델명으로 짐작) */
-        Boolean clearBodyType
+        Boolean clearBodyType,
+
+        /** 직접 고른 색. null 이면 유지. color 와 함께 오면 이쪽 */
+        @Pattern(regexp = InputLimits.CUSTOM_COLOR, message = "#RRGGBB 모양이어야 합니다")
+        String customColor
 ) {
+
+    /** 직접 고른 색 칸이 생기기 전의 생성자 */
+    public VehicleUpdateRequest(String plateNumber, String manufacturer, String modelName, Integer modelYear,
+                                VehicleColor color, Boolean clearColor, Powertrain powertrain,
+                                FuelType fuelType, Boolean clearFuelType, BodyType bodyType, Boolean clearBodyType) {
+        this(plateNumber, manufacturer, modelName, modelYear, color, clearColor, powertrain,
+                fuelType, clearFuelType, bodyType, clearBodyType, null);
+    }
 
     /** 차 종류 칸이 생기기 전의 생성자 */
     public VehicleUpdateRequest(String plateNumber, String manufacturer, String modelName, Integer modelYear,

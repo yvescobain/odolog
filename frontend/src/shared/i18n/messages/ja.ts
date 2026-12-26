@@ -494,6 +494,8 @@ export const ja: Messages = {
       color: 'ボディカラー',
       colorHint: '車の絵と車両一覧に使われます。',
       colorNone: '選択しない',
+      colorCustom: '自分で選んだ色',
+      colorPick: 'カラーパレットから選ぶ',
       bodyType: '車のタイプ',
       bodyTypeHint: '車の絵の形です。自動ではモデル名から選びます。',
       bodyTypeAuto: (guess: string | null) => (guess === null ? '自動' : `自動（${guess}）`),

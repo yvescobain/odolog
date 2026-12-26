@@ -22,7 +22,8 @@ import { FuelTypeSelect } from '@/features/fuel/components/FuelTypeSelect'
 import type { FuelType } from '@/features/fuel/api/types'
 import type { BodyType, Powertrain } from '@/features/vehicles/api/types'
 import { bodyTypeOf } from '@/features/vehicles/bodyType'
-import type { PaintColor } from '@/shared/lib/paint'
+import { isCustomColor } from '@/shared/lib/paint'
+import type { Paint } from '@/shared/lib/paint'
 
 export function VehicleNewPage() {
   const navigate = useNavigate()
@@ -35,7 +36,7 @@ export function VehicleNewPage() {
   const [modelYear, setModelYear] = useState('')
   // 화면 단위(km·mi) 문자열. 저장 직전 km 로
   const [odometer, setOdometer] = useState('')
-  const [color, setColor] = useState<PaintColor | null>(null)
+  const [color, setColor] = useState<Paint | null>(null)
   const [powertrain, setPowertrain] = useState<Powertrain>('COMBUSTION')
   const [fuelType, setFuelType] = useState<FuelType | null>(null)
   // 직접 고른 차 종류. null 이면 모델명으로 짐작
@@ -57,7 +58,8 @@ export function VehicleNewPage() {
         // 전송 직전 숫자 변환
         modelYear: Number(modelYear),
         odometer: toKm(unitSystem, Number(odometer)),
-        color,
+        color: isCustomColor(color) ? null : color,
+        customColor: isCustomColor(color) ? color : null,
         powertrain,
         fuelType: powertrain === 'ELECTRIC' ? null : fuelType,
         bodyType,

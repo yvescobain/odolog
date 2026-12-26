@@ -18,6 +18,7 @@ struct VehicleFormView: View {
     @State private var modelName = ""
     @State private var year = ""
     @State private var odometer = ""
+    /// 색 이름 또는 직접 고른 #RRGGBB
     @State private var color: String?
     @State private var powertrain = "COMBUSTION"
     @State private var fuelType: String?
@@ -126,7 +127,7 @@ struct VehicleFormView: View {
         manufacturer = vehicle.manufacturer
         modelName = vehicle.modelName
         year = vehicle.modelYear.map(String.init) ?? ""
-        color = vehicle.color
+        color = vehicle.paint
         powertrain = vehicle.powertrain ?? "COMBUSTION"
         fuelType = vehicle.fuelType
         bodyType = BodyType.known(vehicle.bodyType)
@@ -177,8 +178,14 @@ struct VehicleFormView: View {
                     if manufacturer.trimmed != vehicle.manufacturer { request.manufacturer = manufacturer.trimmed }
                     if modelName.trimmed != vehicle.modelName { request.modelName = modelName.trimmed }
                     if let year = valid.year, year != vehicle.modelYear { request.modelYear = year }
-                    if color != vehicle.color {
-                        if let color { request.color = color } else { request.clearColor = true }
+                    if color != vehicle.paint {
+                        if color == nil {
+                            request.clearColor = true
+                        } else if CarPaint.isCustom(color) {
+                            request.customColor = color
+                        } else {
+                            request.color = color
+                        }
                     }
                     if powertrain != (vehicle.powertrain ?? "COMBUSTION") { request.powertrain = powertrain }
                     // 전기차에는 유종이 없음. 동력을 전기로 바꾸면 서버가 비움
@@ -196,7 +203,8 @@ struct VehicleFormView: View {
                         modelName: modelName.trimmed,
                         modelYear: valid.year ?? 0,
                         odometer: valid.km,
-                        color: color,
+                        color: CarPaint.isCustom(color) ? nil : color,
+                        customColor: CarPaint.isCustom(color) ? color : nil,
                         powertrain: powertrain,
                         fuelType: powertrain == "ELECTRIC" ? nil : fuelType,
                         bodyType: bodyType
@@ -211,15 +219,24 @@ struct VehicleFormView: View {
     }
 }
 
-/// 차 색 고르기. 견본 원 열 개 + 선택 안 함, 아래는 고른 색 이름
+/// 차 색 고르기. 선택 안 함 + 견본 원 열 개 + 색상판, 아래는 고른 색 이름
 struct PaintPicker: View {
     @Binding var selection: String?
+    /// 다른 색을 골라 봐도 직접 고른 색을 잃지 않게
+    @State private var lastCustom: String?
 
     var body: some View {
         VStack(spacing: 18) {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 6), spacing: 14) {
                 swatch(nil)
                 ForEach(CarPaint.all, id: \.self) { swatch($0) }
+                // 다른 색으로 바꾼 동안은 직접 고른 색의 견본. 누르면 돌아오고, 그다음부터 색상판
+                // 시스템 색상판은 누름을 알려 주지 않고, 같은 색을 다시 고르면 set 도 부르지 않음
+                if !CarPaint.isCustom(selection), let lastCustom {
+                    swatch(lastCustom)
+                } else {
+                    palette
+                }
             }
             preview
         }
@@ -228,7 +245,7 @@ struct PaintPicker: View {
 
     private var preview: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(label(selection))
+            Text(verbatim: CarPaint.isCustom(selection) ? "\(label(selection)) \(selection ?? "")" : label(selection))
                 .type(.body)
                 .foregroundStyle(Odo.strong)
             Text("차 그림과 차량 목록에\u{00A0}쓰입니다.")
@@ -243,9 +260,34 @@ struct PaintPicker: View {
         name.map(CarPaint.label) ?? String(localized: "선택 안 함", bundle: .app)
     }
 
+    /// 시스템 색상판. 직접 고른 색이 없으면 지금 색에서 시작
+    private var palette: some View {
+        let selected = CarPaint.isCustom(selection)
+        return ColorPicker(selection: Binding(
+            get: { CarPaint.swatch(CarPaint.known(selection) ?? "SILVER") },
+            set: { picked in
+                let hex = CarPaint.hex(picked)
+                lastCustom = hex
+                selection = hex
+            }
+        ), supportsOpacity: false) {
+            Text("색상판에서 고르기")
+        }
+        .labelsHidden()
+        .frame(width: 36, height: 36)
+        .padding(4)
+        .overlay {
+            Circle().strokeBorder(Odo.strong, lineWidth: selected ? 2 : 0)
+                .allowsHitTesting(false)
+        }
+        .accessibilityIdentifier("color-palette")
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
     private func swatch(_ name: String?) -> some View {
         let selected = selection == name
         return Button {
+            if CarPaint.isCustom(selection) { lastCustom = selection }
             withAnimation(Motion.spring) { selection = name }
         } label: {
             ZStack {
