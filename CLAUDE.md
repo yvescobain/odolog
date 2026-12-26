@@ -519,7 +519,7 @@
 테스트 쪽에서 DB 주소 한 줄만 빠져도 테스트(create-drop)가 운영 DB 에 붙는다.
 대가로 세션·쿠키·페이지 상한처럼 양쪽이 같아야 하는 키는 두 번 적고 **`ConfigParityTest` 가 같은지 본다.**
 
-테스트 종류 (`./gradlew test`, 1099개):
+테스트 종류 (`./gradlew test`, 1101개):
 
 - Mockito 단위 테스트 · `@WebMvcTest`(서비스는 `@MockitoBean`) · `@DataJpaTest`(`@Import(JpaAuditingConfig.class)`)
 - **`@SpringBootTest` 스물** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는
@@ -605,6 +605,7 @@
   새 값으로 바뀐다(칸과 보내는 km 를 같이 — "보이는 값 = 보내는 값"). 직접 적은 값은 그대로
 - **홈(`/`)도 `sessionEnded` 를 본다** — 끊긴 세션이면 소개 화면 대신 보호 라우트와 같은 안내로 로그인 화면. 401 처리기는 이미 로그아웃한 뒤면 무시한다
 - 내보내기는 받은 JSON 을 **Blob 으로 만들어** 내려준다 — `<a href>` 로 바로 받으면 세션·CSRF 헤더가 빠진다
+- 가입 때 서버가 모르는 시간대(`Etc/Unknown` 등)는 거절하지 않고 기본값으로 시작한다(`User.startWithTimeZone`) — 가입 화면에 고칠 칸이 없다. 내 정보의 수정은 400
 - 가입 때의 지역 추정(`shared/lib/preferences`)은 태그에 **적힌** 지역으로만 — `maximize()` 는 `en` → `US` 라 영국 사용자도 달러로 시작한다
 - 빠른 정비(`QuickServiceForm`)는 저장한 줄을 바로 '모름' 으로 되돌린다 — 중간 실패 뒤 다시 저장해도 두 번 넣지 않게
 - `renderWithProviders`(`shared/lib`)는 테스트 전용 도우미다. 화면 코드에서 import 하지 않는다

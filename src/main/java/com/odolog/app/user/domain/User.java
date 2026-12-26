@@ -200,6 +200,18 @@ public class User extends BaseTimeEntity {
         this.timeZone = timeZone;
     }
 
+    /**
+     * 가입 때 기기가 보고한 시간대. 모르는 값이면 언어로 정한 기본값
+     * 가입 화면에는 시간대 칸이 없어 거절하면 고칠 길이 없음. 언어를 먼저 정한 뒤에 부를 것
+     */
+    public void startWithTimeZone(String reported) {
+        if (ZoneId.getAvailableZoneIds().contains(reported)) {
+            this.timeZone = reported;
+            return;
+        }
+        this.timeZone = language == Language.KO ? "Asia/Seoul" : "UTC";
+    }
+
     public void changeCurrency(String currency) {
         if (!CurrencyCode.isKnown(currency)) {
             throw new InvalidRequestException(ErrorCode.UNSUPPORTED_CURRENCY,

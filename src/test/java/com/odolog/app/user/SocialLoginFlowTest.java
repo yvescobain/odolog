@@ -461,9 +461,11 @@ class SocialLoginFlowTest {
 
         // 구글에서 확인받은 것으로 카카오 가입을 마칠 수 없음
         assertThat(signUp(session(back), "{\"nickname\":\"새차주\"}").getStatus()).isEqualTo(401);
+        // 시간대를 못 읽은 기기도 가입됨
         MockHttpServletResponse done = perform(json(post("/api/auth/google/signup").cookie(session(back)),
-                "{\"nickname\":\"새차주\"}"));
+                "{\"nickname\":\"새차주\",\"language\":\"EN\",\"timeZone\":\"Etc/Unknown\"}"));
         assertThat(done.getStatus()).isEqualTo(201);
+        assertThat(done.getContentAsString()).contains("\"timeZone\":\"UTC\"");
         assertThat(socialAccountRepository.findByProviderAndProviderUserId(SocialProvider.GOOGLE, "9001")).isPresent();
 
         // 두 번째부터는 주소가 없어도 회원번호로

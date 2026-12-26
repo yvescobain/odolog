@@ -56,9 +56,18 @@ public class UserService {
         this.dummyHash = passwordEncoder.encode("no-such-account");
     }
 
-    /** null 이 아닌 설정만 반영. 가입 완료(SignUpService)·프로필 수정 공용 */
-    static void applySettings(User user, Language language, String timeZone,
-                               String currency, UnitSystem unitSystem) {
+    /** 새 계정의 설정. 시간대만 프로필 수정과 달리 모르는 값을 거절하지 않음 */
+    static void applyInitialSettings(User user, Language language, String timeZone,
+                                     String currency, UnitSystem unitSystem) {
+        applySettings(user, language, null, currency, unitSystem);
+        if (timeZone != null) {
+            user.startWithTimeZone(timeZone);
+        }
+    }
+
+    /** null 이 아닌 설정만 반영 */
+    private static void applySettings(User user, Language language, String timeZone,
+                                      String currency, UnitSystem unitSystem) {
         if (language != null) {
             user.changeLanguage(language);
         }

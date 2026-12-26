@@ -234,12 +234,12 @@ class SignUpServiceTest {
     }
 
     @Test
-    @DisplayName("없는 시간대·전각 공백 닉네임은 400 이고 BCrypt·저장 전에 거른다")
+    @DisplayName("없는 통화·전각 공백 닉네임은 400 이고 BCrypt·저장 전에 거른다")
     void completeRejectsBadInputBeforeBcrypt() {
         when(tokenRepository.findUsableEmail(LinkToken.hash(TOKEN), NOW)).thenReturn(Optional.of("new@odolog.com"));
 
         assertThatThrownBy(() -> service.complete(new SignUpRequest(TOKEN, "garage-2741", "닉네임",
-                null, "Mars/Olympus", null, null)))
+                null, null, "XYZ", null)))
                 .isInstanceOf(InvalidRequestException.class);
         assertThatThrownBy(() -> service.complete(new SignUpRequest(TOKEN, "garage-2741", "　",
                 null, null, null, null)))
@@ -247,6 +247,18 @@ class SignUpServiceTest {
 
         verify(passwordEncoder, never()).encode(any());
         verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("기기가 시간대를 못 읽어 Etc/Unknown 을 보내도 가입된다")
+    void completeWithUnknownTimeZone() {
+        givenUsableToken("new@odolog.com");
+        when(userRepository.save(any(User.class))).thenAnswer(call -> call.getArgument(0));
+
+        User saved = service.complete(new SignUpRequest(TOKEN, "garage-2741", "닉네임",
+                Language.EN, "Etc/Unknown", "USD", UnitSystem.MPG_US));
+
+        assertThat(saved.getTimeZone()).isEqualTo("UTC");
     }
 
     private void givenUsableToken(String email) {

@@ -145,7 +145,7 @@ public class SocialLoginService {
     public User signUp(SocialProfile profile, SocialSignUpRequest request) {
         String email = profile.verifiedEmail();
         User user = new User(email, "", InputText.required(request.nickname(), "nickname"));
-        UserService.applySettings(user, request.language(), request.timeZone(), request.currency(), request.unitSystem());
+        UserService.applyInitialSettings(user, request.language(), request.timeZone(), request.currency(), request.unitSystem());
         UserService.applyCompanion(user, request.companionShape(), request.companionColor());
 
         // 이미 있는 주소는 BCrypt 전에 거절. 저장 직전의 경합은 유니크 제약이 막음

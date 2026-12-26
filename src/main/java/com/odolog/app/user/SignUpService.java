@@ -177,7 +177,7 @@ public class SignUpService {
 
         // 비밀번호는 아래에서. 닉네임·설정 검증(400)이 BCrypt 보다 먼저
         User user = new User(email, "", InputText.required(request.nickname(), "nickname"));
-        UserService.applySettings(user, request.language(), request.timeZone(), request.currency(), request.unitSystem());
+        UserService.applyInitialSettings(user, request.language(), request.timeZone(), request.currency(), request.unitSystem());
         UserService.applyCompanion(user, request.companionShape(), request.companionColor());
         user.changePassword(passwordEncoder.encode(request.password()));
 

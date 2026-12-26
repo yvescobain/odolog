@@ -49,6 +49,22 @@ class UserTest {
     }
 
     @Test
+    @DisplayName("가입 때 모르는 시간대면 거절하지 않고 언어로 정한 기본값으로 시작한다")
+    void startsWithDefaultForUnknownTimeZone() {
+        User korean = user();
+        korean.startWithTimeZone("Etc/Unknown");
+        assertThat(korean.getTimeZone()).isEqualTo("Asia/Seoul");
+
+        User english = user();
+        english.changeLanguage(Language.EN);
+        english.startWithTimeZone("GMT+0900");
+        assertThat(english.getTimeZone()).isEqualTo("UTC");
+
+        english.startWithTimeZone("America/Chicago");
+        assertThat(english.getTimeZone()).isEqualTo("America/Chicago");
+    }
+
+    @Test
     @DisplayName("ISO 4217 통화 코드만 받는다")
     void acceptsOnlyIsoCurrency() {
         User user = user();
