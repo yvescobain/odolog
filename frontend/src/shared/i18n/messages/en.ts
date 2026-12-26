@@ -437,7 +437,7 @@ export const en: Messages = {
     data: {
       title: 'My data',
       description: 'Download your vehicles with all their records (service, fuel, charging, expenses, deadlines) and your service types as one JSON file. Passwords aren’t included.',
-      exportNote: 'Deleted accounts can’t be restored. Download a copy first. Receipt photos aren’t included in the file.',
+      exportNote: 'Deleted accounts can’t be restored. Download a copy first. Photos aren’t included in the file.',
       export: 'Download JSON',
       exporting: 'Preparing…',
       exportFailed: 'Couldn’t export your data.',
@@ -553,6 +553,12 @@ export const en: Messages = {
         ORANGE: 'Orange',
         BROWN: 'Brown',
       },
+    },
+    photo: {
+      add: 'Add a photo of your car',
+      change: 'Change photo',
+      note: 'Only you and people you share this vehicle with can see it. License plates aren’t hidden.',
+      alt: (name: string) => `Photo of ${name}`,
     },
     car: {
       label: (car: string) => `${car}. Use the left and right arrow keys to turn it.`,
@@ -1235,7 +1241,7 @@ export const en: Messages = {
             'Settings: language, time zone, currency, units, whether you want reminder emails, and your character’s shape and color.',
             'Vehicles: plate, make, model, year, odometer, body type, powertrain, fuel type, and color.',
             'Records: service, fill-ups and charging, other expenses, deadlines, service types you create, and any notes you add.',
-            'Photos: receipt photos you attach to records. Extra data in the file, such as where it was taken, is removed before upload.',
+            'Photos: receipt photos you attach to records and the photo of your car. Extra data in the file, such as where it was taken, is removed before upload.',
             'Sharing: the email address of anyone you invite to share a vehicle.',
             'Access logs: IP address, browser type, and the time and address of each request.',
             'We don’t collect phone numbers, home addresses, payment details, or your current location.',
@@ -1253,7 +1259,7 @@ export const en: Messages = {
         {
           heading: 'When you share a vehicle',
           body: [
-            'People who accept can see that vehicle’s details, all of its records and receipt photos, and the owner’s name.',
+            'People who accept can see that vehicle’s details, all of its records, receipt photos and car photo, and the owner’s name.',
             'The owner can see the name and email of each person sharing the vehicle.',
             'Anyone who opens the invitation link and logs in can see the vehicle’s name, plate, and owner’s name even before accepting.',
             'The owner can cancel an invitation or remove someone at any time, and people sharing a vehicle can leave on their own.',
@@ -1282,7 +1288,7 @@ export const en: Messages = {
             'An invited person’s email is removed when they accept, when you cancel the invitation, or when you delete the vehicle.',
             'Backups kept in case of failure may hold deleted data for about two weeks before they are erased in turn.',
             'Access logs are kept for about two weeks and then deleted.',
-            'Before deleting, you can download your vehicles’ records as a JSON file under “My account → My data”. Receipt photos aren’t included.',
+            'Before deleting, you can download your vehicles’ records as a JSON file under “My account → My data”. Photos aren’t included.',
           ],
         },
         {

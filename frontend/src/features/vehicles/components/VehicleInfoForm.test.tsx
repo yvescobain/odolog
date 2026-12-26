@@ -21,6 +21,7 @@ const vehicle: VehicleResponse = {
   powertrain: 'COMBUSTION',
   fuelType: null,
   bodyType: null,
+  photoId: null,
   overdueServiceCount: 0,
   dueSoonServiceCount: 0,
   role: 'OWNER',

@@ -53,3 +53,34 @@ test('모델명을 적으면 그 종류의 차가 그려지고, 돌아가고, �
   await expect(page.getByRole('img', { name: /^트럭, 직접 고른 색/ }).locator('canvas')).toBeVisible()
   expect(guard.errors).toEqual([])
 })
+
+test('내 차 사진을 올리면 그림 대신 보이고, 다시 열어도 남고, 지우면 그림으로 돌아온다', async ({ page }) => {
+  guard.watch(page)
+  await signUp(page, uniqueEmail('photo'))
+  await registerVehicle(page, '77하7777', 1000)
+  const drawing = page.getByRole('img', { name: /^승합차/ })
+  const photo = page.getByRole('img', { name: '기아 카니발 사진' })
+  await expect(drawing).toBeVisible()
+
+  // 1×1 PNG. 화면이 캔버스로 JPEG 로 다시 그려 보냄
+  await page.getByTestId('vehicle-photo-input').setInputFiles({
+    name: 'car.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+      'base64',
+    ),
+  })
+  await expect(photo).toBeVisible()
+  await expect(drawing).toHaveCount(0)
+
+  await page.reload()
+  await expect(photo).toBeVisible()
+  await expect(page.getByRole('button', { name: '사진 바꾸기' })).toBeVisible()
+
+  // 확인 창은 errorGuard 가 누름
+  await page.getByRole('button', { name: '사진 지우기' }).click()
+  await expect(drawing).toBeVisible()
+  await expect(photo).toHaveCount(0)
+  expect(guard.errors).toEqual([])
+})

@@ -72,6 +72,8 @@ export interface VehicleResponse {
   fuelType: FuelType | null
   /** 직접 고른 차 종류. 안 골랐거나 이 화면이 모르는 값이면 모델명으로 짐작(bodyType.ts) */
   bodyType: string | null
+  /** 내 차 사진의 공개 id. 없으면 null(3D 그림) */
+  photoId: string | null
   /** 권장 주기가 지난 정비 종류 수. 목록 조회에서만 채움, 그 밖에는 null */
   overdueServiceCount: number | null
   /** 곧 해야 할 정비 종류 수(지난 것 제외). 목록에서만 */

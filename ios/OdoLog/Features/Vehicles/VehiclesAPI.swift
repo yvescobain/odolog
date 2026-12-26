@@ -29,6 +29,8 @@ nonisolated struct VehicleResponse: Codable, Identifiable, Hashable {
     var bodyType: String? = nil
     /// 색상판에서 직접 고른 색(#RRGGBB). 있으면 color 는 nil. 옛 서버면 없음
     var customColor: String? = nil
+    /// 내 차 사진의 공개 id. 없거나 옛 서버면 nil(3D 그림)
+    var photoId: String? = nil
 
     /// 두 색 칸을 하나로. 이름 또는 #RRGGBB
     var paint: String? { customColor ?? color }

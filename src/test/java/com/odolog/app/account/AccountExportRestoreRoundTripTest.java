@@ -314,7 +314,9 @@ class AccountExportRestoreRoundTripTest {
         Set<String> notData = Set.of("id", "public_id", "version", "user_id", "owner_id", "vehicle_id",
                 "created_at", "updated_at",
                 // 다시 보낸 요청을 알아보는 번호. 가져온 기록은 새로 만든 것
-                "client_key");
+                "client_key",
+                // 사진은 파일에 넣지 않음(크기). 영수증 사진과 같음
+                "photo_id");
         Map<String, Set<String>> exported = Map.of(
                 "vehicles", Set.of("plate_number", "manufacturer", "model_name", "model_year", "odometer", "color",
                         "custom_color", "powertrain", "fuel_type", "body_type"),

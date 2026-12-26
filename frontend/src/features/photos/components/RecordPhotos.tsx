@@ -12,6 +12,7 @@ import { MAX_PHOTOS_PER_RECORD } from '@/shared/lib/limits'
 import { deletePhoto, fetchPhotoContent, fetchPhotos, uploadPhoto } from '@/features/photos/api/endpoints'
 import type { PhotoTarget } from '@/features/photos/api/types'
 import { UnreadablePhotoError, resizePhoto } from '@/features/photos/components/resizePhoto'
+import { toDataUrl } from '@/features/photos/components/toDataUrl'
 
 /**
  * 기록 하나의 영수증 사진. 고르면 바로 올리고 지우면 바로 지움(기록 저장과 따로)
@@ -171,15 +172,6 @@ function PhotoThumb({ vehicleId, photoId, label }: { vehicleId: string; photoId:
       <img src={data.url} alt="" className="size-full object-cover" />
     </button>
   )
-}
-
-function toDataUrl(blob: Blob) {
-  return new Promise<string>((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => resolve(reader.result as string)
-    reader.onerror = () => reject(reader.error)
-    reader.readAsDataURL(blob)
-  })
 }
 
 /** 브라우저가 data: 주소의 새 탭을 막아 Blob URL 로. 새 탭이 읽을 시간을 두고 놓아줌 */

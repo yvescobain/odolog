@@ -2,7 +2,6 @@ package com.odolog.app.photo;
 
 import com.odolog.app.common.exception.ErrorCode;
 import com.odolog.app.common.exception.type.ConflictException;
-import com.odolog.app.common.exception.type.InvalidRequestException;
 import com.odolog.app.common.exception.type.ResourceNotFoundException;
 import com.odolog.app.common.validation.InputLimits;
 import com.odolog.app.expense.ExpenseRepository;
@@ -28,17 +27,19 @@ import java.util.List;
 public class RecordPhotoService {
 
     private final RecordPhotoRepository recordPhotoRepository;
+    private final PhotoRules photoRules;
     private final VehicleService vehicleService;
     private final UserService userService;
     private final MaintenanceRecordRepository maintenanceRecordRepository;
     private final FuelRecordRepository fuelRecordRepository;
     private final ExpenseRepository expenseRepository;
 
-    public RecordPhotoService(RecordPhotoRepository recordPhotoRepository, VehicleService vehicleService,
-                              UserService userService,
+    public RecordPhotoService(RecordPhotoRepository recordPhotoRepository, PhotoRules photoRules,
+                              VehicleService vehicleService, UserService userService,
                               MaintenanceRecordRepository maintenanceRecordRepository,
                               FuelRecordRepository fuelRecordRepository, ExpenseRepository expenseRepository) {
         this.recordPhotoRepository = recordPhotoRepository;
+        this.photoRules = photoRules;
         this.vehicleService = vehicleService;
         this.userService = userService;
         this.maintenanceRecordRepository = maintenanceRecordRepository;
@@ -49,7 +50,7 @@ public class RecordPhotoService {
     @Transactional
     public RecordPhotoResponse attach(Long requesterId, String vehicleId, PhotoTarget target, String recordId,
                                       byte[] content) {
-        rejectInvalid(content);
+        PhotoRules.rejectInvalid(content);
         // 사용자 행 → 차량 행 순서로 잠금(규칙 13). 사용자는 계정 총량, 차량은 기록 삭제·기록당 장수와 순서를 맞춤
         userService.findByIdForUpdate(requesterId);
         Vehicle vehicle = vehicleService.findAccessibleVehicleForUpdate(requesterId, vehicleId);
@@ -77,10 +78,7 @@ public class RecordPhotoService {
 
         // 남의 차량이면 위에서 404. 총량은 소유가 확인된 뒤에만 말함
         // 총량은 차 주인의 계정 기준. 공유받은 사람이 올린 사진도 주인의 차에 쌓임
-        if (recordPhotoRepository.countByVehicle_Owner_Id(vehicle.getOwner().getId()) >= InputLimits.MAX_PHOTOS_PER_USER) {
-            throw new ConflictException(ErrorCode.PHOTO_TOTAL_LIMIT,
-                    "사진은 계정 하나에 %d장까지입니다.".formatted(InputLimits.MAX_PHOTOS_PER_USER));
-        }
+        photoRules.rejectOverTotal(vehicle.getOwner().getId());
         recordPhotoRepository.save(photo);
         return new RecordPhotoResponse(photo.getPublicId(), recordId);
     }
@@ -101,19 +99,6 @@ public class RecordPhotoService {
         Vehicle vehicle = vehicleService.findAccessibleVehicleForUpdate(requesterId, vehicleId);
         if (recordPhotoRepository.deleteByPublicIdAndVehicleId(photoId, vehicle.getId()) == 0) {
             throw notFound(ErrorCode.PHOTO_NOT_FOUND, photoId);
-        }
-    }
-
-    /** JPEG 머리(FF D8 FF)만 받음. 화면이 다시 그려 보내므로 다른 형식은 오지 않음 */
-    private static void rejectInvalid(byte[] content) {
-        if (content.length > InputLimits.MAX_PHOTO_BYTES) {
-            throw new InvalidRequestException(ErrorCode.PHOTO_TOO_LARGE,
-                    "사진은 한 장에 %d바이트까지입니다: %d".formatted(InputLimits.MAX_PHOTO_BYTES, content.length));
-        }
-        boolean jpeg = content.length > 3
-                && content[0] == (byte) 0xFF && content[1] == (byte) 0xD8 && content[2] == (byte) 0xFF;
-        if (!jpeg) {
-            throw new InvalidRequestException(ErrorCode.PHOTO_INVALID, "JPEG 사진이 아닙니다.");
         }
     }
 

@@ -99,7 +99,7 @@ sequenceDiagram
 3. **실패는 예외로 던지고 `GlobalExceptionHandler` 가 HTTP 응답으로 바꾼다.** 응답 본문은 늘 `{code, message, field?, retryAfterMinutes?}` 이고,
    화면은 `code` 로 자기 언어의 문구를 고른다
 
-### 3. 데이터 모델 — 표 열여섯
+### 3. 데이터 모델 — 표 열일곱
 
 ```mermaid
 erDiagram
@@ -114,6 +114,7 @@ erDiagram
     vehicles ||--o{ service_intervals : "차량별 권장 주기"
     vehicles ||--o{ expenses : "기타 지출"
     vehicles ||--o{ renewals : "날짜로 돌아오는 일"
+    vehicles ||--o| vehicle_photos : "내 차 사진"
     maintenance_records ||--o{ record_photos : "영수증 사진"
     fuel_records ||--o{ record_photos : "영수증 사진"
     expenses ||--o{ record_photos : "영수증 사진"
@@ -151,6 +152,7 @@ erDiagram
         varchar color "차 색 이름, 안 고르면 null"
         varchar custom_color "직접 고른 색 #RRGGBB. color 와 둘 중 하나만"
         varchar body_type "직접 고른 차 종류, 안 고르면 null(모델명으로 짐작)"
+        varchar photo_id "내 차 사진의 public_id, 없으면 null"
         bigint version "동시 수정 감지"
     }
     maintenance_records {
@@ -210,6 +212,12 @@ erDiagram
         bigint maintenance_record_id FK "셋 중 하나만, 기록과 함께 지워짐"
         bigint fuel_record_id FK
         bigint expense_id FK
+        mediumblob content "JPEG, 2MB 까지"
+    }
+    vehicle_photos {
+        bigint id PK
+        varchar public_id UK
+        bigint vehicle_id FK "유니크, 한 대에 한 장"
         mediumblob content "JPEG, 2MB 까지"
     }
     custom_service_types {
@@ -289,7 +297,7 @@ flowchart TB
         SUM["summary<br/>홈 요약 · 연간 리포트"]
         RMD["reminder<br/>주 1회 알림 메일"] --> SUM
         SHA["share<br/>차량 공유"] --> VEH
-        PHO["photo<br/>영수증 사진"] --> FUEL & MNT & EXP
+        PHO["photo<br/>영수증·차 사진"] --> FUEL & MNT & EXP
         GAR --> FUEL["fuel"] & MNT["maintenance"] & EXP["expense"] & REN["renewal"] & VEH
         ACC --> FUEL & MNT & EXP & REN & VEH
         SUM --> FUEL & MNT & EXP & REN & VEH
@@ -324,7 +332,7 @@ flowchart TB
 | `share` | `common` · `user` · `vehicle` |
 | `reminder` | `common` · `user` · `maintenance` · `renewal` · `summary` |
 
-프론트 기능 사이에서는 `vehicles → maintenance·fuel·expenses·renewals·shares·reports`, `reports → summary·maintenance`(상세 화면이 그 카드들을 얹음), `maintenance·fuel·expenses → photos`(기록 수정 폼의 사진 구역), `account → auth·maintenance`(내 정보의 내 정비 종류), `summary → maintenance·expenses·renewals`(종류 타입·일정 문구만)가 허용된다.
+프론트 기능 사이에서는 `vehicles → maintenance·fuel·expenses·renewals·shares·reports·photos`, `reports → summary·maintenance`(상세 화면이 그 카드들을 얹음), `maintenance·fuel·expenses → photos`(기록 수정 폼의 사진 구역), `account → auth·maintenance`(내 정보의 내 정비 종류), `summary → maintenance·expenses·renewals`(종류 타입·일정 문구만)가 허용된다.
 "회원 탈퇴"처럼 차·정비·주유를 모두 지워야 하는 일을 `UserService` 에 넣으면 거꾸로 가는 화살표가 생긴다 — 그래서 그런 일은
 **조율 층**(`account`·`garage`·`summary`)이 맡는다. 이 방향은 **테스트가 지킨다**: 백엔드 `DependencyDirectionTest`, 프론트
 `src/dependency-direction.test.ts` 가 import 를 훑어 허용 목록 밖이면 실패한다.
@@ -637,15 +645,16 @@ flowchart TB
 - 정비와 달리 주행거리와 무관하고, 차량 목록의 "지남 N건" 에도 넣지 않는다 — 홈에서는 `다가오는 일정` 카드로 따로 보인다
 - 마감일은 앞날이라 기록 날짜 규칙(오늘까지)과 다르다 — 1900-01-01 ~ 오늘 + 30년. 수정은 칸 넷을 통째로 바꾼다
 
-### `photo` — 영수증 사진
+### `photo` — 영수증 사진·내 차 사진
 
 | | |
 |---|---|
-| 하는 일 | 정비·주유·지출 기록에 사진을 붙이고(기록당 3장, 한 장 2MB) 보여 주고 지운다 |
-| 엔티티·값 | `RecordPhoto`, `PhotoTarget`(세 기록 종류 — 경로 조각과 같음) |
-| 주요 파일 | `RecordPhotoService` |
-| API | `POST …/{maintenance-records·fuel-records·expenses}/{recordId}/photos`(본문은 JPEG 바이트), `GET …/photos`(차량의 목록), `GET·DELETE …/photos/{photoId}` |
+| 하는 일 | 정비·주유·지출 기록에 사진을 붙이고(기록당 3장, 한 장 2MB) 보여 주고 지운다. 차 한 대에는 내 차 사진 한 장(주인만 올리고 공유받은 사람은 보기만) |
+| 엔티티·값 | `RecordPhoto`, `PhotoTarget`(세 기록 종류 — 경로 조각과 같음), `VehiclePhoto` |
+| 주요 파일 | `RecordPhotoService`, `VehiclePhotoService`, `PhotoRules`(둘이 함께 쓰는 형식·크기·총량) |
+| API | `POST …/{maintenance-records·fuel-records·expenses}/{recordId}/photos`(본문은 JPEG 바이트), `GET …/photos`(차량의 목록), `GET·DELETE …/photos/{photoId}`. 내 차 사진은 `POST·DELETE …/vehicle-photo`(답은 고친 차량), `GET …/vehicle-photo/{photoId}` |
 
+- **내 차 사진은 차량에 번호(`vehicles.photo_id`)를 함께 적는다** — 차량을 읽는 순간 사진이 있는지 알아야 3D 그림이 떴다가 바뀌지 않는다. 차량 쪽은 문자열만 알고 사진 기능을 모른다. 바꾸면 번호도 새로 만들어 화면이 받아 둔 옛 사진을 쓰지 않는다
 - **기록 쪽은 사진을 모른다** — 화살표는 `photo → maintenance·fuel·expense` 한 방향이다. 기록이 지워질 때는 서비스가 사진을 부르지 않고
   **DB 의 `ON DELETE CASCADE`** 가 지운다. 차량 삭제·탈퇴가 기록을 한 문장으로 지워도 사진이 남지 않는다
 - **화면이 다시 그려 보낸다** — 웹은 캔버스, iOS 는 `UIGraphicsImageRenderer` 로 긴 변 2000px JPEG 를 만든다. 서버는 JPEG 머리만 확인한다.
@@ -817,6 +826,7 @@ vitest + Testing Library · **Playwright**(E2E) · 린터는 ESLint 가 아니�
 | 차량 공유 (주인) | `GET /api/vehicles/{vehicleId}/shares` · `POST …/shares/invitations`(늘 204) · `DELETE …/shares/invitations/{id}` · `DELETE …/shares/members/{id}` |
 | 공유 수락 / 그만두기 | `POST /api/vehicle-invitations/preview`·`/accept`(본문에 토큰, 로그인 필요) · `DELETE /api/vehicles/{vehicleId}/shares/me` |
 | 이 차의 정비 종류 | `GET …/maintenance-records/service-types` — 공유받은 차면 주인이 만든 종류 |
+| 내 차 사진 | `POST /api/vehicles/{vehicleId}/vehicle-photo`(본문 JPEG, 있으면 바꿈) · `DELETE` — 둘 다 주인만, 답은 고친 차량 · `GET …/vehicle-photo/{photoId}` |
 | 영수증 사진 목록/내용/삭제 | `GET /api/vehicles/{vehicleId}/photos`(공개 id 와 기록 id) · `GET`, `DELETE …/photos/{photoId}` — 내용은 JPEG, ETag 로 304 |
 
 ### 공통 규약

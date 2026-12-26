@@ -5,9 +5,6 @@ import com.odolog.app.common.exception.ErrorCode;
 import com.odolog.app.common.exception.type.ResourceNotFoundException;
 import com.odolog.app.photo.domain.PhotoTarget;
 import com.odolog.app.photo.dto.response.RecordPhotoResponse;
-import org.springframework.http.CacheControl;
-import org.springframework.http.ContentDisposition;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -53,26 +50,13 @@ public class RecordPhotoController {
         return ResponseEntity.ok(recordPhotoService.findByVehicle(requesterId, vehicleId));
     }
 
-    /**
-     * 사진 내용. 한 번 올린 사진은 바뀌지 않아 공개 id 가 곧 ETag
-     * no-cache 라 볼 때마다 소유를 다시 묻고, 같으면 304 로 본문을 아낌
-     */
     @GetMapping("/photos/{photoId}")
     public ResponseEntity<byte[]> content(@PathVariable String vehicleId,
                                           @PathVariable String photoId,
                                           @LoginUser Long requesterId,
                                           WebRequest webRequest) {
-        byte[] content = recordPhotoService.findContent(requesterId, vehicleId, photoId);
-        String etag = "\"" + photoId + "\"";
-        if (webRequest.checkNotModified(etag)) {
-            return null;
-        }
-        return ResponseEntity.ok()
-                .contentType(MediaType.IMAGE_JPEG)
-                .cacheControl(CacheControl.noCache().cachePrivate())
-                .eTag(etag)
-                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.inline().build().toString())
-                .body(content);
+        return PhotoContentResponse.of(photoId, recordPhotoService.findContent(requesterId, vehicleId, photoId),
+                webRequest);
     }
 
     @DeleteMapping("/photos/{photoId}")

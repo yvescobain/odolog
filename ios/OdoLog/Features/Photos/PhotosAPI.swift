@@ -31,6 +31,20 @@ enum PhotosAPI {
         try await APIClient.shared.send("DELETE", "/api/vehicles/\(vehicleId)/photos/\(photoId)")
     }
 
+    // 내 차 사진. 한 장이라 올리면 바뀜, 답은 고친 차량
+
+    static func uploadVehiclePhoto(_ vehicleId: String, jpeg: Data) async throws(APIError) -> VehicleResponse {
+        try await APIClient.shared.post("/api/vehicles/\(vehicleId)/vehicle-photo", jpeg: jpeg)
+    }
+
+    static func deleteVehiclePhoto(_ vehicleId: String) async throws(APIError) -> VehicleResponse {
+        try await APIClient.shared.delete("/api/vehicles/\(vehicleId)/vehicle-photo")
+    }
+
+    static func vehiclePhoto(_ vehicleId: String, _ photoId: String) async throws(APIError) -> Data {
+        try await APIClient.shared.getImage("/api/vehicles/\(vehicleId)/vehicle-photo/\(photoId)")
+    }
+
     /// 기록 id → 사진 수. 목록 행의 표시용이라 실패하면 표시만 빠짐
     static func counts(_ vehicleId: String) async -> [String: Int] {
         guard let photos = try? await list(vehicleId) else { return [:] }

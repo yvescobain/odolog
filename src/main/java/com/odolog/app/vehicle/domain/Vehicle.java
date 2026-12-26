@@ -93,6 +93,10 @@ public class Vehicle extends BaseTimeEntity {
     @Column(name = "body_type", length = 20)
     private BodyType bodyType;
 
+    /** 내 차 사진의 공개 id. 내용은 photo 기능의 표에. 없으면 null(화면이 3D 그림) */
+    @Column(name = "photo_id", length = PublicId.LENGTH, columnDefinition = PublicId.COLUMN_DEFINITION)
+    private String photoId;
+
     /**
      * 낙관적 잠금. 행 전체를 다시 쓰므로 동시 수정 시 늦게 커밋한 쪽이 올라간 주행거리를 되돌림
      * 기본값 0 은 스키마(V1)와 맞춤
@@ -194,6 +198,15 @@ public class Vehicle extends BaseTimeEntity {
     /** null 이면 모델명으로 짐작 */
     public void changeBodyType(BodyType bodyType) {
         this.bodyType = bodyType;
+    }
+
+    /** 사진을 올리고 지우는 쪽(photo)만 부름. null 이면 사진 없음 */
+    public void changePhotoId(String photoId) {
+        this.photoId = photoId;
+    }
+
+    public String getPhotoId() {
+        return photoId;
     }
 
     public BodyType getBodyType() {

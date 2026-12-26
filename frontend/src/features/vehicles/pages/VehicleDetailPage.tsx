@@ -10,6 +10,7 @@ import type { MaintenanceView } from '@/features/maintenance/components/maintena
 import { DistanceRoad } from '@/features/maintenance/components/DistanceRoad'
 import { NextServiceCard } from '@/features/maintenance/components/NextServiceCard'
 import { CarStage } from '@/features/vehicles/components/CarStage'
+import { VehiclePicture } from '@/features/vehicles/components/VehiclePicture'
 import { VehicleInfoForm } from '@/features/vehicles/components/VehicleInfoForm'
 import { GettingStartedCard } from '@/features/vehicles/components/GettingStartedCard'
 import { OdometerHero } from '@/features/vehicles/components/OdometerHero'
@@ -224,14 +225,16 @@ export function VehicleDetailPage() {
     >
       {error !== null && <ErrorText message={errorMessage(error, t, t.vehicles.detail.loadFailed)} />}
 
-      {/* 종류를 모르는 차는 그림 없이. 차량 정보에서 고르면 나타남 */}
-      {bodyType !== null && (
-        <CarStage
-          bodyType={bodyType}
-          color={paintOf(vehicle)}
-          className="h-52 w-full sm:h-72"
-        />
-      )}
+      <VehiclePicture vehicle={vehicle} editable={isOwner} onUpdated={replaceVehicle}>
+        {/* 종류를 모르는 차는 그림 없이. 차량 정보에서 고르면 나타남 */}
+        {bodyType !== null && (
+          <CarStage
+            bodyType={bodyType}
+            color={paintOf(vehicle)}
+            className="h-52 w-full sm:h-72"
+          />
+        )}
+      </VehiclePicture>
 
       {/* 이 차의 지금과 앞길 한 장. 두 열보다 먼저, 화면 폭 전체로 */}
       <DistanceRoad vehicleId={vehicle.id} odometer={vehicle.odometer} />

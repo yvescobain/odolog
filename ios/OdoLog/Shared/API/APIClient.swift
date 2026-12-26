@@ -89,6 +89,11 @@ final class APIClient {
         try decode(await send("PATCH", path, body: try encode(body)))
     }
 
+    /// 본문을 돌려주는 삭제
+    func delete<T: Decodable>(_ path: String) async throws(APIError) -> T {
+        try decode(await send("DELETE", path, body: nil))
+    }
+
     /// 204 응답용
     func send(_ method: String, _ path: String, json body: (any Encodable)? = nil) async throws(APIError) {
         _ = try await send(method, path, body: try encode(body))

@@ -198,6 +198,23 @@ final class OdoLogUITests: XCTestCase {
         wait(app.images["car-stage"], "차 그림")
         sleep(1)
         shot("vehicle-dark")
+        // 사진 앱에서 고르면 그림 대신 사진, 다시 열어도 사진, 지우면 그림으로
+        tap(app.buttons["내 차 사진 넣기"].firstMatch, "사진 넣기")
+        // 사진 앱은 다른 프로세스라 떠오르는 동안 목록이 계속 바뀜. 멎은 뒤 격자 자리를 누름(위쪽 안내가 있든 없든 사진)
+        sleep(4)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.17, dy: 0.42)).tap()
+        let photo = app.images["vehicle-photo"]
+        wait(photo, "고른 사진이 그림 대신 보여야 함", timeout: 20)
+        XCTAssertFalse(app.images["car-stage"].exists, "사진이 있으면 그림은 없어야 함")
+        sleep(1)
+        shot("vehicle-photo")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        openVehicle()
+        wait(photo, "다시 열어도 사진")
+        tap(app.buttons["사진 지우기"].firstMatch, "사진 지우기")
+        tap(app.buttons["삭제"].firstMatch, "묻는 창의 삭제")
+        wait(app.images["car-stage"], "지우면 그림으로")
+
         let row = app.buttons.matching(NSPredicate(format: "label CONTAINS '31,000' AND label CONTAINS '40'")).firstMatch
         tap(app.buttons.matching(NSPredicate(format: "label CONTAINS '전체' AND label CONTAINS '보기'")).element(boundBy: 1), "전체 보기")
         wait(row, "목록의 줄")

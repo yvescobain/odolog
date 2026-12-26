@@ -8,8 +8,8 @@ const FEATURE_DEPENDENCIES: Record<string, string[]> = {
   // 백엔드 account → user 와 같은 방향. 프로필 화면이 계정 구역을 얹음
   account: ['auth', 'maintenance'],
   auth: [],
-  // 차량 상세가 정비·주유·지출·일정·공유·리포트 카드를 얹음
-  vehicles: ['maintenance', 'fuel', 'expenses', 'renewals', 'shares', 'reports'],
+  // 차량 상세가 정비·주유·지출·일정·공유·리포트 카드를 얹음. photos 는 내 차 사진을 줄여 올리는 도구
+  vehicles: ['maintenance', 'fuel', 'expenses', 'renewals', 'shares', 'reports', 'photos'],
   maintenance: ['photos'],
   fuel: ['photos'],
   expenses: ['photos'],

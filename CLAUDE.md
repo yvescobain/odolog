@@ -430,7 +430,8 @@
                    보내기 전 reminder_sent_on 을 UPDATE 로 차지(1 이면 이 실행이 보냄 — 두 번·두 서버 방지). MAIL_USERNAME 이 없으면 예약 작업째 안 뜬다.
                    수신 거부는 로그인 무관(POST /api/reminders/unsubscribe, 없는 토큰도 204). 토큰은 알림 끄기만 하므로 해시하지 않고 껐다 켜도 같다
     photo/         영수증 사진(RecordPhoto, 기록당 3장·계정당 500장·한 장 2MB·JPEG 만. 올릴 때 사용자 행 → 차량 행 순으로 잠금). 정비·주유·지출 기록 셋을 리포지토리로 찾아 소유를 확인해서
-                   조율 층과 같은 자리(기록 쪽 기능은 사진을 모른다). 기록이 지워지면 DB 의 ON DELETE CASCADE 가 사진을 지운다
+                   조율 층과 같은 자리(기록 쪽 기능은 사진을 모른다). 기록이 지워지면 DB 의 ON DELETE CASCADE 가 사진을 지운다.
+                   내 차 사진(VehiclePhoto, 한 대에 한 장, 주인만 올림)도 여기. 형식·크기·계정 총량은 둘이 PhotoRules 를 함께 쓴다
     garage/        조율 ⓪ — 차량 목록(지남·곧 수, 리포지토리 주입) · 차량 삭제(정비·주유·지출·일정 → 차량 순서, 서비스 주입) ·
                    다음 정비(예상 날짜에 주유 기록이 필요해 maintenance 밖, 주소는 …/maintenance-records/next-services).
                    URL 은 /api/vehicles 인데 패키지는 garage
@@ -485,6 +486,7 @@
 - **정비 기록을 읽는 조회는 `customType` 을 같이 읽는다**(`@EntityGraph`) — `open-in-view: false` 라 응답을 만들 때 LAZY 이름을 못 읽고,
   같이 안 읽으면 목록 한 쪽에 종류 수만큼 쿼리가 더 돈다. 만든 종류를 지울 때는 그 행을 잠그고(쓰기), 기록에 붙일 때는 공유 잠금으로 읽는다 —
   지우는 중에 붙은 기록이 FK 로 500 이 되지 않게
+- **내 차 사진**(`photo/VehiclePhotoService`): 차량의 `photoId` 는 사진 표의 공개 id 사본이다 — `changePhotoId` 는 이 서비스만 부르고, 사진 행과 **한 트랜잭션·차량 행 잠금 안에서** 같이 바꾼다. 바꾸기는 지우고 새로 넣는다(번호가 달라져야 화면이 옛 사진을 안 씀). 내보내기에 넣지 않는다
 - **영수증 사진**(`photo/`): 기록 삭제·차량 삭제·탈퇴는 사진을 부르지 않는다 — 세 기록 FK 가 `ON DELETE CASCADE`(엔티티는 `@OnDelete`)라
   기록을 지우면 DB 가 따라 지운다. 그래서 기록을 JPQL 한 문장으로 지워도 사진이 남지 않는다. 세 칸 중 정확히 하나만 차는 것은 CHECK(`ck_record_photos_one_record`).
   목록 조회는 **내용(`content`, mediumblob)을 읽지 않는 프로젝션**만 쓴다 — 엔티티로 읽으면 장마다 2MB. 올리기는 multipart 가 아니라 본문이 JPEG 바이트 그대로(`image/jpeg`)이고,
@@ -509,7 +511,7 @@
                                              APP_BASE_URL 은 https:// 로 시작하고 / 로 끝나지 않아야 한다
     src/main/resources/db/migration/         V1 기준점 · V2 정비 종류 CHECK 삭제(표 단위 — 운영에선 효과 없음) · V3 세션 표 ·
                                              V4 정비 종류 CHECK 삭제(컬럼 단위, 실제로 지움) · V5 공개 id 대소문자 구분
-                                             (utf8mb4_bin)·만료 토큰 인덱스 · V6 주유 가득 여부(full_tank) · V7 가입 토큰(signup_tokens) · V8 기타 지출(expenses) · V9 차체 색(vehicles.color) · V10 일정(renewals) · V11 만든 정비 종류(custom_service_types, maintenance_records.custom_type_id) · V12 전기차 충전(vehicles.powertrain, fuel_records.energy·kwh) · V13 영수증 사진(record_photos) · V14 주소 변경 토큰(email_change_tokens) · V15 차량 공유(vehicle_members·vehicle_invitations) · V16 알림 메일(users.reminder_email·reminder_token·reminder_sent_on) · V17 캐릭터(users.companion_shape·companion_color) · V18 시간별 메일 수(mail_send_counts) · V19 유종(vehicles.fuel_type, fuel_records.fuel_type) · V20 외부 로그인 연결(social_accounts) · V21 비밀번호를 정했는지(users.password_set) · V22 새 기록의 번호(세 기록 표의 client_key). V23 차 종류(vehicles.body_type) · V24 직접 고른 차 색(vehicles.custom_color). 다음은 V25
+                                             (utf8mb4_bin)·만료 토큰 인덱스 · V6 주유 가득 여부(full_tank) · V7 가입 토큰(signup_tokens) · V8 기타 지출(expenses) · V9 차체 색(vehicles.color) · V10 일정(renewals) · V11 만든 정비 종류(custom_service_types, maintenance_records.custom_type_id) · V12 전기차 충전(vehicles.powertrain, fuel_records.energy·kwh) · V13 영수증 사진(record_photos) · V14 주소 변경 토큰(email_change_tokens) · V15 차량 공유(vehicle_members·vehicle_invitations) · V16 알림 메일(users.reminder_email·reminder_token·reminder_sent_on) · V17 캐릭터(users.companion_shape·companion_color) · V18 시간별 메일 수(mail_send_counts) · V19 유종(vehicles.fuel_type, fuel_records.fuel_type) · V20 외부 로그인 연결(social_accounts) · V21 비밀번호를 정했는지(users.password_set) · V22 새 기록의 번호(세 기록 표의 client_key). V23 차 종류(vehicles.body_type) · V24 직접 고른 차 색(vehicles.custom_color) · V25 내 차 사진(vehicle_photos, vehicles.photo_id). 다음은 V26
     src/test/resources/application.yml       odolog_test, create-drop, Flyway 끔(세션 표만 V3 를 sql.init 으로), CSRF 끔
 
 **테스트 설정은 운영 `application.yml` 을 통째로 가린다** — 테스트가 운영 DB 에 붙을 길을 아예 없애려고 일부러 그랬다.
@@ -517,10 +519,10 @@
 테스트 쪽에서 DB 주소 한 줄만 빠져도 테스트(create-drop)가 운영 DB 에 붙는다.
 대가로 세션·쿠키·페이지 상한처럼 양쪽이 같아야 하는 키는 두 번 적고 **`ConfigParityTest` 가 같은지 본다.**
 
-테스트 종류 (`./gradlew test`, 1090개):
+테스트 종류 (`./gradlew test`, 1099개):
 
 - Mockito 단위 테스트 · `@WebMvcTest`(서비스는 `@MockitoBean`) · `@DataJpaTest`(`@Import(JpaAuditingConfig.class)`)
-- **`@SpringBootTest` 열일곱** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는
+- **`@SpringBootTest` 스물** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는
   진짜 서비스가 돌지 않는다. 트랜잭션·잠금·FK·데드락·마이그레이션은 이것들만 본다. 잠금 테스트들은 **잠금을 빼고 돌려
   실패하는 것까지 확인**하고 넣었다. **세션 쿠키를 보는 `LoginSessionFlowTest` 는 실제 포트로 띄운다**(`RANDOM_PORT`) —
   웹 서버 없이 뜨면 `server.servlet.session.cookie.*` 가 세션 쿠키에 안 붙어 이름이 `SESSION` 이 된다(운영은 붙는다)
@@ -552,7 +554,7 @@
       renewals/     날짜로 돌아오는 일 카드·폼(자기 라우트 없음). 차량 상세의 `일정` 묶음. 마감일 칸만 앞날을 받는다(`DateInput yearsAhead`)
       shares/       차량 공유. 주인의 `ShareCard`·공유받은 차의 `MemberNotice`(삭제 자리에 그만두기)·수락 화면(`/vehicle-invitations/accept`, 보호 라우트).
                     공유받은 차(`vehicle.role === 'MEMBER'`)에서는 차량 정보 카드·주기 버튼·삭제를 빼고, 세 기록 폼은 `vehicle.currency`(주인 통화)로 금액을 받는다
-      photos/       영수증 사진(자기 라우트 없음). 기록 수정 폼에 얹는 `RecordPhotos`(고르면 바로 캔버스로 JPEG 로 다시 그려 올림)·행의 `PhotoBadge`.
+      photos/       영수증 사진(자기 라우트 없음). 기록 수정 폼에 얹는 `RecordPhotos`(고르면 바로 캔버스로 JPEG 로 다시 그려 올림)·행의 `PhotoBadge`. 내 차 사진(`vehicles/components/VehiclePicture`)도 `resizePhoto` 를 쓴다.
                     차량의 사진 목록 하나(`queryKeys.photos`)를 세 카드가 나눠 쓰고, 기록을 지우면 `invalidateAfter*` 가 그 목록도 다시 읽는다. 크게 보기는 Blob URL 새 탭(data: 는 크롬이 막는다)
       summary/      홈 대시보드(Dashboard)·차트(HomeCharts). GET /api/summary 한 번 — 계산은 서버가 한다
       reports/      연간 리포트 화면(/vehicles/:id/report?year=)과 차량 상세의 카드. PDF 는 라이브러리 없이 브라우저 인쇄(index.css 의 @media print, 다크 토큰은 @media screen 안에만).
@@ -655,13 +657,13 @@
 
 **서버·웹·iOS 가 따로 가진 같은 값**(종류 목록·입력 상한·환산 숫자·오류 코드, iOS 문구의 네 언어)은 `app/platformSync.test.ts` 가 대조한다 — 한쪽만 고치면 실패한다.
 
-테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 919개(파일 111개) — 순수 함수, 사전 누락,
+테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 926개(파일 112개) — 순수 함수, 사전 누락,
 의존 방향, `cn` 토큰 인식, 그리고 `renderWithProviders` 로 그려 보는 `MaintenanceSection`·`MaintenanceForm`·`FuelSection`·`FuelForm`·`GettingStartedCard`·`DateInput`(드럼 휠)·`ResetPasswordPage`·`SignUpCompletePage`·`EmailChangeConfirmPage`·`OdometerForm`·`MonthlyCostChart`·`ScreenErrorBoundary`·`DialogProvider`, 화면 단위로 로그인·가입·재설정 요청·내 정보 폼·카드(언어/단위·알림 메일·내보내기·설치)·공유 셋·차량 목록·등록·정보 폼·차량 상세(주인/공유받은 사람)·보호 라우트·홈 갈림·홈 대시보드·헤더,
 카드 단위로 다음 정비·연비/전비·일정·지출·내 정비 종류, 그리고 `AuthProvider`(세션 복구·401·늦게 온 응답)·테마·사진 다시 그리기·차 색 견본·주행선·차 그림(그물·모델명 짐작·정리)·약관 화면, 사전 네 벌의 문장 함수를 전부 불러 보는 `messages.test.ts`(빈칸·undefined 가 섞이면 실패).
 API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E 가 본다.
 `beforeEach(() => mock.mockReset())` 처럼 값을 돌려주는 화살표를 쓰지 않는다 — vitest 가 돌려받은 함수를 뒷정리로 불러 모의 함수가 한 번 더 돈다(중괄호로 감싼다).
 확인 창이 뜨는 시험은 `answerDialog('삭제')` 로 버튼을 누른다(`renderWithProviders` 옆). E2E 는 `errorGuard` 가 확인 창의 맨 끝 버튼을 자동으로 누르고, 문구를 보는 시험만 `answerDialogsByHand` 로 끈다
-실제 브라우저 E2E 는 `frontend/e2e`(`npm run e2e`, 41개, Playwright) — 이미 떠 있는 서버를 재사용하지 않는다(평소 서버는 개발 DB 라서).
+실제 브라우저 E2E 는 `frontend/e2e`(`npm run e2e`, 42개, Playwright) — 이미 떠 있는 서버를 재사용하지 않는다(평소 서버는 개발 DB 라서).
 콘솔 오류가 하나라도 나면 실패한다.
 
 ### iOS 앱 (`ios/`)
@@ -714,6 +716,7 @@ API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E �
 - **차 그림**(`Features/Vehicles/Car`): 웹과 같은 그림을 Metal 로. 치수·이름 목록·빛 계산은 웹에서 뽑은 `Resources/car.json` 이라 **손으로 고치지 않는다**(`node tools/ios-car.mjs`). `CarMesh`·`BodyTypeGuess` 는 웹 `carMesh.ts`·`bodyType.ts` 의 사본.
   셰이더는 글로 들어 있어 앱이 처음 쓸 때 기기에서 만든다(`CarLibrary`, 메인 밖) — `.metal` 파일로 두면 빌드하는 맥마다 Metal 도구를 따로 받아야 한다. `CarShader.Uniforms` 는 Swift 와 Metal 의 칸 순서가 같아야 한다.
   바뀌거나 도는 동안만 그린다. `CarView.gestureRecognizerShouldBegin` 은 바깥 스크롤의 손짓에도 불리므로 우리 것(`pan`)만 판단한다 — 다 막으면 차 위에서 화면이 스크롤되지 않는다
+- **내 차 사진**(`Features/Vehicles/VehiclePicture`): 차량 상세 맨 위. 올리는 길은 영수증 사진과 같다(`PhotoEncoder`). 못 받으면 차 그림
 - **영수증 사진**(`Features/Photos`): 기록 수정 폼의 구역(`RecordPhotosSection`)이 고르는 즉시 올리고 지운다(기록 저장과 따로). `PhotosPicker` 로 고르고 `PhotoEncoder` 가 긴 변 2000px JPEG(2MB 이하)로 다시 그린다 — HEIC 도 여기서 JPEG 가 된다.
   등록 폼에서는 안내만(붙일 기록 id 가 아직 없다). 목록 행의 카메라 표시는 차량의 사진 목록 한 번으로 센다(`PhotosAPI.counts`)
 - **오프라인 저장**(`Features/Outbox`): 연결 없이 적은 **새** 주유·정비·지출만 기기의 줄(`outbox.json`)에 두고 연결되면 적은 순서대로 보낸다. 고치기·지우기·빠른 정비는 넣지 않는다.
@@ -755,7 +758,7 @@ API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E �
              renewal → vehicle → user
              maintenance → vehicle → user
     프론트:  app → features → shared
-             기능 사이: vehicles → {maintenance, fuel, expenses, renewals, shares, reports}, reports → {summary, maintenance}, {maintenance, fuel, expenses} → photos, account → {auth, maintenance}, summary → {maintenance, expenses, renewals}(종류 타입·일정 문구만)
+             기능 사이: vehicles → {maintenance, fuel, expenses, renewals, shares, reports, photos}, reports → {summary, maintenance}, {maintenance, fuel, expenses} → photos, account → {auth, maintenance}, summary → {maintenance, expenses, renewals}(종류 타입·일정 문구만)
 
 **이 방향은 테스트가 지킨다** — 백엔드 `DependencyDirectionTest`, 프론트 `src/dependency-direction.test.ts` 가 import 를 훑어
 허용 목록 밖이면 실패한다. **새 패키지·기능을 만들면 허용 목록에 먼저 더한다** — 등록 안 된 패키지가 있으면 그 자체로 실패한다.

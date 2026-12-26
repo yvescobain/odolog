@@ -22,7 +22,7 @@ const vehicle: VehicleResponse = {
   customColor: null,
   powertrain: 'COMBUSTION',
   fuelType: null,
-  bodyType: null,
+  bodyType: null, photoId: null,
   odometer: 45000,
   overdueServiceCount: null,
   dueSoonServiceCount: null,

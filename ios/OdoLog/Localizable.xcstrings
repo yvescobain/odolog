@@ -5519,34 +5519,6 @@
         }
       }
     },
-    "모든 차량과 기록을 JSON 파일로 받습니다.\n가져오기는 내 계정에 기록을 더할 뿐이고, 이미 있는 기록은 건너뜁니다.\n영수증 사진은 파일에 들어가지 않습니다." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Download every vehicle and record as a JSON file.\nImporting only adds records to your account and skips ones you already have.\nReceipt photos aren’t included in the file."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "すべての車両と記録をJSONファイルで受け取ります。\nインポートは記録を追加するだけで、既にある記録はスキップします。\nレシート写真はファイルに含まれません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "모든 차량과 기록을 JSON 파일로 받습니다.\n가져오기는 내 계정에 기록을 더할 뿐이고, 이미 있는 기록은 건너뜁니다.\n영수증 사진은 파일에 들어가지 않습니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "将所有车辆和记录下载为 JSON 文件。\n导入只会向账户添加记录，已有的记录会被跳过。\n收据照片不包含在文件中。"
-          }
-        }
-      }
-    },
     "모든 차량에서 급한 것부터 보여 줍니다.\n권장 주기와 마지막 정비로 계산합니다." : {
       "localizations" : {
         "en" : {
@@ -20273,6 +20245,202 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "如果你是用 %@ 注册的，请使用对应按钮登录。"
+          }
+        }
+      }
+    },
+    "내 차 사진 넣기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a photo of your car"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "愛車の写真を追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 차 사진 넣기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加爱车照片"
+          }
+        }
+      }
+    },
+    "사진 바꾸기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change photo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真を変更"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진 바꾸기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更换照片"
+          }
+        }
+      }
+    },
+    "사진 지우기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove photo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真を削除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진 지우기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除照片"
+          }
+        }
+      }
+    },
+    "처리 중…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Working…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "処理中…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "처리 중…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "处理中…"
+          }
+        }
+      }
+    },
+    "%@ 사진" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo of %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@の写真"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 사진"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 的照片"
+          }
+        }
+      }
+    },
+    "나와 이 차를 함께 쓰는 사람에게만 보입니다.\n번호판이 찍힌 사진은 그대로 보입니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only you and people you share this vehicle with can see it.\nLicense plates aren’t hidden."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分と、この車を一緒に使う人だけに表示されます。\nナンバープレートは隠されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나와 이 차를 함께 쓰는 사람에게만 보입니다.\n번호판이 찍힌 사진은 그대로 보입니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅自己和共用这辆车的人可以看到。\n车牌不会被遮挡。"
+          }
+        }
+      }
+    },
+    "모든 차량과 기록을 JSON 파일로 받습니다.\n가져오기는 내 계정에 기록을 더할 뿐이고, 이미 있는 기록은 건너뜁니다.\n사진은 파일에 들어가지 않습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download every vehicle and record as a JSON file.\nImporting only adds records to your account and skips ones you already have.\nPhotos aren’t included in the file."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべての車両と記録をJSONファイルで受け取ります。\nインポートは記録を追加するだけで、既にある記録はスキップします。\n写真はファイルに含まれません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 차량과 기록을 JSON 파일로 받습니다.\n가져오기는 내 계정에 기록을 더할 뿐이고, 이미 있는 기록은 건너뜁니다.\n사진은 파일에 들어가지 않습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将所有车辆和记录下载为 JSON 文件。\n导入只会向账户添加记录，已有的记录会被跳过。\n照片不包含在文件中。"
           }
         }
       }

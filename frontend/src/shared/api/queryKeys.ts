@@ -28,6 +28,8 @@ export const queryKeys = {
   renewals: (vehicleId: string) => ['vehicles', vehicleId, 'renewals'] as const,
   /** 한 차량의 사진 목록(공개 id 와 기록 id). 내용은 장마다 따로 */
   photos: (vehicleId: string) => ['vehicles', vehicleId, 'photos'] as const,
+  /** 내 차 사진의 내용. 바꾸면 photoId 가 달라짐 */
+  vehiclePhoto: (vehicleId: string, photoId: string) => ['vehicles', vehicleId, 'vehicle-photo', photoId] as const,
   photo: (vehicleId: string, photoId: string) => ['vehicles', vehicleId, 'photos', photoId] as const,
   gettingStarted: (vehicleId: string) => ['vehicles', vehicleId, 'getting-started'] as const,
   /** 만든 정비 종류. 사용자 단위라 차량 밖. 바뀌면 모든 차량의 캐시도 버림(이름·주기가 기록과 다음 정비에 실림) */
