@@ -25,7 +25,7 @@ export function ThemeQuickToggle({ className }: { className?: string }) {
       onClick={(event) => setTheme(next, event.currentTarget)}
       className={cn(
         // 36px 원. 손가락 누름 영역과 헤더 폭 사이의 타협
-        'glass press grid size-9 place-items-center rounded-full border border-border bg-glass-control text-muted-foreground shadow-glass outline-none hover:bg-glass-control-hover hover:text-strong focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+        'press grid size-9 place-items-center rounded-lg border border-border bg-control text-muted-foreground outline-none hover:bg-control-hover hover:text-strong focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
         className,
       )}
     >

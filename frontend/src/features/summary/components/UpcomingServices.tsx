@@ -48,12 +48,12 @@ export function UpcomingServices({ data }: { data: HomeData }) {
                         </span>
                         {/* 차량 상세의 다음 정비 카드와 같은 배지 */}
                         {item.overdue && (
-                          <span className="shrink-0 rounded-full border border-strong/30 px-2 py-0.5 text-unit font-medium text-strong">
+                          <span className="shrink-0 rounded-sm border border-strong/30 px-1.5 py-px text-unit font-medium text-strong">
                             {t.maintenance.next.overdue}
                           </span>
                         )}
                         {item.dueSoon && (
-                          <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-unit text-muted-foreground">
+                          <span className="shrink-0 rounded-sm border border-border px-1.5 py-px text-unit text-muted-foreground">
                             {t.maintenance.next.dueSoon}
                           </span>
                         )}

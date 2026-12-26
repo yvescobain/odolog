@@ -65,7 +65,7 @@ export function LanguageMenu({ className }: { className?: string }) {
       <Menu.Portal>
         {/* 헤더(z-50) 위로 */}
         <Menu.Positioner side="bottom" align="end" sideOffset={8} className="z-[60] outline-none">
-          <Menu.Popup className="glass min-w-40 origin-[var(--transform-origin)] rounded-2xl border border-border bg-glass-bar p-1.5 text-body text-foreground shadow-glass outline-none transition-[opacity,scale] duration-150 ease-apple data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0 motion-reduce:transition-none">
+          <Menu.Popup className="min-w-40 origin-[var(--transform-origin)] rounded-xl border border-border bg-bar p-1 text-body text-foreground outline-none transition-[opacity,scale] duration-150 ease-apple data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0 motion-reduce:transition-none">
             <Menu.RadioGroup value={language} onValueChange={(next: Language) => void select(next)}>
               {LANGUAGES.map((code) => (
                 <Menu.RadioItem
@@ -74,7 +74,7 @@ export function LanguageMenu({ className }: { className?: string }) {
                   closeOnClick
                   // 언어 이름은 그 언어로 읽게
                   lang={LANGUAGE_INFO[code].tag}
-                  className="flex cursor-default items-center justify-between gap-6 rounded-xl px-3 py-2 outline-none select-none data-[highlighted]:bg-glass-control-hover data-[highlighted]:text-strong"
+                  className="flex cursor-default items-center justify-between gap-6 rounded-md px-3 py-2 outline-none select-none data-[highlighted]:bg-control-hover data-[highlighted]:text-strong"
                 >
                   {t.languages[code]}
                   <Menu.RadioItemIndicator>

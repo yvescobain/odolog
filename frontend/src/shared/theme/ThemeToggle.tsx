@@ -5,7 +5,7 @@ import { useI18n } from '@/shared/i18n/I18nContext'
 import { useTheme } from '@/shared/theme/ThemeContext'
 import type { Theme } from '@/shared/theme/ThemeContext'
 
-// 해/모니터/달 세 칸 + 미끄러지는 블록. 유리 캡슐 안의 원
+// 해/모니터/달 세 칸 + 미끄러지는 블록
 // system 을 표현하려고 세 칸. 라벨은 값과 같은 이름의 문구(t.theme)
 const OPTIONS = [
   { value: 'light', Icon: Sun },
@@ -28,14 +28,14 @@ export function ThemeToggle({ className }: { className?: string }) {
       role="group"
       aria-label={t.theme.group}
       className={cn(
-        'glass relative flex items-center rounded-full border border-border bg-glass-control p-[3px] shadow-glass',
+        'relative flex items-center rounded-lg border border-border bg-control p-[3px]',
         className,
       )}
     >
       {/* 움직이는 블록 하나. 버튼별 배경 전환 대신 */}
       <span
         aria-hidden="true"
-        className="absolute top-[3px] left-[3px] rounded-full border border-border bg-glass-control-hover shadow-glass transition-transform duration-300 ease-apple"
+        className="absolute top-[3px] left-[3px] rounded-md border border-border bg-control-hover transition-transform duration-300 ease-apple"
         style={{ width: CELL, height: CELL, transform: `translateX(${index * CELL}px)` }}
       />
 
@@ -51,7 +51,7 @@ export function ThemeToggle({ className }: { className?: string }) {
           onClick={(event) => setTheme(value, event.currentTarget)}
           className={cn(
             // z-10: 블록 위에서 클릭 수신
-            'relative z-10 grid place-items-center rounded-full outline-none transition-colors duration-200 ease-apple focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+            'relative z-10 grid place-items-center rounded-md outline-none transition-colors duration-200 ease-apple focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
             theme === value ? 'text-strong' : 'text-muted-foreground hover:text-strong',
           )}
           style={{ width: CELL, height: CELL }}

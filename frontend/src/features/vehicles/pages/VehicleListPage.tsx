@@ -99,12 +99,12 @@ export function VehicleListPage() {
                     </span>
                     {/* 지난 정비 표시. 빨강 대신 테두리(NextServiceCard 참고) */}
                     {vehicle.overdueServiceCount !== null && vehicle.overdueServiceCount > 0 && (
-                      <span className="shrink-0 rounded-full border border-strong/30 px-2 py-0.5 text-unit font-medium text-strong">
+                      <span className="shrink-0 rounded-sm border border-strong/30 px-1.5 py-px text-unit font-medium text-strong">
                         {t.vehicles.overdue(f.count(vehicle.overdueServiceCount))}
                       </span>
                     )}
                     {vehicle.dueSoonServiceCount !== null && vehicle.dueSoonServiceCount > 0 && (
-                      <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-unit text-muted-foreground">
+                      <span className="shrink-0 rounded-sm border border-border px-1.5 py-px text-unit text-muted-foreground">
                         {t.vehicles.dueSoon(f.count(vehicle.dueSoonServiceCount))}
                       </span>
                     )}
@@ -122,13 +122,13 @@ export function VehicleListPage() {
                   </p>
                 </div>
 
-                {/* 수치는 오른쪽 끝, tabular-nums */}
+                {/* 수치는 오른쪽 끝 */}
                 <div className="flex shrink-0 flex-col items-end gap-2">
                   {/* 행마다 같은 이름표는 소음. 숫자 + km 로 충분하고 이름은 낭독기에만 */}
                   <p className="text-figure tabular-nums text-strong">
                     <span className="sr-only">{t.eyebrows.odometer} </span>
                     {f.distanceNumber(vehicle.odometer)}
-                    <span className="ml-1.5 text-caption tracking-normal text-muted-foreground">
+                    <span className="ml-1.5 text-caption font-normal tracking-normal text-muted-foreground">
                       {f.distanceUnit}
                     </span>
                   </p>

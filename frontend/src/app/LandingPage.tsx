@@ -94,7 +94,7 @@ function CompanionStudio({ look, onChange }: { look: CompanionLook; onChange: (l
         <p className="max-w-lg text-lede text-muted-foreground">{words.body}</p>
       </div>
 
-      <div className="grid overflow-hidden rounded-2xl border border-border bg-card shadow-glass sm:rounded-3xl lg:grid-cols-2">
+      <div className="grid overflow-hidden rounded-2xl border border-border bg-card sm:rounded-3xl lg:grid-cols-2">
         {/* 무대. 상태를 누르면 그 표정으로 */}
         <div className="flex flex-col items-center justify-center gap-8 border-b border-border bg-background px-5 py-12 sm:py-16 lg:border-r lg:border-b-0">
           {/* 높이는 클래스로. 미리 그린 HTML 에는 style 이 없어(CSP) 그림이 올 때 아래가 밀림 */}
@@ -175,7 +175,7 @@ function Preview() {
       </div>
 
       {/* 캡처 대신 같은 토큰으로 다시 그린 미리보기. 디자인 변경에 자동 반영 */}
-      <div className="mx-auto w-full max-w-2xl rounded-2xl border border-border bg-card p-3 shadow-glass sm:rounded-3xl sm:p-4">
+      <div className="mx-auto w-full max-w-2xl rounded-2xl border border-border bg-card p-3 sm:rounded-3xl sm:p-4">
         <div className="flex flex-col gap-8 rounded-xl border border-border bg-sunken p-6 sm:p-8">
           <div className="flex flex-col gap-1.5">
             <p className="text-eyebrow text-muted-foreground uppercase">{t.landing.previewPlate}</p>

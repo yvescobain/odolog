@@ -1,7 +1,7 @@
 import * as React from "react"
 import { cn } from "@/shared/ui/cn"
 
-// 옅은 면 + 1px 괘선 + 위 테두리 빛(유리 버튼과 같은 말투). 흐림 없음. 바깥 그림자 없음
+// 옅은 면 + 1px 괘선. 그림자 없음
 // 반복 목록은 카드 대신 괘선 행
 function Card({
   className,
@@ -13,7 +13,7 @@ function Card({
       data-slot="card"
       data-size={size}
       className={cn(
-        "group/card flex flex-col gap-(--card-spacing) rounded-xl border border-border bg-card shadow-glass sm:rounded-2xl py-(--card-spacing) text-sm text-card-foreground [--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(7)] has-data-[slot=card-footer]:pb-0 data-[size=sm]:[--card-spacing:--spacing(5)] sm:data-[size=sm]:[--card-spacing:--spacing(6)]",
+        "group/card flex flex-col gap-(--card-spacing) rounded-xl border border-border bg-card sm:rounded-2xl py-(--card-spacing) text-sm text-card-foreground [--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(7)] has-data-[slot=card-footer]:pb-0 data-[size=sm]:[--card-spacing:--spacing(5)] sm:data-[size=sm]:[--card-spacing:--spacing(6)]",
         className
       )}
       {...props}

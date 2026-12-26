@@ -72,7 +72,7 @@ export function DialogProvider({ children }: { children: ReactNode }) {
             // 바닥은 불투명(bg-background). 카드 면(bg-card)은 반투명이라 뒤 글자가 비쳐 문구와 겹침
             // 지울 때는 취소에 먼저. Enter 한 번에 지워지지 않게
             initialFocus={destructive ? cancelRef : confirmRef}
-            className="fixed top-1/2 left-1/2 z-[70] flex w-[min(26rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col gap-6 rounded-3xl border border-border bg-background p-6 text-card-foreground shadow-glass outline-none transition-[opacity,scale] duration-200 ease-apple data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0 sm:p-7"
+            className="fixed top-1/2 left-1/2 z-[70] flex w-[min(26rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col gap-6 rounded-3xl border border-border bg-background p-6 text-card-foreground outline-none transition-[opacity,scale] duration-200 ease-apple data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0 sm:p-7"
           >
             {/* 낭독기용 이름. 보이는 글은 아래 설명 하나 */}
             <AlertDialog.Title className="sr-only">

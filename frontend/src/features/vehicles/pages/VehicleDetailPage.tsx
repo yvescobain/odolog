@@ -385,7 +385,7 @@ function Group({
   return (
     <section aria-labelledby={`${id}-title`} className="flex flex-col gap-5">
       <div className="flex items-start gap-3 px-1">
-        <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-sunken text-muted-foreground [&_svg]:size-3.5">
+        <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md bg-sunken text-muted-foreground [&_svg]:size-3.5">
           {icon}
         </span>
         <div className="flex flex-col gap-0.5">

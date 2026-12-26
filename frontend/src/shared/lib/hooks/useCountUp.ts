@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 /**
  * 직전 값에서 새 값으로 굴러가는 숫자. 첫 렌더는 정지
  * 지속 시간은 변화 폭에 비례
- * running: 움직이는 동안만 tabular-nums
+ * running: 움직이는 중인지
  */
 export function useCountUp(target: number): { value: number; running: boolean } {
   const [value, setValue] = useState(target)

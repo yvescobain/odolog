@@ -44,7 +44,7 @@ export function MonthlyCostChart({
       </CardHeader>
 
       <CardContent className="flex flex-col gap-8">
-        {/* 히어로 숫자. 맞출 상대가 없어 tabular-nums 미사용. 좁으면 단위가 다음 줄로 */}
+        {/* 대표 숫자. 좁으면 단위가 다음 줄로 */}
         {showTotal && (
           <div className="flex flex-wrap items-baseline gap-x-3">
             <span className="text-display text-strong">{hero.value}</span>
@@ -58,7 +58,7 @@ export function MonthlyCostChart({
             <div className="absolute inset-0 flex flex-col justify-between">
               {[max, max / 2, 0].map((tick) => (
                 <div key={tick} className="flex h-0 items-center gap-3">
-                  <span className="w-9 shrink-0 text-right text-axis tabular-nums text-muted-foreground sm:w-10">
+                  <span className="w-9 shrink-0 text-right whitespace-nowrap text-axis tabular-nums text-muted-foreground sm:w-10">
                     {/* 전부 0원이면 0 눈금만 표기 */}
                     {peak > 0 || tick === 0 ? f.compactMoney(tick, currency) : ''}
                   </span>
@@ -313,9 +313,9 @@ export function TypeCostChart({
                 </div>
 
                 {/* 옅은 트랙. 끝 위치만으로 비율 파악 */}
-                <div className="h-2 w-full overflow-hidden rounded-full bg-sunken">
+                <div className="h-2 w-full overflow-hidden rounded-sm bg-sunken">
                   <div
-                    className="h-full animate-grow-right rounded-full bg-primary"
+                    className="h-full animate-grow-right bg-primary"
                     style={{
                       width: `${(entry.cost / max) * 100}%`,
                       animationDelay: `${index * 70}ms`,
@@ -368,9 +368,9 @@ export function ExpenseCategoryChart({
                 </span>
                 <span className="shrink-0 text-caption tabular-nums text-strong">{f.money(entry.cost, currency)}</span>
               </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-sunken">
+              <div className="h-2 w-full overflow-hidden rounded-sm bg-sunken">
                 <div
-                  className="h-full animate-grow-right rounded-full bg-primary"
+                  className="h-full animate-grow-right bg-primary"
                   style={{ width: `${(entry.cost / max) * 100}%`, animationDelay: `${index * 70}ms` }}
                 />
               </div>

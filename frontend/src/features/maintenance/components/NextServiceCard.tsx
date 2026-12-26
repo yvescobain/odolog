@@ -94,13 +94,13 @@ export function NextServiceCard({
                     <span className="text-body font-medium tracking-[-0.015em] text-strong">{name}</span>
                     {/* 지남 표시. 빨강(실패) 대신 테두리 + strong */}
                     {result.overdue && (
-                      <span className="shrink-0 rounded-full border border-strong/30 px-2 py-0.5 text-unit font-medium text-strong">
+                      <span className="shrink-0 rounded-sm border border-strong/30 px-1.5 py-px text-unit font-medium text-strong">
                         {t.maintenance.next.overdue}
                       </span>
                     )}
                     {/* 곧. 지남보다 한 단계 낮은 대비(기본 괘선 + 보조 글자) */}
                     {result.dueSoon && (
-                      <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-unit text-muted-foreground">
+                      <span className="shrink-0 rounded-sm border border-border px-1.5 py-px text-unit text-muted-foreground">
                         {t.maintenance.next.dueSoon}
                       </span>
                     )}

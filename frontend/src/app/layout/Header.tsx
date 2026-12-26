@@ -32,7 +32,7 @@ class LanguageMenuBoundary extends Component<{ fallback: ReactNode; children: Re
 }
 
 /**
- * 위에 떠 있는 유리 캡슐. 바닥색 80% + 흐림, 화면 가장자리에서 떨어져 내용 폭에 맞춤
+ * 위에 떠 있는 띠. 불투명한 면과 괘선, 화면 가장자리에서 떨어져 내용 폭에 맞춤
  * 밑으로 내용이 지나가므로 글자는 strong·foreground 만(muted 는 대비 부족)
  */
 export function Header() {
@@ -57,9 +57,9 @@ export function Header() {
   }
 
   return (
-    // 바깥은 투명한 여백. 캡슐 폭은 본문 폭(--page-width)에서 본문 좌우 여백만큼 안쪽
+    // 바깥은 투명한 여백. 머리말 폭은 본문 폭(--page-width)에서 본문 좌우 여백만큼 안쪽
     <header className="sticky top-0 z-50 print:hidden px-3 pt-3 sm:px-5 sm:pt-4 lg:px-7">
-      {/* 캡슐 위 틈을 배경색으로 덮고 캡슐 아래로 옅어지는 띠. 없으면 스크롤한 글자가 화면 맨 위 틈에 잘려 보임
+      {/* 머리말 위 틈을 배경색으로 덮고 아래로 옅어지는 띠. 없으면 스크롤한 글자가 화면 맨 위 틈에 잘려 보임
           맨 위에서는 덮을 글자가 없어 숨김 */}
       <div
         aria-hidden="true"
@@ -68,7 +68,7 @@ export function Header() {
           !scrolled && 'opacity-0',
         )}
       />
-      <div className="glass mx-auto flex h-14 max-w-[calc(var(--page-width)-2rem)] items-center justify-between gap-3 rounded-full border border-border bg-glass-bar pr-2 pl-5 shadow-glass sm:h-16 sm:pr-3 sm:pl-6">
+      <div className="mx-auto flex h-14 max-w-[calc(var(--page-width)-2rem)] items-center justify-between gap-3 rounded-xl border border-border bg-bar pr-2 pl-5 sm:h-16 sm:pr-3 sm:pl-6">
         {/* 로고는 로그인 여부와 무관하게 항상 홈 */}
         <Link
           to="/"
@@ -127,8 +127,8 @@ export function Header() {
       */}
       <div role="status" className="flex justify-center">
         {!online && (
-          // 캡슐 아래 작은 유리 알약. 밑으로 내용이 지나가므로 글자는 foreground
-          <p className="glass mt-2 flex items-center gap-2 rounded-full border border-border bg-glass-bar px-4 py-2 text-caption text-foreground shadow-glass">
+          // 머리말 아래 작은 띠. 밑으로 내용이 지나가 불투명
+          <p className="mt-2 flex items-center gap-2 rounded-lg border border-border bg-bar px-4 py-2 text-caption text-foreground">
             <WifiOff className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
             {t.header.offline}
           </p>

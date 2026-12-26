@@ -2,20 +2,19 @@ import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/shared/ui/cn"
 
-// 캡슐(rounded-full). 아이콘 크기는 원
-// 누름은 press 유틸리티(줄었다 탄성으로 복귀)
+// 모서리는 입력칸과 같은 6px. 누름은 press 유틸리티(색과 투명도만)
 const buttonVariants = cva(
-  "group/button relative inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-transparent bg-clip-padding text-[0.875rem] font-medium tracking-[-0.01em] whitespace-nowrap press outline-none select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button relative inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-transparent bg-clip-padding text-[0.875rem] font-medium tracking-[-0.01em] whitespace-nowrap press outline-none select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        // 유일한 Accent. 한 화면에 하나만. 유리 아님(글자 대비 고정), 위 테두리 빛만
-        default: "bg-primary text-primary-foreground shadow-glass hover:opacity-90",
-        // 유리 버튼. 반투명 면 + 흐림 + 위 테두리 빛
+        // 유일한 Accent. 한 화면에 하나만
+        default: "bg-primary text-primary-foreground hover:opacity-90",
+        // 불투명한 밝은 면 + 괘선
         secondary:
-          "glass border-border bg-glass-control text-strong shadow-glass hover:bg-glass-control-hover",
+          "border-border bg-control text-strong hover:bg-control-hover",
         outline:
-          "glass border-border-strong bg-glass-control text-foreground shadow-glass hover:bg-glass-control-hover hover:text-strong",
+          "border-border-strong bg-control text-foreground hover:bg-control-hover hover:text-strong",
         ghost: "text-muted-foreground hover:bg-wash hover:text-strong",
         // 바탕은 6%까지. 10%면 라이트에서 빨강 글자가 AA(4.5) 밑
         destructive: "text-destructive hover:bg-destructive/6",

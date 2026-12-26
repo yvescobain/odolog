@@ -231,7 +231,7 @@ export function FuelSection({ vehicleId, powertrain, fuelType, currency, current
                                 {electric
                                   ? f.electricEfficiencyNumber(record.efficiency)
                                   : f.efficiencyNumber(record.efficiency)}
-                                <span className="ml-1 text-caption text-muted-foreground">
+                                <span className="ml-1 text-caption font-normal text-muted-foreground">
                                   {electric ? f.electricEfficiencyUnit : f.efficiencyUnit}
                                 </span>
                               </span>
