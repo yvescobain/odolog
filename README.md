@@ -1,6 +1,6 @@
 # 오도로그 (OdoLog)
 
-[![CI](https://github.com/yvescobain/odolog/actions/workflows/ci.yml/badge.svg)](https://github.com/yvescobain/odolog/actions/workflows/ci.yml)
+[![CI](https://github.com/sooin9999/odolog/actions/workflows/ci.yml/badge.svg)](https://github.com/sooin9999/odolog/actions/workflows/ci.yml)
 
 **정비할 때, 놓치지 마세요.**
 
@@ -33,7 +33,7 @@
 | 백엔드 | Java 17 · Spring Boot 4.2 · JPA · MariaDB · Flyway — API 59개 |
 | 프론트엔드 | React 19 · TypeScript · Tailwind CSS · TanStack Query |
 | iOS 앱 | Swift 6 · SwiftUI · 위젯 · Siri — 앱 스토어에는 아직 없음 |
-| 테스트 | 백엔드 1090 · 프론트 918 · 실제 브라우저 41 · iOS 화면 12 |
+| 테스트 | 백엔드 1090 · 프론트 919 · 실제 브라우저 41 · iOS 화면 12 |
 | 운영 | AWS 서버 한 대 · nginx · systemd · 매일 DB 백업 · 실패하면 되돌리는 배포 스크립트 |
 
 ## 신경 쓴 것 세 가지
@@ -110,7 +110,7 @@ cd frontend && npm install && cd ..
 
 ```
 ./gradlew test                  # 백엔드 1090개
-cd frontend && npm run test     # 프론트 918개
+cd frontend && npm run test     # 프론트 919개
 cd frontend && npm run e2e      # 실제 브라우저 41개
 ```
 
