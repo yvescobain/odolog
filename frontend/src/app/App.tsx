@@ -23,8 +23,8 @@ const SignUpPage = lazy(() => import('@/features/auth/pages/SignUpPage').then((m
 const SignUpCompletePage = lazy(() =>
   import('@/features/auth/pages/SignUpCompletePage').then((m) => ({ default: m.SignUpCompletePage })),
 )
-const KakaoSignUpPage = lazy(() =>
-  import('@/features/auth/pages/KakaoSignUpPage').then((m) => ({ default: m.KakaoSignUpPage })),
+const SocialSignUpPage = lazy(() =>
+  import('@/features/auth/pages/SocialSignUpPage').then((m) => ({ default: m.SocialSignUpPage })),
 )
 const EmailChangeConfirmPage = lazy(() =>
   import('@/features/auth/pages/EmailChangeConfirmPage').then((m) => ({ default: m.EmailChangeConfirmPage })),
@@ -117,7 +117,8 @@ function App() {
                   <Route path="/login" element={<LoginPage />} />
                   <Route path="/signup" element={<SignUpPage />} />
                   <Route path="/signup/complete" element={<SignUpCompletePage />} />
-                  <Route path="/signup/kakao" element={<KakaoSignUpPage />} />
+                  <Route path="/signup/kakao" element={<SocialSignUpPage provider="kakao" />} />
+                  <Route path="/signup/google" element={<SocialSignUpPage provider="google" />} />
                   <Route path="/forgot-password" element={<ForgotPasswordPage />} />
                   <Route path="/reset-password" element={<ResetPasswordPage />} />
                   {/* 로그인 여부와 무관. 링크는 다른 기기의 메일 앱에서 열리기 쉬움 */}

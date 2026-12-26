@@ -1,8 +1,31 @@
 import SwiftUI
 
-/// 카카오 버튼과 그 결과(실패 안내·처음 온 사람의 닉네임 시트). 로그인·가입 화면 공용
-struct KakaoLoginButton: View {
-    let title: LocalizedStringKey
+/// '또는' 줄과 쓸 수 있는 외부 로그인 버튼. 로그인·가입 화면 공용
+struct SocialLoginButtons: View {
+    let providers: [SocialProvider]
+    let title: KeyPath<SocialProvider, String>
+
+    var body: some View {
+        VStack(spacing: 12) {
+            HStack(spacing: 12) {
+                Hairline()
+                Text("또는")
+                    .type(.caption)
+                    .foregroundStyle(Odo.muted)
+                    .fixedSize()
+                Hairline()
+            }
+            .padding(.bottom, 6)
+            // 이 화면에서 언어를 바꾸면 순서도 따라감
+            ForEach(SocialProvider.ordered.filter(providers.contains)) { SocialLoginButton(provider: $0, title: $0[keyPath: title]) }
+        }
+    }
+}
+
+/// 버튼 하나와 그 결과(실패 안내·처음 온 사람의 닉네임 시트)
+private struct SocialLoginButton: View {
+    let provider: SocialProvider
+    let title: String
 
     @Environment(AuthStore.self) private var auth
 
@@ -13,33 +36,26 @@ struct KakaoLoginButton: View {
     @State private var errorMessage: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            HStack(spacing: 12) {
-                Hairline()
-                Text("또는")
-                    .type(.caption)
-                    .foregroundStyle(Odo.muted)
-                    .fixedSize()
-                Hairline()
-            }
+        VStack(alignment: .leading, spacing: 12) {
             if let errorMessage {
                 ErrorBox(message: errorMessage)
             }
-            // 색·말풍선·12pt 모서리는 카카오가 정한 버튼 모양
             Button(action: start) {
                 HStack(spacing: 8) {
-                    KakaoBubble()
-                        .fill(.black)
+                    mark
                         .frame(width: 18, height: 18)
                         .accessibilityHidden(true)
-                    Text(title)
+                    Text(verbatim: title)
                         .type(.body)
                         .fontWeight(.medium)
-                        .foregroundStyle(Odo.onKakao)
+                        .foregroundStyle(provider == .kakao ? Odo.onKakao : Odo.onGoogle)
                 }
                 .padding(.horizontal, 20)
                 .frame(maxWidth: .infinity, minHeight: 48)
-                .background(Odo.kakao, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .background(provider == .kakao ? Odo.kakao : Odo.google, in: shape)
+                .overlay {
+                    if provider == .google { shape.strokeBorder(Odo.googleBorder, lineWidth: 1) }
+                }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -47,7 +63,17 @@ struct KakaoLoginButton: View {
             .disabled(working)
         }
         .sheet(isPresented: $choosingNickname) {
-            KakaoSignUpView().tint(Odo.primary)
+            SocialSignUpView(provider: provider).tint(Odo.primary)
+        }
+    }
+
+    /// 색·기호·12pt 모서리는 카카오와 구글이 정한 버튼 모양
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 12, style: .continuous) }
+
+    @ViewBuilder private var mark: some View {
+        switch provider {
+        case .kakao: KakaoBubble().fill(.black)
+        case .google: Image(.googleMark).resizable()
         }
     }
 
@@ -62,42 +88,40 @@ struct KakaoLoginButton: View {
             opening = false
         }
         Task {
-            switch await KakaoWindow.open() {
+            switch await SocialWindow.open(provider) {
             case let .ticket(ticket): await finish(ticket)
             // 스스로 닫은 창이라 알리지 않음
             case .cancelled: break
             case .busy: errorMessage = String(localized: "로그인 시도가 너무\u{00A0}많습니다.\n10분 뒤 다시 시도해\u{00A0}주세요.", bundle: .app)
-            case .failed: errorMessage = Self.failed
+            case .failed: errorMessage = provider.failed
             }
         }
     }
 
-    private func finish(_ ticket: KakaoTicket) async {
+    private func finish(_ ticket: SocialTicket) async {
         working = true
         defer { working = false }
         do throws(APIError) {
-            let response = try await KakaoAPI.login(ticket)
+            let response = try await SocialAPI.login(provider, ticket)
             switch (response.outcome, response.user) {
             case let ("LOGGED_IN", user?): auth.enter(user)
             case ("SIGNUP_REQUIRED", _): choosingNickname = true
             case ("EMAIL_REQUIRED", _):
-                errorMessage = String(localized: "카카오계정에 인증된 이메일이 없어 로그인할 수\u{00A0}없습니다.\n카카오에서 이메일을 인증하거나 이메일로 가입해\u{00A0}주세요.", bundle: .app)
+                errorMessage = provider.emailRequired
             case ("LINKED_TO_ANOTHER", _):
-                errorMessage = String(localized: "같은 이메일의 계정이 이미 다른 카카오계정과 연결되어\u{00A0}있습니다.\n이메일과 비밀번호로 로그인해\u{00A0}주세요.", bundle: .app)
-            default: errorMessage = Self.failed
+                errorMessage = provider.linkedToAnother
+            default: errorMessage = provider.failed
             }
         } catch {
             errorMessage = error.displayMessage
         }
     }
-
-    private static var failed: String {
-        String(localized: "카카오로 로그인하지\u{00A0}못했습니다.\n잠시 뒤 다시 시도해\u{00A0}주세요.", bundle: .app)
-    }
 }
 
-/// 카카오로 처음 온 사람. 닉네임만 정하면 계정이 생기고 그대로 로그인
-private struct KakaoSignUpView: View {
+/// 외부 로그인으로 처음 온 사람. 닉네임만 정하면 계정이 생기고 그대로 로그인
+private struct SocialSignUpView: View {
+    let provider: SocialProvider
+
     @Environment(AuthStore.self) private var auth
     @Environment(\.dismiss) private var dismiss
 
@@ -144,22 +168,22 @@ private struct KakaoSignUpView: View {
         Task {
             defer { saving = false }
             do throws(APIError) {
-                let user = try await KakaoAPI.signUp(DevicePreferences.kakaoSignUp(nickname: nickname.trimmed))
+                let user = try await SocialAPI.signUp(provider, DevicePreferences.socialSignUp(nickname: nickname.trimmed))
                 dismiss()
                 auth.enter(user)
             } catch {
                 errorMessage = error.code == "SIGNUP_LINK_INVALID"
-                    ? String(localized: "카카오 확인이\u{00A0}만료되었습니다.\n이 창을 닫고 카카오 버튼을 다시 눌러\u{00A0}주세요.", bundle: .app)
+                    ? provider.expired
                     : error.displayMessage
             }
         }
     }
 }
 
-/// 내 정보의 카카오 연결·끊기
-struct KakaoLinkView: View {
+/// 내 정보의 외부 로그인 연결·끊기
+struct SocialLinkView: View {
+    let provider: SocialProvider
     let user: UserResponse
-
 
     /// nil 이면 아직 모름
     @State private var linked: Bool?
@@ -174,9 +198,7 @@ struct KakaoLinkView: View {
         OdoForm {
             if let linked {
                 Section {
-                    Text(linked
-                        ? "카카오계정과 연결되어\u{00A0}있습니다."
-                        : "연결하면 카카오 버튼으로도 이 계정에 로그인할 수\u{00A0}있습니다.\n카카오계정의 이메일이 달라도\u{00A0}됩니다.")
+                    Text(verbatim: linked ? provider.linked : provider.unlinkedNow)
                 } footer: {
                     if let notice { Text(notice) }
                 }
@@ -197,7 +219,7 @@ struct KakaoLinkView: View {
                                 .disabled(password.isEmpty || working)
                                 .submitRow(role: .destructive)
                         } else {
-                            Button("카카오 연결하기", action: link)
+                            Button(provider.linkAction, action: link)
                                 .disabled(password.isEmpty || working)
                                 .submitRow()
                         }
@@ -206,7 +228,7 @@ struct KakaoLinkView: View {
                     Section {
                         NavigationLink("비밀번호 정하기") { SetPasswordView(email: user.email) }
                     } footer: {
-                        Text("비밀번호가 없어 카카오로만 로그인할 수\u{00A0}있습니다.\n연결을 끊으려면 먼저 비밀번호를 정해\u{00A0}주세요.")
+                        Text("비밀번호가 없어 연결을 바꿀 수\u{00A0}없습니다.\n먼저 비밀번호를 정해\u{00A0}주세요.")
                     }
                 }
             } else if let errorMessage {
@@ -218,14 +240,14 @@ struct KakaoLinkView: View {
                 Section { ProgressView().frame(maxWidth: .infinity) }
             }
         }
-        .navigationTitle("카카오 로그인")
+        .navigationTitle(provider.linkTitle)
         .task { if linked == nil { await load() } }
     }
 
     private func load() async {
         errorMessage = nil
         do throws(APIError) {
-            linked = try await KakaoAPI.isLinked()
+            linked = try await SocialAPI.isLinked(provider)
         } catch .cancelled {
             return
         } catch {
@@ -233,38 +255,38 @@ struct KakaoLinkView: View {
         }
     }
 
-    /// 비밀번호를 먼저 확인. 틀렸으면 카카오에 다녀오기 전에 앎
+    /// 비밀번호를 먼저 확인. 틀렸으면 그쪽에 다녀오기 전에 앎
     private func link() {
         run { () async throws(APIError) in
-            try await KakaoAPI.confirmPassword(password)
-            // 창이 떠 있는 동안은 버튼을 끄지 않음(KakaoLoginButton 과 같은 이유)
+            try await SocialAPI.confirmPassword(provider, password)
+            // 창이 떠 있는 동안은 버튼을 끄지 않음(SocialLoginButton 과 같은 이유)
             working = false
-            switch await KakaoWindow.open() {
+            switch await SocialWindow.open(provider) {
             case let .ticket(ticket):
                 working = true
-                switch try await KakaoAPI.link(ticket).outcome {
+                switch try await SocialAPI.link(provider, ticket).outcome {
                 case "LINKED":
                     linked = true
-                    notice = String(localized: "카카오를\u{00A0}연결했습니다.\n다음부터 카카오 버튼으로 로그인할 수\u{00A0}있습니다.", bundle: .app)
+                    notice = provider.justLinked
                 case "TAKEN":
-                    errorMessage = String(localized: "이 카카오계정은 이미 다른 오도로그 계정과 연결되어\u{00A0}있습니다.", bundle: .app)
+                    errorMessage = provider.taken
                 case "ANOTHER":
                     linked = true
-                    errorMessage = String(localized: "이 계정은 이미 다른 카카오계정과 연결되어\u{00A0}있습니다.", bundle: .app)
-                default: errorMessage = Self.failed
+                    errorMessage = provider.another
+                default: errorMessage = provider.linkFailed
                 }
             case .cancelled: break
             case .busy: errorMessage = String(localized: "로그인 시도가 너무\u{00A0}많습니다.\n10분 뒤 다시 시도해\u{00A0}주세요.", bundle: .app)
-            case .failed: errorMessage = Self.failed
+            case .failed: errorMessage = provider.linkFailed
             }
         }
     }
 
     private func unlink() {
         run { () async throws(APIError) in
-            try await KakaoAPI.unlink(password)
+            try await SocialAPI.unlink(provider, password)
             linked = false
-            notice = String(localized: "카카오 연결을\u{00A0}끊었습니다.\n이메일이 같은 카카오계정으로 로그인하면 다시\u{00A0}연결됩니다.", bundle: .app)
+            notice = provider.justUnlinked
         }
     }
 
@@ -284,13 +306,9 @@ struct KakaoLinkView: View {
             }
         }
     }
-
-    private static var failed: String {
-        String(localized: "카카오를 연결하지\u{00A0}못했습니다.\n다시 시도해\u{00A0}주세요.", bundle: .app)
-    }
 }
 
-/// 카카오로만 가입한 계정. 재설정 메일로 첫 비밀번호를 정함
+/// 외부 로그인으로만 가입한 계정. 재설정 메일로 첫 비밀번호를 정함
 /// 비밀번호를 묻는 화면(이메일 변경·탈퇴) 대신에도 이 화면
 struct SetPasswordView: View {
     let email: String
@@ -313,10 +331,10 @@ struct SetPasswordView: View {
                 if isRequired {
                     Text("본인 확인에 비밀번호가\u{00A0}필요합니다.\n먼저 비밀번호를 정해\u{00A0}주세요.")
                 }
-                Text("카카오로 가입해 아직 비밀번호가\u{00A0}없습니다.")
+                Text("간편 로그인으로 가입해 아직 비밀번호가\u{00A0}없습니다.")
             } footer: {
                 VStack(alignment: .leading) {
-                    Text("메일로 받은 링크에서\u{00A0}정합니다.\n정하고 나면 모든 기기에서 로그아웃되고 카카오 연결도\u{00A0}끊깁니다.\n카카오계정의 이메일이 같으면 다음 카카오 로그인 때 다시\u{00A0}연결됩니다.")
+                    Text("메일로 받은 링크에서\u{00A0}정합니다.\n정하고 나면 모든 기기에서 로그아웃되고 간편 로그인 연결도\u{00A0}끊깁니다.\n그 계정의 이메일이 같으면 다음에 같은 버튼으로 로그인할 때 다시\u{00A0}연결됩니다.")
                     FormError(message: errorMessage)
                 }
             }
@@ -353,7 +371,7 @@ struct SetPasswordView: View {
     }
 }
 
-/// 카카오 말풍선. 웹 KakaoLoginButton 의 24×24 경로와 같은 좌표
+/// 카카오 말풍선. 웹 SocialLoginButtons 의 24×24 경로와 같은 좌표
 private struct KakaoBubble: Shape {
     nonisolated func path(in rect: CGRect) -> Path {
         var path = Path()

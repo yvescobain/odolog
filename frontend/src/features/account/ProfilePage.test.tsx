@@ -14,7 +14,7 @@ vi.mock('@/shared/lib/hooks/useInstallState', () => ({ useInstallState: () => in
 vi.mock('@/features/account/components/ProfileForm', () => ({ ProfileForm: () => <p>ProfileForm</p> }))
 vi.mock('@/features/account/components/EmailForm', () => ({ EmailForm: () => <p>EmailForm</p> }))
 vi.mock('@/features/account/components/PasswordForm', () => ({ PasswordForm: () => <p>PasswordForm</p> }))
-vi.mock('@/features/account/components/KakaoSection', () => ({ KakaoSection: () => <p>KakaoSection</p> }))
+vi.mock('@/features/account/components/SocialSection', () => ({ SocialSection: ({ provider }: { provider: string }) => <p>{`SocialSection ${provider}`}</p> }))
 vi.mock('@/features/account/components/SetPasswordCard', () => ({
   SetPasswordCard: () => <p>SetPasswordCard</p>,
   PasswordNeeded: () => <p>PasswordNeeded</p>,
@@ -45,17 +45,17 @@ describe('ProfilePage', () => {
     expect(container.textContent).toBe('')
   })
 
-  it('계정 → 주소 → 비밀번호 → 카카오 → 언어/단위 → 알림 → 화면 → 정비 종류 → 기록 → 탈퇴 순서', () => {
+  it('계정 → 주소 → 비밀번호 → 카카오 → 구글 → 언어/단위 → 알림 → 화면 → 정비 종류 → 기록 → 탈퇴 순서', () => {
     renderWithProviders(<ProfilePage />)
-    const order = [...document.querySelectorAll('p')].map((p) => p.textContent).filter((text) => /^[A-Z]\w+$/.test(text ?? ''))
+    const order = [...document.querySelectorAll('p')].map((p) => p.textContent).filter((text) => /^[A-Z]\w+( kakao| google)?$/.test(text ?? ''))
     expect(order).toEqual([
-      'ProfileForm', 'EmailForm', 'PasswordForm', 'KakaoSection', 'RegionForm', 'ReminderCard', 'AppearanceCard',
+      'ProfileForm', 'EmailForm', 'PasswordForm', 'SocialSection kakao', 'SocialSection google', 'RegionForm', 'ReminderCard', 'AppearanceCard',
       'CompanionForm',
       'CustomServiceTypes', 'ExportCard', 'WithdrawCard',
     ])
   })
 
-  it('카카오로만 가입했으면 비밀번호를 묻는 폼 셋 대신 정하는 길을', () => {
+  it('외부 로그인으로만 가입했으면 비밀번호를 묻는 폼 셋 대신 정하는 길을', () => {
     auth.user = { ...user, passwordSet: false }
     renderWithProviders(<ProfilePage />)
     expect(screen.getByText('SetPasswordCard')).toBeTruthy()

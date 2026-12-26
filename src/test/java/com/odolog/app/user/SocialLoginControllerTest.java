@@ -44,7 +44,7 @@ class SocialLoginControllerTest {
     private final SocialLoginService service = mock(SocialLoginService.class);
     private final LoginService loginService = mock(LoginService.class);
     private final SocialLoginController controller = new SocialLoginController(
-            new SocialClients(kakaoClient), service, loginService,
+            new SocialClients(kakaoClient, mock(GoogleClient.class)), service, loginService,
             mock(UserService.class), new LoginAttemptLimiter(1), mock(LoginSessionRegistry.class),
             new SocialAppTickets(), "https://odolog.dev", true, Clock.fixed(NOW, ZoneOffset.UTC));
 
@@ -66,7 +66,7 @@ class SocialLoginControllerTest {
         when(loginService.startSession(any(), any())).thenReturn(session);
         when(service.isLinked(7L, PROFILE)).thenReturn(false);
 
-        assertThat(callback()).isEqualTo("https://odolog.dev/login?social=failed");
+        assertThat(callback()).isEqualTo("https://odolog.dev/login?social=failed&via=kakao");
         assertThat(session.isInvalid()).isTrue();
     }
 
@@ -76,7 +76,7 @@ class SocialLoginControllerTest {
         when(kakaoClient.fetchProfile("c")).thenReturn(Optional.of(PROFILE));
         when(service.findOrLink(PROFILE)).thenThrow(new DataIntegrityViolationException("dup"));
 
-        assertThat(callback()).isEqualTo("https://odolog.dev/login?social=failed");
+        assertThat(callback()).isEqualTo("https://odolog.dev/login?social=failed&via=kakao");
     }
 
     @Test
@@ -86,9 +86,9 @@ class SocialLoginControllerTest {
 
         // 한도 1 의 공유 키는 다섯 배
         for (int i = 0; i < 5; i++) {
-            assertThat(callback()).endsWith("social=failed");
+            assertThat(callback()).endsWith("social=failed&via=kakao");
         }
-        assertThat(callback()).endsWith("social=busy");
+        assertThat(callback()).endsWith("social=busy&via=kakao");
         verify(kakaoClient, times(5)).fetchProfile("c");
     }
 
@@ -129,7 +129,7 @@ class SocialLoginControllerTest {
     @DisplayName("다른 곳에서 확인받은 세션으로는 가입할 수 없다")
     void pendingOfAnotherProvider() {
         MockHttpServletRequest request = new MockHttpServletRequest();
-        request.getSession().setAttribute(SocialLoginController.PENDING_PROVIDER, "OTHER");
+        request.getSession().setAttribute(SocialLoginController.PENDING_PROVIDER, "GOOGLE");
         request.getSession().setAttribute(SocialLoginController.PENDING_ID, "1");
         request.getSession().setAttribute(SocialLoginController.PENDING_EMAIL, "a@odolog.com");
         request.getSession().setAttribute(SocialLoginController.PENDING_EXPIRES_AT, NOW.toEpochMilli() + 60_000);
@@ -147,7 +147,7 @@ class SocialLoginControllerTest {
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.setCookies(new Cookie("odolog-kakao-state", "link.s"));
         request.getSession().setAttribute(SessionConst.LOGIN_USER_ID, 7L);
-        request.getSession().setAttribute(SocialLoginController.LINK_PROVIDER, "OTHER");
+        request.getSession().setAttribute(SocialLoginController.LINK_PROVIDER, "GOOGLE");
         request.getSession().setAttribute(SocialLoginController.LINK_STATE, "link.s");
         request.getSession().setAttribute(SocialLoginController.LINK_PASSWORD, "f");
         request.getSession().setAttribute(SocialLoginController.LINK_EXPIRES_AT, NOW.toEpochMilli() + 60_000);

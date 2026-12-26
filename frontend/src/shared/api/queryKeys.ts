@@ -5,10 +5,10 @@ import type { QueryClient } from '@tanstack/react-query'
  * 기능 사이 import 없이 무효화하려고 shared 에 둠
  */
 export const queryKeys = {
-  /** 카카오 로그인을 쓸 수 있는지. 사용자와 무관 */
-  kakaoStatus: () => ['kakao-status'] as const,
-  /** 내 계정의 카카오 연결 */
-  kakaoLink: () => ['kakao-link'] as const,
+  /** 그 외부 로그인을 쓸 수 있는지. 사용자와 무관 */
+  socialStatus: (provider: string) => ['social-status', provider] as const,
+  /** 내 계정의 외부 로그인 연결 */
+  socialLink: (provider: string) => ['social-link', provider] as const,
   /** 모든 차량의 캐시. 화면 밖에서 기록·설정이 바뀌었을 때 통째로 버림 */
   allVehicles: () => ['vehicles'] as const,
   vehicle: (vehicleId: string) => ['vehicles', vehicleId] as const,

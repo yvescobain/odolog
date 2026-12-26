@@ -3,19 +3,19 @@ import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { UserResponse } from '@/features/auth/api/types'
-import { KakaoSignUpPage } from '@/features/auth/pages/KakaoSignUpPage'
+import { SocialSignUpPage } from '@/features/auth/pages/SocialSignUpPage'
 import { ApiError } from '@/shared/api/client'
 import { renderWithProviders } from '@/shared/lib/renderWithProviders'
 import { keepDraftLook, readDraftLook } from '@/shared/ui/companion-look'
 
-const auth = { user: null as UserResponse | null, loading: false, completeKakaoSignUp: vi.fn() }
+const auth = { user: null as UserResponse | null, loading: false, completeSocialSignUp: vi.fn() }
 vi.mock('@/features/auth/context/AuthContext', () => ({ useAuth: () => auth }))
 
-function renderPage() {
+function renderPage(provider: 'kakao' | 'google' = 'kakao') {
   renderWithProviders(
     <MemoryRouter initialEntries={['/signup/kakao']}>
       <Routes>
-        <Route path="/signup/kakao" element={<KakaoSignUpPage />} />
+        <Route path="/signup/kakao" element={<SocialSignUpPage provider={provider} />} />
         <Route path="/login" element={<p>로그인 화면</p>} />
       </Routes>
     </MemoryRouter>,
@@ -27,11 +27,11 @@ function submit() {
   fireEvent.click(screen.getByRole('button', { name: '가입 완료' }))
 }
 
-describe('KakaoSignUpPage — 카카오로 처음 온 사람', () => {
+describe('SocialSignUpPage — 외부 로그인으로 처음 온 사람', () => {
   afterEach(cleanup)
   beforeEach(() => {
     auth.user = null
-    auth.completeKakaoSignUp.mockReset().mockResolvedValue(undefined)
+    auth.completeSocialSignUp.mockReset().mockResolvedValue(undefined)
   })
 
   it('닉네임과 지금 화면의 설정, 꾸며 둔 캐릭터를 보낸다', async () => {
@@ -40,7 +40,7 @@ describe('KakaoSignUpPage — 카카오로 처음 온 사람', () => {
     submit()
 
     await vi.waitFor(() => expect(readDraftLook()).toBeNull())
-    expect(auth.completeKakaoSignUp).toHaveBeenCalledWith({
+    expect(auth.completeSocialSignUp).toHaveBeenCalledWith('kakao', {
       nickname: '차주', language: 'KO', timeZone: 'Asia/Seoul', currency: 'KRW', unitSystem: 'KM_PER_L',
       companionShape: 'CAT', companionColor: 'ORANGE',
     })
@@ -53,7 +53,7 @@ describe('KakaoSignUpPage — 카카오로 처음 온 사람', () => {
   })
 
   it('카카오 확인이 만료됐으면 폼 대신 다시 로그인하라고', async () => {
-    auth.completeKakaoSignUp.mockRejectedValue(new ApiError(401, '만료', { code: 'SIGNUP_LINK_INVALID' }))
+    auth.completeSocialSignUp.mockRejectedValue(new ApiError(401, '만료', { code: 'SIGNUP_LINK_INVALID' }))
     renderPage()
     submit()
 
@@ -61,8 +61,17 @@ describe('KakaoSignUpPage — 카카오로 처음 온 사람', () => {
     expect(screen.queryByLabelText('닉네임')).toBeNull()
   })
 
+  it('구글이면 구글로 보내고, 만료 안내도 구글로', async () => {
+    auth.completeSocialSignUp.mockRejectedValue(new ApiError(401, '만료', { code: 'SIGNUP_LINK_INVALID' }))
+    renderPage('google')
+    submit()
+
+    expect((await screen.findByRole('alert')).textContent).toBe('구글 확인이 만료되었습니다. 구글 로그인을 다시 눌러 주세요.')
+    expect(auth.completeSocialSignUp).toHaveBeenCalledWith('google', expect.objectContaining({ nickname: '차주' }))
+  })
+
   it('다른 실패면 폼을 남기고 그 문구', async () => {
-    auth.completeKakaoSignUp.mockRejectedValue(new ApiError(409, '중복', { code: 'EMAIL_DUPLICATE' }))
+    auth.completeSocialSignUp.mockRejectedValue(new ApiError(409, '중복', { code: 'EMAIL_DUPLICATE' }))
     renderPage()
     submit()
 

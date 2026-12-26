@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { useQuery } from '@tanstack/react-query'
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router'
 
-import { fetchKakaoStatus } from '@/features/auth/api/kakao'
-import { KakaoLoginButton } from '@/features/auth/components/KakaoLoginButton'
-import { keepKakaoReturn, readKakaoReturn } from '@/features/auth/kakaoReturn'
+import { SocialLoginButtons } from '@/features/auth/components/SocialLoginButtons'
+import { toSocialProvider } from '@/features/auth/socialProvider'
+import type { SocialProvider } from '@/features/auth/socialProvider'
+import { keepSocialReturn, readSocialReturn } from '@/features/auth/socialReturn'
+import { useSocialProviders } from '@/features/auth/useSocialProviders'
 import { useAuth } from '@/features/auth/context/AuthContext'
 import { Button } from '@/shared/ui/base/button'
 import { Card, CardContent } from '@/shared/ui/base/card'
@@ -14,23 +15,22 @@ import { Input } from '@/shared/ui/base/input'
 import { FormActions, Page } from '@/shared/ui/layout/page'
 import { ErrorText, LoadingText, NoticeText } from '@/shared/ui/state'
 import { ApiError } from '@/shared/api/client'
-import { queryKeys } from '@/shared/api/queryKeys'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import { errorMessage } from '@/shared/i18n/errorMessage'
 import type { Messages } from '@/shared/i18n/messages/ko'
 
 export function LoginPage() {
   const { user, loading, login, acknowledgeSessionEnded } = useAuth()
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const navigate = useNavigate()
   const location = useLocation()
 
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
-  // 비밀번호가 틀렸을 때 누구에게나 같은 카카오 안내. 가입 방법을 가려 말하면 계정이 있다는 것까지 알려 줌
+  // 비밀번호가 틀렸을 때 누구에게나 같은 외부 로그인 안내. 가입 방법을 가려 말하면 계정이 있다는 것까지 알려 줌
   const [loginFailed, setLoginFailed] = useState(false)
-  const kakao = useQuery({ queryKey: queryKeys.kakaoStatus(), queryFn: fetchKakaoStatus, staleTime: Infinity })
+  const socialProviders = useSocialProviders()
 
   // 이전 화면이 남긴 목적지(from)·안내(notice). 이번 이동에만 존재
   // notice 는 문장이 아니라 키. 언어는 이 화면이 정함
@@ -40,14 +40,17 @@ export function LoginPage() {
     /** from 이 누구의 주소였는지(세션이 끊긴 계정의 이메일) */
     owner?: string
   } | null
-  // 카카오에 다녀오면 history.state 가 없어 떠나기 전에 남긴 자리로
-  const [kakaoReturn] = useState(readKakaoReturn)
-  const state: typeof locationState = locationState ?? kakaoReturn
+  // 외부 로그인에 다녀오면 history.state 가 없어 떠나기 전에 남긴 자리로
+  const [socialReturn] = useState(readSocialReturn)
+  const state: typeof locationState = locationState ?? socialReturn
   // 방금 이 화면의 주인이 비밀번호를 정한 경우만 주소를 채움. 세션 끊김은 다른 사람이 볼 수도 있어 비움
   const [email, setEmail] = useState(() => (state?.notice === 'passwordReset' ? (state.owner ?? '') : ''))
-  // 카카오에서 못 들어온 이유(백엔드 SocialLoginController). 주소에서는 바로 지움
+  // 외부 로그인에서 못 들어온 이유(백엔드 SocialLoginController). 주소에서는 바로 지움
   const [params, setParams] = useSearchParams()
-  const [social] = useState(() => params.get('social'))
+  const [social] = useState(() => {
+    const reason = params.get('social')
+    return reason === null ? null : { reason, provider: toSocialProvider(params.get('via')) }
+  })
   // 다른 계정으로 로그인하면 앞 계정의 차량 주소는 404. 그때는 목록으로
   const [submittedEmail, setSubmittedEmail] = useState<string | null>(null)
   const enteredEmail = submittedEmail ?? user?.email ?? null
@@ -77,7 +80,7 @@ export function LoginPage() {
 
   // 들어왔으면 남긴 자리는 다 씀
   useEffect(() => {
-    if (user !== null) keepKakaoReturn(null)
+    if (user !== null) keepSocialReturn(null)
   }, [user])
 
   // 세션 복구 전 판단 금지. 폼이 잠깐 보이고 비밀번호 관리자가 채움
@@ -144,14 +147,20 @@ export function LoginPage() {
               {error !== null ? (
                 <div className="flex flex-col gap-2">
                   <ErrorText message={error} />
-                  {loginFailed && kakao.data?.enabled === true && (
-                    <p className="text-caption text-muted-foreground">{t.kakao.loginFailedHint}</p>
+                  {loginFailed && socialProviders.length > 0 && (
+                    <p className="text-caption text-muted-foreground">
+                      {t.social.loginFailedHint(
+                        new Intl.ListFormat(locale, { type: 'disjunction' }).format(
+                          socialProviders.map((provider) => t.social[provider].name),
+                        ),
+                      )}
+                    </p>
                   )}
                 </div>
-              ) : social === 'cancelled' ? (
-                <NoticeText message={t.kakao.cancelled} />
+              ) : social?.reason === 'cancelled' ? (
+                <NoticeText message={t.social[social.provider].cancelled} />
               ) : social !== null ? (
-                <ErrorText message={kakaoFailure(social, t)} />
+                <ErrorText message={socialFailure(social.provider, social.reason, t)} />
               ) : (
                 notice !== null && <NoticeText message={notice} />
               )}
@@ -162,8 +171,8 @@ export function LoginPage() {
                 </Button>
               </FormActions>
             </form>
-            <KakaoLoginButton
-              label={t.kakao.login}
+            <SocialLoginButtons
+              kind="login"
               returnTo={state?.from === undefined ? null : { from: state.from, owner: state.owner }}
             />
           </CardContent>
@@ -193,9 +202,9 @@ export function LoginPage() {
 }
 
 /** 모르는 이유(새 백엔드 + 옛 화면)는 일반 실패로 */
-function kakaoFailure(reason: string, t: Messages) {
-  if (reason === 'email') return t.kakao.emailRequired
-  if (reason === 'linked') return t.kakao.linkedToAnother
-  if (reason === 'busy') return t.kakao.busy
-  return t.kakao.failed
+function socialFailure(provider: SocialProvider, reason: string, t: Messages) {
+  if (reason === 'email') return t.social[provider].emailRequired
+  if (reason === 'linked') return t.social[provider].linkedToAnother
+  if (reason === 'busy') return t.social.busy
+  return t.social[provider].failed
 }

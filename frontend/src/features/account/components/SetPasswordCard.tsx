@@ -14,7 +14,7 @@ import { errorMessage } from '@/shared/i18n/errorMessage'
 /** 다른 기기에서 비밀번호를 정했는지 묻는 간격(ms) */
 const CHECK_INTERVAL = 4000
 
-/** 카카오로만 가입한 계정. 재설정 메일로 첫 비밀번호를 정함 */
+/** 외부 로그인으로만 가입한 계정. 재설정 메일로 첫 비밀번호를 정함 */
 export function SetPasswordCard({ email }: { email: string }) {
   const { t } = useI18n()
   const [sent, setSent] = useState(false)

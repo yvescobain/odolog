@@ -100,6 +100,11 @@ odolog:
     client-id: ${KAKAO_CLIENT_ID:}
     client-secret: ${KAKAO_CLIENT_SECRET:}
     redirect-uri: http://localhost:8080/api/auth/kakao/callback
+  # 구글 로그인. 카카오와 같음
+  google:
+    client-id: ${GOOGLE_CLIENT_ID:}
+    client-secret: ${GOOGLE_CLIENT_SECRET:}
+    redirect-uri: http://localhost:8080/api/auth/google/callback
 
 # API 문서 기본 끔. 인증 없이 엔드포인트 구조 노출 방지. dev 프로파일이 켬
 # Swagger UI 의 CSRF 헤더 전송은 켜질 때 대비

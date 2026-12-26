@@ -8,14 +8,17 @@ import org.springframework.stereotype.Component;
 public class SocialClients {
 
     private final KakaoClient kakaoClient;
+    private final GoogleClient googleClient;
 
-    public SocialClients(KakaoClient kakaoClient) {
+    public SocialClients(KakaoClient kakaoClient, GoogleClient googleClient) {
         this.kakaoClient = kakaoClient;
+        this.googleClient = googleClient;
     }
 
     public SocialClient of(SocialProvider provider) {
         return switch (provider) {
             case KAKAO -> kakaoClient;
+            case GOOGLE -> googleClient;
         };
     }
 }

@@ -30,8 +30,8 @@ trap stop EXIT
 trap 'exit 130' INT TERM
 
 echo "▶ 서버 켜기"
-# 카카오는 대역(FakeKakaoClient). 늘 이 이메일의 같은 사람
-./gradlew -q bootTestRun --args="--odolog.fake-kakao=kakao-$EMAIL" >"$WORK/server.log" 2>&1 </dev/null &
+# 카카오·구글은 대역(FakeKakaoClient·FakeGoogleClient). 늘 이 이메일의 같은 사람
+./gradlew -q bootTestRun --args="--odolog.fake-kakao=kakao-$EMAIL --odolog.fake-google=google-$EMAIL" >"$WORK/server.log" 2>&1 </dev/null &
 BACK=$!
 for _ in $(seq 1 90); do
   [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 2 $SERVER/api/users/me)" = 401 ] && break

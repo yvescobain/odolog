@@ -131,6 +131,9 @@
   --color-destructive: var(--destructive);
   --color-kakao: var(--kakao);
   --color-kakao-foreground: var(--kakao-foreground);
+  --color-google: var(--google);
+  --color-google-border: var(--google-border);
+  --color-google-foreground: var(--google-foreground);
 
   /*
     반경 척도. 바깥 것일수록 크게(카드 > 카드 안 상자 > 입력칸 > 말풍선 > 막대 끝)
@@ -199,6 +202,10 @@
   /* 카카오가 정한 버튼 색. 라이트·다크 같음, 카카오 버튼에만 */
   --kakao: #fee500;
   --kakao-foreground: rgba(0, 0, 0, 0.85);
+  /* 구글이 정한 버튼 색. 라이트·다크가 다름, 구글 버튼에만 */
+  --google: #ffffff;
+  --google-border: #747775;
+  --google-foreground: #1f1f1f;
   --destructive: #c7362f;
 
   --shimmer: rgba(0, 0, 0, 0.05);
@@ -240,6 +247,10 @@
 @media screen {
   :root.dark {
     color-scheme: dark;
+
+    --google: #131314;
+    --google-border: #8e918f;
+    --google-foreground: #e3e3e3;
 
     --background: #17171a;
 

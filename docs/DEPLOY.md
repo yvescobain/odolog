@@ -156,6 +156,12 @@
 `/etc/odolog/odolog.env` 의 `KAKAO_CLIENT_ID`·`KAKAO_CLIENT_SECRET` 으로 켠다. 문제가 생기면 두 줄을 지우고 `sudo systemctl restart odolog` — 카카오만 꺼지고 이메일 로그인은 그대로다.
 카카오 콘솔의 리다이렉트 URI 는 `https://odolog.dev/api/auth/kakao/callback`. 켜졌는지는 `curl -s https://odolog.dev/api/auth/kakao` 가 `{"enabled":true,"app":true}` 인지로 본다(`app` 은 iOS 앱의 카카오 버튼이 보는 값).
 
+## 구글 로그인
+
+`/etc/odolog/odolog.env` 의 `GOOGLE_CLIENT_ID`·`GOOGLE_CLIENT_SECRET` 으로 켠다. 비우면 구글만 꺼진다. 구글 클라우드 콘솔의 승인된 리디렉션 URI 는 `https://odolog.dev/api/auth/google/callback`.
+켜졌는지는 `curl -s https://odolog.dev/api/auth/google` 가 `{"enabled":true,"app":true}`. nginx 의 화면 주소 목록에 `/signup/google` 이 있어야 처음 온 사람이 닉네임 화면을 본다(없으면 404).
+콘솔의 앱 게시 상태가 `테스트` 면 등록한 사람만 들어온다. `프로덕션` 이어야 누구나 된다.
+
 ## 메일 한도
 
 최근 24시간에 400통까지 보내고 멈춘다(Gmail 은 약 500통). 닿으면 로그에 `메일 …통을 보내 … 멈춥니다` 가 남는다. 지금 몇 통인지(서버 창):

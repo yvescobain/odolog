@@ -7,7 +7,8 @@ import jakarta.persistence.AttributeConverter;
 /** 외부 로그인을 해 주는 곳 */
 public enum SocialProvider {
 
-    KAKAO("kakao", "카카오");
+    KAKAO("kakao", "카카오"),
+    GOOGLE("google", "구글");
 
     private final String path;
     private final String displayName;

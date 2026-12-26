@@ -14,7 +14,7 @@ nonisolated struct UserResponse: Codable, Equatable {
     /// 캐릭터 모양(NONE 은 숨김)·색. 옛 서버면 없음
     var companionShape: String? = nil
     var companionColor: String? = nil
-    /// 카카오로만 가입했으면 false. 옛 서버면 없음
+    /// 외부 로그인으로만 가입했으면 false. 옛 서버면 없음
     var passwordSet: Bool? = nil
 }
 
@@ -119,8 +119,8 @@ enum DevicePreferences {
         )
     }
 
-    static func kakaoSignUp(nickname: String) -> KakaoSignUpRequest {
-        KakaoSignUpRequest(
+    static func socialSignUp(nickname: String) -> SocialSignUpRequest {
+        SocialSignUpRequest(
             nickname: nickname,
             language: AppLanguage.chosen.rawValue,
             timeZone: TimeZone.current.identifier,

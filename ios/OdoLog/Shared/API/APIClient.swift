@@ -45,6 +45,9 @@ final class APIClient {
         "POST /api/auth/kakao/signup",
         "POST /api/auth/kakao/link",
         "DELETE /api/auth/kakao/link",
+        "POST /api/auth/google/signup",
+        "POST /api/auth/google/link",
+        "DELETE /api/auth/google/link",
     ]
 
     /// 요청이 기기를 떠나지 못한 실패. 시간 초과·도중 끊김은 서버에 닿았을 수 있어 빠짐

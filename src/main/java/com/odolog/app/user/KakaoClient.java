@@ -7,7 +7,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
-import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
@@ -17,8 +16,6 @@ import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.net.URI;
-import java.net.http.HttpClient;
-import java.time.Duration;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -36,9 +33,6 @@ public class KakaoClient implements SocialClient {
     static final String TOKEN_URL = "https://kauth.kakao.com/oauth/token";
     static final String USER_URL = "https://kapi.kakao.com/v2/user/me";
 
-    /** 응답 없는 카카오에 요청 스레드가 묶이지 않게 */
-    private static final Duration TIMEOUT = Duration.ofSeconds(5);
-
     private static final Pattern KAKAO_ERROR_CODE = Pattern.compile("KOE\\d+");
 
     private final RestClient restClient;
@@ -50,7 +44,7 @@ public class KakaoClient implements SocialClient {
     public KakaoClient(@Value("${odolog.kakao.client-id}") String clientId,
                        @Value("${odolog.kakao.client-secret}") String clientSecret,
                        @Value("${odolog.kakao.redirect-uri}") String redirectUri) {
-        this(RestClient.builder().requestFactory(requestFactory()), clientId, clientSecret, redirectUri);
+        this(SocialHttp.builder(), clientId, clientSecret, redirectUri);
     }
 
     /** 테스트가 가짜 카카오를 끼우는 자리 */
@@ -142,13 +136,6 @@ public class KakaoClient implements SocialClient {
     private static String kakaoErrorCode(RestClientResponseException e) {
         Matcher matcher = KAKAO_ERROR_CODE.matcher(e.getResponseBodyAsString());
         return matcher.find() ? matcher.group() : "(코드 없음)";
-    }
-
-    private static JdkClientHttpRequestFactory requestFactory() {
-        JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(
-                HttpClient.newBuilder().connectTimeout(TIMEOUT).build());
-        factory.setReadTimeout(TIMEOUT);
-        return factory;
     }
 
     private record TokenResponse(@JsonProperty("access_token") String accessToken) {

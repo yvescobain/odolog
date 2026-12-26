@@ -7,7 +7,7 @@ struct LoginView: View {
     @State private var password = ""
     @State private var submitting = false
     @State private var errorMessage: String?
-    @State private var showsKakao = false
+    @State private var social: [SocialProvider] = []
 
     private var canSubmit: Bool {
         !email.trimmed.isEmpty && !password.isEmpty && !submitting
@@ -70,8 +70,8 @@ struct LoginView: View {
                         .disabled(!canSubmit)
                         .padding(.top, 6)
 
-                        if showsKakao {
-                            KakaoLoginButton(title: "카카오 로그인")
+                        if !social.isEmpty {
+                            SocialLoginButtons(providers: social, title: \.loginTitle)
                                 .padding(.top, 2)
                         }
                     }
@@ -92,7 +92,7 @@ struct LoginView: View {
             .background(Odo.background)
             .toolbar(.hidden, for: .navigationBar)
             .onAppear { if email.isEmpty, let hint = auth.emailHint { email = hint } }
-            .task { showsKakao = await KakaoAPI.isAvailable() }
+            .task { social = await SocialAPI.available() }
         }
     }
 
@@ -107,6 +107,13 @@ struct LoginView: View {
         }
     }
 
+    /// "카카오 또는 구글"
+    private var socialNames: String {
+        let names = SocialProvider.ordered.filter(social.contains).map(\.name)
+        let locale = Locale(identifier: AppLanguage.chosen.localeIdentifier)
+        return names.formatted(ListFormatStyle<StringStyle, [String]>.list(type: .or).locale(locale))
+    }
+
     private func submit() {
         guard canSubmit else { return }
         submitting = true
@@ -118,8 +125,8 @@ struct LoginView: View {
                 try await auth.login(email: email.trimmed, password: password)
             } catch {
                 // 가입 여부와 무관하게 같은 안내. 가려서 말하면 계정이 있다는 것까지 알려 줌
-                errorMessage = error.code == "LOGIN_FAILED" && showsKakao
-                    ? error.displayMessage + "\n" + String(localized: "카카오로 가입했다면 카카오 버튼으로 로그인해\u{00A0}주세요.", bundle: .app)
+                errorMessage = error.code == "LOGIN_FAILED" && !social.isEmpty
+                    ? error.displayMessage + "\n" + String(localized: "\(socialNames)로 가입했다면 그 버튼으로 로그인해\u{00A0}주세요.", bundle: .app)
                     : error.displayMessage
             }
         }

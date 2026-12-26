@@ -79,6 +79,9 @@ class SocialLoginFlowTest {
     @MockitoBean
     private KakaoClient kakaoClient;
 
+    @MockitoBean
+    private GoogleClient googleClient;
+
     @BeforeEach
     void setUp() {
         when(kakaoClient.isEnabled()).thenReturn(true);
@@ -117,7 +120,7 @@ class SocialLoginFlowTest {
 
         when(kakaoClient.isEnabled()).thenReturn(false);
         assertThat(perform(get("/api/auth/kakao")).getContentAsString()).isEqualTo("{\"enabled\":false,\"app\":true}");
-        assertThat(location(perform(get("/api/auth/kakao/start")))).isEqualTo(SCREEN + "/login?social=failed");
+        assertThat(location(perform(get("/api/auth/kakao/start")))).isEqualTo(SCREEN + "/login?social=failed&via=kakao");
     }
 
     @Test
@@ -130,7 +133,7 @@ class SocialLoginFlowTest {
                 .cookie(new Cookie(STATE_COOKIE, "s"));
 
         for (MockHttpServletRequestBuilder request : new MockHttpServletRequestBuilder[] {noCookie, different, missing}) {
-            assertThat(location(perform(request))).isEqualTo(SCREEN + "/login?social=failed");
+            assertThat(location(perform(request))).isEqualTo(SCREEN + "/login?social=failed&via=kakao");
         }
         verify(kakaoClient, never()).fetchProfile(any());
     }
@@ -139,7 +142,7 @@ class SocialLoginFlowTest {
     @CsvSource({"error=access_denied,cancelled", "error=server_error,failed", "code=,failed", "x=1,failed"})
     @DisplayName("취소와 실패를 나눠 로그인 화면으로 돌려보낸다")
     void cancelledOrFailed(String query, String reason) throws Exception {
-        assertThat(location(callback(query))).isEqualTo(SCREEN + "/login?social=" + reason);
+        assertThat(location(callback(query))).isEqualTo(SCREEN + "/login?social=" + reason + "&via=kakao");
         verify(kakaoClient, never()).fetchProfile(any());
     }
 
@@ -148,7 +151,7 @@ class SocialLoginFlowTest {
     void kakaoDown() throws Exception {
         when(kakaoClient.fetchProfile("c")).thenReturn(Optional.empty());
 
-        assertThat(location(callback("code=c"))).isEqualTo(SCREEN + "/login?social=failed");
+        assertThat(location(callback("code=c"))).isEqualTo(SCREEN + "/login?social=failed&via=kakao");
     }
 
     @Test
@@ -177,10 +180,10 @@ class SocialLoginFlowTest {
         userRepository.save(new User("minsu@example.com", "hash", "민수"));
         kakaoSays(null);
 
-        assertThat(location(callback("code=c"))).isEqualTo(SCREEN + "/login?social=email");
+        assertThat(location(callback("code=c"))).isEqualTo(SCREEN + "/login?social=email&via=kakao");
         // DB 는 kím 을 kim 과 같게 봄. 그런 주소로 남의 계정에 연결되지 않게
         kakaoSays("mínsu@example.com");
-        assertThat(location(callback("code=c"))).isEqualTo(SCREEN + "/login?social=email");
+        assertThat(location(callback("code=c"))).isEqualTo(SCREEN + "/login?social=email&via=kakao");
         assertThat(socialAccountRepository.count()).isZero();
         assertThat(sessions()).isZero();
     }
@@ -192,7 +195,7 @@ class SocialLoginFlowTest {
         socialAccountRepository.save(new SocialAccount(user, SocialProvider.KAKAO, "999"));
         kakaoSays("minsu@example.com");
 
-        assertThat(location(callback("code=c"))).isEqualTo(SCREEN + "/login?social=linked");
+        assertThat(location(callback("code=c"))).isEqualTo(SCREEN + "/login?social=linked&via=kakao");
         assertThat(sessions()).isZero();
     }
 
@@ -447,6 +450,82 @@ class SocialLoginFlowTest {
         passwordResetService.confirm(new PasswordResetConfirmRequest("raw", "brand-new-secret-9"));
 
         assertThat(me(callback("code=c"))).contains("\"passwordSet\":true");
+    }
+
+    @Test
+    @DisplayName("구글도 같은 길: 처음이면 가입 화면으로, 가입하면 구글로 연결되고, 다음부터 바로 로그인된다")
+    void googleSignUp() throws Exception {
+        googleSays("9001", "new@gmail.com");
+        MockHttpServletResponse back = google("code=c", null);
+        assertThat(location(back)).isEqualTo(SCREEN + "/signup/google");
+
+        // 구글에서 확인받은 것으로 카카오 가입을 마칠 수 없음
+        assertThat(signUp(session(back), "{\"nickname\":\"새차주\"}").getStatus()).isEqualTo(401);
+        MockHttpServletResponse done = perform(json(post("/api/auth/google/signup").cookie(session(back)),
+                "{\"nickname\":\"새차주\"}"));
+        assertThat(done.getStatus()).isEqualTo(201);
+        assertThat(socialAccountRepository.findByProviderAndProviderUserId(SocialProvider.GOOGLE, "9001")).isPresent();
+
+        // 두 번째부터는 주소가 없어도 회원번호로
+        googleSays("9001", null);
+        assertThat(me(google("code=c", null))).contains("new@gmail.com").contains("\"passwordSet\":false");
+    }
+
+    @Test
+    @DisplayName("한 계정에 카카오와 구글을 함께 붙일 수 있고, 하나를 끊어도 다른 하나는 남는다. 같은 번호여도 곳이 다르면 다른 사람")
+    void bothProviders() throws Exception {
+        User user = owner("minsu@gmail.com");
+        kakaoSays("minsu@gmail.com");
+        assertThat(location(callback("code=c"))).isEqualTo(SCREEN + "/login");
+        googleSays(KAKAO_ID, null);
+        assertThat(location(google("code=c", null))).isEqualTo(SCREEN + "/login?social=email&via=google");
+
+        googleSays(KAKAO_ID, "minsu@gmail.com");
+        assertThat(location(google("code=c", null))).isEqualTo(SCREEN + "/login");
+        assertThat(socialAccountRepository.count()).isEqualTo(2);
+
+        Cookie session = login("minsu@gmail.com");
+        assertThat(unlink(session, "secret")).isEqualTo(204);
+        assertThat(linked(session)).isEqualTo("{\"linked\":false}");
+        assertThat(perform(get("/api/auth/google/link").cookie(session)).getContentAsString()).isEqualTo("{\"linked\":true}");
+        assertThat(socialAccountRepository.existsByUserIdAndProvider(user.getId(), SocialProvider.GOOGLE)).isTrue();
+    }
+
+    @Test
+    @DisplayName("카카오에서 시작한 state·비밀번호 확인·교환권은 구글에서 쓸 수 없다")
+    void providersDoNotMix() throws Exception {
+        owner("minsu@example.com");
+        Cookie session = login("minsu@example.com");
+        googleSays("9001", "new@gmail.com");
+        kakaoSays(null);
+
+        // 이름이 다른 쿠키라 구글은 못 봄
+        assertThat(location(perform(get("/api/auth/google/callback?code=c&state=s")
+                .cookie(new Cookie(STATE_COOKIE, "s"))))).isEqualTo(SCREEN + "/login?social=failed&via=google");
+        verify(googleClient, never()).fetchProfile(any());
+
+        // 카카오 연결로 확인한 비밀번호. 쿠키까지 옮겨 와도 구글은 붙지 않음
+        String state = cookie(startLink(session, "secret"), STATE_COOKIE);
+        assertThat(location(google("code=c&state=" + state, session, state))).isEqualTo(SCREEN + "/me?google=failed");
+
+        // 카카오 교환권
+        String ticket = "{\"ticket\":\"" + ticket("v") + "\",\"verifier\":\"v\"}";
+        assertThat(perform(json(post("/api/auth/google/app/login"), ticket)).getContentAsString()).contains("\"FAILED\"");
+        assertThat(socialAccountRepository.count()).isZero();
+    }
+
+    private void googleSays(String id, String email) {
+        when(googleClient.fetchProfile("c")).thenReturn(Optional.of(new SocialProfile(SocialProvider.GOOGLE, id, email)));
+    }
+
+    private MockHttpServletResponse google(String query, Cookie session) throws Exception {
+        return google(query + "&state=s", session, "s");
+    }
+
+    private MockHttpServletResponse google(String query, Cookie session, String state) throws Exception {
+        MockHttpServletRequestBuilder request = get("/api/auth/google/callback?" + query)
+                .cookie(new Cookie("odolog-google-state", state));
+        return perform(session == null ? request : request.cookie(session));
     }
 
     @Test

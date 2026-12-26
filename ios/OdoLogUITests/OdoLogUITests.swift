@@ -303,7 +303,7 @@ final class OdoLogUITests: XCTestCase {
         secret.tap()
         secret.typeText(password)
         app.buttons["카카오 연결하기"].tap()
-        allowKakaoWindow()
+        allowLoginWindow()
         wait(text("카카오를\u{00A0}연결했습니다"), "연결됐다고 알려야 함")
         // 로그인 창과 키보드가 다 내려간 뒤
         sleep(1)
@@ -350,7 +350,7 @@ final class OdoLogUITests: XCTestCase {
         wait(kakao, "로그인 화면의 카카오 버튼")
         shot("kakao-login")
         tap(kakao, "카카오 로그인")
-        allowKakaoWindow()
+        allowLoginWindow()
         let nickname = app.textFields["닉네임"].firstMatch
         wait(nickname, "처음 온 사람은 닉네임을 정해야 함")
         shot("kakao-nickname")
@@ -368,7 +368,7 @@ final class OdoLogUITests: XCTestCase {
         tap(app.buttons["로그아웃"].firstMatch, "로그아웃")
 
         tap(kakao, "카카오 로그인")
-        allowKakaoWindow()
+        allowLoginWindow()
         wait(app.tabBars.buttons["홈"], "두 번째부터는 바로 로그인", timeout: 15)
 
         // 링크를 다른 기기에서 열어 비밀번호를 정함. 앱은 아무것도 누르지 않아도 로그인 화면으로
@@ -443,8 +443,48 @@ final class OdoLogUITests: XCTestCase {
         }
     }
 
-    /// "로그인하려고 합니다" 를 묻는 시스템 창. 대역이라 카카오 화면 없이 바로 돌아옴
-    private func allowKakaoWindow() {
+    func test9_구글로_가입하고_다시_들어온다() {
+        app.launch()
+        if app.tabBars.buttons["내 정보"].waitForExistence(timeout: 5) { logOut() }
+        let google = app.buttons["Google 계정으로 로그인"].firstMatch
+        wait(google, "로그인 화면의 구글 버튼")
+        shot("google-login")
+        // 가입 여부를 가려 말하지 않는 안내
+        fill(app.textFields.firstMatch, "nobody@odolog.com")
+        let secret = app.secureTextFields.firstMatch
+        secret.tap()
+        secret.typeText("wrong-password")
+        app.buttons["로그인"].firstMatch.tap()
+        wait(text("카카오 또는 구글로 가입했다면"), "켜진 두 곳을 모두 안내해야 함")
+
+        tap(google, "Google 계정으로 로그인")
+        allowLoginWindow()
+        let nickname = app.textFields["닉네임"].firstMatch
+        wait(nickname, "처음 온 사람은 닉네임을 정해야 함")
+        nickname.tap()
+        nickname.typeText("구글차주")
+        app.buttons["가입 완료"].tap()
+        wait(app.tabBars.buttons["홈"], "가입하면 바로 로그인", timeout: 15)
+
+        app.tabBars.buttons["내 정보"].tap()
+        tap(app.buttons["구글 로그인"].firstMatch, "내 정보의 구글 로그인")
+        wait(text("구글 계정과 연결되어"), "구글로 가입했으니 연결돼 있어야 함")
+        wait(text("비밀번호가 없어 연결을"), "비밀번호가 없으면 끊기 대신 이유를")
+        shot("google-linked")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        tap(app.buttons["카카오 로그인"].firstMatch, "내 정보의 카카오 로그인")
+        wait(text("연결하면 카카오 버튼으로도"), "카카오는 연결돼 있지 않아야 함")
+        wait(app.buttons["비밀번호 정하기"].firstMatch, "넣을 비밀번호가 없으니 정하는 길")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+
+        tap(app.buttons["로그아웃"].firstMatch, "로그아웃")
+        tap(google, "Google 계정으로 로그인")
+        allowLoginWindow()
+        wait(app.tabBars.buttons["홈"], "두 번째부터는 바로 로그인", timeout: 15)
+    }
+
+    /// "로그인하려고 합니다" 를 묻는 시스템 창. 대역이라 그쪽 화면 없이 바로 돌아옴
+    private func allowLoginWindow() {
         let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["계속"]
         if allow.waitForExistence(timeout: 8) { allow.tap() }
     }

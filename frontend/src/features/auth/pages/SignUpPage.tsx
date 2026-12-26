@@ -3,7 +3,7 @@ import type { FormEvent } from 'react'
 import { Link, Navigate } from 'react-router'
 
 import { AgreementLine } from '@/features/auth/components/AgreementLine'
-import { KakaoLoginButton } from '@/features/auth/components/KakaoLoginButton'
+import { SocialLoginButtons } from '@/features/auth/components/SocialLoginButtons'
 import { useAuth } from '@/features/auth/context/AuthContext'
 import { Button } from '@/shared/ui/base/button'
 import { Card, CardContent } from '@/shared/ui/base/card'
@@ -97,7 +97,7 @@ export function SignUpPage() {
                 <AgreementLine />
               </form>
             )}
-            {sentTo === null && <KakaoLoginButton label={t.kakao.start} />}
+            {sentTo === null && <SocialLoginButtons kind="start" />}
           </CardContent>
         </Card>
 

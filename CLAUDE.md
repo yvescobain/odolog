@@ -282,7 +282,7 @@
       IPv6 는 **앞 64비트로 묶어** 센다(`ClientIp`).
     - **리미터 키에는 반드시 용도 접두사를 붙인다.** 접두사가 없던 로그인 키에 `password-check:1` 을 넣어
       남의 비밀번호 변경·탈퇴를 잠글 수 있었다. 지금은 `login:`·`login-ip:`·`password-reset:`·`password-reset-ip:`·
-      `signup:`·`signup-ip:`·`password-check:`·`email-change:`·`share-invite:`·`share-invite-day:`(둘 다 세션 사용자 id)·`email-change-day:`(하루 10번)·`mail-ip-day:`·`mail-wait:`·`kakao-ip:` 열넷이다. 로그인 IP 키는 여러 사람이 한 IP 를 쓰므로 한도가 다섯 배(`acquireShared`)이고,
+      `signup:`·`signup-ip:`·`password-check:`·`email-change:`·`share-invite:`·`share-invite-day:`(둘 다 세션 사용자 id)·`email-change-day:`(하루 10번)·`mail-ip-day:`·`mail-wait:`·`kakao-ip:`·`google-ip:` 열다섯이다. 로그인 IP 키는 여러 사람이 한 IP 를 쓰므로 한도가 다섯 배(`acquireShared`)이고,
       **이메일 키는 IP 와의 짝(`login:이메일 IP`, 구분자는 이메일에 못 오는 공백)으로 10번, 계정 전체는 다섯 배**다 — 남의 주소로 한 곳에서 틀려도 잠기는 건
       그 짝뿐이고, 계정 전체를 잠그려면 다섯 곳 이상이 필요하다. **짝 구분자는 이메일에 올 수 없는 공백**이다 — `|` 였을 때는
       이메일 칸에 `주소|IP` 를 적어 남의 짝 키를 올릴 수 있었다. 재설정 요청·가입 링크 요청도 같다(셋 다 `acquirePaired`).
@@ -305,16 +305,18 @@
       바뀌면 지금 세션만 남기고 끊고, 옛 주소로 보낸 재설정 링크도 지운다. 그 사이 새 주소로 다른 계정이 생겼으면 409 `EMAIL_DUPLICATE`
       세션 종료·잠금 해제는 **커밋 뒤**(`afterCommit`) — Spring Session JDBC 는 세션 표를 별도 트랜잭션으로 다룬다.
     - **외부 로그인의 틀은 한 벌이다**(2026-12-26). `/api/auth/{provider}` 를 `SocialLoginController`·`SocialLoginService` 가 받고, 곳마다 다른 것(주소·응답 모양·믿을 이메일의 조건)만 `SocialClient` 구현에 둔다.
-      더하는 순서: `SocialProvider` 값 → `XxxClient implements SocialClient` → `SocialClients` 의 `switch`(빠지면 컴파일 실패) → 설정 키. **보안 규칙을 구현마다 다시 적지 않는다.**
+      더하는 순서: `SocialProvider` 값 → `XxxClient implements SocialClient` → `SocialClients` 의 `switch`(빠지면 컴파일 실패) → 설정 키 → 웹 `socialProvider`·문구 `social.<이름>`·라우트와 nginx 의 `/signup/<이름>`·두 화면의 401 제외 목록 → iOS `SocialProvider`. **보안 규칙을 구현마다 다시 적지 않는다.**
       state 쿠키(`odolog-{provider}-state`)·IP 키(`{provider}-ip:`)·돌아갈 주소는 이름으로 만들고, 가입 대기·연결 시도·교환권은 어느 곳의 것인지 함께 적어 다른 곳에서 쓰면 거절한다. `path()` 는 콘솔에 등록한 주소와 짝이라 바꾸지 않는다
-    - **카카오 로그인**(`KakaoClient`)은 카카오가 본인 확인한 이메일(`is_email_valid`·`is_email_verified` 둘 다)일 때만 같은 주소의 계정에 연결하고,
+    - **구글은 구글이 주인을 보증하는 주소만 믿는다**(`GoogleClient.trustedEmail`) — `email_verified` 이면서 `@gmail.com` 이거나 `hd`(회사·학교 도메인)가 있을 때. 다른 메일로 만든 구글 계정은 예전에 한 번 확인했을 뿐이라, 지금은 남이 쓰는 주소일 수 있다.
+      못 믿는 주소면 `EMAIL_REQUIRED` — 이메일로 가입한 뒤 내 정보에서 연결하라고 안내한다. 누구인지는 토큰 응답의 `id_token` 에서 읽고, 서명은 구글에서 https 로 바로 받은 것이라 보지 않는다(**화면·앱이 보낸 `id_token` 을 받게 되면 서명 확인이 필요하다**).
+    - **카카오 로그인**(`KakaoClient`, 아래 규칙은 구글도 같다)은 카카오가 본인 확인한 이메일(`is_email_valid`·`is_email_verified` 둘 다)일 때만 같은 주소의 계정에 연결하고,
       연결 뒤에는 이메일이 아니라 카카오 회원번호로 찾는다. 처음 온 사람은 닉네임을 정한 뒤에 계정이 생긴다 — 그 사이 회원번호·이메일은 화면이 아니라 세션에 10분.
       `state` 쿠키가 안 맞으면 카카오에 묻지 않는다. 토큰은 저장하지 않는다. 카카오로 가입한 계정의 비밀번호는 아무도 모르는 값의 BCrypt 해시이고 `users.password_set` 이 false 다.
       화면은 그 값으로 비밀번호를 묻는 폼(이메일 변경·탈퇴·연결 끊기) 대신 재설정 메일로 정하는 길을 낸다. 비밀번호를 정하는 곳은 `changePassword()` 만 부른다(true 로 바뀜).
       링크를 보낸 화면(웹 `SetPasswordCard`·iOS `SetPasswordView`)은 4초마다 `/me` 를 물어, 다른 기기에서 정해 401 이 오면 새 비밀번호로 로그인하는 화면으로 간다.
       로그인한 채로 붙이는 연결(내 정보, `POST /api/auth/kakao/link`)은 이메일을 보지 않는 대신 현재 비밀번호를 확인한다 — 잠깐 열린 화면에서 남이 자기 카카오를 붙이지 못하게.
       어느 계정에 붙일지는 세션에 두고(`state` 앞머리 `link.`), 돌아왔을 때 비밀번호가 그대로인지 다시 본다. 결과는 `/me?kakao=` 로. 끊기(`DELETE`)도 비밀번호를 확인하고 다른 세션을 끊는다.
-      로그인 실패의 카카오 안내는 가입 여부와 무관하게 누구에게나 같다 — 가려서 말하면 계정이 있다는 것까지 알려 준다.
+      로그인 실패의 외부 로그인 안내는 가입 여부와 무관하게 누구에게나 같다 — 가려서 말하면 계정이 있다는 것까지 알려 준다.
       **비밀번호 재설정은 카카오 연결도 끊는다** — 메일함을 잠깐 가졌던 사람이 연결해 둔 카카오가 남지 않게. `KAKAO_CLIENT_ID`·`KAKAO_CLIENT_SECRET` 이 비면 이 기능만 꺼진다
       **iOS 앱**은 시스템 로그인 창에서 `start?app=<앱만 아는 값의 SHA-256>` 을 연다. 그 창은 앱과 쿠키를 나누지 않으므로 callback 은 세션을 만들지 않고 한 번짜리 교환권(`SocialAppTickets`, 메모리·2분)만
       `odolog://kakao?ticket=` 으로 넘기고, 앱이 원래 값과 함께 `POST …/app/login`(로그인)·`…/app/link`(연결, 앞서 `POST …/link` 로 비밀번호를 확인한 세션만)에 내야 자기 세션을 받는다.
@@ -515,7 +517,7 @@
 테스트 쪽에서 DB 주소 한 줄만 빠져도 테스트(create-drop)가 운영 DB 에 붙는다.
 대가로 세션·쿠키·페이지 상한처럼 양쪽이 같아야 하는 키는 두 번 적고 **`ConfigParityTest` 가 같은지 본다.**
 
-테스트 종류 (`./gradlew test`, 1068개):
+테스트 종류 (`./gradlew test`, 1090개):
 
 - Mockito 단위 테스트 · `@WebMvcTest`(서비스는 `@MockitoBean`) · `@DataJpaTest`(`@Import(JpaAuditingConfig.class)`)
 - **`@SpringBootTest` 열일곱** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는
@@ -541,8 +543,8 @@
                     LegalPage, ProtectedRoute, ScreenErrorBoundary(화면 조각을 못 받으면 본문만 안내), I18nProvider·CompanionLookProvider(사용자를 알아야 해서 여기),
                     landingPaths(소개 화면의 언어별 주소), NotFoundPage, usePageHead(문서 제목·canonical·hreflang·noindex), layout/(Header·Footer·AuthLayout·LanguageMenu)
     features/
-      auth/         로그인·가입(주소 → 메일 링크 → /signup/complete)·재설정·주소 변경 확정(/email-change/confirm, 로그인 무관)·알림 메일 끄기(/reminders/unsubscribe, 로그인 무관, 버튼을 눌러야)·카카오 가입(/signup/kakao, 닉네임만) 화면, 카카오 버튼(`KakaoLoginButton` — 서버에 키가 없으면 안 그림. 돌아갈 자리는 `kakaoReturn` 이 sessionStorage 에), AuthContext(세션 복구·로그인·가입 완료·로그아웃·탈퇴·401)
-      account/      프로필 화면(/me)과 그 구역 — 계정·이메일 주소·비밀번호·카카오 연결(서버에 키가 있을 때만)·홈 화면 설치(설치할 길이 있을 때만)·언어/단위·알림 메일(고르는 즉시 저장)·화면·캐릭터·내 정비 종류(maintenance 의 CustomServiceTypes)·내보내기/가져오기·탈퇴
+      auth/         로그인·가입(주소 → 메일 링크 → /signup/complete)·재설정·주소 변경 확정(/email-change/confirm, 로그인 무관)·알림 메일 끄기(/reminders/unsubscribe, 로그인 무관, 버튼을 눌러야)·외부 로그인 가입(/signup/kakao·google, 닉네임만) 화면, 카카오·구글 버튼(`SocialLoginButtons` — 서버에 키가 없는 곳은 안 그림. 한국어만 카카오가 위. 돌아갈 자리는 `socialReturn` 이 sessionStorage 에), AuthContext(세션 복구·로그인·가입 완료·로그아웃·탈퇴·401)
+      account/      프로필 화면(/me)과 그 구역 — 계정·이메일 주소·비밀번호·카카오와 구글 연결(`SocialSection`, 서버에 키가 있을 때만)·홈 화면 설치(설치할 길이 있을 때만)·언어/단위·알림 메일(고르는 즉시 저장)·화면·캐릭터·내 정비 종류(maintenance 의 CustomServiceTypes)·내보내기/가져오기·탈퇴
       vehicles/     목록·등록·상세. 상세가 정비·주유·지출·일정·공유 카드를 얹는다. OdometerHero·OdometerForm·VehicleInfoForm·GettingStartedCard
       maintenance/  정비 이력 목록·폼·빠른 정비·다음 정비 카드·주행선·내 정비 종류(자기 라우트 없음). 종류 선택값은 `ServiceType | 'custom:공개 id'`(`serviceTypeName.ts`)
       fuel/         주유·충전 목록·폼·연비/전비 카드(자기 라우트 없음). sort 를 보내지 않는다. 동력은 vehicles 를 import 하지 않으려고 `VehiclePowertrain` 을 따로 둔다
@@ -653,7 +655,7 @@
 
 **서버·웹·iOS 가 따로 가진 같은 값**(종류 목록·입력 상한·환산 숫자·오류 코드, iOS 문구의 네 언어)은 `app/platformSync.test.ts` 가 대조한다 — 한쪽만 고치면 실패한다.
 
-테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 911개(파일 110개) — 순수 함수, 사전 누락,
+테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 918개(파일 110개) — 순수 함수, 사전 누락,
 의존 방향, `cn` 토큰 인식, 그리고 `renderWithProviders` 로 그려 보는 `MaintenanceSection`·`MaintenanceForm`·`FuelSection`·`FuelForm`·`GettingStartedCard`·`DateInput`(드럼 휠)·`ResetPasswordPage`·`SignUpCompletePage`·`EmailChangeConfirmPage`·`OdometerForm`·`MonthlyCostChart`·`ScreenErrorBoundary`·`DialogProvider`, 화면 단위로 로그인·가입·재설정 요청·내 정보 폼·카드(언어/단위·알림 메일·내보내기·설치)·공유 셋·차량 목록·등록·정보 폼·차량 상세(주인/공유받은 사람)·보호 라우트·홈 갈림·홈 대시보드·헤더,
 카드 단위로 다음 정비·연비/전비·일정·지출·내 정비 종류, 그리고 `AuthProvider`(세션 복구·401·늦게 온 응답)·테마·사진 다시 그리기·차 색 견본·주행선·차 그림(그물·모델명 짐작·정리)·약관 화면, 사전 네 벌의 문장 함수를 전부 불러 보는 `messages.test.ts`(빈칸·undefined 가 섞이면 실패).
 API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E 가 본다.
@@ -689,7 +691,7 @@ API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E �
 - 주행거리 급증(3배 이상이면서 1만km 이상)은 저장 전에 묻는다 — `OdometerCheck`(웹 `odometer.ts` 의 사본)와 `.odometerJumpConfirm`. 주행거리 갱신·정비·주유·빠른 정비 넷이 쓴다
 - **사전 점검**: 명령줄 빌드(`xcodebuild`)는 새 문구를 `Localizable.xcstrings` 에 넣지 않는다. 문구를 더하면 사전에 네 언어를 직접 넣고, 한글 리터럴이 전부 키로 있는지 대조한다(키는 `\(…)` 가 `%@`, 정수는 `%lld`)
 - **가져오기는 파일의 `vehicles` 를 원래 바이트로 잘라 보낸다**(`JSONSlice`). `JSONSerialization` 으로 다시 쓰면 40.1 이 40.100000000000001 이 되어 400
-- **카카오 로그인**(`Features/Auth/KakaoAPI`·`KakaoViews`): 카카오 SDK 없이 시스템 로그인 창(`WebLoginWindow`). 창이 떠 있는 동안 버튼을 끄지 않는다 — 취소를 앱에 알려 주지 않는 일이 있어, 다시 누르면 앞의 창을 정리하고 새로 연다. 답은 창이 닫히는 중에 먼저 오므로 다 닫힌 뒤에 돌려준다 — 바로 시트를 띄우면 iOS 가 거절한다. 서버의 상태 응답에 `app: true` 가 있을 때만 버튼을 보인다 — 옛 서버면 창이 웹 화면에 갇힌다.
+- **카카오·구글 로그인**(`Features/Auth/SocialProvider`(곳마다 다른 문구)·`SocialAPI`·`SocialViews`): SDK 없이 시스템 로그인 창(`WebLoginWindow`). 창이 떠 있는 동안 버튼을 끄지 않는다 — 취소를 앱에 알려 주지 않는 일이 있어, 다시 누르면 앞의 창을 정리하고 새로 연다. 답은 창이 닫히는 중에 먼저 오므로 다 닫힌 뒤에 돌려준다 — 바로 시트를 띄우면 iOS 가 거절한다. 서버의 상태 응답에 `app: true` 가 있을 때만 버튼을 보인다 — 옛 서버면 창이 웹 화면에 갇힌다.
   `passwordSet` 이 false 면 비밀번호를 묻는 화면(이메일 변경·탈퇴) 자리에 `SetPasswordView`. **이 버튼이 있으면 앱 스토어 심사에 Sign in with Apple 같은 로그인이 하나 더 필요하다**(`docs/APPSTORE.md`)
 - 메일 링크: `odolog://signup/complete?token=`·`odolog://reset-password?token=`·`odolog://email-change/confirm?token=`·`odolog://vehicle-invitations/accept?token=`(공유 수락 시트)·`odolog://vehicles/{id}` 를 받는다. `?new=fuel`·`maintenance`·`services`(시작하기의 빠른 정비) 를 붙이면 그 차의 새 기록 폼까지 연다(다른 폼이 열려 있으면 열지 않음).
   **앱 아이콘 빠른 동작**(`App/QuickActions`)이 이 링크를 쓴다 — 홈 요약의 차량으로 위젯과 같은 때에 다시 만들고(한 대면 주유·정비, 여러 대면 차마다 주유, 넷까지), 로그아웃하면 지운다. 웹 https 링크도 같은 경로로 받게 돼 있어 Universal Links 만 붙이면 된다
@@ -730,7 +732,7 @@ API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E �
   안 실어 보내고, 모든 쓰기가 403 `CSRF_REJECTED` 다. 웹은 브라우저가 `http://localhost` 를 안전한 곳으로 봐서 같은 설정에서도 돈다
 - 화면 문구는 `code` 로 고른다(규칙 16). 서버 enum 값(`language` 등)은 **문자열로 받는다** — 옛 앱이 새 값에 해독 실패하지 않게
 - **앱이 나가면 API 는 뒤로 호환되게만 바꾼다** — 옛 버전 앱이 남는다. 칸을 지우거나 이름을 바꾸지 않고 더한다
-- **화면 시험**: `./scripts/ios-test.sh`(XCUITest 10개, 약 8분) — 테스트 서버(18080)와 새 계정을 스스로 만들고, 로그인·등록·주유·정비·주기·삭제·언어·지출·일정·카카오·탈퇴를 누른다. 카카오는 대역(`FakeKakaoClient`, `--odolog.fake-kakao=이메일`)이라 카카오 화면 없이 바로 돌아온다. 앞 시험의 기록을 뒤 시험이 쓰므로 순서대로 전부 돌린다. 화면 문구를 바꾸면 `OdoLogUITests` 도 본다. CI 에서는 빌드만 한다(서버가 필요해서)
+- **화면 시험**: `./scripts/ios-test.sh`(XCUITest 11개, 약 9분) — 테스트 서버(18080)와 새 계정을 스스로 만들고, 로그인·등록·주유·정비·주기·삭제·언어·지출·일정·카카오·구글·탈퇴를 누른다. 카카오·구글은 대역(`FakeKakaoClient`·`FakeGoogleClient`, `--odolog.fake-kakao=이메일`)이라 그쪽 화면 없이 바로 돌아온다. 앞 시험의 기록을 뒤 시험이 쓰므로 순서대로 전부 돌린다. 화면 문구를 바꾸면 `OdoLogUITests` 도 본다. CI 에서는 빌드만 한다(서버가 필요해서)
 - **넓은 화면(펼친 iPhone Duo)**: 배치는 기기·방향·크기 등급이 아니라 **지금 쓸 수 있는 폭**으로 정한다(`Shared/Design/AdaptiveWidth`). 720pt 부터 홈·차량 상세가 두 열(`Screen(usesColumns: true)` + `AdaptiveColumns`), 나머지 화면과 `OdoForm`·`OdoList` 는 640pt 로 제한.
   두 열은 `if` 로 가르지 않고 `AnyLayout` 으로 바꾼다 — 다시 만들면 접고 펼 때 안쪽 상태가 사라진다. 안전 영역은 좌우가 다르다(세로 탭 바가 한쪽에만). `UIScreen.main`·기기 종류·방향으로 배치를 정하지 않는다.
   시험은 `ODOLOG_SIMULATOR="iPhone Duo" ./scripts/ios-test.sh -only-testing:OdoLogUITests/DuoUITests`(iOS 27.1 이상 시뮬레이터). 나머지 화면 시험은 가로 탭 바를 찾으므로 일반 아이폰에서 돌린다

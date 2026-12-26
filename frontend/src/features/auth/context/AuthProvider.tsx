@@ -11,9 +11,10 @@ import {
   signUp as requestSignUp,
   withdraw as requestWithdraw,
 } from '@/features/auth/api/endpoints'
-import { signUpWithKakao } from '@/features/auth/api/kakao'
+import { signUpWithSocial } from '@/features/auth/api/social'
+import type { SocialProvider } from '@/features/auth/socialProvider'
 import type {
-  KakaoSignUpRequest,
+  SocialSignUpRequest,
   LoginRequest,
   SignUpRequest,
   UserResponse,
@@ -89,8 +90,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     adopt(await requestSignUp(request))
   }, [adopt])
 
-  const completeKakaoSignUp = useCallback(async (request: KakaoSignUpRequest) => {
-    adopt(await signUpWithKakao(request))
+  const completeSocialSignUp = useCallback(async (provider: SocialProvider, request: SocialSignUpRequest) => {
+    adopt(await signUpWithSocial(provider, request))
   }, [adopt])
 
   // 서버 세션이 남았을 수 있으면(네트워크 등) 던지고 로그인 상태 유지. 화면만 비우면 새로고침 때 다시 로그인된 채
@@ -145,13 +146,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       endedEmail,
       login,
       completeSignUp,
-      completeKakaoSignUp,
+      completeSocialSignUp,
       logout,
       withdraw,
       acknowledgeSessionEnded,
       replaceUser: setUser,
     }),
-    [user, loading, sessionEnded, endedEmail, login, completeSignUp, completeKakaoSignUp, logout, withdraw, acknowledgeSessionEnded],
+    [user, loading, sessionEnded, endedEmail, login, completeSignUp, completeSocialSignUp, logout, withdraw, acknowledgeSessionEnded],
   )
 
   return <AuthContext value={value}>{children}</AuthContext>

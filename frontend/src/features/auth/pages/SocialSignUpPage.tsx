@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { Link, Navigate } from 'react-router'
 
 import { AgreementLine } from '@/features/auth/components/AgreementLine'
+import type { SocialProvider } from '@/features/auth/socialProvider'
 import { useAuth } from '@/features/auth/context/AuthContext'
 import { ApiError } from '@/shared/api/client'
 import { errorMessage } from '@/shared/i18n/errorMessage'
@@ -16,15 +17,15 @@ import { Field } from '@/shared/ui/form/field'
 import { FormActions, Page } from '@/shared/ui/layout/page'
 import { ErrorText, LoadingText } from '@/shared/ui/state'
 
-/** 카카오로 처음 온 사람. 닉네임만 정하면 계정이 생기고 그대로 로그인 */
-export function KakaoSignUpPage() {
-  const { user, loading, completeKakaoSignUp } = useAuth()
+/** 외부 로그인으로 처음 온 사람. 닉네임만 정하면 계정이 생기고 그대로 로그인 */
+export function SocialSignUpPage({ provider }: { provider: SocialProvider }) {
+  const { user, loading, completeSocialSignUp } = useAuth()
   // 설정은 메일 가입과 같이 지금 화면의 값
   const { t, language, timeZone, currency, unitSystem } = useI18n()
   const [nickname, setNickname] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
-  // 카카오 확인이 만료됨(10분). 다시 낼 수 없어 처음부터 안내
+  // 그쪽 확인이 만료됨(10분). 다시 낼 수 없어 처음부터 안내
   const [expired, setExpired] = useState(false)
 
   if (loading) {
@@ -43,7 +44,7 @@ export function KakaoSignUpPage() {
 
     try {
       const draft = readDraftLook()
-      await completeKakaoSignUp({
+      await completeSocialSignUp(provider, {
         nickname, language, timeZone, currency, unitSystem,
         ...(draft !== null && { companionShape: draft.shape, companionColor: draft.color }),
       })
@@ -60,12 +61,12 @@ export function KakaoSignUpPage() {
 
   if (expired) {
     return (
-      <Page title={t.kakao.signUpTitle}>
+      <Page title={t.social.signUpTitle}>
         <Card>
           <CardContent className="flex flex-col gap-4">
-            <ErrorText message={t.kakao.expired} />
+            <ErrorText message={t.social[provider].expired} />
             <FormActions>
-              <Button render={<Link to="/login" />}>{t.kakao.again}</Button>
+              <Button render={<Link to="/login" />}>{t.social.again}</Button>
             </FormActions>
           </CardContent>
         </Card>
@@ -74,11 +75,11 @@ export function KakaoSignUpPage() {
   }
 
   return (
-    <Page title={t.kakao.signUpTitle} description={t.kakao.signUpDescription}>
+    <Page title={t.social.signUpTitle} description={t.social.signUpDescription}>
       <Card>
         <CardContent>
           <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
-            <Field label={t.common.nickname} htmlFor="nickname" hint={t.kakao.passwordHint}>
+            <Field label={t.common.nickname} htmlFor="nickname" hint={t.social.passwordHint}>
               <Input
                 id="nickname"
                 required

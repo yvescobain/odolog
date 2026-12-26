@@ -6,7 +6,8 @@ import { RegionForm } from '@/features/account/components/RegionForm'
 import { ReminderCard } from '@/features/account/components/ReminderCard'
 import { AppearanceCard } from '@/features/account/components/AppearanceCard'
 import { CompanionForm } from '@/features/account/components/CompanionForm'
-import { KakaoSection } from '@/features/account/components/KakaoSection'
+import { SocialSection } from '@/features/account/components/SocialSection'
+import { socialOrder } from '@/features/auth/socialProvider'
 import { InstallCard } from '@/features/account/components/InstallCard'
 import { ExportCard } from '@/features/account/components/ExportCard'
 import { PasswordNeeded, SetPasswordCard } from '@/features/account/components/SetPasswordCard'
@@ -20,7 +21,7 @@ import { useInstallState } from '@/shared/lib/hooks/useInstallState'
 /** /me. 프로필(auth)과 계정 기록 전체(account)를 한 화면에. 백엔드도 account → user */
 export function ProfilePage() {
   const { user } = useAuth()
-  const { t } = useI18n()
+  const { t, language } = useI18n()
   const install = useInstallState()
 
   // null 은 여기서 거르고 폼에는 확정된 user 전달
@@ -28,7 +29,7 @@ export function ProfilePage() {
     return null
   }
 
-  // 카카오로만 가입했으면 비밀번호를 묻는 폼을 낼 수 없음. 먼저 정하는 길로
+  // 외부 로그인으로만 가입했으면 비밀번호를 묻는 폼을 낼 수 없음. 먼저 정하는 길로
   const passwordSet = user.passwordSet !== false
 
   return (
@@ -46,8 +47,10 @@ export function ProfilePage() {
         {passwordSet ? <PasswordForm /> : <SetPasswordCard email={user.email} />}
       </Section>
 
-      {/* 서버에 카카오 키가 있을 때만. 구역째 스스로 숨음 */}
-      <KakaoSection passwordSet={passwordSet} />
+      {/* 서버에 키가 있을 때만. 구역째 스스로 숨음 */}
+      {socialOrder(language).map((provider) => (
+        <SocialSection key={provider} provider={provider} passwordSet={passwordSet} />
+      ))}
 
       {/* 저장하면 화면 언어·단위가 바로 바뀜 */}
       <Section title={t.profile.region.title} description={t.profile.region.description}>

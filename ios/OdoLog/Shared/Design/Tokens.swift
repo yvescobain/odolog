@@ -36,6 +36,10 @@ enum Odo {
     // 카카오 버튼에만. 카카오가 정한 색이라 테마를 따라가지 않음(웹 --kakao)
     static let kakao = Color(UIColor(rgb: 0xFEE500))
     static let onKakao = Color.black.opacity(0.85)
+    // 구글 버튼에만. 구글이 정한 라이트·다크 색(웹 --google)
+    static let google = dynamic(UIColor(rgb: 0xFFFFFF), UIColor(rgb: 0x131314))
+    static let googleBorder = dynamic(UIColor(rgb: 0x747775), UIColor(rgb: 0x8E918F))
+    static let onGoogle = dynamic(UIColor(rgb: 0x1F1F1F), UIColor(rgb: 0xE3E3E3))
 
     // 유리 위 테두리의 1px 빛. 카드도 같은 빛을 받음
     static let glassHighlight = dynamic(.white.withAlphaComponent(0.9), .white.withAlphaComponent(0.12))

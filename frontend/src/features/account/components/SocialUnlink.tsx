@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 
-import { unlinkKakao } from '@/features/auth/api/kakao'
+import { unlinkSocial } from '@/features/auth/api/social'
+import type { SocialProvider } from '@/features/auth/socialProvider'
 import { Button } from '@/shared/ui/base/button'
 import { Input } from '@/shared/ui/base/input'
 import { Field } from '@/shared/ui/form/field'
@@ -12,7 +13,7 @@ import { errorMessage } from '@/shared/i18n/errorMessage'
 import { useFocusReturn } from '@/shared/lib/hooks/useFocusReturn'
 
 /** 연결 끊기. 버튼 → 비밀번호 칸 */
-export function KakaoUnlink({ onUnlinked }: { onUnlinked: () => void }) {
+export function SocialUnlink({ provider, onUnlinked }: { provider: SocialProvider; onUnlinked: () => void }) {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
   const [password, setPassword] = useState('')
@@ -27,7 +28,7 @@ export function KakaoUnlink({ onUnlinked }: { onUnlinked: () => void }) {
     setPending(true)
 
     try {
-      await unlinkKakao(password)
+      await unlinkSocial(provider, password)
       onUnlinked()
     } catch (caught) {
       setFailure({ caught })
@@ -39,16 +40,16 @@ export function KakaoUnlink({ onUnlinked }: { onUnlinked: () => void }) {
   if (!open) {
     return (
       <Button ref={openButtonRef} variant="destructive" size="sm" className="-ml-3.5 self-start" onClick={() => setOpen(true)}>
-        {t.profile.kakao.unlink}
+        {t.social.unlink}
       </Button>
     )
   }
 
   return (
     <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
-      <Field label={t.password.current} htmlFor="kakao-unlink-password" hint={t.profile.kakao.unlinkHint}>
+      <Field label={t.password.current} htmlFor={`${provider}-unlink-password`} hint={t.social.unlinkHint}>
         <Input
-          id="kakao-unlink-password"
+          id={`${provider}-unlink-password`}
           type="password"
           required
           autoFocus
@@ -58,11 +59,11 @@ export function KakaoUnlink({ onUnlinked }: { onUnlinked: () => void }) {
         />
       </Field>
 
-      {failure !== null && <ErrorText message={errorMessage(failure.caught, t, t.profile.kakao.unlinkFailed)} />}
+      {failure !== null && <ErrorText message={errorMessage(failure.caught, t, t.social[provider].unlinkFailed)} />}
 
       <FormActions>
         <Button type="submit" variant="destructive" disabled={pending}>
-          {pending ? t.profile.kakao.unlinking : t.profile.kakao.unlink}
+          {pending ? t.social.unlinking : t.social.unlink}
         </Button>
         <Button
           type="button"

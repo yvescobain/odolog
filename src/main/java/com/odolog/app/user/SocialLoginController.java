@@ -56,7 +56,7 @@ import java.util.regex.Pattern;
 /**
  * 외부 로그인(/api/auth/kakao …). 어느 곳이든 같은 길을 지나고, 곳마다 다른 것은 SocialClient 뒤에
  * start·callback 은 화면이 fetch 하지 않고 브라우저가 직접 여는 주소라
- * JSON 이 아니라 언제나 화면으로 돌려보냄. 로그인 실패는 /login?social=, 내 정보의 연결 결과는 /me?{provider}= 로
+ * JSON 이 아니라 언제나 화면으로 돌려보냄. 로그인 실패는 /login?social={이유}&via={provider}, 내 정보의 연결 결과는 /me?{provider}= 로
  * iOS 앱은 start?app= 으로 시작해 odolog://{provider} 로 교환권을 받고 app/login·app/link 에서 바꿈
  */
 @RestController
@@ -403,7 +403,7 @@ public class SocialLoginController {
     }
 
     private ResponseEntity<Void> toLogin(SocialProvider provider, String reason) {
-        return toScreen(provider, "/login?social=" + reason);
+        return toScreen(provider, "/login?social=" + reason + "&via=" + provider.path());
     }
 
     /** 화면으로. state 는 한 번 쓰고 지움 */

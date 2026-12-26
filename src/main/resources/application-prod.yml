@@ -34,3 +34,5 @@ odolog:
   # 화면과 API 가 같은 호스트
   kakao:
     redirect-uri: ${APP_BASE_URL}/api/auth/kakao/callback
+  google:
+    redirect-uri: ${APP_BASE_URL}/api/auth/google/callback

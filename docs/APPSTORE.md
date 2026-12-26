@@ -28,8 +28,8 @@
 - [ ] **Apple Developer Program 가입**(1년 129,000원쯤, 가입 화면의 값이 맞다). 확인에 하루이틀 걸리기도 한다
 - [ ] [App Store Connect](https://appstoreconnect.apple.com) → 앱 → 새로운 앱: 이름 `오도로그`, 기본 언어 한국어, 번들 ID `app.odolog.ios`, SKU `odolog-ios`
 - [ ] Xcode 에서 기기를 `Any iOS Device` 로 두고 Product → Archive → Distribute App → App Store Connect
-- [ ] **Sign in with Apple 붙이기.** 심사 지침 4.8 은 카카오 같은 외부 로그인을 쓰는 앱에, 이메일을 숨길 수 있는 로그인을 하나 더 두라고 한다. 유료 가입 뒤에만 만들 수 있다.
-      그 전에 내려면 앱의 카카오 버튼을 뺀다. 내 폰에 까는 것(위 1번)과는 무관하다. 내기 전에 [지침 원문](https://developer.apple.com/app-store/review/guidelines/#login-services)을 다시 본다
+- [ ] **Sign in with Apple 붙이기.** 심사 지침 4.8 은 카카오·구글 같은 외부 로그인을 쓰는 앱에, 이메일을 숨길 수 있는 로그인을 하나 더 두라고 한다. 유료 가입 뒤에만 만들 수 있다.
+      그 전에 내려면 앱의 카카오·구글 버튼을 뺀다. 내 폰에 까는 것(위 1번)과는 무관하다. 내기 전에 [지침 원문](https://developer.apple.com/app-store/review/guidelines/#login-services)을 다시 본다
 - [ ] TestFlight 로 내 폰에 깔아 마지막 확인
 - [ ] 아래 내용을 채우고 심사에 보낸다. 다시 올릴 때마다 빌드 번호(`CURRENT_PROJECT_VERSION`)를 1 올린다(앱·위젯 같이)
 
@@ -67,7 +67,7 @@
 | 종류 | 무엇 |
 |---|---|
 | 이메일 주소 | 로그인 |
-| 사용자 ID | 카카오 로그인을 쓰면 카카오 회원번호 |
+| 사용자 ID | 카카오·구글 로그인을 쓰면 그쪽 회원번호 |
 | 이름 | 닉네임 |
 | 사진 | 기록에 붙인 영수증 |
 | 기타 사용자 콘텐츠 | 차량·정비·주유·지출·일정 기록 |
