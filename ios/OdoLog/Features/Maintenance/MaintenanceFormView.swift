@@ -4,6 +4,8 @@ import SwiftUI
 struct MaintenanceFormView: View {
     let vehicle: VehicleResponse
     let record: MaintenanceRecordResponse?
+    /// 다른 화면에서 고르고 온 종류. 새 기록에서만
+    var preset: AppRouter.ServicePreset? = nil
     let onSaved: () -> Void
 
     @Environment(\.formatter) private var f
@@ -98,7 +100,14 @@ struct MaintenanceFormView: View {
             .odometerJumpConfirm($pendingJump) { save(jumpConfirmed: true) }
             .onAppear(perform: fill)
             // 못 읽어도 기본 종류로는 적을 수 있어 오류를 띄우지 않음
-            .task { customTypes = (try? await ServiceTypesAPI.list(vehicleId: vehicle.id)) ?? [] }
+            .task {
+                customTypes = (try? await ServiceTypesAPI.list(vehicleId: vehicle.id)) ?? []
+                // 만든 종류는 이름으로 넘어옴. 그새 직접 골랐으면 그대로
+                if record == nil, type == nil, let name = preset?.customTypeName,
+                   let custom = customTypes.first(where: { $0.name == name }) {
+                    type = .custom(custom.id)
+                }
+            }
         }
     }
 
@@ -120,6 +129,9 @@ struct MaintenanceFormView: View {
             cost = record.cost.map { NumberInput.text(Money.fromMinor($0, record.currency), digits: Money.fractionDigits(record.currency)) } ?? ""
             memo = record.description ?? ""
         } else {
+            if let preset, preset.customTypeName == nil, let builtin = ServiceType(rawValue: preset.type) {
+                type = .builtin(builtin)
+            }
             // 새 기록은 지금 차량 값에서 시작
             odometer = NumberInput.text(Units.fromKm(Double(vehicle.odometer), f.units), digits: 0)
         }

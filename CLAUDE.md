@@ -618,6 +618,7 @@
   라이선스 문구는 `public/third-party-licenses.txt` — 버전을 올리면 같이. jsdom 은 캔버스를 못 그려 화면 시험은 `Companion` 을 대역으로 바꾼다. iOS 는 같은 원본의 키트를 **소스째**(`ios/Packages/BotAvatarsKit`, 로컬 패키지, 고치지 않음) 둔다 — 원격이면 저장소 280MB 를 받고 `main` 을 따라간다.
   모양·색은 계정에 저장(`CompanionShape`·`CompanionColor`, `PATCH /api/users/me`). 값을 더하면 백엔드 enum·웹 `shared/ui/companion-look.ts`·iOS `Shared/Design/Companion`·사전 네 벌을 같이. 기능은 사용자를 모르므로 `app/CompanionLookProvider` 가 context 로 넣어 준다. 모자·안경은 iOS 키트에 없어 넣지 않는다.
   고르는 칸은 내 정보와 소개 화면이 `shared/ui/companion-picker` 를 함께 쓴다. 로그인 전에 고른 것은 `localStorage` 의 `odolog-companion` 에 두었다가 가입 완료 요청(`SignUpRequest`)에 싣고 지운다
+  홈에서는 가장 급한 정비 하나를 말하고 그 종류로 폼을 여는 버튼을 낸다. 고른 종류는 웹이 `Link` 의 state(`shared/lib/newMaintenance`), iOS 가 `AppRouter.ServicePreset` 으로 넘긴다 — **주소에 싣지 않는다**(만든 종류의 이름이 접속 기록에 남는다). 만든 종류는 id 가 아니라 이름으로 와서 폼이 목록을 받은 뒤 찾는다.
   홈의 "방금 적고 왔다" 는 `queryKeys.seenRecordCount`(지난번 홈의 기록 수)와 비교해 안다. 규칙은 docs/DESIGN.md 8-2
 - **차 그림**(`features/vehicles/components/CarStage` + `car/`)은 외부 라이브러리·3D 파일 없이 직접 그린다(WebGL2, 지연 조각 gzip 9kB). 차량 상세 맨 위와 등록 폼에만.
   치수는 `carShapes.ts`(종류마다 한 묶음, m 단위), 그물은 `carMesh.ts`, 램프·문 틈·유리는 `carShader.ts` 가 자리로 계산해 그린다. **셰이더 문자열 안에 주석을 적지 않는다** — 배포본에 그대로 나간다.
@@ -657,13 +658,13 @@
 
 **서버·웹·iOS 가 따로 가진 같은 값**(종류 목록·입력 상한·환산 숫자·오류 코드, iOS 문구의 네 언어)은 `app/platformSync.test.ts` 가 대조한다 — 한쪽만 고치면 실패한다.
 
-테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 926개(파일 112개) — 순수 함수, 사전 누락,
+테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 932개(파일 112개) — 순수 함수, 사전 누락,
 의존 방향, `cn` 토큰 인식, 그리고 `renderWithProviders` 로 그려 보는 `MaintenanceSection`·`MaintenanceForm`·`FuelSection`·`FuelForm`·`GettingStartedCard`·`DateInput`(드럼 휠)·`ResetPasswordPage`·`SignUpCompletePage`·`EmailChangeConfirmPage`·`OdometerForm`·`MonthlyCostChart`·`ScreenErrorBoundary`·`DialogProvider`, 화면 단위로 로그인·가입·재설정 요청·내 정보 폼·카드(언어/단위·알림 메일·내보내기·설치)·공유 셋·차량 목록·등록·정보 폼·차량 상세(주인/공유받은 사람)·보호 라우트·홈 갈림·홈 대시보드·헤더,
 카드 단위로 다음 정비·연비/전비·일정·지출·내 정비 종류, 그리고 `AuthProvider`(세션 복구·401·늦게 온 응답)·테마·사진 다시 그리기·차 색 견본·주행선·차 그림(그물·모델명 짐작·정리)·약관 화면, 사전 네 벌의 문장 함수를 전부 불러 보는 `messages.test.ts`(빈칸·undefined 가 섞이면 실패).
 API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E 가 본다.
 `beforeEach(() => mock.mockReset())` 처럼 값을 돌려주는 화살표를 쓰지 않는다 — vitest 가 돌려받은 함수를 뒷정리로 불러 모의 함수가 한 번 더 돈다(중괄호로 감싼다).
 확인 창이 뜨는 시험은 `answerDialog('삭제')` 로 버튼을 누른다(`renderWithProviders` 옆). E2E 는 `errorGuard` 가 확인 창의 맨 끝 버튼을 자동으로 누르고, 문구를 보는 시험만 `answerDialogsByHand` 로 끈다
-실제 브라우저 E2E 는 `frontend/e2e`(`npm run e2e`, 42개, Playwright) — 이미 떠 있는 서버를 재사용하지 않는다(평소 서버는 개발 DB 라서).
+실제 브라우저 E2E 는 `frontend/e2e`(`npm run e2e`, 43개, Playwright) — 이미 떠 있는 서버를 재사용하지 않는다(평소 서버는 개발 DB 라서).
 콘솔 오류가 하나라도 나면 실패한다.
 
 ### iOS 앱 (`ios/`)
@@ -735,7 +736,7 @@ API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E �
   안 실어 보내고, 모든 쓰기가 403 `CSRF_REJECTED` 다. 웹은 브라우저가 `http://localhost` 를 안전한 곳으로 봐서 같은 설정에서도 돈다
 - 화면 문구는 `code` 로 고른다(규칙 16). 서버 enum 값(`language` 등)은 **문자열로 받는다** — 옛 앱이 새 값에 해독 실패하지 않게
 - **앱이 나가면 API 는 뒤로 호환되게만 바꾼다** — 옛 버전 앱이 남는다. 칸을 지우거나 이름을 바꾸지 않고 더한다
-- **화면 시험**: `./scripts/ios-test.sh`(XCUITest 11개, 약 9분) — 테스트 서버(18080)와 새 계정을 스스로 만들고, 로그인·등록·주유·정비·주기·삭제·언어·지출·일정·카카오·구글·탈퇴를 누른다. 카카오·구글은 대역(`FakeKakaoClient`·`FakeGoogleClient`, `--odolog.fake-kakao=이메일`)이라 그쪽 화면 없이 바로 돌아온다. 앞 시험의 기록을 뒤 시험이 쓰므로 순서대로 전부 돌린다. 화면 문구를 바꾸면 `OdoLogUITests` 도 본다. CI 에서는 빌드만 한다(서버가 필요해서)
+- **화면 시험**: `./scripts/ios-test.sh`(XCUITest 12개, 약 10분) — 테스트 서버(18080)와 새 계정을 스스로 만들고, 로그인·등록·주유·정비·주기·삭제·언어·지출·일정·카카오·구글·탈퇴를 누른다. 카카오·구글은 대역(`FakeKakaoClient`·`FakeGoogleClient`, `--odolog.fake-kakao=이메일`)이라 그쪽 화면 없이 바로 돌아온다. 앞 시험의 기록을 뒤 시험이 쓰므로 순서대로 전부 돌린다. 화면 문구를 바꾸면 `OdoLogUITests` 도 본다. CI 에서는 빌드만 한다(서버가 필요해서)
 - **넓은 화면(펼친 iPhone Duo)**: 배치는 기기·방향·크기 등급이 아니라 **지금 쓸 수 있는 폭**으로 정한다(`Shared/Design/AdaptiveWidth`). 720pt 부터 홈·차량 상세가 두 열(`Screen(usesColumns: true)` + `AdaptiveColumns`), 나머지 화면과 `OdoForm`·`OdoList` 는 640pt 로 제한.
   두 열은 `if` 로 가르지 않고 `AnyLayout` 으로 바꾼다 — 다시 만들면 접고 펼 때 안쪽 상태가 사라진다. 안전 영역은 좌우가 다르다(세로 탭 바가 한쪽에만). `UIScreen.main`·기기 종류·방향으로 배치를 정하지 않는다.
   시험은 `ODOLOG_SIMULATOR="iPhone Duo" ./scripts/ios-test.sh -only-testing:OdoLogUITests/DuoUITests`(iOS 27.1 이상 시뮬레이터). 나머지 화면 시험은 가로 탭 바를 찾으므로 일반 아이폰에서 돌린다

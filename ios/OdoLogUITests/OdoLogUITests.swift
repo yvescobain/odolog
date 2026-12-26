@@ -332,6 +332,33 @@ final class OdoLogUITests: XCTestCase {
         wait(text("카카오 연결을\u{00A0}끊었습니다"), "끊었다고 알려야 함")
     }
 
+    func test5_캐릭터가_지난_정비를_꺼내고_바로_적는다() {
+        launchLoggedIn()
+        openVehicle()
+        // 앞 시험이 정한 주기(31,000 + 8,000)를 넘김
+        app.navigationBars.buttons["더 보기"].tap()
+        app.buttons["주행거리 갱신"].firstMatch.tap()
+        fill(field("계기판 주행거리"), "40000")
+        app.navigationBars.buttons["저장"].tap()
+        wait(text("40,000"), "주행거리가 올라야 함")
+
+        app.tabBars.buttons["홈"].tap()
+        wait(text("엔진오일, 할 때가"), "가장 급한 정비를 말해야 함")
+        wait(text("1,000km 지남"), "얼마나 지났는지")
+        shot("companion-overdue")
+        tap(app.buttons["엔진오일 기록하기"].firstMatch, "기록 버튼")
+        let save = app.navigationBars.buttons["저장"]
+        wait(save, "정비 폼이 열려야 함")
+        // 종류를 고르기 전에는 저장이 꺼져 있음
+        XCTAssertTrue(save.isEnabled, "종류가 골라져 있어야 함")
+        shot("companion-form")
+        save.tap()
+        XCTAssertTrue(save.waitForNonExistence(timeout: 10), "저장하면 폼이 닫혀야 함")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        wait(text("급한 정비가"), "적고 돌아오면 급한 것이 없어야 함")
+        shot("companion-happy")
+    }
+
     func test6_차량을_지우고_탈퇴한다() {
         launchLoggedIn()
         openVehicle()

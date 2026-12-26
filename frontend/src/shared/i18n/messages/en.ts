@@ -1030,8 +1030,10 @@ export const en: Messages = {
       more: (c: Count) => `${c.text} more on each vehicle’s page.`,
     },
     companion: {
-      overdue: (c: Count) => `${c.text} ${plural(c.n, 'service is', 'services are')} overdue.`,
-      dueSoon: (c: Count) => `${c.text} ${plural(c.n, 'service is', 'services are')} due soon.`,
+      overdue: (name: string) => `Overdue: ${name}`,
+      dueSoon: (name: string) => `Due soon: ${name}`,
+      others: (c: Count) => `${c.text} more`,
+      record: (name: string) => `Log ${name}`,
       calm: 'Nothing urgent right now.',
       start: 'Add one service record and I’ll keep an eye on the next.',
       saved: 'Saved.',

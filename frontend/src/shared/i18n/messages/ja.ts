@@ -1021,8 +1021,10 @@ export const ja: Messages = {
       more: (c: Count) => `ほか${c.text}件は各車両の画面にあります。`,
     },
     companion: {
-      overdue: (c: Count) => `期限切れの整備が${c.text}件あります。`,
-      dueSoon: (c: Count) => `まもなくの整備が${c.text}件あります。`,
+      overdue: (name: string) => `${name}の時期が過ぎています。`,
+      dueSoon: (name: string) => `まもなく${name}の時期です。`,
+      others: (c: Count) => `ほか${c.text}件`,
+      record: (name: string) => `${name}を記録`,
       calm: '急ぎの整備はありません。',
       start: '整備をひとつ記録すると、次の時期を見守ります。',
       saved: '記録しました。',

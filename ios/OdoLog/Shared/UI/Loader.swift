@@ -84,6 +84,14 @@ final class AppRouter {
     struct PendingForm: Equatable {
         let vehicleId: String
         let kind: NewRecord
+        /// 고르고 온 정비 종류. 정비 폼에서만
+        var service: ServicePreset?
+    }
+
+    /// 만든 종류는 이름으로. 있으면 type 은 OTHER
+    struct ServicePreset: Equatable {
+        let type: String
+        let customTypeName: String?
     }
 
     var tab: TabKey = .home

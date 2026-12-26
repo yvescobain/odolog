@@ -18,10 +18,11 @@ import { todayString } from '@/shared/lib/format'
 import { MAX_MEMO_LENGTH, MAX_ODOMETER } from '@/shared/lib/limits'
 import { fromMinor, inputStep, maxMajor, toMinor } from '@/shared/lib/money'
 import { looksBigJump, looksPast } from '@/shared/lib/odometer'
+import type { MaintenancePreset } from '@/shared/lib/newMaintenance'
 import { fromKm, toKm } from '@/shared/lib/units'
 import { queryKeys } from '@/shared/api/queryKeys'
 import { fetchVehicleServiceTypes, registerRecord, updateRecord } from '@/features/maintenance/api/endpoints'
-import { SERVICE_TYPE_GROUPS } from '@/features/maintenance/api/types'
+import { SERVICE_TYPES, SERVICE_TYPE_GROUPS } from '@/features/maintenance/api/types'
 import type {
   MaintenanceRecordResponse,
   MaintenanceRecordUpdateRequest,
@@ -36,6 +37,8 @@ interface Props {
   currency?: string
   /** null 이면 등록, 값이 있으면 수정 */
   record: MaintenanceRecordResponse | null
+  /** 다른 화면에서 고르고 온 종류. 새 기록에서만 */
+  preset?: MaintenancePreset | null
   /** 등록 시 주행거리 기본값(차량의 현재 값, km) */
   defaultOdometer: number
   /** 저장한 종류 전달. 목록 필터 해제 판단용 */
@@ -43,7 +46,7 @@ interface Props {
   onCancel: () => void
 }
 
-export function MaintenanceForm({ vehicleId, currency: vehicleCurrency, record, defaultOdometer, onSaved, onCancel }: Props) {
+export function MaintenanceForm({ vehicleId, currency: vehicleCurrency, record, preset = null, defaultOdometer, onSaved, onCancel }: Props) {
   const { t, f, unitSystem, timeZone, currency: userCurrency } = useI18n()
   const dialog = useDialog()
   const { keyFor, saved } = useSaveKeys()
@@ -64,7 +67,13 @@ export function MaintenanceForm({ vehicleId, currency: vehicleCurrency, record, 
   )
 
   // 새 기록은 고르기 전까지 비움. 기본값이 있으면 그냥 누른 등록이 그 종류의 주기를 오늘로 되돌림
-  const initialChoice: TypeChoice | '' = record === null ? '' : choiceOf(record.type, record.customTypeId)
+  // 다른 화면에서 종류를 누르고 온 것은 고른 것과 같음
+  const initialChoice: TypeChoice | '' =
+    record !== null
+      ? choiceOf(record.type, record.customTypeId)
+      : preset !== null && preset.customTypeName === null
+        ? (SERVICE_TYPES.find((name) => name === preset.type) ?? '')
+        : ''
   const [type, setType] = useState<TypeChoice | ''>(initialChoice)
   // 만든 종류(공유받은 차면 주인의 것). 못 읽어도 기본 종류로는 적을 수 있어 오류를 띄우지 않음
   const { data: customTypes = [] } = useQuery({
@@ -76,6 +85,13 @@ export function MaintenanceForm({ vehicleId, currency: vehicleCurrency, record, 
     record?.customTypeId != null && !customTypes.some((custom) => custom.id === record.customTypeId)
       ? [...customTypes, { id: record.customTypeId, name: record.customTypeName ?? '' }]
       : customTypes
+  // 만든 종류는 이름으로 넘어옴. 목록을 받은 뒤 한 번만, 그 사이 직접 골랐으면 그대로
+  const [presetName, setPresetName] = useState(record === null ? (preset?.customTypeName ?? null) : null)
+  const presetCustom = presetName === null ? undefined : customTypes.find((custom) => custom.name === presetName)
+  if (presetCustom !== undefined) {
+    setPresetName(null)
+    if (type === '') setType(`custom:${presetCustom.id}`)
+  }
   const [description, setDescription] = useState(record?.description ?? '')
   const [cost, setCost] = useState(initialCost)
   const [serviceOdometer, setServiceOdometer] = useState(initialOdometer)

@@ -1,10 +1,11 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { CalendarClock, Fuel, PlugZap, Plus, Receipt, Sparkles, Wrench } from 'lucide-react'
-import { useNavigate, useParams } from 'react-router'
+import { useLocation, useNavigate, useParams } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { MaintenanceSection } from '@/features/maintenance/components/MaintenanceSection'
+import type { MaintenanceListHandle } from '@/features/maintenance/components/MaintenanceSection'
 import { ALL_MAINTENANCE } from '@/features/maintenance/components/maintenanceView'
 import type { MaintenanceView } from '@/features/maintenance/components/maintenanceView'
 import { DistanceRoad } from '@/features/maintenance/components/DistanceRoad'
@@ -34,6 +35,7 @@ import { useDialog } from '@/shared/ui/dialog/dialog-context'
 import { errorMessage } from '@/shared/i18n/errorMessage'
 import { deleteVehicle, fetchVehicle } from '@/features/vehicles/api/endpoints'
 import { bodyTypeOf } from '@/features/vehicles/bodyType'
+import { readNewMaintenance } from '@/shared/lib/newMaintenance'
 import { paintOf } from '@/shared/lib/paint'
 import type { VehicleResponse } from '@/features/vehicles/api/types'
 import type { RecordListHandle } from '@/shared/lib/hooks/useRecordList'
@@ -62,11 +64,25 @@ export function VehicleDetailPage() {
   const [maintenanceView, setMaintenanceView] = useState<MaintenanceView>(ALL_MAINTENANCE)
   const [actionError, setActionError] = useState<string | null>(null)
   const [deleting, setDeleting] = useState(false)
-  const maintenanceRef = useRef<RecordListHandle>(null)
+  const maintenanceRef = useRef<MaintenanceListHandle>(null)
   const fuelRef = useRef<RecordListHandle>(null)
   const expenseRef = useRef<RecordListHandle>(null)
   // 두 열(lg, 64rem)인지. 차량 정보·공유 카드의 자리를 가름
   const twoColumns = useMediaQuery('(min-width: 64rem)')
+
+  // 홈의 캐릭터가 꺼낸 정비를 누르고 옴. 차량을 받아 카드가 그려진 뒤 그 종류로 폼을 엶
+  const { state } = useLocation()
+  const [requested] = useState(() => readNewMaintenance(state))
+  const openedRef = useRef(false)
+  const loaded = vehicle !== undefined
+  useEffect(() => {
+    if (!loaded || requested === null || openedRef.current) return
+    openedRef.current = true
+    // 새로 고침·뒤로 가기에 다시 열리지 않게 기록에서 지움. navigate 로 바꾸면 화면이 맨 위로 올라감
+    window.history.replaceState({ ...window.history.state, usr: null }, '')
+    maintenanceRef.current?.openNew(requested)
+    scrollToSection('maintenance-section')
+  }, [loaded, requested])
 
   // 응답으로 받은 차량으로 캐시 교체. 재조회 불필요
   // 먼저 출발한 재조회(기록 저장 뒤 무효화)가 늦게 도착해 새 값을 옛 값으로 덮지 않게 취소 후 교체
@@ -114,13 +130,9 @@ export function VehicleDetailPage() {
   }
 
   /** 기록하기 버튼. 그 카드의 새 기록 폼을 열고 카드 머리까지 스크롤 */
-  function startRecord(handle: RecordListHandle | null, sectionId: string) {
+  function startRecord(handle: { openNew: () => void } | null, sectionId: string) {
     handle?.openNew()
-    // 폼이 그려지고 자동 포커스가 끝난 뒤에 카드 머리로
-    requestAnimationFrame(() => {
-      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      document.getElementById(sectionId)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
-    })
+    scrollToSection(sectionId)
   }
 
   // 정비·주유가 차량 값을 바꿨을 수 있음. 주행거리 409 문구는 그 순간 낡으므로 지움
@@ -398,6 +410,14 @@ function Group({
       <div className="flex flex-col gap-6">{children}</div>
     </section>
   )
+}
+
+/** 폼이 그려지고 자동 포커스가 끝난 뒤에 카드 머리로 */
+function scrollToSection(sectionId: string) {
+  requestAnimationFrame(() => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    document.getElementById(sectionId)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+  })
 }
 
 function VehicleDetailSkeleton() {

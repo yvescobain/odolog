@@ -1035,8 +1035,10 @@ export const ko = {
       more: (c: Count) => `그 밖의 ${c.text}건은 각 차량 화면에 있습니다.`,
     },
     companion: {
-      overdue: (c: Count) => `지난 정비가 ${c.text}건 있습니다.`,
-      dueSoon: (c: Count) => `곧 할 정비가 ${c.text}건 있습니다.`,
+      overdue: (name: string) => `${name}, 할 때가 지났습니다.`,
+      dueSoon: (name: string) => `${name}, 곧 할 때입니다.`,
+      others: (c: Count) => `그 밖에 ${c.text}건`,
+      record: (name: string) => `${name} 기록하기`,
       calm: '급한 정비가 없습니다.',
       start: '정비를 하나 적으면 다음 시점을 지켜봅니다.',
       saved: '기록했습니다.',

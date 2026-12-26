@@ -1003,8 +1003,10 @@ export const zh: Messages = {
       more: (c: Count) => `其余${c.text}项在各车辆页面。`,
     },
     companion: {
-      overdue: (c: Count) => `有 ${c.text} 项保养已过期。`,
-      dueSoon: (c: Count) => `有 ${c.text} 项保养即将到期。`,
+      overdue: (name: string) => `${name}已过期。`,
+      dueSoon: (name: string) => `${name}即将到期。`,
+      others: (c: Count) => `另有 ${c.text} 项`,
+      record: (name: string) => `记录${name}`,
       calm: '目前没有紧急的保养。',
       start: '记录一次保养后，我会留意下次时间。',
       saved: '已记录。',

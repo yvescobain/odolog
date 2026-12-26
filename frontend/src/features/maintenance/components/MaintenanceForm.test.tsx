@@ -45,6 +45,52 @@ function OdometerChangesWhileOpen({ onSaved }: { onSaved: () => void }) {
   )
 }
 
+describe('MaintenanceForm 다른 화면에서 고르고 온 종류', () => {
+  afterEach(cleanup)
+  beforeEach(() => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} }))
+  })
+
+  const open = (preset: { type: string; customTypeName: string | null }, record: MaintenanceRecordResponse | null = null) =>
+    renderWithProviders(
+      <MaintenanceForm vehicleId="vehicle00001" record={record} preset={preset} defaultOdometer={45000} onSaved={() => {}} onCancel={() => {}} />,
+    )
+  const chosen = () => screen.getByLabelText<HTMLSelectElement>('정비 종류').value
+
+  it('그 종류로 시작하고, 모르는 종류·종류 없음은 비워 둔다', () => {
+    open({ type: 'TIRE', customTypeName: null })
+    expect(chosen()).toBe('TIRE')
+    cleanup()
+    open({ type: 'NEW_ONE', customTypeName: null })
+    expect(chosen()).toBe('')
+    cleanup()
+    open({ type: '', customTypeName: null })
+    expect(chosen()).toBe('')
+  })
+
+  it('만든 종류는 목록을 받은 뒤 이름으로 고른다. 그새 직접 골랐거나 없는 이름이면 그대로', async () => {
+    open({ type: 'OTHER', customTypeName: '블랙박스 점검' })
+    await screen.findByRole('option', { name: '블랙박스 점검' })
+    expect(chosen()).toBe('custom:typeAAAAAAAA')
+    cleanup()
+
+    open({ type: 'OTHER', customTypeName: '블랙박스 점검' })
+    fireEvent.change(screen.getByLabelText('정비 종류'), { target: { value: 'TIRE' } })
+    await screen.findByRole('option', { name: '블랙박스 점검' })
+    expect(chosen()).toBe('TIRE')
+    cleanup()
+
+    open({ type: 'OTHER', customTypeName: '지운 종류' })
+    await screen.findByRole('option', { name: '블랙박스 점검' })
+    expect(chosen()).toBe('')
+  })
+
+  it('고치는 기록의 종류는 바꾸지 않는다', () => {
+    open({ type: 'TIRE', customTypeName: null }, SAVED)
+    expect(chosen()).toBe('ENGINE_OIL')
+  })
+})
+
 describe('MaintenanceForm 등록', () => {
   // vitest globals 가 꺼져 있어 자동 정리가 없음
   afterEach(cleanup)

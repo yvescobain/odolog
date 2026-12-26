@@ -61,6 +61,8 @@ struct VehicleDetailView: View {
     /// 연결 없이 처음 연 화면의 마지막 차량 값. 새 기록만 적을 수 있음
     @State private var offlineVehicle: VehicleResponse?
     @State private var sheet: Sheet?
+    /// 홈의 캐릭터가 꺼낸 정비. 폼을 닫으면 비움
+    @State private var servicePreset: AppRouter.ServicePreset?
     @State private var confirmDelete = false
     @State private var confirmLeave = false
     @State private var actionError: String?
@@ -133,6 +135,7 @@ struct VehicleDetailView: View {
         .onChange(of: outbox.deliveredRevision) { Task { await reload() } }
         // 사진은 기록 저장과 따로 올라가므로 취소로 닫아도 수를 다시 셈
         .sheet(item: $sheet, onDismiss: {
+            servicePreset = nil
             // 연결이 없으면 빈 수로 덮지 않음
             guard Connectivity.shared.isOnline else { return }
             Task {
@@ -464,7 +467,7 @@ struct VehicleDetailView: View {
         case .editVehicle:
             VehicleFormView(mode: .edit(vehicle)) { _ in _ = refresh() }
         case .newMaintenance:
-            MaintenanceFormView(vehicle: base, record: nil) { _ = refresh() }
+            MaintenanceFormView(vehicle: base, record: nil, preset: servicePreset) { _ = refresh() }
         case let .editMaintenance(record):
             MaintenanceFormView(vehicle: vehicle, record: record) { _ = refresh() }
         case .newFuel:
@@ -497,7 +500,9 @@ struct VehicleDetailView: View {
         guard sheet == nil else { return }
         switch pending.kind {
         case .fuel: sheet = .newFuel
-        case .maintenance: sheet = .newMaintenance
+        case .maintenance:
+            servicePreset = pending.service
+            sheet = .newMaintenance
         case .services: sheet = .quickService
         case .expense: sheet = .newExpense
         }

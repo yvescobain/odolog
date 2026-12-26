@@ -1,4 +1,4 @@
-import { useCallback, useImperativeHandle, useRef } from 'react'
+import { useCallback, useImperativeHandle, useRef, useState } from 'react'
 import type { Dispatch, Ref, SetStateAction } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 
@@ -14,7 +14,7 @@ import { usePageInRange } from '@/shared/lib/hooks/usePageInRange'
 import { useShownPage } from '@/shared/lib/hooks/useShownPage'
 import { useFoldedRows } from '@/shared/lib/hooks/useFoldedRows'
 import { useRecordList } from '@/shared/lib/hooks/useRecordList'
-import type { RecordListHandle } from '@/shared/lib/hooks/useRecordList'
+import type { MaintenancePreset } from '@/shared/lib/newMaintenance'
 import { invalidateAfterMaintenance, queryKeys } from '@/shared/api/queryKeys'
 import { deleteRecord, fetchRecords, fetchVehicleServiceTypes } from '@/features/maintenance/api/endpoints'
 import { SERVICE_TYPES } from '@/features/maintenance/api/types'
@@ -27,6 +27,11 @@ import type { MaintenanceView } from '@/features/maintenance/components/maintena
 import { PhotoBadge } from '@/features/photos/components/PhotoBadge'
 import { usePhotoCounts } from '@/features/photos/components/usePhotoCounts'
 
+/** 차량 화면에서 새 기록 폼을 여는 손잡이. 고르고 온 종류가 있으면 그 종류로 */
+export interface MaintenanceListHandle {
+  openNew: (preset?: MaintenancePreset) => void
+}
+
 interface Props {
   vehicleId: string
   /** 새 기록 금액의 통화(차 주인의 설정). 없으면 내 통화 */
@@ -38,7 +43,7 @@ interface Props {
   /** 이력 변경 시 부모에 알림. 차량 주행거리 409 문구 정리 */
   onChanged: () => void
   /** 차량 화면의 기록하기 버튼이 새 기록 폼을 열 때 */
-  ref?: Ref<RecordListHandle>
+  ref?: Ref<MaintenanceListHandle>
 }
 
 export function MaintenanceSection({ vehicleId, currency, currentOdometer, view, onViewChange, onChanged, ref }: Props) {
@@ -88,10 +93,17 @@ export function MaintenanceSection({ vehicleId, currency, currentOdometer, view,
     addButtonRef,
   })
   const { editing, setEditing, isDeleting } = list
+  const [preset, setPreset] = useState<MaintenancePreset | null>(null)
+
+  function openNew(chosen: MaintenancePreset | null) {
+    setPreset(chosen)
+    list.openNew()
+  }
+
   // 다른 기록을 고치는 중이면 그 폼을 지키고 열지 않음
   useImperativeHandle(ref, () => ({
-    openNew: () => {
-      if (editing === 'closed') list.openNew()
+    openNew: (chosen) => {
+      if (editing === 'closed') openNew(chosen ?? null)
     },
   }))
   const { shown, changePage, error } = useShownPage({
@@ -173,7 +185,7 @@ export function MaintenanceSection({ vehicleId, currency, currentOdometer, view,
               )}
             </select>
 
-            <Button ref={addButtonRef} size="sm" variant="secondary" onClick={list.openNew}>
+            <Button ref={addButtonRef} size="sm" variant="secondary" onClick={() => openNew(null)}>
               {t.maintenance.add}
             </Button>
           </div>
@@ -191,6 +203,7 @@ export function MaintenanceSection({ vehicleId, currency, currentOdometer, view,
                 vehicleId={vehicleId}
                 currency={currency}
                 record={editing === 'new' ? null : editing}
+                preset={preset}
                 defaultOdometer={currentOdometer}
                 onSaved={(type) => handleSaved(type, editing === 'new')}
                 onCancel={() => setEditing('closed')}

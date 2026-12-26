@@ -83,7 +83,11 @@ struct DashboardView: View {
             AdaptiveColumns {
                 // 연결이 없을 때 적어 둔 새 기록. 모든 차의 것
                 OutboxCard()
-                GarageCompanion(summary: s)
+                GarageCompanion(summary: s) { vehicleId, service in
+                    // 홈 위에 얹음. 적고 뒤로 오면 캐릭터가 기뻐함
+                    router.pendingForm = .init(vehicleId: vehicleId, kind: .maintenance, service: service)
+                    path.append(VehicleRoute(id: vehicleId))
+                }
                 GarageRoads(vehicles: s.vehicles)
                 UpcomingCard(summary: s)
                 // 일정을 적은 적이 없으면 카드째 숨김
